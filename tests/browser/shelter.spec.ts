@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { mkdir } from 'node:fs/promises'
-import { boot, closePanel, hit, layout, openPanel, screenPoint, snapshot, visiblePoint, type Point } from './helpers'
+import { mkdir, readFile } from 'node:fs/promises'
+import { boot, closePanel, hit, layout, openPanel, screenPoint, snapshot, visiblePoint } from './helpers'
 import { createGame, perform, workerCap } from '../../src/systems/game'
-import { encodeSave } from '../../src/storage/save'
+import { decodeSave, encodeSave } from '../../src/storage/save'
 import type { Action, Kind } from '../../src/core/types'
 
 test('横截面、资源与居民面板在目标视口可用', async ({ page }, info) => {
@@ -216,4 +216,34 @@ test('窄横屏按钮可以触达，竖屏提示随方向切换', async ({page,i
   await expect(page.locator('#portrait')).toBeHidden()
   await openPanel(page,'settings')
   await expect(page.locator('input[data-import]')).toBeAttached()
+})
+
+test('从名册招募并指派居民，通过详情升级、加速，再导出存档', async ({page}) => {
+  await boot(page)
+  const initial = await snapshot(page)
+  const water = initial.rooms.find(r=>r.kind==='water')!
+  await openPanel(page,'people')
+  await page.locator('[data-action="recruit"]').click()
+  await expect.poll(async () => (await snapshot(page)).residents.length).toBe(initial.residents.length+1)
+  const arrival = (await snapshot(page)).residents.find(p => !initial.residents.some(old=>old.id===p.id))!
+  await page.locator('[data-resident="' + arrival.id + '"]').click()
+  await page.locator('[data-action="assign-picker"]').click()
+  await page.locator('[data-assign-room="' + water.id + '"]').click()
+  await expect.poll(async () => (await snapshot(page)).residents.find(p=>p.id===arrival.id)!.roomId).toBe(water.id)
+  await page.locator('[data-room="' + water.id + '"]').click()
+  await page.locator('[data-action="upgrade"]').click()
+  await expect.poll(async () => (await snapshot(page)).rooms.find(r=>r.id===water.id)!.level).toBe(2)
+  await page.locator('[data-action="rush"]').click()
+  await expect.poll(async () => (await snapshot(page)).rooms.find(r=>r.id===water.id)!.heat).toBeGreaterThan(0)
+  const rushed = await snapshot(page)
+  expect(rushed.log.some(item=>item.text.includes('加速成功') || item.text.includes('加速失败'))).toBeTruthy()
+  await closePanel(page)
+  await openPanel(page,'settings')
+  await page.locator('[data-action="save"]').click()
+  const exported=page.waitForEvent('download')
+  await page.locator('[data-action="export"]').click()
+  const file=await (await exported).path()
+  const restored=decodeSave(await readFile(file!, 'utf8'))
+  expect(restored.residents.find(p=>p.id===arrival.id)?.roomId).toBe(water.id)
+  expect(restored.rooms.find(r=>r.id===water.id)?.level).toBe(2)
 })
