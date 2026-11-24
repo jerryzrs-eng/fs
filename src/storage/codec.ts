@@ -79,7 +79,7 @@ function resident(value: unknown): Resident {
     id: id(p.id), name: string(p.name, '姓名'), roomId: p.roomId === null ? null : id(p.roomId),
     look: integer(p.look, '外观', 0, RULES.people.appearanceCount - 1), hp: number(p.hp, '生命值', 1),
     happiness: number(p.happiness, '幸福度', 1, 100), level: integer(p.level, '居民等级', 1, RULES.work.maxLevel),
-    xp: number(p.xp, '经验值'), stats: record(p.stats, STATS, (v, key) => integer(v, key, 1, 10)),
+    xp: number(p.xp, '经验值'), stats: record(p.stats, STATS, (v, key) => integer(v, key, 1, RULES.people.statLimit)),
   }
   if (result.xp >= xpNeeded(result)) invalid('经验值上限')
   if (result.hp > maxHP(result) + 1e-6) invalid('生命值上限')

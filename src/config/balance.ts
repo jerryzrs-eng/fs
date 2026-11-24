@@ -34,7 +34,7 @@ export const RULES = {
     baseStorage: { power: 55, food: 45, water: 45, credits: 999999 },
     buildGrowth: 0.20, upgradeFactor: 1.35, sharedUpgradeDiscount: 0.10, salvage: 0.25,
     storagePerLevel: 0.5, foodPerPerson: 0.017, waterPerPerson: 0.019,
-    drawPerLevel: 0.25, powerReserveSeconds: 220
+    drawPerLevel: 0.25, powerReserveSeconds: 220, supplyReserveSeconds: 90
   },
   work: {
     baseSkill: 0.6, skillScale: 0.22, baseMorale: 0.85, moraleScale: 0.002,
@@ -42,6 +42,7 @@ export const RULES = {
     pay: 8, luckPay: 0.45, xp: 12, xpPerLevel: 32, maxLevel: 50
   },
   people: {
+    baseStatMin: 1, baseStatMax: 4, talentMin: 5, talentMax: 7, statLimit: 10,
     populationLimit: 96, entryBeds: 2, beds: 6, extraLevelBeds: 3, recruitInterval: 90,
     welcomePerCharisma: 0.025, carePerIntelligence: 0.025,
     minHP: 10, minHappiness: 20, initialHappiness: 78, moraleTarget: 85,

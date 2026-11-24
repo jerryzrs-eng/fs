@@ -88,3 +88,6 @@ body[data-panel-open="true"] #guide,body[data-panel-open="true"] #camera {displa
  .resource {min-width:80px}.res-name{font-size:10px}.res-value{font-size:17px}
 }
 @media (max-width:740px) {.crew-count{display:none}}
+.res-meter {position:relative}
+.resource:not([data-resource="credits"]) .res-meter::after {content:"";position:absolute;top:-1px;bottom:-1px;left:var(--minimum,0%);width:1px;background:#fff2cc}
+.resource[data-low="true"] .res-value {color:#ffb297}

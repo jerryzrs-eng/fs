@@ -24,6 +24,15 @@ export function consumption(state: State): Record<Resource, number> {
   return { power, food: state.residents.length * foodPerPerson, water: state.residents.length * waterPerPerson, credits: 0 }
 }
 
+export function reserves(state: State, demand = consumption(state)): Record<Resource, number> {
+  return {
+    power: demand.power * RULES.economy.powerReserveSeconds,
+    food: demand.food * RULES.economy.supplyReserveSeconds,
+    water: demand.water * RULES.economy.supplyReserveSeconds,
+    credits: 0,
+  }
+}
+
 export function workerCap(room: Room) {
   return room.kind === 'lift' ? 0 : RULES.grid.staffPerUnit * room.size
 }
@@ -56,7 +65,7 @@ function nearestGenerator(room: Room, generators: Room[]) {
 
 /** Disconnect remote loads first. Generation and circulation have their own emergency bus. */
 export function unpoweredRooms(state: State, use = consumption(state)): Set<string> {
-  const reserve = use.power * RULES.economy.powerReserveSeconds
+  const reserve = reserves(state, use).power
   if (!reserve || state.resources.power >= reserve) return new Set()
   const generators = state.rooms.filter(r => r.kind === 'power')
   const loads = state.rooms.filter(r => ROOM_TYPES[r.kind].draw > 0).map(room => ({ room, distance: nearestGenerator(room, generators) }))

@@ -2,7 +2,7 @@ import type { Controller, Kind, Resident, Resource, Room, State, Stat, View } fr
 import { RESOURCE_NAMES, ROOM_TYPES, STAT_NAMES } from '../config/balance'
 import {
   buildCost, capacity, consumption, isPowered, maxHP, output, populationCap, recruitWait,
-  roomSeconds, roomStatus, rushRisk, staff, upgradeCost, workerCap, xpNeeded,
+  roomSeconds, roomStatus, rushRisk, reserves, staff, upgradeCost, workerCap, xpNeeded,
 } from '../systems/game'
 import { icon } from './icons'
 import './panels.css'
@@ -132,11 +132,11 @@ export function createPanels(root: HTMLElement, c: Controller) {
   function logPanel(s: State) {
     const tabs = `<div class="fp-tabs"><button type="button" data-action="journal" aria-pressed="${page !== 'rates'}">事件记录</button><button type="button" data-action="rates" aria-pressed="${page === 'rates'}">资源收支</button></div>`
     if (page === 'rates') {
-      const costs = consumption(s), caps = capacity(s)
+      const costs = consumption(s), caps = capacity(s), levels = reserves(s,costs)
       return tabs + heading('当前库存', '每分钟') + resources.map(key => {
         const producing = s.rooms.filter(r => ROOM_TYPES[r.kind].resource === key && Number.isFinite(roomSeconds(s, r)) && !s.incidents.some(e => e.roomId === r.id) && staff(s, r).length && isPowered(s, r))
         const potential = producing.reduce((n, r) => n + output(r) / roomSeconds(s, r) * 60, 0)
-        const income = key === 'credits' ? '收取批次时结算' : `产能 +${potential.toFixed(1)} / 消耗 −${(costs[key] * 60).toFixed(1)}`
+        const income = key === 'credits' ? '收取批次时结算' : `产能 +${potential.toFixed(1)} / 消耗 −${(costs[key] * 60).toFixed(1)} · 储备线 ${Math.ceil(levels[key])}`
         return `<div class="fp-resource"><span class="fp-tile ${key}">${icon(key, 21)}</span><div><b>${RESOURCE_NAMES[key]}</b><small>${income}</small></div><strong>${Math.floor(s.resources[key])}<small>/ ${caps[key]}</small></strong></div>`
       }).join('') + hint('产能按当前分工估算。每个工作房间最多保留一批待收资源。')
     }
@@ -165,7 +165,7 @@ export function createPanels(root: HTMLElement, c: Controller) {
       ? `<section>${heading('生产批次', roomStatus(s, room))}${meter(RESOURCE_NAMES[info.resource] + ' +' + output(room), room.progress, 1, ready ? '待收取' : operating ? duration((1 - room.progress) * wait) : '已暂停')}
           ${hint(`完整周期 ${duration(wait)} · 岗位属性 ${info.stat} ${STAT_NAMES[info.stat!]}`)}
           <div class="fp-btns">${button('collect', 'download', '收取资源', 'fp-primary', !ready || !!incident)}
-          ${button('rush', 'power', `加速 · ${Math.round(rushRisk(s, room) * 100)}% 风险`, '', ready || !!incident || !crew.length || !isPowered(s, room))}</div></section>`
+          ${button('rush', 'power', `加速 · ${Math.round(rushRisk(s, room) * 100)}% 风险`, '', ready || s.incidents.length>0 || !crew.length || !isPowered(s, room))}</div></section>`
       : `<p class="fp-description">${descriptions[room.kind]}</p>`
     const assignments = max > 0
       ? heading('房间居民', `${crew.length} / ${max} 人`) + crew.map(r => residentRow(s, r, attr('resident', r.id))).join('')

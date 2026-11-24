@@ -1,6 +1,6 @@
 import type { Controller, Kind, Resource, View } from '../core/types'
 import { RESOURCE_NAMES, ROOM_TYPES } from '../config/balance'
-import { capacity, populationCap } from '../systems/game'
+import { capacity, populationCap, reserves } from '../systems/game'
 import { icon } from './icons'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!
@@ -62,11 +62,13 @@ export function createShell(c:Controller) {
     })
   }
   function refresh() {
-    const s = c.state(), caps = capacity(s)
+    const s = c.state(), caps = capacity(s), minimum = reserves(s)
     keys.forEach(key => {
       const el = $(`[data-resource="${key}"]`)
       el.querySelector('.res-value')!.textContent = Math.floor(s.resources[key]).toLocaleString('zh-CN')
       el.querySelector('.res-max')!.textContent = key==='credits'?'':' / '+caps[key]
+      el.dataset.low=String(s.resources[key]<minimum[key])
+      el.style.setProperty('--minimum',(Math.min(.99,minimum[key]/caps[key])*100)+'%')
       el.style.setProperty('--fill',key==='credits'?'100%':(100*s.resources[key]/caps[key])+'%')
     })
     $('#welfare strong').textContent = Math.round(s.residents.reduce((total,p)=>total+p.happiness,0)/Math.max(1,s.residents.length))+'%'

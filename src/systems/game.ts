@@ -32,7 +32,7 @@ export function createGame(now = Date.now()): State {
   for (const { name, job, talent, look } of STARTING_PEOPLE) {
     const person = makeResident(state)
     person.name = name
-    person.stats[talent] = 7
+    person.stats[talent] = RULES.people.talentMax
     person.look = look
     person.roomId = state.rooms.find(r => r.kind === job)!.id
     state.residents.push(person)
@@ -135,6 +135,7 @@ export function perform(state: State, action: Action): Result {
   if (action.type === 'demolish') return demolish(state, room)
   if (!ROOM_TYPES[room.kind].resource) return fail('这里没有生产设备')
   if (action.type === 'collect') return room.progress >= 1 ? payBatch(state, room, false) : fail('这批资源尚未完成')
+  if (state.incidents.length) return fail('前哨正在救火，请稍后加速')
   if (room.progress >= 1) return fail('请先收取已完成的资源')
   if (!isPowered(state, room)) return fail('房间尚未恢复供电')
   if (!staff(state, room).length) return fail('请先分配工作人员')

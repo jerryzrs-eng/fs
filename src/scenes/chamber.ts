@@ -19,7 +19,9 @@ export class Chamber {
   readonly badge:Phaser.GameObjects.Container
   private readonly progress:Phaser.GameObjects.Rectangle
   private readonly shade:Phaser.GameObjects.Rectangle
-  private readonly fire:Phaser.GameObjects.Graphics
+  private readonly fire:Phaser.GameObjects.Container
+  private flames:Phaser.GameObjects.Image[]=[]
+  private smoke:Phaser.GameObjects.Arc[]=[]
   private readonly readyText:Phaser.GameObjects.Text
   private notice?:Phaser.GameObjects.Text
   private burning=false
@@ -71,7 +73,7 @@ export class Chamber {
     this.readyText=lettering(scene,-5,-3,'+'+output(room),13,'#24332d').setOrigin(0,.5)
     this.badge.add([badgeInk,this.readyText]).setVisible(false)
     this.root.add(this.badge)
-    this.fire=scene.add.graphics()
+    this.fire=scene.add.container()
     this.root.add(this.fire)
   }
   status(room:Room,powered:boolean,burning:boolean){
@@ -79,6 +81,18 @@ export class Chamber {
     this.shade.setVisible(!powered)
     this.burning=burning
     this.fire.setVisible(burning)
+    if(burning && !this.flames.length){
+      const count=Math.min(8,Math.ceil(this.width/72))
+      for(let i=0;i<count;i++){
+        const x=this.width*(i+.58)/count
+        const smoke=this.root.scene.add.circle(x,50,5,0x5a605e,.47)
+        const glow=this.root.scene.add.ellipse(x,97,60,11,0xff972f,.28)
+        const flame=this.root.scene.add.image(x,99,'fire','0').setOrigin(.5,1).setDisplaySize(31,43+i%3*5)
+        this.fire.add([smoke,glow,flame])
+        this.flames.push(flame)
+        this.smoke.push(smoke)
+      }
+    }
     const notice=burning?'火情':!powered && room.progress<1?'待供电':''
     if(notice && !this.notice){
       this.notice=lettering(this.root.scene,this.width-8,7,notice,11,'#ffddb1')
@@ -92,19 +106,20 @@ export class Chamber {
   animate(t:number){
     if(this.badge.visible) this.badge.y=17+Math.sin(t/380)*1.6
     if(!this.burning) return
-    this.fire.clear()
-    for(let k=0;k<5;k++){
-      const x=this.width*(k+1)/6
-      const h=25+Math.sin(t/120+k*2)*7
-      this.fire.fillStyle(0xff722b,.85).fillTriangle(x-9,99,x+9,99,x+3,99-h)
-        .fillStyle(0xffd76c,.95).fillTriangle(x-4,99,x+5,99,x+2,104-h)
-        .fillStyle(0x8d9091,.38).fillCircle(x+Math.sin(t/500+k)*9,65-(t/52+k*9)%39,5)
-    }
+    this.flames.forEach((flame,i)=>{
+      const frame=(Math.floor(t/135)+i)%3
+      if(flame.frame.name!==String(frame)) flame.setFrame(String(frame))
+      const rise=(t/55+i*11)%35
+      this.smoke[i].setPosition(flame.x+Math.sin(t/580+i)*5,63-rise).setAlpha(.4*(1-rise/35))
+    })
   }
   dispose(){ this.root.destroy() }
 }
 
 export function prepareRoomFrames(scene:Phaser.Scene){
+  const fire=scene.textures.get('fire')
+  const {width,height}=fire.getSourceImage()
+  for(let i=0;i<3;i++) fire.add(String(i),0,i*width/3,0,width/3,height)
   for(const kind of ['power','diner','quarters','water']){
     const tex=scene.textures.get(kind)
     const {width:w,height:h}=tex.getSourceImage()

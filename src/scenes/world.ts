@@ -55,6 +55,7 @@ class ShelterScene extends Phaser.Scene {
   }
   preload(){
     this.load.svg('panorama',art+'landscape.svg',{width:2048,height:256})
+    this.load.svg('fire',art+'fire.svg',{width:288,height:128})
     this.load.svg('earth',art+'earth.svg',{width:512,height:384})
     for(const kind of Object.keys(ROOM_TYPES) as Kind[]){
       this.load.svg(kind,art+kind+'.svg',{width:kind==='lift'?240:480,height:232})
@@ -412,18 +413,23 @@ class ShelterScene extends Phaser.Scene {
     }
   }
   feedback(id:string,message:string){
-    if(!this.connected) return
+    if(!this.connected) return false
     const room=this.control.state().rooms.find(r=>r.id===id)
-    if(!room) return
+    if(!room) return false
     const w=roomWidth(room)*TILE
+    const center=this.screen({x:room.x*TILE+w/2,y:room.y*FLOOR+FLOOR/2})
+    if(center.x<0 || center.x>this.scale.width || center.y<0 || center.y>this.scale.height) return false
     const stroke=this.add.graphics().lineStyle(3,0xffe5a5).strokeRoundedRect(room.x*TILE+3,room.y*FLOOR+3,w-6,FLOOR-6,4)
     this.world.add(stroke)
-    const label=lettering(this,(room.x+roomWidth(room)/2)*TILE,room.y*FLOOR+28,message,12,'#fff2c3')
-      .setStroke('#1b3029',3).setOrigin(.5,1)
-    this.world.add(label)
-    this.tweens.add({targets:label,y:label.y-18,alpha:0,duration:1200,ease:'Sine.easeIn',onComplete:()=>label.destroy()})
+    if(message){
+      const label=lettering(this,(room.x+roomWidth(room)/2)*TILE,room.y*FLOOR+60,message,12,'#fff2c3')
+        .setStroke('#1b3029',3).setOrigin(.5,1)
+      this.world.add(label)
+      this.tweens.add({targets:label,y:label.y-18,alpha:0,duration:1200,ease:'Sine.easeIn',onComplete:()=>label.destroy()})
+    }
     this.tweens.add({targets:stroke,alpha:0,duration:650,onComplete:()=>stroke.destroy()})
     this.syncNext=0
+    return !!message
   }
   update(time:number){
     if(!this.connected) return

@@ -100,15 +100,16 @@ async function start() {
       if(blocked || replacing || suspended) return {ok:false,message:'请等待前哨恢复'}
       advance(state,Date.now())
       const result = perform(state,action)
+      let shownInWorld=false
       if(result.ok){
         const guide = ['collect','assign','build']
         if(guide[state.tutorial]===action.type) perform(state,{type:'guide',step:state.tutorial===2?99:state.tutorial+1})
         const id = result.roomId ?? ('roomId' in action? action.roomId:null)
-        if(id) world.feedback(id,result.message)
+        if(id) shownInWorld=world.feedback(id,document.body.dataset.panelOpen==='true'?'':result.message)
         checkpoint()
       }
       refresh()
-      shell.toast(result.message)
+      if(!shownInWorld) shell.toast(result.message)
       return result
     },
     open(view,id){world.place(null);shell.place(null);shell.markView(view);panels.open(view,id)},

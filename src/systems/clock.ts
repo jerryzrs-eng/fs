@@ -1,7 +1,7 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { stepIncidents } from './incidents'
-import { consumption, maxHP, roomSeconds, unpoweredRooms } from './metrics'
+import { consumption, reserves, maxHP, roomSeconds, unpoweredRooms } from './metrics'
 
 function progressWork(state: State, seconds: number, cut: Set<string>) {
   const burning = new Set(state.incidents.map(fire => fire.roomId))
@@ -14,14 +14,15 @@ function progressWork(state: State, seconds: number, cut: Set<string>) {
 
 function step(state: State, offline: boolean) {
   const use = consumption(state)
+  const reserve = reserves(state, use)
   for (const resource of ['power', 'food', 'water'] as const) state.resources[resource] = Math.max(0, state.resources[resource] - use[resource])
   progressWork(state, 1, unpoweredRooms(state, use))
   const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } = RULES.people
   const burning = new Set(state.incidents.map(event => event.roomId))
   for (const p of state.residents) {
-    if (state.resources.food <= 0) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
+    if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
-    if (state.resources.water <= 0) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
+    if (state.resources.water < reserve.water) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
     else if (!p.roomId || !burning.has(p.roomId)) p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
   }
   stepIncidents(state, offline)

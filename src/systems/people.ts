@@ -9,9 +9,12 @@ function pick<T>(state: State, items: T[]) {
 
 export function makeResident(state: State): Resident {
   const attributes = {} as Record<Stat, number>
-  for (const key of Object.keys(STAT_NAMES) as Stat[]) attributes[key] = 1 + Math.floor(random(state) * 4)
+  const { baseStatMin, baseStatMax, talentMin, talentMax } = RULES.people
+  for (const key of Object.keys(STAT_NAMES) as Stat[]) {
+    attributes[key] = baseStatMin + Math.floor(random(state) * (baseStatMax-baseStatMin+1))
+  }
   const talent = pick(state, Object.keys(STAT_NAMES) as Stat[])
-  attributes[talent] = 5 + Math.floor(random(state) * 3)
+  attributes[talent] = talentMin + Math.floor(random(state) * (talentMax-talentMin+1))
   return {
     id: 'p' + state.nextId++, name: pick(state, FAMILY_NAMES) + pick(state, GIVEN_NAMES),
     stats: attributes, look: Math.floor(random(state) * RULES.people.appearanceCount),
