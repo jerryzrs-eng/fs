@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './offline-site'
 import { mkdir, readFile } from 'node:fs/promises'
 import { boot, closePanel, hit, layout, openPanel, screenPoint, snapshot, visiblePoint } from './helpers'
 import { createGame, perform, workerCap } from '../../src/systems/game'
@@ -32,8 +33,8 @@ test('横截面、资源与居民面板在目标视口可用', async ({ page }, 
   expect(errors).toEqual([])
 })
 
-test('在剖面中手动收取，选址建造，刷新与关闭后离线重开', async ({ page, context, isMobile }) => {
-  await boot(page)
+test('在剖面中手动收取，选址建造，刷新与关闭后离线重开', async ({ page, context, isMobile, offlineSite }) => {
+  await boot(page, offlineSite.url)
   const initial = await snapshot(page)
   const ready = initial.rooms.find(room => room.progress >= 1)!
   expect(ready).toBeTruthy()
@@ -55,7 +56,7 @@ test('在剖面中手动收取，选址建造，刷新与关闭后离线重开',
   await expect.poll(async () => countUnits((await snapshot(page)).rooms)).toBe(countUnits(initial.rooms)+1)
   const built = await snapshot(page)
   const fingerprint = (s:typeof initial) => s.rooms.map(r => [r.id,r.kind,r.x,r.y,r.size,r.level])
-  await boot(page)
+  await boot(page, offlineSite.url)
   expect(fingerprint(await snapshot(page))).toEqual(fingerprint(built))
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -64,9 +65,10 @@ test('在剖面中手动收取，选址建造，刷新与关闭后离线重开',
     }
   })
   await page.close()
-  await context.setOffline(true)
+  await offlineSite.stop()
+  await expect(fetch(offlineSite.url)).rejects.toThrow()
   const offline = await context.newPage()
-  await boot(offline)
+  await boot(offline, offlineSite.url)
   const restored = await snapshot(offline)
   expect(fingerprint(restored)).toEqual(fingerprint(built))
   expect(restored.residents.map(r => r.id)).toEqual(initial.residents.map(r => r.id))
@@ -179,6 +181,9 @@ test('导入六层三十二人避难所，跨三天离线结算只执行一次',
   const populated=await snapshot(page)
   expect(populated.rooms.some(r => r.size===3)).toBeTruthy()
   expect(Math.max(...populated.rooms.map(r=>r.y))).toBe(5)
+  if (process.env.SHELTER_SCREENSHOTS && info.project.name==='desktop-chromium') {
+    await page.screenshot({path:'docs/screenshots/six-floors.png',scale:'css'})
+  }
   const future = populated.lastTick + 3*24*60*60*1000
   await page.clock.setFixedTime(new Date(future))
   await boot(page)
@@ -192,9 +197,6 @@ test('导入六层三十二人避难所，跨三天离线结算只执行一次',
   expect(again.resources).toEqual(later.resources)
   expect(again.incidents).toEqual(later.incidents)
   expect(again.residents.map(p=>p.hp)).toEqual(later.residents.map(p=>p.hp))
-  if (process.env.SHELTER_SCREENSHOTS && info.project.name==='desktop-chromium') {
-    await page.screenshot({path:'docs/screenshots/six-floors.png',scale:'css'})
-  }
 })
 
 test('窄横屏按钮可以触达，竖屏提示随方向切换', async ({page,isMobile}) => {

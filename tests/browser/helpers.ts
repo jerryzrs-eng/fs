@@ -15,8 +15,8 @@ declare global {
   interface Window { __shelterSnapshot?: () => State }
 }
 
-export async function boot(page: Page) {
-  await page.goto('/?qa=1')
+export async function boot(page: Page, url='/?qa=1') {
+  await page.goto(url)
   await expect.poll(() => page.locator('#world').getAttribute('data-layout')).toBeTruthy()
   await expect.poll(() => page.evaluate(() => window.__shelterSnapshot?.().rooms.length ?? 0)).toBeGreaterThan(0)
 }
