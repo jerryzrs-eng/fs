@@ -1,0 +1,202 @@
+{
+  "version": 0,
+  "name": "岚谷前哨",
+  "started": 1700000000000,
+  "lastTick": 1700000000000,
+  "seed": 2496772328,
+  "nextId": 14,
+  "rooms": [
+    {
+      "id": "r1",
+      "kind": "entrance",
+      "x": -2,
+      "y": 0,
+      "size": 1,
+      "level": 1,
+      "progress": 0
+    },
+    {
+      "id": "r2",
+      "kind": "lift",
+      "x": 0,
+      "y": 0,
+      "size": 1,
+      "level": 1,
+      "progress": 0
+    },
+    {
+      "id": "r3",
+      "kind": "lift",
+      "x": 0,
+      "y": 1,
+      "size": 1,
+      "level": 1,
+      "progress": 0
+    },
+    {
+      "id": "r4",
+      "kind": "power",
+      "x": -4,
+      "y": 0,
+      "size": 1,
+      "level": 1,
+      "progress": 1
+    },
+    {
+      "id": "r5",
+      "kind": "diner",
+      "x": 1,
+      "y": 0,
+      "size": 1,
+      "level": 1,
+      "progress": 0.46
+    },
+    {
+      "id": "r6",
+      "kind": "quarters",
+      "x": -2,
+      "y": 1,
+      "size": 1,
+      "level": 1,
+      "progress": 0
+    },
+    {
+      "id": "r7",
+      "kind": "water",
+      "x": 1,
+      "y": 1,
+      "size": 1,
+      "level": 1,
+      "progress": 0.75
+    }
+  ],
+  "residents": [
+    {
+      "id": "p8",
+      "name": "林岑",
+      "stats": {
+        "S": 7,
+        "P": 3,
+        "E": 2,
+        "C": 3,
+        "I": 3,
+        "A": 3,
+        "L": 2
+      },
+      "look": 0,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r4"
+    },
+    {
+      "id": "p9",
+      "name": "杜衡",
+      "stats": {
+        "S": 3,
+        "P": 4,
+        "E": 7,
+        "C": 6,
+        "I": 4,
+        "A": 4,
+        "L": 3
+      },
+      "look": 7,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r4"
+    },
+    {
+      "id": "p10",
+      "name": "周芒",
+      "stats": {
+        "S": 1,
+        "P": 7,
+        "E": 1,
+        "C": 4,
+        "I": 2,
+        "A": 7,
+        "L": 2
+      },
+      "look": 14,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r5"
+    },
+    {
+      "id": "p11",
+      "name": "莫澄",
+      "stats": {
+        "S": 4,
+        "P": 7,
+        "E": 4,
+        "C": 4,
+        "I": 1,
+        "A": 2,
+        "L": 7
+      },
+      "look": 21,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r7"
+    },
+    {
+      "id": "p12",
+      "name": "方禾",
+      "stats": {
+        "S": 3,
+        "P": 2,
+        "E": 5,
+        "C": 7,
+        "I": 1,
+        "A": 4,
+        "L": 3
+      },
+      "look": 28,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r6"
+    },
+    {
+      "id": "p13",
+      "name": "陶青",
+      "stats": {
+        "S": 1,
+        "P": 3,
+        "E": 2,
+        "C": 1,
+        "I": 7,
+        "A": 4,
+        "L": 1
+      },
+      "look": 5,
+      "level": 1,
+      "xp": 0,
+      "hp": 100,
+      "happiness": 78,
+      "roomId": "r1"
+    }
+  ],
+  "resources": {
+    "power": 76,
+    "food": 70,
+    "water": 74,
+    "credits": 460
+  },
+  "log": [
+    {
+      "time": 1700000000000,
+      "text": "前哨启用。首批电力已就绪，请收取。"
+    }
+  ],
+  "tutorial": 0
+}
