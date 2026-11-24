@@ -11,14 +11,20 @@ export function makeResident(state: State): Resident {
   const attributes = {} as Record<Stat, number>
   const { baseStatMin, baseStatMax, talentMin, talentMax } = RULES.people
   for (const key of Object.keys(STAT_NAMES) as Stat[]) {
-    attributes[key] = baseStatMin + Math.floor(random(state) * (baseStatMax-baseStatMin+1))
+    attributes[key] = baseStatMin + Math.floor(random(state) * (baseStatMax - baseStatMin + 1))
   }
   const talent = pick(state, Object.keys(STAT_NAMES) as Stat[])
-  attributes[talent] = talentMin + Math.floor(random(state) * (talentMax-talentMin+1))
+  attributes[talent] = talentMin + Math.floor(random(state) * (talentMax - talentMin + 1))
   return {
-    id: 'p' + state.nextId++, name: pick(state, FAMILY_NAMES) + pick(state, GIVEN_NAMES),
-    stats: attributes, look: Math.floor(random(state) * RULES.people.appearanceCount),
-    level: 1, xp: 0, hp: RULES.people.baseHP, happiness: RULES.people.initialHappiness, roomId: null
+    id: 'p' + state.nextId++,
+    name: pick(state, FAMILY_NAMES) + pick(state, GIVEN_NAMES),
+    stats: attributes,
+    look: Math.floor(random(state) * RULES.people.appearanceCount),
+    level: 1,
+    xp: 0,
+    hp: RULES.people.baseHP,
+    happiness: RULES.people.initialHappiness,
+    roomId: null,
   }
 }
 

@@ -2,12 +2,25 @@ import { describe, expect, it } from 'vitest'
 import { ROOM_TYPES, RULES } from '../src/config/balance'
 import type { Action, Kind, Room, State } from '../src/core/types'
 import {
-  advance, buildCost, canBuild, capacity, createGame, isConnected, isPowered,
-  maxHP, output, perform, populationCap, recruitWait, roomSeconds, rushRisk, staff
+  advance,
+  buildCost,
+  canBuild,
+  capacity,
+  createGame,
+  isConnected,
+  isPowered,
+  maxHP,
+  output,
+  perform,
+  populationCap,
+  recruitWait,
+  roomSeconds,
+  rushRisk,
+  staff,
 } from '../src/systems/game'
 
 const initial = () => createGame(1_700_000_000_000)
-const ofKind = (s: State, kind: Kind) => s.rooms.find(r => r.kind === kind)!
+const ofKind = (s: State, kind: Kind) => s.rooms.find((r) => r.kind === kind)!
 function act(s: State, action: Action) {
   const result = perform(s, action)
   expect(result.ok, result.message).toBe(true)
@@ -15,7 +28,7 @@ function act(s: State, action: Action) {
 }
 function build(s: State, kind: Kind, x: number, y: number) {
   const result = act(s, { type: 'build', kind, x, y })
-  return s.rooms.find(r => r.id === result.roomId)!
+  return s.rooms.find((r) => r.id === result.roomId)!
 }
 function seconds(s: State, n: number, offline = false) {
   advance(s, s.lastTick + 1000 * n, offline)
@@ -35,8 +48,8 @@ describe('rooms and circulation', () => {
     const s = initial()
     expect(isConnected(s.rooms)).toBe(true)
     expect(populationCap(s)).toBeGreaterThan(s.residents.length)
-    expect(s.rooms.filter(r => r.progress === 1)).toHaveLength(1)
-    expect(new Set(s.residents.map(p => p.id)).size).toEqual(s.residents.length)
+    expect(s.rooms.filter((r) => r.progress === 1)).toHaveLength(1)
+    expect(new Set(s.residents.map((p) => p.id)).size).toEqual(s.residents.length)
   })
 
   it('automatically merges up to three units, conserves work and transfers workers', () => {
@@ -63,7 +76,14 @@ describe('rooms and circulation', () => {
     act(s, { type: 'upgrade', roomId: next.id })
     expect(first.size).toBe(2)
     const saved = structuredClone(s)
-    for (const [x, y] of [[1, 1], [1, 2], [-25, 0], [1, 0.1], [NaN, 1], [0, 12]]) {
+    for (const [x, y] of [
+      [1, 1],
+      [1, 2],
+      [-25, 0],
+      [1, 0.1],
+      [NaN, 1],
+      [0, 12],
+    ]) {
       expect(perform(s, { type: 'build', kind: 'diner', x, y }).ok).toBe(false)
     }
     expect(s).toEqual(saved)
@@ -87,7 +107,8 @@ describe('rooms and circulation', () => {
 
 describe('staffing, consumption and batch production', () => {
   it('separates real-time accumulation from rendering frequency', () => {
-    const s = initial(), other = structuredClone(s)
+    const s = initial(),
+      other = structuredClone(s)
     const start = s.lastTick
     seconds(s, 116)
     for (let ms = 17; ms < 116_000; ms += 17) advance(other, start + ms)
@@ -96,7 +117,9 @@ describe('staffing, consumption and batch production', () => {
   })
 
   it('keeps a single completed batch until collected and pays XP and currency', () => {
-    const s = initial(), room = ofKind(s, 'power'), worker = staff(s, room)[0]
+    const s = initial(),
+      room = ofKind(s, 'power'),
+      worker = staff(s, room)[0]
     const creditsBefore = s.resources.credits
     const stockBefore = s.resources.power
     seconds(s, 90)
@@ -118,7 +141,9 @@ describe('staffing, consumption and batch production', () => {
   })
 
   it('matches job skill, room level, size and staffing to throughput and enforces work slots', () => {
-    const s = funded(), kitchen = ofKind(s, 'diner'), cook = staff(s, kitchen)[0]
+    const s = funded(),
+      kitchen = ofKind(s, 'diner'),
+      cook = staff(s, kitchen)[0]
     const efficiency = (room: Room) => output(room) / roomSeconds(s, room)
     cook.stats.A = 1
     const slow = efficiency(kitchen)
@@ -139,7 +164,9 @@ describe('staffing, consumption and batch production', () => {
   })
 
   it('sheds remote loads and keeps a recovery path even at zero food, water and power', () => {
-    const s = initial(), kitchen = ofKind(s, 'diner'), generator = ofKind(s, 'power')
+    const s = initial(),
+      kitchen = ofKind(s, 'diner'),
+      generator = ofKind(s, 'power')
     s.resources.food = s.resources.water = s.resources.power = 0
     const p = s.residents[0]
     const old = [kitchen.progress, p.happiness, p.hp]
@@ -165,11 +192,12 @@ describe('staffing, consumption and batch production', () => {
     expect(s.residents.length).toBe(populationCap(s))
     seconds(s, RULES.people.recruitInterval)
     expect(perform(s, { type: 'recruit' }).ok).toBe(false)
-    expect(new Set(s.residents.map(p => p.id)).size).toBe(s.residents.length)
+    expect(new Set(s.residents.map((p) => p.id)).size).toBe(s.residents.length)
   })
 
   it('keeps a paid rush atomic and raises subsequent risk, with cooling over time', () => {
-    const s = initial(), room = ofKind(s, 'diner')
+    const s = initial(),
+      room = ofKind(s, 'diner')
     const initialRisk = rushRisk(s, room)
     s.seed = nextOne
     const before = s.resources.food
@@ -184,7 +212,9 @@ describe('staffing, consumption and batch production', () => {
 
 describe('incidents', () => {
   it('interrupts production after a failed rush, injures crew, then extinguishes and resumes', () => {
-    const s = initial(), kitchen = ofKind(s, 'diner'), cook = staff(s, kitchen)[0]
+    const s = initial(),
+      kitchen = ofKind(s, 'diner'),
+      cook = staff(s, kitchen)[0]
     s.seed = nextZero
     const hp = cook.hp
     act(s, { type: 'rush', roomId: kitchen.id })
@@ -200,14 +230,16 @@ describe('incidents', () => {
   })
 
   it('spreads an unstaffed fire to a touching room, and staff can be reassigned to fight it', () => {
-    const s = initial(), kitchen = ofKind(s, 'diner'), water = ofKind(s, 'water')
+    const s = initial(),
+      kitchen = ofKind(s, 'diner'),
+      water = ofKind(s, 'water')
     s.seed = nextZero
     act(s, { type: 'rush', roomId: kitchen.id })
     const cook = staff(s, kitchen)[0]
     act(s, { type: 'assign', residentId: cook.id, roomId: null })
     s.seed = nextZero
     seconds(s, RULES.fire.spreadAge)
-    expect(s.incidents.map(i => i.roomId)).toContain(water.id)
+    expect(s.incidents.map((i) => i.roomId)).toContain(water.id)
     act(s, { type: 'assign', residentId: cook.id, roomId: kitchen.id })
     seconds(s, 80)
     expect(s.incidents).toHaveLength(0)
@@ -219,19 +251,20 @@ describe('incidents', () => {
     expect(s.incidents).toHaveLength(0)
     s.seed = nextZero
     seconds(s, 1)
-    expect(s.incidents.map(i => i.type)).toEqual(['fire'])
+    expect(s.incidents.map((i) => i.type)).toEqual(['fire'])
   })
 })
 
 describe('time settlement and sustained play', () => {
   it('settles long absences once, caps resource drain and prevents time rollback rewards', () => {
-    const s = initial(), limited = structuredClone(s)
+    const s = initial(),
+      limited = structuredClone(s)
     seconds(limited, RULES.clock.offlineDrainSeconds, true)
     seconds(s, 3600 * 24 * 30, true)
     expect(s.resources).toEqual(limited.resources)
     expect(s.incidents).toHaveLength(0)
     expect(ofKind(s, 'diner').progress).toBe(1)
-    expect(s.residents.every(p => p.hp > 0)).toBe(true)
+    expect(s.residents.every((p) => p.hp > 0)).toBe(true)
     const settled = structuredClone(s)
     advance(s, s.lastTick, true)
     advance(s, s.started, true)
@@ -254,7 +287,7 @@ describe('time settlement and sustained play', () => {
       act(s, { type: 'recruit' })
     }
     const roster = s.residents.slice()
-    for (const r of s.rooms.filter(room => ROOM_TYPES[room.kind].resource)) {
+    for (const r of s.rooms.filter((room) => ROOM_TYPES[room.kind].resource)) {
       for (let i = staff(s, r).length; i < 2 * r.size && roster.length; i++) {
         act(s, { type: 'assign', residentId: roster.shift()!.id, roomId: r.id })
       }
@@ -262,7 +295,9 @@ describe('time settlement and sustained play', () => {
     const before = s.resources.credits
     for (let shift = 0; shift < 480; shift++) {
       seconds(s, 60)
-      for (const r of s.rooms.filter(room => room.progress >= 1 && !s.incidents.some(i => i.roomId === room.id))) {
+      for (const r of s.rooms.filter(
+        (room) => room.progress >= 1 && !s.incidents.some((i) => i.roomId === room.id)
+      )) {
         act(s, { type: 'collect', roomId: r.id })
       }
     }
@@ -271,8 +306,8 @@ describe('time settlement and sustained play', () => {
       expect(amount).toBeGreaterThanOrEqual(0)
       expect(amount).toBeLessThanOrEqual(caps[resource as keyof typeof caps])
     }
-    expect(s.residents.every(p => p.hp >= RULES.people.minHP && p.hp <= maxHP(p))).toBe(true)
-    expect(s.residents.some(p => p.level > 1)).toBe(true)
+    expect(s.residents.every((p) => p.hp >= RULES.people.minHP && p.hp <= maxHP(p))).toBe(true)
+    expect(s.residents.some((p) => p.level > 1)).toBe(true)
     expect(isConnected(s.rooms)).toBe(true)
     expect(s.resources.credits).toBeGreaterThan(before)
   })

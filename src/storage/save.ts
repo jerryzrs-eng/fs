@@ -5,11 +5,17 @@ export { decodeSave, encodeSave, MAX_SAVE_BYTES, SaveCorruptionError, SaveVersio
 
 export class SaveConflictError extends Error {
   override name = 'SaveConflictError'
-  constructor() { super('另一窗口已保存更新的进度。请重新载入以继续。') }
+  constructor() {
+    super('另一窗口已保存更新的进度。请重新载入以继续。')
+  }
 }
 
 const STORE = 'saves'
-interface Slots { current: unknown; backup: unknown; revision: number }
+interface Slots {
+  current: unknown
+  backup: unknown
+  revision: number
+}
 
 function openDatabase(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -35,7 +41,7 @@ function openDatabase(name: string): Promise<IDBDatabase> {
 async function withSlots<T>(
   name: string,
   mode: IDBTransactionMode,
-  operation: (slots: Slots, store: IDBObjectStore) => T,
+  operation: (slots: Slots, store: IDBObjectStore) => T
 ): Promise<T> {
   const database = await openDatabase(name)
   try {
@@ -84,13 +90,16 @@ export function createSaveStore(databaseName = 'ridgepost-shelter') {
 
   function sequence<T>(task: () => Promise<T>): Promise<T> {
     const result = tail.then(task)
-    tail = result.then(() => undefined, () => undefined)
+    tail = result.then(
+      () => undefined,
+      () => undefined
+    )
     return result
   }
 
   function loadGame(): Promise<{ state: State | null; recovered: boolean }> {
     return sequence(async () => {
-      const slots = await withSlots(databaseName, 'readonly', value => value)
+      const slots = await withSlots(databaseName, 'readonly', (value) => value)
       expectedRevision = slots.revision
       const state = readSlot(slots.current)
       if (state) return { state, recovered: false }

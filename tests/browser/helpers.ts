@@ -1,7 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 import type { State } from '../../src/core/types'
 
-export interface Point { x: number; y: number }
+export interface Point {
+  x: number
+  y: number
+}
 export interface Layout {
   rooms: Record<string, Point>
   residents: Record<string, Point>
@@ -12,13 +15,17 @@ export interface Layout {
 }
 
 declare global {
-  interface Window { __shelterSnapshot?: () => State }
+  interface Window {
+    __shelterSnapshot?: () => State
+  }
 }
 
-export async function boot(page: Page, url='/?qa=1') {
+export async function boot(page: Page, url = '/?qa=1') {
   await page.goto(url)
   await expect.poll(() => page.locator('#world').getAttribute('data-layout')).toBeTruthy()
-  await expect.poll(() => page.evaluate(() => window.__shelterSnapshot?.().rooms.length ?? 0)).toBeGreaterThan(0)
+  await expect
+    .poll(() => page.evaluate(() => window.__shelterSnapshot?.().rooms.length ?? 0))
+    .toBeGreaterThan(0)
 }
 
 export async function snapshot(page: Page): Promise<State> {
@@ -36,17 +43,23 @@ export async function screenPoint(page: Page, point: Point): Promise<Point> {
 }
 
 export async function visiblePoint(page: Page, point: Point): Promise<boolean> {
-  return page.evaluate(({x,y}) => !!document.elementFromPoint(x,y)?.closest('#world'), await screenPoint(page, point))
+  return page.evaluate(
+    ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('#world'),
+    await screenPoint(page, point)
+  )
 }
 
 export async function hit(page: Page, point: Point, touch: boolean) {
-  const {x,y} = await screenPoint(page, point)
-  if (touch) await page.touchscreen.tap(x,y)
-  else await page.mouse.click(x,y)
+  const { x, y } = await screenPoint(page, point)
+  if (touch) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
 }
 
 export async function openPanel(page: Page, view: string) {
-  await page.locator('button[data-view="' + view + '"]').first().click()
+  await page
+    .locator('button[data-view="' + view + '"]')
+    .first()
+    .click()
   await expect(page.locator('[data-action="close"]').first()).toBeVisible()
 }
 

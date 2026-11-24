@@ -17,7 +17,7 @@ export function walkRoute(rooms: Room[], start: Room | undefined, destination: R
   }
   const path = [destination]
   while (previous.get(path[0])) path.unshift(previous.get(path[0])!)
-  const points = path.map(room => ({
+  const points = path.map((room) => ({
     x: (room.x + roomWidth(room) / 2) * TILE,
     y: (room.y + 1) * FLOOR - 10,
   }))
@@ -26,12 +26,14 @@ export function walkRoute(rooms: Room[], start: Room | undefined, destination: R
 
 export function alongRoute(points: Point[], end: Point, distance: number): Point | undefined {
   for (let i = 0; i < points.length; i++) {
-    const from = points[i], to = points[i + 1] ?? end
+    const from = points[i],
+      to = points[i + 1] ?? end
     const length = Math.hypot(to.x - from.x, to.y - from.y)
-    if (distance < length) return {
-      x: from.x + (to.x - from.x) * distance / length,
-      y: from.y + (to.y - from.y) * distance / length,
-    }
+    if (distance < length)
+      return {
+        x: from.x + ((to.x - from.x) * distance) / length,
+        y: from.y + ((to.y - from.y) * distance) / length,
+      }
     distance -= length
   }
 }

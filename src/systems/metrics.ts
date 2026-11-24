@@ -7,21 +7,35 @@ export function capacity(state: State): Record<Resource, number> {
   const caps = { ...RULES.economy.baseStorage } as Record<Resource, number>
   for (const room of state.rooms) {
     const spec = ROOM_TYPES[room.kind]
-    if (spec.resource) caps[spec.resource] += Math.round(spec.storage * room.size * (1 + RULES.economy.storagePerLevel * (room.level - 1)))
+    if (spec.resource)
+      caps[spec.resource] += Math.round(
+        spec.storage * room.size * (1 + RULES.economy.storagePerLevel * (room.level - 1))
+      )
   }
   return caps
 }
 
 export function populationCap(state: State) {
   const { entryBeds, beds, extraLevelBeds, populationLimit } = RULES.people
-  const housing = state.rooms.filter(r => r.kind === 'quarters')
-  return Math.min(populationLimit, housing.reduce<number>((n, r) => n + r.size * (beds + extraLevelBeds * (r.level - 1)), entryBeds))
+  const housing = state.rooms.filter((r) => r.kind === 'quarters')
+  return Math.min(
+    populationLimit,
+    housing.reduce<number>((n, r) => n + r.size * (beds + extraLevelBeds * (r.level - 1)), entryBeds)
+  )
 }
 
 export function consumption(state: State): Record<Resource, number> {
   const { foodPerPerson, waterPerPerson, drawPerLevel } = RULES.economy
-  const power = state.rooms.reduce((sum, r) => sum + ROOM_TYPES[r.kind].draw * r.size * (1 + drawPerLevel * (r.level - 1)), 0)
-  return { power, food: state.residents.length * foodPerPerson, water: state.residents.length * waterPerPerson, credits: 0 }
+  const power = state.rooms.reduce(
+    (sum, r) => sum + ROOM_TYPES[r.kind].draw * r.size * (1 + drawPerLevel * (r.level - 1)),
+    0
+  )
+  return {
+    power,
+    food: state.residents.length * foodPerPerson,
+    water: state.residents.length * waterPerPerson,
+    credits: 0,
+  }
 }
 
 export function reserves(state: State, demand = consumption(state)): Record<Resource, number> {
@@ -38,7 +52,7 @@ export function workerCap(room: Room) {
 }
 
 export function staff(state: State, room: Room) {
-  return state.residents.filter(p => p.roomId === room.id)
+  return state.residents.filter((p) => p.roomId === room.id)
 }
 
 export function roomSeconds(state: State, room: Room) {
@@ -46,32 +60,50 @@ export function roomSeconds(state: State, room: Room) {
   if (!spec.stat) return Infinity
   const stat = spec.stat
   const rules = RULES.work
-  const performance = staff(state, room).reduce((sum, p) =>
-    sum + (rules.baseSkill + p.stats[stat] * rules.skillScale) * (rules.baseMorale + p.happiness * rules.moraleScale), 0)
+  const performance = staff(state, room).reduce(
+    (sum, p) =>
+      sum +
+      (rules.baseSkill + p.stats[stat] * rules.skillScale) *
+        (rules.baseMorale + p.happiness * rules.moraleScale),
+    0
+  )
   if (!performance) return Infinity
-  return spec.baseSeconds * room.size / (performance * (1 + rules.levelSpeed * (room.level - 1)))
+  return (spec.baseSeconds * room.size) / (performance * (1 + rules.levelSpeed * (room.level - 1)))
 }
 
 export function output(room: Room) {
   const { levelYield, mergeYield } = RULES.work
-  return Math.round(ROOM_TYPES[room.kind].baseYield * room.size * (1 + levelYield * (room.level - 1)) * (1 + mergeYield * (room.size - 1)))
+  return Math.round(
+    ROOM_TYPES[room.kind].baseYield *
+      room.size *
+      (1 + levelYield * (room.level - 1)) *
+      (1 + mergeYield * (room.size - 1))
+  )
 }
 
 function nearestGenerator(room: Room, generators: Room[]) {
   const center = room.x + roomWidth(room) / 2
-  return generators.reduce((distance, g) => Math.min(distance,
-    Math.abs(center - g.x - roomWidth(g) / 2) + Math.abs(room.y - g.y) * RULES.grid.standardWidth), Infinity)
+  return generators.reduce(
+    (distance, g) =>
+      Math.min(
+        distance,
+        Math.abs(center - g.x - roomWidth(g) / 2) + Math.abs(room.y - g.y) * RULES.grid.standardWidth
+      ),
+    Infinity
+  )
 }
 
 /** Disconnect remote loads first. Generation and circulation have their own emergency bus. */
 export function unpoweredRooms(state: State, use = consumption(state)): Set<string> {
   const reserve = reserves(state, use).power
   if (!reserve || state.resources.power >= reserve) return new Set()
-  const generators = state.rooms.filter(r => r.kind === 'power')
-  const loads = state.rooms.filter(r => ROOM_TYPES[r.kind].draw > 0).map(room => ({ room, distance: nearestGenerator(room, generators) }))
+  const generators = state.rooms.filter((r) => r.kind === 'power')
+  const loads = state.rooms
+    .filter((r) => ROOM_TYPES[r.kind].draw > 0)
+    .map((room) => ({ room, distance: nearestGenerator(room, generators) }))
   loads.sort((a, b) => b.distance - a.distance || a.room.id.localeCompare(b.room.id))
   const cut = Math.ceil(loads.length * (1 - state.resources.power / reserve))
-  return new Set(loads.slice(0, cut).map(item => item.room.id))
+  return new Set(loads.slice(0, cut).map((item) => item.room.id))
 }
 export function isPowered(state: State, room: Room) {
   return !unpoweredRooms(state).has(room.id)
@@ -82,7 +114,8 @@ export function rushRisk(state: State, room: Room) {
   const people = staff(state, room)
   const stat = ROOM_TYPES[room.kind].stat
   if (!people.length || !stat) return 1
-  const reduction = people.reduce((n, p) => n + p.stats[stat] * skillWeight + p.stats.L * luckWeight, 0) / people.length
+  const reduction =
+    people.reduce((n, p) => n + p.stats[stat] * skillWeight + p.stats.L * luckWeight, 0) / people.length
   return clamp(baseRisk - reduction + room.heat, minimum, maximum)
 }
 
@@ -94,16 +127,19 @@ export function xpNeeded(p: Resident) {
 }
 export function recruitWait(state: State) {
   if (state.recruitedAt === 0) return 0
-  const entry = state.rooms.find(r => r.kind === 'entrance')
+  const entry = state.rooms.find((r) => r.kind === 'entrance')
   const charisma = entry ? staff(state, entry).reduce((sum, p) => sum + p.stats.C, 0) : 0
   const interval = RULES.people.recruitInterval / (1 + charisma * RULES.people.welcomePerCharisma)
   return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + interval))
 }
 
 export function roomStatus(state: State, room: Room) {
-  if (state.incidents.some(i => i.roomId === room.id)) return '火灾中'
+  if (state.incidents.some((i) => i.roomId === room.id)) return '火灾中'
   if (ROOM_TYPES[room.kind].resource && room.progress >= 1) return '待收取'
   if (!isPowered(state, room)) return '停电'
-  if (!ROOM_TYPES[room.kind].resource) return { entrance: '守望中', lift: '运行中', quarters: '居住中' }[room.kind as 'entrance' | 'lift' | 'quarters']
+  if (!ROOM_TYPES[room.kind].resource)
+    return { entrance: '守望中', lift: '运行中', quarters: '居住中' }[
+      room.kind as 'entrance' | 'lift' | 'quarters'
+    ]
   return staff(state, room).length ? '生产中' : '待分配'
 }

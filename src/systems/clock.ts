@@ -4,10 +4,11 @@ import { stepIncidents } from './incidents'
 import { consumption, reserves, maxHP, roomSeconds, unpoweredRooms } from './metrics'
 
 function progressWork(state: State, seconds: number, cut: Set<string>) {
-  const burning = new Set(state.incidents.map(fire => fire.roomId))
+  const burning = new Set(state.incidents.map((fire) => fire.roomId))
   for (const room of state.rooms) {
     room.heat = Math.max(0, room.heat - RULES.rush.coolPerSecond * seconds)
-    if (!ROOM_TYPES[room.kind].resource || room.progress >= 1 || cut.has(room.id) || burning.has(room.id)) continue
+    if (!ROOM_TYPES[room.kind].resource || room.progress >= 1 || cut.has(room.id) || burning.has(room.id))
+      continue
     room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
   }
 }
@@ -15,15 +16,18 @@ function progressWork(state: State, seconds: number, cut: Set<string>) {
 function step(state: State, offline: boolean) {
   const use = consumption(state)
   const reserve = reserves(state, use)
-  for (const resource of ['power', 'food', 'water'] as const) state.resources[resource] = Math.max(0, state.resources[resource] - use[resource])
+  for (const resource of ['power', 'food', 'water'] as const)
+    state.resources[resource] = Math.max(0, state.resources[resource] - use[resource])
   progressWork(state, 1, unpoweredRooms(state, use))
-  const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } = RULES.people
-  const burning = new Set(state.incidents.map(event => event.roomId))
+  const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } =
+    RULES.people
+  const burning = new Set(state.incidents.map((event) => event.roomId))
   for (const p of state.residents) {
     if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
     if (state.resources.water < reserve.water) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
-    else if (!p.roomId || !burning.has(p.roomId)) p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
+    else if (!p.roomId || !burning.has(p.roomId))
+      p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
   }
   stepIncidents(state, offline)
 }

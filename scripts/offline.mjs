@@ -2,20 +2,20 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
-const dist = new URL('../dist/',import.meta.url)
-async function walk(dir='') {
+const dist = new URL('../dist/', import.meta.url)
+async function walk(dir = '') {
   const out = []
-  for(const entry of await readdir(new URL(dir,dist),{withFileTypes:true})){
-    const name = join(dir,entry.name).replaceAll('\\','/')
-    if(entry.isDirectory()) out.push(...await walk(name+'/'))
-    else if(name!=='sw.js') out.push(name)
+  for (const entry of await readdir(new URL(dir, dist), { withFileTypes: true })) {
+    const name = join(dir, entry.name).replaceAll('\\', '/')
+    if (entry.isDirectory()) out.push(...(await walk(name + '/')))
+    else if (name !== 'sw.js') out.push(name)
   }
   return out.sort()
 }
 const files = await walk()
 const hash = createHash('sha256')
-for(const file of files) hash.update(file).update(await readFile(new URL(file,dist)))
-const version = hash.digest('hex').slice(0,16)
+for (const file of files) hash.update(file).update(await readFile(new URL(file, dist)))
+const version = hash.digest('hex').slice(0, 16)
 // Scope-specific cache names allow several installations at one origin.
 const worker = `
 const prefix = 'ridgepost:'+self.registration.scope+':';
@@ -39,5 +39,5 @@ self.addEventListener('fetch',event=>{
   if(included.has(key)) event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(key)) ?? fetch(event.request)));
 });
 `
-await writeFile(new URL('sw.js',dist),worker)
-console.log('Offline package:',files.length,'local files ·',version)
+await writeFile(new URL('sw.js', dist), worker)
+console.log('Offline package:', files.length, 'local files ·', version)

@@ -24,7 +24,10 @@ export const test = base.extend<{ offlineSite: OfflineSite }>({
       if ('closeAllConnections' in app.httpServer) app.httpServer.closeAllConnections()
       await closing
     }
-    try { await use({ url: `http://127.0.0.1:${port}/fs/?qa=1`, stop }) }
-    finally { await stop() }
+    try {
+      await use({ url: `http://127.0.0.1:${port}/fs/?qa=1`, stop })
+    } finally {
+      await stop()
+    }
   },
 })

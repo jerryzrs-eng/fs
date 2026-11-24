@@ -14,11 +14,13 @@ export function touchesFloor(a: Room, b: Room) {
 }
 
 export function connected(a: Room, b: Room) {
-  return touchesSide(a, b) || (a.kind === 'lift' && b.kind === 'lift' && a.x === b.x && Math.abs(a.y - b.y) === 1)
+  return (
+    touchesSide(a, b) || (a.kind === 'lift' && b.kind === 'lift' && a.x === b.x && Math.abs(a.y - b.y) === 1)
+  )
 }
 
 export function isConnected(rooms: Room[]) {
-  const door = rooms.find(r => r.kind === 'entrance')
+  const door = rooms.find((r) => r.kind === 'entrance')
   if (!door) return false
   const visited = new Set<Room>([door])
   const pending = [door]
@@ -34,26 +36,44 @@ export function isConnected(rooms: Room[]) {
 }
 
 export function buildCost(state: State, kind: Kind) {
-  const existing = state.rooms.filter(r => r.kind === kind).reduce((n, r) => n + r.size, 0)
+  const existing = state.rooms.filter((r) => r.kind === kind).reduce((n, r) => n + r.size, 0)
   return Math.ceil(ROOM_TYPES[kind].cost * (1 + existing * RULES.economy.buildGrowth))
 }
 
 export function upgradeCost(room: Room) {
   const { upgradeFactor, sharedUpgradeDiscount } = RULES.economy
-  return Math.ceil(ROOM_TYPES[room.kind].cost * room.level * upgradeFactor * room.size * (1 - (room.size - 1) * sharedUpgradeDiscount))
+  return Math.ceil(
+    ROOM_TYPES[room.kind].cost *
+      room.level *
+      upgradeFactor *
+      room.size *
+      (1 - (room.size - 1) * sharedUpgradeDiscount)
+  )
 }
 
 export function buildReason(state: State, kind: Kind, x: number, y: number): string | null {
   if (!Object.hasOwn(ROOM_TYPES, kind) || kind === 'entrance') return '前哨已有唯一入口'
   const site: Room = { id: '', kind, x, y, level: 1, size: 1, progress: 0, heat: 0 }
   const { minX, endX, floors } = RULES.grid
-  if (!Number.isInteger(x) || !Number.isInteger(y) || y < 0 || y >= floors || x < minX || x + roomWidth(site) > endX) return '超出开挖范围'
-  if (state.rooms.some(r => y === r.y && x < r.x + roomWidth(r) && r.x < x + roomWidth(site))) return '这块地已被占用'
-  if (!state.rooms.some(r => connected(r, site))) return '须紧邻同层房间，跨层请先延伸电梯'
-  if (state.incidents.some(i => {
-    const r = state.rooms.find(other => other.id === i.roomId)
-    return r && touchesSide(site, r)
-  })) return '相邻房间正在救火，请稍后施工'
+  if (
+    !Number.isInteger(x) ||
+    !Number.isInteger(y) ||
+    y < 0 ||
+    y >= floors ||
+    x < minX ||
+    x + roomWidth(site) > endX
+  )
+    return '超出开挖范围'
+  if (state.rooms.some((r) => y === r.y && x < r.x + roomWidth(r) && r.x < x + roomWidth(site)))
+    return '这块地已被占用'
+  if (!state.rooms.some((r) => connected(r, site))) return '须紧邻同层房间，跨层请先延伸电梯'
+  if (
+    state.incidents.some((i) => {
+      const r = state.rooms.find((other) => other.id === i.roomId)
+      return r && touchesSide(site, r)
+    })
+  )
+    return '相邻房间正在救火，请稍后施工'
   if (state.resources.credits < buildCost(state, kind)) return '建设券不足'
   return null
 }
@@ -67,8 +87,15 @@ export function merge(state: State, room: Room, batch: (r: Room) => number): Roo
   if (room.kind === 'lift' || room.kind === 'entrance') return room
   let current = room
   while (true) {
-    const candidates = state.rooms.filter(r => r !== current && r.kind === current.kind && r.level === current.level &&
-      r.size + current.size <= RULES.grid.maxSize && touchesSide(r, current) && !state.incidents.some(i => i.roomId === r.id))
+    const candidates = state.rooms.filter(
+      (r) =>
+        r !== current &&
+        r.kind === current.kind &&
+        r.level === current.level &&
+        r.size + current.size <= RULES.grid.maxSize &&
+        touchesSide(r, current) &&
+        !state.incidents.some((i) => i.roomId === r.id)
+    )
     const adjacent = candidates.sort((a, b) => a.x - b.x)[0]
     if (!adjacent) return current
     const [left, right] = adjacent.x < current.x ? [adjacent, current] : [current, adjacent]
@@ -77,7 +104,7 @@ export function merge(state: State, room: Room, batch: (r: Room) => number): Roo
     left.progress = Math.min(1, work / Math.max(1, batch(left)))
     left.heat = Math.max(left.heat, right.heat)
     for (const p of state.residents) if (p.roomId === right.id) p.roomId = left.id
-    state.rooms = state.rooms.filter(r => r !== right)
+    state.rooms = state.rooms.filter((r) => r !== right)
     current = left
   }
 }
