@@ -40,3 +40,24 @@ jobs:
           name: browser-report
           path: playwright-report/
           retention-days: 14
+
+  windows-chromium:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: Play on Windows desktop Chromium
+        run: npm run test:e2e -- --project=desktop-chromium --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-browser-report
+          path: playwright-report/
+          retention-days: 14
