@@ -85,7 +85,10 @@ export function xpNeeded(p: Resident) {
 }
 export function recruitWait(state: State) {
   if (state.recruitedAt === 0) return 0
-  return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + RULES.people.recruitInterval))
+  const entry = state.rooms.find(r => r.kind === 'entrance')
+  const charisma = entry ? staff(state, entry).reduce((sum, p) => sum + p.stats.C, 0) : 0
+  const interval = RULES.people.recruitInterval / (1 + charisma * RULES.people.welcomePerCharisma)
+  return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + interval))
 }
 
 export function roomStatus(state: State, room: Room) {

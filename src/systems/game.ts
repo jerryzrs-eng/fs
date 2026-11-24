@@ -64,8 +64,9 @@ function upgrade(state: State, room: Room) {
   const work = room.progress * output(room)
   room.level++
   room.progress = work / Math.max(1, output(room))
+  const oldSize = room.size
   const joined = merge(state, room, output)
-  return success(state, spec.name + ' 已升级至 ' + joined.level + ' 级' + (joined.size > room.size ? '并完成合并' : ''), joined.id)
+  return success(state, spec.name + ' 已升级至 ' + joined.level + ' 级' + (joined.size > oldSize ? '并完成合并' : ''), joined.id)
 }
 
 function demolish(state: State, room: Room) {

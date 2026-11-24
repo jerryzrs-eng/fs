@@ -22,7 +22,7 @@ function step(state: State, offline: boolean) {
     if (state.resources.food <= 0) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
     if (state.resources.water <= 0) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
-    else if (!p.roomId || !burning.has(p.roomId)) p.hp = Math.min(maxHP(p), p.hp + hpRecovery)
+    else if (!p.roomId || !burning.has(p.roomId)) p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
   }
   stepIncidents(state, offline)
 }

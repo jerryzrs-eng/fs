@@ -43,6 +43,7 @@ export const RULES = {
   },
   people: {
     populationLimit: 96, entryBeds: 2, beds: 6, extraLevelBeds: 3, recruitInterval: 90,
+    welcomePerCharisma: 0.025, carePerIntelligence: 0.025,
     minHP: 10, minHappiness: 20, initialHappiness: 78, moraleTarget: 85,
     hpRecovery: 0.05, moraleRecovery: 0.032, hungerLoss: 0.1, dehydrationLoss: 0.18,
     baseHP: 100, levelHP: 3, appearanceCount: 32
@@ -70,11 +71,11 @@ export const STARTING_ROOMS: { kind: Kind; x: number; y: number; progress?: numb
 ]
 
 export const STARTING_PEOPLE: { name: string; job: Kind; talent: Stat; look: number }[] = [
-  { name: '林岑', job: 'power', talent: 'S', look: 3 },
-  { name: '杜衡', job: 'power', talent: 'E', look: 9 },
+  { name: '林岑', job: 'power', talent: 'S', look: 0 },
+  { name: '杜衡', job: 'power', talent: 'E', look: 7 },
   { name: '周芒', job: 'diner', talent: 'A', look: 14 },
   { name: '莫澄', job: 'water', talent: 'P', look: 21 },
-  { name: '方禾', job: 'quarters', talent: 'C', look: 27 },
+  { name: '方禾', job: 'quarters', talent: 'C', look: 28 },
   { name: '陶青', job: 'entrance', talent: 'I', look: 5 }
 ]
 export const FAMILY_NAMES = ['宁', '陆', '许', '苏', '叶', '方', '谢', '温', '乔', '陈', '沈', '魏']
