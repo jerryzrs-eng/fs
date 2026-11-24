@@ -46,10 +46,11 @@ def ridge(rng, color, knots, noise, step):
 
 def landscape():
     rng = random.Random(70581)
-    out = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 440" width="1920" height="440">
+    out = ['''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-800 0 3520 440" width="3520" height="440">
 <defs><linearGradient id="sky" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7faeb1"/><stop offset=".52" stop-color="#bad3c2"/><stop offset="1" stop-color="#e9dfae"/></linearGradient>
-<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff1b1"/><stop offset="1" stop-color="#f8d48e"/></linearGradient></defs>
-<rect width="1920" height="440" fill="url(#sky)"/>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff1b1"/><stop offset="1" stop-color="#f8d48e"/></linearGradient>
+<clipPath id="tile"><rect width="1920" height="440"/></clipPath></defs>
+<g id="valley" clip-path="url(#tile)"><rect width="1920" height="440" fill="url(#sky)"/>
 <circle cx="1120" cy="123" r="67" fill="#f1e5b2" opacity=".18"/>
 <circle cx="1120" cy="123" r="50" fill="url(#sun)"/>
 <path fill="#e0e0bd" opacity=".75" d="M80 110h173l15-5h74l5-4h-26l8-4h-69l-19-4h-52l-28 8h-53zM1230 92h99l28-5h71l-19-3h-48l-16-3h-61l-22 7h-27zM735 49h55l23-3h59l-15-3h-80z"/>
@@ -124,7 +125,9 @@ def landscape():
         y=rng.uniform(410,420)
         out.append(polygon([(x-16,y+1),(x-11,y-6),(x-2,y-10),(x+9,y-7),(x+14,y+1)],"#536150"))
         out.append(polygon([(x-2,y-10),(x+9,y-7),(x+14,y+1),(x+2,y)],"#394c3d"))
-    out.append("</svg>")
+    # Continue the forest at the edges so wide phone screens can preserve its aspect ratio.
+    out.append('</g><use xlink:href="#valley" transform="scale(-1 1)"/>'
+               '<use xlink:href="#valley" transform="translate(3840 0) scale(-1 1)"/></svg>')
     (OUT/"landscape.svg").write_text("\n".join(out))
 
 

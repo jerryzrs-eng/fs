@@ -214,7 +214,10 @@ export function createPanels(root: HTMLElement, c: Controller) {
         <dt>应对火灾</dt><dd>失火房间暂停生产。调入居民灭火，留意生命值，及时轮换人手。</dd></dl>`
         + button('replay-guide', 'log', '重新开启新手引导', 'fp-wide')
     }
-    return heading('本地存档') + hint('进度自动保存在此设备。导出的 JSON 文件可用于备份或移到另一台设备。')
+    const offline = document.documentElement.dataset.offline
+    const installStatus = offline === 'ready' ? '离线资源已就绪' : offline === 'loading' ? '正在缓存离线资源'
+      : offline === 'dev' ? '开发模式' : '离线缓存不可用'
+    return heading('本地存档', installStatus) + hint('进度自动保存在此设备。导出的 JSON 文件可用于备份或移到另一台设备。')
       + button('save', 'save', '立即保存', 'fp-wide fp-primary', busy)
       + `<div class="fp-btns">${button('export', 'download', '导出 JSON')}${button('import', 'upload', '导入 JSON', '', busy)}</div>
           <input type="file" data-import hidden accept=".json,application/json">`
@@ -254,7 +257,7 @@ export function createPanels(root: HTMLElement, c: Controller) {
     view = next
     id = target
     pendingFile = undefined
-    page = next === 'settings' && target === 'guide' ? 'guide' : ''
+    page = next === 'settings' && target === 'guide' ? 'guide' : next === 'log' && target === 'rates' ? 'rates' : ''
     root.dataset.view = next
     root.setAttribute('aria-label', viewNames[next])
     root.hidden = false

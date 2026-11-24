@@ -1,9 +1,11 @@
 import Phaser from 'phaser'
 import type {Controller,Kind,Resident,Room,State} from '../core/types'
 import {ROOM_TYPES,RULES} from '../config/balance'
-import {canBuild,isPowered,roomWidth} from '../systems/game'
+import {canBuild,unpoweredRooms,roomWidth} from '../systems/game'
 import {bindGestures,type Point} from '../input/gestures'
 import {Chamber,FLOOR,TILE,lettering,prepareRoomFrames} from './chamber'
+
+import { walkRoute, alongRoute } from './walking'
 
 interface Site {x:number; y:number; width:number}
 interface Walker {
@@ -11,7 +13,7 @@ interface Walker {
   shadow:Phaser.GameObjects.Ellipse
   phase:number
   home:string
-  from:Point
+  route:Point[]
   arrived:number
   pose:number
 }
@@ -37,6 +39,7 @@ class ShelterScene extends Phaser.Scene {
   private offset:Point={x:0,y:0}
   private initialGround=0
   private homeScale=1
+  private cut=new Set<string>()
   private placing:Kind|null=null
   private carrying:{id:string;position:Point}|null=null
   private syncNext=0
@@ -51,7 +54,7 @@ class ShelterScene extends Phaser.Scene {
     super({key:'shelter'})
   }
   preload(){
-    this.load.svg('panorama',art+'landscape.svg',{width:1920,height:440})
+    this.load.svg('panorama',art+'landscape.svg',{width:2048,height:256})
     this.load.svg('earth',art+'earth.svg',{width:512,height:384})
     for(const kind of Object.keys(ROOM_TYPES) as Kind[]){
       this.load.svg(kind,art+kind+'.svg',{width:kind==='lift'?240:480,height:232})
@@ -98,9 +101,11 @@ class ShelterScene extends Phaser.Scene {
       },
       drop:(id,p)=>{
         const room=this.roomAt(this.local(p))
-        if(room) this.control.act({type:'assign',residentId:id,roomId:room.id})
+        if(room && this.control.state().residents.find(p=>p.id===id)?.roomId!==room.id)
+          this.control.act({type:'assign',residentId:id,roomId:room.id})
         this.sync()
       },
+      heldResident:id=>this.control.open('resident',id),
       cancelCarry:()=>{
         this.carrying=null
         this.outlines.clear()
@@ -122,11 +127,17 @@ class ShelterScene extends Phaser.Scene {
   home(){
     if(!this.connected) return
     const {width:w,height:h}=this.scale
-    // Fit the founding seven-tile footprint. New development remains inspectable at the same scale.
-    this.homeScale=clamp(Math.min(w*.85/(7*TILE),h*.66/(2*FLOOR)),.30,1.85)
+    const rooms=this.control.state().rooms
+    const left=Math.min(...rooms.map(r=>r.x))*TILE
+    const right=Math.max(...rooms.map(r=>r.x+roomWidth(r)))*TILE
+    const depth=(Math.max(...rooms.map(r=>r.y))+1)*FLOOR
+    // Reserve some surface for the guide on short landscape screens.
+    const occupiedHeight=depth>2*FLOOR?.76:h<450?.60:.66
+    this.homeScale=clamp(Math.min(w*.85/(right-left),h*occupiedHeight/depth),.10,1.85)
     this.z=this.homeScale
-    this.initialGround=(h-2*FLOOR*this.z)*.78
-    this.offset={x:w*.5+TILE*.5*this.z,y:this.initialGround}
+    const spare=h-depth*this.z
+    this.initialGround=Math.max(spare*.79,Math.min(spare-5,w*1.12/8*.85))
+    this.offset={x:(w-(right+left)*this.z)/2,y:this.initialGround}
     this.project()
   }
   private project(){
@@ -135,15 +146,19 @@ class ShelterScene extends Phaser.Scene {
     const bottom=Math.min(RULES.grid.floors,Math.max(...this.control.state().rooms.map(r=>r.y+3)))
     this.offset.y=clamp(this.offset.y,h*.32-bottom*FLOOR*this.z,h*.84)
     this.world.setPosition(this.offset.x,this.offset.y).setScale(this.z)
-    const skyWidth=w*1.12
+    const skyHeight=Math.max(w*1.12/8,this.initialGround*(.93+.07*this.z/this.homeScale)+4)
     const drift=clamp((this.offset.x-w*.5)*.09,-w*.055,w*.055)
     this.sky.setPosition(w/2+drift,this.offset.y+2)
-      .setDisplaySize(skyWidth,this.initialGround*(.93+.07*this.z/this.homeScale)+4)
+      .setDisplaySize(skyHeight*8,skyHeight)
     const top=Math.max(0,this.offset.y)
     this.soil.setPosition(0,top).setSize(w,Math.max(1,h-top))
     const soilScale=this.z*.92
     this.soil.setTileScale(soilScale)
     this.soil.setTilePosition(-this.offset.x/soilScale,(top-this.offset.y)/soilScale)
+    for (const {view} of this.chambers.values()) {
+      const {x,y}=this.screen(view.root)
+      view.root.setVisible(x+view.width*this.z>=0 && x<=w && y+FLOOR*this.z>=0 && y<=h)
+    }
     this.depthMarkers.forEach((marker,i)=>{
       const y=this.offset.y+(i+.5)*FLOOR*this.z
       const overlaps=this.control.state().rooms.some(r=>r.y===i && this.offset.x+r.x*TILE*this.z<54 && this.offset.x+(r.x+roomWidth(r))*TILE*this.z>4)
@@ -154,7 +169,7 @@ class ShelterScene extends Phaser.Scene {
   private scaleAround(factor:number,from:Point,to:Point){
     if(!this.connected) return
     const local=this.local(from)
-    this.z=clamp(this.z*factor,Math.max(.28,this.homeScale*.42),Math.max(2.5,this.homeScale*2.75))
+    this.z=clamp(this.z*factor,Math.max(.09,this.homeScale*.42),Math.max(2.5,this.homeScale*2.75))
     this.offset={x:to.x-local.x*this.z,y:to.y-local.y*this.z}
     this.project()
   }
@@ -168,6 +183,7 @@ class ShelterScene extends Phaser.Scene {
     const person=st.residents.find(r=>r.id===id)
     const room=st.rooms.find(r=>r.id===(person?.roomId??id))??(person?st.rooms.find(r=>r.kind==='entrance'):undefined)
     if(!room) return
+    this.z=Math.max(this.z,Math.min(this.scale.width*.55/(roomWidth(room)*TILE),1))
     this.offset={
       x:this.scale.width*.5-(room.x+roomWidth(room)/2)*TILE*this.z,
       y:this.scale.height*.5-(room.y+.5)*FLOOR*this.z
@@ -199,6 +215,7 @@ class ShelterScene extends Phaser.Scene {
     let nearest:string|null=null
     let best=Infinity
     for(const [id,{image}] of this.people){
+      if(!image.visible) continue
       // Expand small figures to finger-sized targets, resolving overlaps by nearest torso.
       const dx=Math.abs(p.x-image.x)
       const dy=Math.abs(p.y-(image.y-23))
@@ -260,6 +277,7 @@ class ShelterScene extends Phaser.Scene {
       if(!existing.has(id)){item.view.dispose();this.chambers.delete(id)}
     }
     this.floorById=new Map(st.rooms.map(room=>[room.id,room]))
+    this.cut=unpoweredRooms(st)
     for(const room of st.rooms){
       const key=[room.kind,room.x,room.y,room.level,room.size].join('.')
       let entry=this.chambers.get(room.id)
@@ -268,10 +286,10 @@ class ShelterScene extends Phaser.Scene {
         entry={key,view:new Chamber(this,this.rooms,room)}
         this.chambers.set(room.id,entry)
       }
-      entry.view.status(room,isPowered(st,room),st.incidents.some(i=>i.roomId===room.id))
+      entry.view.status(room,!this.cut.has(room.id),st.incidents.some(i=>i.roomId===room.id))
     }
     this.syncPeople(st)
-    const key=this.placing+'|'+st.rooms.map(r=>r.id+':'+r.x+':'+r.y+':'+r.size+':'+r.level).join('/')+'|'+Math.floor(st.resources.credits)
+    const key=this.placing+'|'+st.rooms.map(r=>r.id+':'+r.x+':'+r.y+':'+r.size+':'+r.level).join('/')+'|'+Math.floor(st.resources.credits)+'|'+st.incidents.map(i=>i.roomId).join(',')
     if(key!==this.sitesKey){
       this.sitesKey=key
       this.drawSites(st)
@@ -334,12 +352,15 @@ class ShelterScene extends Phaser.Scene {
         this.residents.add([shadow,image])
         let hash=0
         for(const char of p.id) hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0
-        walker={image,shadow,phase:(hash%353)*.059,home:roomId,from:{x:0,y:0},arrived:-10000,pose:0}
+        walker={image,shadow,phase:(hash%353)*.059,home:roomId,route:[],arrived:0,pose:0}
         this.people.set(p.id,walker)
       }
       if(walker.image.texture.key!==skin) walker.image.setTexture(skin,String(walker.pose))
       if(walker.home!==roomId){
-        walker.from={x:walker.image.x,y:walker.image.y}
+        const target=this.floorById.get(roomId)!
+        const feet={x:walker.image.x,y:walker.image.y}
+        const origin=this.roomAt({x:feet.x,y:feet.y-8}) ?? this.floorById.get(walker.home)
+        walker.route=this.still?[]:walkRoute(st.rooms,origin,target,feet)
         walker.home=roomId
         walker.arrived=this.lastTime
       }
@@ -350,9 +371,14 @@ class ShelterScene extends Phaser.Scene {
       const room=this.floorById.get(id)
       if(!room) continue
       const w=roomWidth(room)*TILE
-      const working=!!ROOM_TYPES[room.kind].resource && room.progress<1
+      const visible=!!this.chambers.get(room.id)?.view.root.visible
+      const working=!!ROOM_TYPES[room.kind].resource && room.progress<1 && !this.cut.has(id)
       people.forEach((person,index)=>{
         const walker=this.people.get(person.id)!
+        const onScreen=visible || this.carrying?.id===person.id || walker.route.length>0
+        walker.image.setVisible(onScreen)
+        walker.shadow.setVisible(onScreen)
+        if(!onScreen) return
         const phase=walker.phase
         const routine=(t*.00021+phase)%6
         const stroll=!this.still && routine<1
@@ -361,11 +387,13 @@ class ShelterScene extends Phaser.Scene {
         if(!this.still) x+=Math.sin(Math.min(1,routine)*Math.PI*2)*Math.min(20,w/(people.length*5))
         let y=room.y*FLOOR+FLOOR-10+(index%2)*2
         let pose=stroll?2:working && !this.still && phaseWave>.15?1:0
-        const travel=this.still?1:clamp((t-walker.arrived)/460,0,1)
-        if(travel<1){
-          x=Phaser.Math.Linear(walker.from.x,x,travel)
-          y=Phaser.Math.Linear(walker.from.y,y,travel)
-          pose=2
+        if(walker.route.length){
+          const moving=alongRoute(walker.route,{x,y},(t-walker.arrived)*.32)
+          if(moving){
+            x=moving.x
+            y=moving.y
+            pose=2
+          } else walker.route=[]
         }
         if(this.carrying?.id===person.id){
           x=this.carrying.position.x
@@ -401,7 +429,7 @@ class ShelterScene extends Phaser.Scene {
     if(!this.connected) return
     this.lastTime=time
     if(time>=this.syncNext){this.sync();this.syncNext=time+160}
-    for(const {view} of this.chambers.values()) view.animate(this.still?0:time)
+    for(const {view} of this.chambers.values()) if(view.root.visible) view.animate(this.still?0:time)
     this.animatePeople(time)
     if(this.qa && time>=this.debugNext){this.publishLayout();this.debugNext=time+80}
   }
@@ -414,7 +442,7 @@ class ShelterScene extends Phaser.Scene {
       if(view.badge.visible) ready[id]=this.screen({x:r.x*TILE+view.width-40,y:r.y*FLOOR+view.badge.y})
     }
     for(const [id,walker] of this.people){
-      residents[id]=this.screen({x:walker.image.x,y:walker.image.y-23})
+      if(walker.image.visible) residents[id]=this.screen({x:walker.image.x,y:walker.image.y-23})
     }
     for(const s of this.sites) sites[s.x+','+s.y]=this.screen({x:(s.x+s.width/2)*TILE,y:(s.y+.5)*FLOOR})
     this.host.dataset.layout=JSON.stringify({rooms,ready,residents,sites,placing:this.placing,zoom:this.z})

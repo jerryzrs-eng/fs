@@ -21,6 +21,7 @@ export class Chamber {
   private readonly shade:Phaser.GameObjects.Rectangle
   private readonly fire:Phaser.GameObjects.Graphics
   private readonly readyText:Phaser.GameObjects.Text
+  private notice?:Phaser.GameObjects.Text
   private burning=false
 
   constructor(scene:Phaser.Scene,world:Phaser.GameObjects.Container,room:Room){
@@ -78,6 +79,13 @@ export class Chamber {
     this.shade.setVisible(!powered)
     this.burning=burning
     this.fire.setVisible(burning)
+    const notice=burning?'火情':!powered && room.progress<1?'待供电':''
+    if(notice && !this.notice){
+      this.notice=lettering(this.root.scene,this.width-8,7,notice,11,'#ffddb1')
+        .setOrigin(1,0).setPadding(5,1).setBackgroundColor('#643e31')
+      this.root.add(this.notice)
+    }
+    this.notice?.setText(notice).setVisible(!!notice)
     this.badge.setVisible(!burning && room.progress>=1 && !!ROOM_TYPES[room.kind].resource)
     if(this.badge.visible) this.readyText.setText('+'+output(room))
   }

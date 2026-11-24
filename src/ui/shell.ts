@@ -1,6 +1,6 @@
 import type { Controller, Kind, Resource, View } from '../core/types'
 import { RESOURCE_NAMES, ROOM_TYPES } from '../config/balance'
-import { capacity } from '../systems/game'
+import { capacity, populationCap } from '../systems/game'
 import { icon } from './icons'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!
@@ -14,13 +14,17 @@ export function createShell(c:Controller) {
   let kind: Kind|null = null
   let selected:View|'home' = 'home'
   let timer = 0
+  let alarm: string | undefined
   $('.gear').innerHTML = icon('settings')
   $('#camera').innerHTML = [['minus','缩小'],['target','视角归位'],['plus','放大']].map(([key,label]) =>
     `<button data-camera="${key}" aria-label="${label}" title="${label}">${icon(key,19)}</button>`).join('')
   $('#actions').innerHTML = [['home','overview','总览'],['build','build','建造'],['people','people','居民'],['log','log','日志']].map(([view,glyph,label]) =>
-    `<button data-view="${view}">${icon(glyph,21)}<span>${label}</span></button>`).join('')
+    `<button data-view="${view}">${icon(glyph,21)}<span>${label}</span>${view==='people'?'<small class="crew-count"></small>':''}</button>`).join('')
   $('#reserves').innerHTML = keys.map((key,i) =>
-    `<div class="resource" data-resource="${key}" style="--res-color:${colors[i]}"><div class="res-icon">${icon(key,26)}</div><div class="res-name">${RESOURCE_NAMES[key]}</div><div><b class="res-value"></b><span class="res-max"></span></div><div class="res-meter"><i></i></div></div>`).join('')
+    `<button class="resource" data-resource="${key}" aria-label="查看${RESOURCE_NAMES[key]}收支" style="--res-color:${colors[i]}"><div class="res-icon">${icon(key,26)}</div><div class="res-name">${RESOURCE_NAMES[key]}</div><div><b class="res-value"></b><span class="res-max"></span></div><div class="res-meter"><i></i></div></button>`).join('')
+  $('#reserves').onclick = e => {
+    if((e.target as Element).closest('[data-resource]')) c.open('log','rates')
+  }
   $('#welfare').innerHTML = icon('smile',25)+'<span><small>幸福度</small><strong></strong></span>'
   guide.innerHTML = `<button class="guide-main">${icon('flag',20)}<small></small><strong></strong></button><button class="guide-skip" title="跳过新手引导" aria-label="跳过新手引导">${icon('close',15)}</button>`
   placement.innerHTML = `<span></span><button aria-label="取消建造">${icon('close',17)}</button>`
@@ -41,6 +45,7 @@ export function createShell(c:Controller) {
   $('.guide-skip').onclick = () => c.act({type:'guide',step:99})
   $('.guide-main').onclick = () => {
     const state = c.state()
+    if(alarm){c.focus(alarm); c.open('room',alarm); return}
     if (state.tutorial === 0) {
       const first = state.rooms.find(r=>r.kind==='power')
       if(first){c.focus(first.id); c.open('room',first.id)}
@@ -66,8 +71,16 @@ export function createShell(c:Controller) {
     })
     $('#welfare strong').textContent = Math.round(s.residents.reduce((total,p)=>total+p.happiness,0)/Math.max(1,s.residents.length))+'%'
     $('#station strong').textContent = '第 '+String(1+Math.floor((s.lastTick-s.started)/86400000)).padStart(2,'0')+' 天'
-    guide.hidden = !!kind || !guideSteps[s.tutorial]
-    if(!guide.hidden){
+    $('.crew-count').textContent = s.residents.length+'/'+populationCap(s)
+    const fire = s.rooms.find(r=>r.id===s.incidents[0]?.roomId)
+    alarm = fire?.id
+    guide.dataset.alarm = String(!!fire)
+    $('.guide-skip').hidden = !!fire
+    guide.hidden = !!kind || (!fire && !guideSteps[s.tutorial])
+    if(fire){
+      guide.querySelector('small')!.textContent = '火情警报　B'+String(fire.y+1).padStart(2,'0')
+      guide.querySelector('strong')!.textContent = ROOM_TYPES[fire.kind].name+'失火 · 前往支援'
+    } else if(!guide.hidden){
       guide.querySelector('small')!.textContent = '值班指引　'+String(s.tutorial+1).padStart(2,'0')+' / 03'
       guide.querySelector('strong')!.textContent = guideSteps[s.tutorial]
     }

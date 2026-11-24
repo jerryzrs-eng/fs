@@ -155,9 +155,20 @@ async function start() {
     if(e.key==='Escape'){ c.place(null); c.close() }
   })
 }
-if(import.meta.env.PROD && 'serviceWorker' in navigator){
-  navigator.serviceWorker.register(new URL('./sw.js',document.baseURI),{scope:'./'}).catch(()=>{
-    document.documentElement.dataset.offline='failed'
-  })
+async function prepareOffline() {
+  const root=document.documentElement
+  if(!import.meta.env.PROD){root.dataset.offline='dev';return}
+  if(!('serviceWorker' in navigator)){root.dataset.offline='unavailable';return}
+  root.dataset.offline='loading'
+  try {
+    const registration=await navigator.serviceWorker.register(new URL('./sw.js',document.baseURI),{scope:'./'})
+    const worker=registration.installing
+    worker?.addEventListener('statechange',()=>{
+      if(worker.state==='redundant' && !registration.active) root.dataset.offline='unavailable'
+    })
+    await navigator.serviceWorker.ready
+    root.dataset.offline='ready'
+  } catch { root.dataset.offline='unavailable' }
 }
+void prepareOffline()
 void start().catch(error => recoveryScreen(errorText(error),{'重新打开':()=>location.reload()}))

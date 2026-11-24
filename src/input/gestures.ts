@@ -8,6 +8,7 @@ interface GestureTarget {
   scale(factor:number,oldCenter:Point,newCenter:Point):void
   carry(id:string,point:Point):void
   drop(id:string,point:Point):void
+  heldResident(id:string):void
   cancelCarry():void
 }
 
@@ -89,7 +90,11 @@ export function bindGestures(canvas:HTMLCanvasElement,target:GestureTarget):()=>
     mode=points.size?'consumed':'idle'
     person=null
     if(operation==='pressed') target.tap(position(event))
-    if(operation==='carry' && id) target.drop(id,position(event))
+    if(operation==='carry' && id) {
+      const released=position(event)
+      if(distance(start,released)>7) target.drop(id,released)
+      else target.heldResident(id)
+    }
     target.cancelCarry()
   }
   function cancel(event:PointerEvent){

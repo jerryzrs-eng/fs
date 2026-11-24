@@ -309,8 +309,23 @@ palettes = {
     "entrance": ("#859387","#637369","#52655a","#82907b","#5d7168","#a6af98","#af9d77"),
     "lift": ("#828776","#657064","#596356","#898875","#69736a","#a6a893","#b79e74"),
 }
+def lighting(name, width):
+    tints = {"power": "#ffcb71", "diner": "#ffce93", "water": "#9ce6d5",
+             "quarters": "#f8cd99", "entrance": "#cee2b1", "lift": "#d5cf98"}
+    tint = tints[name]
+    return (f'<defs><radialGradient id="lamp" cx=".49" cy=".08" r=".69">'
+            f'<stop stop-color="{tint}" stop-opacity=".24"/>'
+            f'<stop offset=".58" stop-color="{tint}" stop-opacity=".07"/>'
+            f'<stop offset="1" stop-color="{tint}" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="recess"><stop stop-color="#0b2227" stop-opacity=".29"/>'
+            '<stop offset=".15" stop-color="#0b2227" stop-opacity="0"/>'
+            '<stop offset=".85" stop-color="#0b2227" stop-opacity="0"/>'
+            '<stop offset="1" stop-color="#0b2227" stop-opacity=".25"/></linearGradient></defs>'
+            + rect(5, 6, width-10, 97, "url(#lamp)") + rect(5, 6, width-10, 97, "url(#recess)"))
+
+
 for name,illustrate in [("power",power),("diner",diner),("water",water),("quarters",quarters),("entrance",entrance),("lift",lift)]:
     width=120 if name=="lift" else 240
     svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="116" viewBox="0 0 {width} 116">\n'
-         +frame(width,palettes[name])+'\n'+illustrate()+'\n'+trim_frame(width,palettes[name])+'\n</svg>')
+         +frame(width,palettes[name])+'\n'+illustrate()+'\n'+lighting(name,width)+'\n'+trim_frame(width,palettes[name])+'\n</svg>')
     (OUT/f"{name}.svg").write_text(svg)
