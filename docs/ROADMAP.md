@@ -12,6 +12,10 @@
 |IndexedDB 双份快照、版本迁移、JSON 交换、冲突保护和离线结算|设置、恢复画面|
 |本地生产包、离线缓存、手动 Pages 发布、自动化验收|README、生产 ZIP、GitHub Actions|
 
+## v0.1.1 · 协作准备
+
+接口审查、模块分工、基准存档和独立任务书见 [协作入口](MULTI_AGENT.md)。单件装备、有效属性和力量训练室已形成 [v0.2 实施设计](GROWTH_V02.md)，进入下一轮开发。
+
 ## 已知限制与下一次验收
 
 - 已在 Linux Chromium、Linux WebKit 和 Windows Server 2022 桌面 Chromium 上验证。iPhone 16 Pro Max 的 Safari 工具栏伸缩、灵动岛与 Home Indicator、系统回收后冷启动、锁屏与持续帧率需在真机逐项测量。Windows 10/11 上的 Edge 与 Chrome 窗口操作仍待人工验收。

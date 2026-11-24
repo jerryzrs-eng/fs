@@ -1,0 +1,44 @@
+# 表现层对接与边界审查
+
+审查基线为 v0.1.0 合并提交 `fc350c2`。模型、时钟与 codec 均可在无 DOM、无 Phaser 的测试进程运行。表现层可用注入的 Controller 独立开发。两层通过同一份 TypeScript 领域类型以及同步查询连接，修改枚举或改变查询语义需要共同升级调用点。[类型定义](../src/core/types.ts) · [模拟入口](../src/systems/game.ts) · [装配与提交](../src/main.ts)
+
+## 当前状态的读取边界
+
+|State 成员|使用约定|
+|---|---|
+|rooms、residents、incidents|房间用最左格 x、从 0 起算的楼层 y、标准房单元数 size 表示。居民 ID 与房间 ID 独立。roomId 为 null 表示待命。事故用 type 和 roomId 定位，居民列表由 staff 查询。|
+|resources、stats|resources 位于 State，包含 power、food、water、credits，模型可保留小数。七维 stats 位于每名 Resident，v1 仅有基础值。UI 在格式化阶段取整。|
+|started、lastTick、recruitedAt、log|绝对时间为 Unix 毫秒，recruitedAt 为 0 时可立即招募。lastTick 是跨前后台共用的已结算游标。日志条目带 time 与 text。|
+|version、seed、nextId、tutorial|version 决定载入协议，seed 保证事故和生成可复现，nextId 用于新实体，tutorial 保存引导步骤。表现层只读取这些字段。|
+
+## 从 UI 到模型
+
+|入口|当前约定|
+|---|---|
+|`c.state(): State`|读取当前已发布状态。返回的是活动对象，调用方按只读处理。帧间仅缓存实体 ID，命令、导入及重开后重新查找。|
+|`act(action): Promise<Result>`|建造传 kind、x、y。收取、加速、升级、拆除传 roomId。调动传 residentId 与 roomId，null 解除分配。招募无参数，引导传 step。类型字面量依次为 build、collect、rush、upgrade、demolish、assign、recruit、guide。|
+|`Result`|ok 表示命令是否提交，message 是玩家可读反馈，roomId 可指向合并后的房间。加速失败起火仍是已提交的经营结果。业务拒绝或该命令写盘失败时检查 ok，保留原有选择。|
+|`open(view,id?)`、`close()`|build、people、log、settings 为功能面板。room、resident 传实体 ID。log 可传 rates，settings 可传 guide。|
+|`place(kind 或 null)`、`zoom(factor)`、`home()`、`focus(id)`、`toast(message)`|依次开始或取消选址、相对缩放、总览、定位房间或居民、显示反馈。手势采用画布局部 CSS 像素，HUD 使用屏幕空间。|
+|`save()`、`importSave(file)`、`restart()`、`exportSave()`|前三个返回 Promise<void>，调用方处理等待、错误和确认。导出同步触发 JSON 下载。|
+
+`createShell(c)`、`createPanels(root,c)` 和 `createWorld(parent,c)` 由 main 装配。命令先在状态副本上按接受时间结算，经 `perform` 校验，再等待 IndexedDB 事务，成功才发布状态与反馈。刷新由 main 调用，前台时钟约一秒推进一次。Phaser 自行绘制插值、路径和特效。模型测试可直接调用同步的 perform、advance，面板通过异步控制器访问这些行为。
+
+## 可复用查询
+
+从 `src/systems/game.ts` 导入。s 表示当前 State，r 表示 Room，p 表示 Resident。函数返回的新数组中可能含有原状态中的实体引用。
+
+|需求|调用与单位|
+|---|---|
+|选址与预算|buildReason(s,kind,x,y) 返回 null 或拒绝理由，canBuild 给布尔值。buildCost(s,kind)、upgradeCost(r) 单位为券，roomWidth(r) 为横格。|
+|库存与负载|capacity(s)、consumption(s)、reserves(s) 返回按 Resource 索引的数值，分别是库存上限、每秒耗用、储备线。unpoweredRooms(s) 返回房间 ID 集合。|
+|房间和人手|staff(s,r)、workerCap(r)、populationCap(s)、isPowered(s,r)、roomStatus(s,r)。居民以 roomId 为岗位唯一来源。|
+|生产与加速|roomSeconds(s,r) 给完整批次的秒数，无有效工人等情形返回 Infinity。进度 0 至 1，output(r) 为整批产量，rushRisk(s,r) 为 0 至 1 的失败概率。暂停、待收取及剩余时间结合房间状态判断。|
+|居民成长|xpNeeded(p)、maxHP(p)、recruitWait(s) 分别为本级经验门槛、生命上限、招募剩余秒数。|
+
+## 跨模块审查结果
+
+- 房型是封闭联合。目录与场景同时使用房型配置、描述表、着色表、资源名和合并帧。新增房型时还要检查 `walking.ts` 对 layout 连通查询的直接依赖、`roomStatus` 的非生产房分支和 `game.ts` 进入加速逻辑的条件。
+- 居民档案和岗位候选排序直接访问 `Resident.stats`。生产和加速读 metrics，领取奖励读 game，恢复读 clock，扑救读 incidents，招募读 metrics。v0.2 必须逐处明确使用基础值或有效值，否则面板排名可能与实际产能不符。
+- codec 依赖 layout 与 metrics 来验证连通、容量、生命与工位，且按字段重建规范状态再校验 CRC。仅在 UI 或 TS 接口挂新字段会在保存时丢失。新增字段与版本化读取、写入同批集成。IndexedDB 的修订号保护并发，业务版本、交换 schema 和数据库建库版本各自独立。[现有存档协议](ARCHITECTURE.md)
+- 测试版 `?qa=1` 可读取深拷贝和画布命中坐标。用按钮、指针和导入入口建立交互，不通过 QA 快照写入游戏。[可复用输入及 Mock 用法](../tests/fixtures/README.md)

@@ -82,4 +82,5 @@ Windows 可用 `npx playwright install chromium webkit` 安装浏览器。Playwr
 |[测试报告](docs/TEST_REPORT.md)|实际运行环境、结果、截图、设备覆盖范围|
 |[路线图](docs/ROADMAP.md)|当前交付、已知限制与后续优先级|
 |[更新记录](CHANGELOG.md)|版本变更|
+|[多 Agent 开发入口](docs/MULTI_AGENT.md)|模块归属、接口、测试样本与三份独立任务书|
 |[协作约定](AGENTS.md)|后续开发、分支及验收要求|

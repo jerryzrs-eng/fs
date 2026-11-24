@@ -1,5 +1,9 @@
 # 岚谷前哨开发约定
 
+## 多 Agent 协作
+
+- 认领目录或跨区改动先查 [模块归属](docs/MODULE_OWNERSHIP.md)。涉及共享类型、接口变更、并行分支或联调时，按 [协作流程与任务书](docs/MULTI_AGENT.md) 交接。
+
 ## 修改入口
 
 - 改房间、生产、居民、灾害或时间规则前，先读 [玩法设计](docs/GAME_DESIGN.md)。在 `src/config/balance.ts` 定义数值，在 `src/systems` 实现结算。面板的报价、耗时、风险、容量和选址提示直接调用模型查询。
