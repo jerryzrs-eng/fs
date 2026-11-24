@@ -19,6 +19,20 @@ test('横截面、资源与居民面板在目标视口可用', async ({ page }, 
   const positions = await layout(page)
   for (const room of state.rooms)
     expect(await visiblePoint(page, positions.rooms[room.id]), room.kind).toBeTruthy()
+  const generator = state.rooms.find((room) => room.kind === 'power')!
+  const roomColors = await page.locator('#world canvas').evaluate((element, point) => {
+    const canvas = element as HTMLCanvasElement
+    const ctx = canvas.getContext('2d')!
+    const patch = ctx.getImageData(Math.floor(point.x) - 20, Math.floor(point.y) - 8, 40, 16).data
+    const colors = new Set<number>()
+    for (let i = 0; i < patch.length; i += 4) colors.add((patch[i] << 16) | (patch[i + 1] << 8) | patch[i + 2])
+    return colors.size
+  }, positions.rooms[generator.id])
+  expect(roomColors).toBeGreaterThan(12)
+  await page.getByRole('button', { name: '放大', exact: true }).click()
+  await expect.poll(async () => (await layout(page)).zoom).toBeGreaterThan(positions.zoom)
+  await page.getByRole('button', { name: '视角归位' }).click()
+  await expect.poll(async () => (await layout(page)).zoom).toBeCloseTo(positions.zoom, 4)
   const viewport = page.viewportSize()!
   expect(
     await page.evaluate(() => ({

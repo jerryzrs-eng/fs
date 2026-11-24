@@ -60,6 +60,7 @@ button:disabled {
 #world canvas {
   display: block;
   touch-action: none;
+  transform: translateZ(0);
 }
 #hud,
 #dock {

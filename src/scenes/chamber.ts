@@ -34,6 +34,7 @@ export function lettering(
 
 export class Chamber {
   readonly root: Phaser.GameObjects.Container
+  readonly interior: Phaser.GameObjects.Container
   readonly width: number
   readonly badge: Phaser.GameObjects.Container
   private readonly progress: Phaser.GameObjects.Rectangle
@@ -45,14 +46,14 @@ export class Chamber {
   private notice?: Phaser.GameObjects.Text
   private burning = false
 
-  constructor(scene: Phaser.Scene, world: Phaser.GameObjects.Container, room: Room) {
+  constructor(scene: Phaser.Scene, room: Room) {
     const w = roomWidth(room) * TILE
     this.width = w
     this.root = scene.add.container(room.x * TILE, room.y * FLOOR)
-    world.add(this.root)
+    this.interior = scene.add.container(this.root.x, this.root.y)
     for (let i = 0; i < room.size; i++) {
       const frame = room.size === 1 ? undefined : i === 0 ? 'left' : i === room.size - 1 ? 'right' : 'middle'
-      this.root.add(
+      this.interior.add(
         scene.add
           .image((i * w) / room.size, 0, room.kind, frame)
           .setOrigin(0)
@@ -60,14 +61,14 @@ export class Chamber {
       )
     }
     this.shade = scene.add.rectangle(2, 2, w - 4, FLOOR - 4, 0x081b22, 0.62).setOrigin(0)
-    this.root.add(this.shade)
+    this.interior.add(this.shade)
     const label = ROOM_TYPES[room.kind].name
     const plaque = scene.add.graphics()
     const text = lettering(scene, 18, 7, label, 11.5, '#fbf4dd')
     const plateWidth = Math.ceil(text.width) + 20
     plaque.fillStyle(0x122323, 0.9).fillRoundedRect(7, 5, plateWidth, 20, 4)
     plaque.fillStyle(PAINT[room.kind], 1).fillRoundedRect(11, 10, 2, 10, 1)
-    this.root.add([plaque, text])
+    this.interior.add([plaque, text])
     const production = ROOM_TYPES[room.kind].resource !== null
     const track = scene.add
       .rectangle(9, FLOOR - 6, w - 18, 2.5, 0x0d2021, 0.85)
@@ -77,7 +78,8 @@ export class Chamber {
       .rectangle(9, FLOOR - 6, w - 18, 2.5, PAINT[room.kind], 1)
       .setOrigin(0, 0.5)
       .setVisible(production)
-    this.root.add([track, this.progress])
+    this.interior.add(track)
+    this.root.add(this.progress)
     if (room.level > 1 || room.size > 1) {
       const level = lettering(
         scene,
@@ -88,7 +90,7 @@ export class Chamber {
         '#fff1cd'
       )
       level.setStroke('#122323', 3)
-      this.root.add(level)
+      this.interior.add(level)
     }
 
     this.badge = scene.add.container(w - 40, 17)
@@ -126,7 +128,9 @@ export class Chamber {
   }
   status(room: Room, powered: boolean, burning: boolean) {
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
-    this.shade.setVisible(!powered)
+    const shaded = !powered
+    const lightingChanged = this.shade.visible !== shaded
+    this.shade.setVisible(shaded)
     this.burning = burning
     this.fire.setVisible(burning)
     if (burning && !this.flames.length) {
@@ -155,6 +159,7 @@ export class Chamber {
     this.notice?.setText(notice).setVisible(!!notice)
     this.badge.setVisible(!burning && room.progress >= 1 && !!ROOM_TYPES[room.kind].resource)
     if (this.badge.visible) this.readyText.setText('+' + output(room))
+    return lightingChanged
   }
   animate(t: number) {
     if (this.badge.visible) this.badge.y = 17 + Math.sin(t / 380) * 1.6
@@ -170,6 +175,7 @@ export class Chamber {
   }
   dispose() {
     this.root.destroy()
+    this.interior.destroy()
   }
 }
 

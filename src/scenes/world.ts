@@ -27,6 +27,11 @@ const art = import.meta.env.BASE_URL + 'assets/art/'
 class ShelterScene extends Phaser.Scene {
   private sky!: Phaser.GameObjects.Image
   private soil!: Phaser.GameObjects.TileSprite
+  private backdrop!: Phaser.GameObjects.RenderTexture
+  private backdropSource!: Phaser.GameObjects.Container
+  private staticWorld!: Phaser.GameObjects.Container
+  private interiors!: Phaser.GameObjects.Container
+  private backdropDirty = true
   private world!: Phaser.GameObjects.Container
   private rooms!: Phaser.GameObjects.Container
   private residents!: Phaser.GameObjects.Container
@@ -83,15 +88,20 @@ class ShelterScene extends Phaser.Scene {
       this.textures.remove(key)
     }
     prepareRoomFrames(this)
-    this.cameras.main.setBackgroundColor('#86adb0')
+    this.backdropSource = this.add.container().setVisible(false)
+    this.backdrop = this.add.renderTexture(0, 0, this.scale.width, this.scale.height).setOrigin(0)
     this.sky = this.add.image(0, 0, 'panorama').setOrigin(0.5, 1)
     this.soil = this.add.tileSprite(0, 0, 1, 1, 'earth').setOrigin(0)
+    this.staticWorld = this.add.container()
+    this.interiors = this.add.container()
     this.world = this.add.container()
     this.sitesLayer = this.add.graphics()
     this.rooms = this.add.container()
     this.residents = this.add.container()
     this.outlines = this.add.graphics()
-    this.world.add([this.sitesLayer, this.rooms, this.residents, this.outlines])
+    this.staticWorld.add([this.sitesLayer, this.interiors])
+    this.backdropSource.add([this.sky, this.soil, this.staticWorld])
+    this.world.add([this.rooms, this.residents, this.outlines])
     for (let i = 0; i < RULES.grid.floors; i++) {
       this.depthMarkers.push(
         lettering(this, 0, 0, 'B' + String(i + 1).padStart(2, '0'), 10, '#b6c0ae')
@@ -173,6 +183,8 @@ class ShelterScene extends Phaser.Scene {
     const bottom = Math.min(RULES.grid.floors, Math.max(...this.control.state().rooms.map((r) => r.y + 3)))
     this.offset.y = clamp(this.offset.y, h * 0.32 - bottom * FLOOR * this.z, h * 0.84)
     this.world.setPosition(this.offset.x, this.offset.y).setScale(this.z)
+    this.staticWorld.setPosition(this.offset.x, this.offset.y).setScale(this.z)
+    this.backdropDirty = true
     const skyHeight = Math.max(
       (w * 1.12) / 8,
       this.initialGround * (0.93 + (0.07 * this.z) / this.homeScale) + 4
@@ -186,7 +198,9 @@ class ShelterScene extends Phaser.Scene {
     this.soil.setTilePosition(-this.offset.x / soilScale, (top - this.offset.y) / soilScale)
     for (const { view } of this.chambers.values()) {
       const { x, y } = this.screen(view.root)
-      view.root.setVisible(x + view.width * this.z >= 0 && x <= w && y + FLOOR * this.z >= 0 && y <= h)
+      const visible = x + view.width * this.z >= 0 && x <= w && y + FLOOR * this.z >= 0 && y <= h
+      view.root.setVisible(visible)
+      view.interior.setVisible(visible)
     }
     this.depthMarkers.forEach((marker, i) => {
       const y = this.offset.y + (i + 0.5) * FLOOR * this.z
@@ -339,6 +353,7 @@ class ShelterScene extends Phaser.Scene {
       if (!existing.has(id)) {
         item.view.dispose()
         this.chambers.delete(id)
+        this.backdropDirty = true
       }
     }
     this.floorById = new Map(st.rooms.map((room) => [room.id, room]))
@@ -348,14 +363,18 @@ class ShelterScene extends Phaser.Scene {
       let entry = this.chambers.get(room.id)
       if (!entry || entry.key !== key) {
         entry?.view.dispose()
-        entry = { key, view: new Chamber(this, this.rooms, room) }
+        entry = { key, view: new Chamber(this, room) }
+        this.interiors.add(entry.view.interior)
+        this.rooms.add(entry.view.root)
         this.chambers.set(room.id, entry)
+        this.backdropDirty = true
       }
-      entry.view.status(
+      const lightingChanged = entry.view.status(
         room,
         !this.cut.has(room.id),
         st.incidents.some((i) => i.roomId === room.id)
       )
+      if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
     const key =
@@ -549,6 +568,15 @@ class ShelterScene extends Phaser.Scene {
       this.sync()
       this.syncNext = time + 160
     }
+    // Scenery and room equipment share one opaque viewport bitmap until the camera,
+    // building layout, or lighting changes. Residents and fire still animate each frame.
+    if (this.backdropDirty) {
+      const { width, height } = this.scale
+      if (this.backdrop.width !== width || this.backdrop.height !== height)
+        this.backdrop.resize(width, height, false)
+      this.backdrop.fill(0x86adb0).draw(this.backdropSource)
+      this.backdropDirty = false
+    }
     for (const { view } of this.chambers.values()) if (view.root.visible) view.animate(this.still ? 0 : time)
     this.animatePeople(time)
     if (this.qa && time >= this.debugNext) {
@@ -598,7 +626,7 @@ export function createWorld(parent: HTMLElement, c: Controller) {
       width: Math.max(1, parent.clientWidth),
       height: Math.max(1, parent.clientHeight),
     },
-    render: { antialias: true, roundPixels: false },
+    render: { antialias: true, roundPixels: false, clearBeforeRender: false },
     fps: { target: 60 },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
   })
