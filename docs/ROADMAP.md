@@ -14,7 +14,7 @@
 
 ## 已知限制与下一次验收
 
-- 当前设备记录来自 Linux 上的 Chromium 和 WebKit。iPhone 16 Pro Max 的 Safari 工具栏伸缩、灵动岛与 Home Indicator、系统回收后冷启动、锁屏与持续帧率需在真机逐项测量。自动化工作流另设 Windows Server 2022 桌面 Chromium 任务。Windows 10/11 上的 Edge 与 Chrome 窗口操作仍待人工验收。
+- 已在 Linux Chromium、Linux WebKit 和 Windows Server 2022 桌面 Chromium 上验证。iPhone 16 Pro Max 的 Safari 工具栏伸缩、灵动岛与 Home Indicator、系统回收后冷启动、锁屏与持续帧率需在真机逐项测量。Windows 10/11 上的 Edge 与 Chrome 窗口操作仍待人工验收。
 - 房间按触控可读尺寸绘制。在完整基地总览中，深层或特别宽的基地会缩小，需要放大或用名册定位来选中单个居民。
 - 岗位在成功分配时生效。沿走廊和电梯的行走是视觉反馈，当前不计通勤工时。六套人物美术用于组合初期居民群像。
 - 在同一设备向后调整系统时钟后，结算游标等到时间重新赶上才继续推进。设备清除站点数据时，恢复需要此前导出的 JSON。

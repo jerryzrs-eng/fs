@@ -12,6 +12,8 @@
 
 主机是 Debian 13 的无头 Linux 环境，配额相当于 2 个 CPU 核心，未暴露硬件 GPU。使用 Node.js 24.22.3、Vitest 4.1.12 和 Playwright 1.56.1。移动配置还覆盖 740 × 360 窄横屏以及 440 × 956 竖屏。桌面配置跳过移动方向切换和双指协议用例，WebKit 跳过需要 Chromium 协议的双指用例。WebKit 的长按拖放走 Playwright 鼠标指针路径，收取、建造使用触摸轻点。
 
+GitHub Actions 在 Ubuntu 24.04 重跑了 35 项模型与存档测试、33 项浏览器用例。Windows Server 2022 从同一份源码执行 `npm ci` 和生产构建，在该系统的桌面 Chromium 中独立通过 10 项键鼠、导入导出、写盘恢复与离线启动用例。两个作业均已通过。[Linux 与 Windows 运行记录](https://github.com/jerryzrs-eng/fs/actions/runs/45459128270)
+
 ## 已执行的验收
 
 |场景|检查内容|
@@ -61,4 +63,4 @@ python scripts/package.py
 
 CI 在 PR 上执行模型、存档、类型、生产构建和浏览器用例，并生成 HTML 报告。下载 ZIP、Windows 本地启动、GitHub Pages 与局域网 Caddy 的 iPhone 安装步骤见 [README](../README.md)。
 
-**真机验收仍待执行。** iPhone 16 Pro Max 的 Safari 与主屏幕独立模式，需要确认灵动岛和 Home Indicator 的实际遮挡、双指及系统手势竞争、锁屏与内存回收后恢复、飞行模式下重开，以及持续游玩帧率。Windows Server 2022 的桌面 Chromium 另设 GitHub Actions 任务，结果随 PR 的检查记录更新。Windows 10/11 本机的 Edge 与 Chrome 人工操作仍待验。后续排期见[路线图](ROADMAP.md)。
+**真机验收仍待执行。** iPhone 16 Pro Max 的 Safari 与主屏幕独立模式，需要确认灵动岛和 Home Indicator 的实际遮挡、双指及系统手势竞争、锁屏与内存回收后恢复、飞行模式下重开，以及持续游玩帧率。Windows 10/11 本机的 Edge 与 Chrome 人工操作仍待验。后续排期见[路线图](ROADMAP.md)。
