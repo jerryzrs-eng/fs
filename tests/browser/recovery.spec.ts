@@ -1,9 +1,35 @@
 import { expect, test } from '@playwright/test'
-import { boot, closePanel, openPanel, snapshot } from './helpers'
+import { boot, closePanel, hit, layout, openPanel, snapshot } from './helpers'
 import { advance, createGame } from '../../src/systems/game'
 import { decodeSave, encodeSave } from '../../src/storage/save'
 
 const start = 1_800_000_000_000
+
+test('事务失败时保留待收批次，重试成功后立即刷新仍保留收益', async ({ page, isMobile }) => {
+  await page.clock.setFixedTime(new Date(start))
+  await boot(page)
+  const initial = await snapshot(page)
+  const room = initial.rooms.find((candidate) => candidate.progress === 1)!
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (this.name === 'saves' && key === 'current') {
+        IDBObjectStore.prototype.put = put
+        throw new DOMException('测试存储空间不足', 'QuotaExceededError')
+      }
+      return put.call(this, value, key)
+    }
+  })
+  const point = (await layout(page)).ready[room.id]
+  await hit(page, point, isMobile)
+  await expect(page.locator('#toast')).toContainText('存档失败')
+  expect(await snapshot(page)).toEqual(initial)
+  await hit(page, point, isMobile)
+  await expect.poll(async () => (await snapshot(page)).resources.credits).toBeGreaterThan(initial.resources.credits)
+  const collected = await snapshot(page)
+  await boot(page)
+  expect(await snapshot(page)).toEqual(collected)
+})
 
 test('主档损坏后从 IndexedDB 的上一份有效快照恢复', async ({ page }) => {
   await page.clock.setFixedTime(new Date(start))
@@ -51,7 +77,7 @@ test('后台三天后恢复一次，重复 pageshow 保持库存和进度', asyn
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
   await page.clock.setFixedTime(new Date(future))
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
-  expect(await snapshot(page)).toEqual(expected)
+  await expect.poll(() => snapshot(page)).toEqual(expected)
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
   expect(await snapshot(page)).toEqual(expected)
 })
@@ -91,7 +117,7 @@ test('发生加速火灾后，可按警报定位并调人灭火', async ({ page 
     (p) => initial.rooms.find((r) => r.id === p.roomId)?.kind === 'quarters'
   )!
   await page.locator(`[data-assign-person="${helper.id}"]`).click()
-  expect((await snapshot(page)).residents.find((p) => p.id === helper.id)?.roomId).toBe(kitchen.id)
+  await expect.poll(async () => (await snapshot(page)).residents.find((p) => p.id === helper.id)?.roomId).toBe(kitchen.id)
   await page.clock.setFixedTime(new Date(start + 3_000))
   await expect
     .poll(async () => (await snapshot(page)).residents.find((p) => p.id === helper.id)!.hp)

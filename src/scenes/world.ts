@@ -132,10 +132,10 @@ class ShelterScene extends Phaser.Scene {
         this.carrying = { id, position: this.local(p) }
         this.dragOutline()
       },
-      drop: (id, p) => {
+      drop: async (id, p) => {
         const room = this.roomAt(this.local(p))
         if (room && this.control.state().residents.find((p) => p.id === id)?.roomId !== room.id)
-          this.control.act({ type: 'assign', residentId: id, roomId: room.id })
+          await this.control.act({ type: 'assign', residentId: id, roomId: room.id })
         this.sync()
       },
       heldResident: (id) => this.control.open('resident', id),
@@ -292,12 +292,13 @@ class ShelterScene extends Phaser.Scene {
     }
     return nearest
   }
-  private tap(p: Point, held: boolean) {
+  private async tap(p: Point, held: boolean) {
     const site = this.closestSite(p)
     if (this.placing) {
       if (site) {
-        const result = this.control.act({ type: 'build', kind: this.placing, x: site.x, y: site.y })
-        if (result.ok) this.control.place(null)
+        const kind = this.placing
+        const result = await this.control.act({ type: 'build', kind, x: site.x, y: site.y })
+        if (result.ok && this.placing === kind) this.control.place(null)
         this.sync()
       } else this.control.toast('请点选带有加号的可建位置')
       return
@@ -315,7 +316,7 @@ class ShelterScene extends Phaser.Scene {
         Math.abs(p.x - badgeX) < Math.max(32, 23 / this.z) &&
         Math.abs(p.y - badgeY) < Math.max(19, 22 / this.z)
       ) {
-        this.control.act({ type: 'collect', roomId: room.id })
+        await this.control.act({ type: 'collect', roomId: room.id })
         this.sync()
         return
       }

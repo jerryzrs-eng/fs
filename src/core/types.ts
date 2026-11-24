@@ -58,7 +58,7 @@ export interface Result {
 export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident'
 export interface Controller {
   state: () => State
-  act: (action: Action) => Result
+  act: (action: Action) => Promise<Result>
   open: (view: View, id?: string) => void
   close: () => void
   place: (kind: Kind | null) => void

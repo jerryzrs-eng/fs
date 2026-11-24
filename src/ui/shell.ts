@@ -131,11 +131,14 @@ export function createShell(c: Controller) {
     refresh()
   }
   function toast(message: string) {
-    if (!message) return
     const el = $('#toast')
-    el.textContent = message
-    el.classList.add('show')
     clearTimeout(timer)
+    el.textContent = message
+    if (!message) {
+      el.classList.remove('show')
+      return
+    }
+    el.classList.add('show')
     timer = window.setTimeout(() => el.classList.remove('show'), 3200)
   }
   markView('home')

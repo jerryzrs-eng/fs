@@ -78,8 +78,9 @@ async function start() {
   advance(state, Date.now(), true)
   await saveGame(state)
   let blocked = false,
-    replacing = false,
     suspended = document.hidden
+  let pending = 0
+  let queue = Promise.resolve()
   let lastAutosave = performance.now()
   let world: ReturnType<typeof createWorld>
   let shell: ReturnType<typeof createShell>
@@ -94,59 +95,76 @@ async function start() {
       })
     } else shell.toast('存档失败 · ' + errorText(error))
   }
-  async function persist() {
+  function inOrder<T>(task: () => Promise<T>): Promise<T> {
+    pending++
+    const result = queue.then(task).finally(() => {
+      pending--
+    })
+    queue = result.then(
+      () => undefined,
+      () => undefined
+    )
+    return result
+  }
+  async function write(next: State) {
     if (blocked) throw new SaveConflictError()
     try {
-      await saveGame(state)
+      await saveGame(next)
     } catch (error) {
       saveError(error)
       throw error
     }
   }
-  function checkpoint() {
-    if (!blocked && !replacing) void persist().catch(() => {})
+  function persist() {
+    return inOrder(() => write(state))
   }
-  function refresh() {
+  function refresh(mergedFrom?: string, mergedInto?: string) {
     shell.refresh()
-    panels.refresh()
+    panels.refresh(mergedFrom, mergedInto)
   }
 
-  async function replaceState(next: State) {
-    if (blocked || replacing) throw new Error('请等待当前存档操作完成')
-    replacing = true
-    try {
+  function replaceState(next: State) {
+    return inOrder(async () => {
       advance(next, Date.now(), true)
-      await saveGame(next)
+      await write(next)
       state = next
       c.place(null)
       world.home()
       refresh()
-    } catch (error) {
-      saveError(error)
-      throw error
-    } finally {
-      replacing = false
-    }
+    })
   }
   const c: Controller = {
     state: () => state,
-    act(action: Action) {
-      if (blocked || replacing || suspended) return { ok: false, message: '请等待前哨恢复' }
-      advance(state, Date.now())
-      const result = perform(state, action)
-      let shownInWorld = false
-      if (result.ok) {
+    async act(action: Action) {
+      if (blocked || suspended) return { ok: false, message: '请等待前哨恢复' }
+      const at = Date.now()
+      return inOrder(async () => {
+        if (blocked) return { ok: false, message: '请载入最新进度' }
+        const next = structuredClone(state)
+        advance(next, at)
+        const result = perform(next, action)
+        if (!result.ok) {
+          shell.toast(result.message)
+          return result
+        }
         const guide = ['collect', 'assign', 'build']
-        if (guide[state.tutorial] === action.type)
-          perform(state, { type: 'guide', step: state.tutorial === 2 ? 99 : state.tutorial + 1 })
+        if (guide[next.tutorial] === action.type)
+          perform(next, { type: 'guide', step: next.tutorial === 2 ? 99 : next.tutorial + 1 })
+        // The state shown to the player must survive an immediate reload after success.
+        try {
+          await write(next)
+        } catch (error) {
+          return { ok: false, message: errorText(error) }
+        }
+        state = next
         const id = result.roomId ?? ('roomId' in action ? action.roomId : null)
-        if (id)
-          shownInWorld = world.feedback(id, document.body.dataset.panelOpen === 'true' ? '' : result.message)
-        checkpoint()
-      }
-      refresh()
-      if (!shownInWorld) shell.toast(result.message)
-      return result
+        const shownInWorld =
+          id && world.feedback(id, document.body.dataset.panelOpen === 'true' ? '' : result.message)
+        if (action.type === 'upgrade') refresh(action.roomId, result.roomId)
+        else refresh()
+        shell.toast(shownInWorld ? '' : result.message)
+        return result
+      })
     },
     open(view, id) {
       world.place(null)
@@ -188,26 +206,32 @@ async function start() {
   if (loaded.recovered) shell.toast('已从上一次有效备份恢复前哨')
   else if (awaySeconds >= 60) shell.toast('欢迎回来，离线期间的库存和生产已结算')
   window.setInterval(() => {
-    if (suspended || document.hidden || replacing || blocked) return
+    if (suspended || document.hidden || pending || blocked) return
     advance(state, Date.now())
     refresh()
     if (performance.now() - lastAutosave >= autosaveInterval) {
       lastAutosave = performance.now()
-      checkpoint()
+      void persist().catch(() => {})
     }
   }, 1000)
+  const saveTransition = (offline: boolean) => {
+    const at = Date.now()
+    void inOrder(async () => {
+      if (blocked) return
+      advance(state, at, offline)
+      await write(state)
+      if (!suspended) refresh()
+    }).catch(() => {})
+  }
   const sleep = () => {
-    if (suspended || replacing || blocked) return
-    advance(state, Date.now())
+    if (suspended || blocked) return
     suspended = true
-    checkpoint()
+    saveTransition(false)
   }
   const wake = () => {
-    if (!suspended || document.hidden || replacing || blocked) return
-    advance(state, Date.now(), true)
+    if (!suspended || document.hidden || blocked) return
     suspended = false
-    checkpoint()
-    refresh()
+    saveTransition(true)
   }
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()))
   window.addEventListener('pagehide', sleep)

@@ -395,8 +395,9 @@ export function createPanels(root: HTMLElement, c: Controller) {
     )
   }
 
-  function refresh() {
+  function refresh(mergedFrom?: string, mergedInto?: string) {
     if (!view) return
+    if (view === 'room' && id === mergedFrom && mergedInto) id = mergedInto
     const s = c.state()
     let body = ''
     if (view === 'build') body = buildPanel(s)
@@ -492,10 +493,11 @@ export function createPanels(root: HTMLElement, c: Controller) {
       return
     }
     if (id && (d.assignRoom !== undefined || d.assignPerson)) {
+      const targetId = id
       const result = d.assignPerson
-        ? c.act({ type: 'assign', residentId: d.assignPerson, roomId: id })
-        : c.act({ type: 'assign', residentId: id, roomId: d.assignRoom || null })
-      if (result.ok) setPage('')
+        ? await c.act({ type: 'assign', residentId: d.assignPerson, roomId: id })
+        : await c.act({ type: 'assign', residentId: id, roomId: d.assignRoom || null })
+      if (result.ok && id === targetId && view) setPage('')
       return
     }
     const action = d.action
@@ -529,11 +531,10 @@ export function createPanels(root: HTMLElement, c: Controller) {
         setPage(action)
         break
       case 'replay-guide':
-        c.act({ type: 'guide', step: 0 })
-        c.close()
+        if ((await c.act({ type: 'guide', step: 0 })).ok && view === 'settings') c.close()
         break
       case 'recruit':
-        c.act({ type: 'recruit' })
+        await c.act({ type: 'recruit' })
         break
       case 'collect':
       case 'rush':
@@ -541,9 +542,10 @@ export function createPanels(root: HTMLElement, c: Controller) {
       case 'confirm-demolish': {
         if (!id) break
         const type = action === 'confirm-demolish' ? 'demolish' : action
-        const result = c.act({ type, roomId: id })
+        const targetId = id
+        const result = await c.act({ type, roomId: id })
+        if (id !== targetId || !view) break
         if (result.ok && type === 'demolish') c.close()
-        else if (result.ok && result.roomId && result.roomId !== id) c.open('room', result.roomId)
         else if (action === 'confirm-demolish') setPage('')
         break
       }

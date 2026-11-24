@@ -346,7 +346,7 @@ test('拆除与重新开始均支持取消，确认后才修改存档', async ({
   expect((await snapshot(page)).rooms.some((r) => r.id === added.id)).toBe(true)
   await page.locator('[data-action="demolish"]').click()
   await page.locator('[data-action="confirm-demolish"]').click()
-  expect((await snapshot(page)).rooms.some((r) => r.id === added.id)).toBe(false)
+  await expect.poll(async () => (await snapshot(page)).rooms.some((r) => r.id === added.id)).toBe(false)
   const afterSalvage = (await snapshot(page)).resources.credits
   expect(afterSalvage).toBeLessThan(initial.resources.credits)
   await openPanel(page, 'settings')
