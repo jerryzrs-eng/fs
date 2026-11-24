@@ -163,6 +163,23 @@ describe('staffing, consumption and batch production', () => {
     expect(roomSeconds(s, merged)).toBe(Infinity)
   })
 
+  it('starts shedding distant loads and applying shortages before inventory reaches zero', () => {
+    const s = initial()
+    s.resources.power = 18
+    s.resources.food = 3
+    s.resources.water = 4
+    const resident = s.residents[0]
+    const health = resident.hp
+    const happiness = resident.happiness
+    seconds(s, 1)
+    expect(isPowered(s, ofKind(s, 'diner'))).toBe(true)
+    expect(isPowered(s, ofKind(s, 'water'))).toBe(false)
+    expect(resident.hp).toBeLessThan(health)
+    expect(resident.happiness).toBeLessThan(happiness)
+    act(s, { type: 'collect', roomId: ofKind(s, 'power').id })
+    expect(isPowered(s, ofKind(s, 'water'))).toBe(true)
+  })
+
   it('sheds remote loads and keeps a recovery path even at zero food, water and power', () => {
     const s = initial(),
       kitchen = ofKind(s, 'diner'),

@@ -61,17 +61,27 @@ class ShelterScene extends Phaser.Scene {
     super({ key: 'shelter' })
   }
   preload() {
-    this.load.svg('panorama', art + 'landscape.svg', { width: 2048, height: 256 })
-    this.load.svg('fire', art + 'fire.svg', { width: 288, height: 128 })
-    this.load.svg('earth', art + 'earth.svg', { width: 512, height: 384 })
+    this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
+    this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
+    this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
     for (const kind of Object.keys(ROOM_TYPES) as Kind[]) {
-      this.load.svg(kind, art + kind + '.svg', { width: kind === 'lift' ? 240 : 480, height: 232 })
+      this.load.svg('vector:' + kind, art + kind + '.svg', { width: kind === 'lift' ? 240 : 480, height: 232 })
     }
     for (let i = 0; i < 6; i++) {
-      this.load.svg('person' + i, art + 'person-' + i + '-poses.svg', { width: 192, height: 108 })
+      this.load.svg('vector:person' + i, art + 'person-' + i + '-poses.svg', { width: 192, height: 108 })
     }
   }
   create() {
+    // Canvas drawImage can replay the SVG display list on every animation frame.
+    // Bake each shared illustration once, including the full resident pose strip.
+    for (const key of this.textures.getTextureKeys()) {
+      if (!key.startsWith('vector:')) continue
+      const source = this.textures.get(key).getSourceImage() as HTMLImageElement
+      const bitmap = this.textures.createCanvas(key.slice(7), source.width, source.height)!
+      bitmap.context.drawImage(source, 0, 0)
+      bitmap.refresh()
+      this.textures.remove(key)
+    }
     prepareRoomFrames(this)
     this.cameras.main.setBackgroundColor('#86adb0')
     this.sky = this.add.image(0, 0, 'panorama').setOrigin(0.5, 1)

@@ -221,6 +221,26 @@ test('导入六层三十二人避难所，跨三天离线结算只执行一次',
   if (process.env.SHELTER_SCREENSHOTS && info.project.name === 'desktop-chromium') {
     await page.screenshot({ path: 'docs/screenshots/six-floors.png', scale: 'css' })
   }
+  if (process.env.SHELTER_FRAME_SAMPLE) {
+    const timing = await page.evaluate(async () => {
+      const intervals: number[] = []
+      let previous = await new Promise<number>((resolve) => requestAnimationFrame(resolve))
+      while (intervals.length < 150) {
+        const next = await new Promise<number>((resolve) => requestAnimationFrame(resolve))
+        intervals.push(next - previous)
+        previous = next
+      }
+      const sorted = intervals.slice().sort((a, b) => a - b)
+      return {
+        frames: intervals.length,
+        meanFps: Math.round(1000 * intervals.length / intervals.reduce((sum, n) => sum + n, 0)),
+        p50Ms: Number(sorted[74].toFixed(1)),
+        p95Ms: Number(sorted[142].toFixed(1)),
+      }
+    })
+    await info.attach('raf-sample', { body: JSON.stringify(timing), contentType: 'application/json' })
+    console.log('Frame sample', info.project.name, JSON.stringify(timing))
+  }
   const future = populated.lastTick + 3 * 24 * 60 * 60 * 1000
   await page.clock.setFixedTime(new Date(future))
   await boot(page)
