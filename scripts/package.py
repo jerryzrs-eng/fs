@@ -1,0 +1,21 @@
+"""Package the verified dist directory for a static HTTPS host."""
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root = Path(__file__).resolve().parents[1]
+dist = root / 'dist'
+version = json.loads((root / 'package.json').read_text())['version']
+for required in ['index.html', 'sw.js', 'manifest.webmanifest']:
+    if not (dist / required).is_file():
+        raise SystemExit('Run npm run build before packaging')
+
+archive = root / 'delivery' / f'ridgepost-v{version}.zip'
+archive.parent.mkdir(exist_ok=True)
+with ZipFile(archive, 'w') as bundle:
+    for path in sorted(p for p in dist.rglob('*') if p.is_file()):
+        entry = ZipInfo(path.relative_to(dist).as_posix(), (1980, 1, 1, 0, 0, 0))
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        bundle.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
+print(archive.relative_to(root), archive.stat().st_size, 'bytes')

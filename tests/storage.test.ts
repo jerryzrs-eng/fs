@@ -1,0 +1,260 @@
+import 'fake-indexeddb/auto'
+import { describe, expect, it, vi } from 'vitest'
+import type { State } from '../src/core/types'
+import {
+  createSaveStore,
+  decodeSave,
+  encodeSave,
+  SaveConflictError,
+  SaveCorruptionError,
+  SaveVersionError,
+} from '../src/storage/save'
+
+function fixture(): State {
+  return {
+    version: 1,
+    name: '岚谷前哨',
+    started: 125_000,
+    lastTick: 180_000,
+    recruitedAt: 0,
+    seed: 42,
+    nextId: 6,
+    tutorial: 1,
+    rooms: [
+      { id: 'r1', kind: 'entrance', x: -2, y: 0, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r2', kind: 'lift', x: 0, y: 0, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r3', kind: 'quarters', x: 1, y: 0, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r4', kind: 'power', x: -4, y: 0, size: 1, level: 2, progress: 0.7, heat: 0.05 },
+    ],
+    residents: [
+      {
+        id: 'p5',
+        name: '阿青',
+        look: 3,
+        hp: 100,
+        happiness: 75,
+        level: 1,
+        xp: 2,
+        stats: { S: 5, P: 1, E: 2, C: 3, I: 4, A: 1, L: 3 },
+        roomId: 'r4',
+      },
+    ],
+    resources: { power: 80, food: 30, water: 40, credits: 240 },
+    incidents: [{ type: 'fire', roomId: 'r4', strength: 22, age: 3, spread: false }],
+    log: [{ time: 180_000, text: '发电站出现火情' }],
+  }
+}
+
+let databaseNumber = 0
+function newClient() {
+  const name = `storage-test-${++databaseNumber}`
+  return { name, ...createSaveStore(name) }
+}
+
+async function overwriteSlot(name: string, slot: string, value: unknown): Promise<void> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(name, 1)
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('saves', 'readwrite')
+      tx.objectStore('saves').put(value, slot)
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+    })
+  } finally {
+    db.close()
+  }
+}
+
+describe('portable save files', () => {
+  it('round trips a populated shelter including partial work, injuries, event progress and RNG', () => {
+    expect(decodeSave(encodeSave(fixture()))).toEqual(fixture())
+  })
+
+  it('migrates the pre-release raw v0 format and exports an independent v1 copy', () => {
+    const source = fixture()
+    const legacy = {
+      ...source,
+      version: 0,
+      rooms: source.rooms.map(({ heat: _heat, ...r }) => r),
+      recruitedAt: undefined,
+      incidents: undefined,
+    }
+    const migrated = decodeSave(JSON.stringify(legacy))
+    const expected = { ...source, incidents: [], rooms: source.rooms.map((r) => ({ ...r, heat: 0 })) }
+    expect(migrated).toEqual(expected)
+    expect(decodeSave(encodeSave(migrated))).toEqual(expected)
+  })
+
+  it('detects a changed payload with valid structure and separately reports unsupported schema', () => {
+    const copy = JSON.parse(encodeSave(fixture()))
+    copy.state.resources.credits++
+    expect(() => decodeSave(JSON.stringify(copy))).toThrow('校验和')
+    copy.schema = 10
+    expect(() => decodeSave(JSON.stringify(copy))).toThrow(SaveVersionError)
+  })
+
+  it.each<[string, (state: State) => void]>([
+    [
+      'NaN',
+      (s) => {
+        s.rooms[0].heat = NaN
+      },
+    ],
+    [
+      'inventory overflow',
+      (s) => {
+        s.resources.food = 1e9
+      },
+    ],
+    [
+      'overlap',
+      (s) => {
+        s.rooms[1].x = -1
+      },
+    ],
+    [
+      'detached floor',
+      (s) => {
+        s.rooms[1].y = 5
+      },
+    ],
+    [
+      'dangling job',
+      (s) => {
+        s.residents[0].roomId = 'removed'
+      },
+    ],
+    [
+      'overcapacity assignment',
+      (s) => {
+        s.residents[0].roomId = 'r2'
+      },
+    ],
+    [
+      'duplicate id',
+      (s) => {
+        s.residents[0].id = 'r1'
+      },
+    ],
+    [
+      'invalid clock',
+      (s) => {
+        s.lastTick = s.started - 1
+      },
+    ],
+    [
+      'unbounded stats',
+      (s) => {
+        s.residents[0].stats.S = 1_000
+      },
+    ],
+    [
+      'dangling incident',
+      (s) => {
+        s.incidents[0].roomId = 'removed'
+      },
+    ],
+  ])('rejects %s before serialization', (_, mutate) => {
+    const state = fixture()
+    mutate(state)
+    expect(() => encodeSave(state)).toThrow(SaveCorruptionError)
+  })
+})
+
+describe('IndexedDB transactions', () => {
+  it('captures state at each call and commits queued writes in order', async () => {
+    const client = newClient()
+    expect(await client.loadGame()).toEqual({ state: null, recovered: false })
+    const state = fixture()
+    const a = client.saveGame(state)
+    state.resources.credits = 280
+    const b = client.saveGame(state)
+    state.resources.credits = 300
+    await Promise.all([a, b])
+    expect((await client.loadGame()).state?.resources.credits).toBe(280)
+    await overwriteSlot(client.name, 'current', 'interrupted')
+    expect((await client.loadGame()).state?.resources.credits).toBe(240)
+  })
+
+  it('preserves a good backup while repairing bad primary data', async () => {
+    const client = newClient()
+    await client.loadGame()
+    const original = fixture()
+    await client.saveGame(original)
+    await client.saveGame({ ...original, name: '第二个快照' })
+    await overwriteSlot(client.name, 'current', '损坏')
+    expect(await client.loadGame()).toEqual({ state: original, recovered: true })
+    await client.saveGame({ ...original, name: '恢复后的快照' })
+    await overwriteSlot(client.name, 'current', null)
+    expect(await client.loadGame()).toEqual({ state: original, recovered: true })
+  })
+
+  it('rejects a stale client even when both try to commit simultaneously', async () => {
+    const a = newClient()
+    const b = createSaveStore(a.name)
+    await Promise.all([a.loadGame(), b.loadGame()])
+    const state = fixture()
+    const attempts = await Promise.allSettled([
+      a.saveGame({ ...state, name: '第一窗口' }),
+      b.saveGame({ ...state, name: '第二窗口' }),
+    ])
+    expect(attempts.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    const rejected = attempts.find((r) => r.status === 'rejected')
+    expect(rejected?.reason).toBeInstanceOf(SaveConflictError)
+    const latest = (await b.loadGame()).state!
+    await b.saveGame({ ...latest, name: '重新载入' })
+    expect((await a.loadGame()).state?.name).toBe('重新载入')
+  })
+
+  it('leaves both slots intact after a failed transaction, then permits retry', async () => {
+    const client = newClient()
+    await client.loadGame()
+    const original = fixture()
+    await client.saveGame(original)
+    const realPut = IDBObjectStore.prototype.put
+    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      value: unknown,
+      key?: IDBValidKey
+    ) {
+      if (key === 'revision') throw new DOMException('存储空间不足', 'QuotaExceededError')
+      return realPut.call(this, value, key)
+    })
+    try {
+      await expect(client.saveGame({ ...original, name: '未提交' })).rejects.toThrow('存储空间不足')
+    } finally {
+      spy.mockRestore()
+    }
+    expect((await client.loadGame()).state).toEqual(original)
+    await client.saveGame({ ...original, name: '重试成功' })
+    await overwriteSlot(client.name, 'current', '{')
+    expect((await client.loadGame()).state).toEqual(original)
+  })
+
+  it('reports two corrupt slots instead of treating them as a new game', async () => {
+    const client = newClient()
+    await client.loadGame()
+    await client.saveGame(fixture())
+    await overwriteSlot(client.name, 'current', {})
+    await overwriteSlot(client.name, 'backup', '')
+    await expect(client.loadGame()).rejects.toThrow(SaveCorruptionError)
+  })
+
+  it('protects an unsupported newer primary even with a valid older backup', async () => {
+    const client = newClient()
+    await client.loadGame()
+    const original = fixture()
+    await client.saveGame(original)
+    await overwriteSlot(
+      client.name,
+      'current',
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 2 })
+    )
+    await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
+    await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
+  })
+})

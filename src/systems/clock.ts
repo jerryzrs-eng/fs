@@ -1,0 +1,55 @@
+import { ROOM_TYPES, RULES } from '../config/balance'
+import type { State } from '../core/types'
+import { stepIncidents } from './incidents'
+import { consumption, reserves, maxHP, roomSeconds, unpoweredRooms } from './metrics'
+
+function progressWork(state: State, seconds: number, cut: Set<string>) {
+  const burning = new Set(state.incidents.map((fire) => fire.roomId))
+  for (const room of state.rooms) {
+    room.heat = Math.max(0, room.heat - RULES.rush.coolPerSecond * seconds)
+    if (!ROOM_TYPES[room.kind].resource || room.progress >= 1 || cut.has(room.id) || burning.has(room.id))
+      continue
+    room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
+  }
+}
+
+function step(state: State, offline: boolean) {
+  const use = consumption(state)
+  const reserve = reserves(state, use)
+  for (const resource of ['power', 'food', 'water'] as const)
+    state.resources[resource] = Math.max(0, state.resources[resource] - use[resource])
+  progressWork(state, 1, unpoweredRooms(state, use))
+  const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } =
+    RULES.people
+  const burning = new Set(state.incidents.map((event) => event.roomId))
+  for (const p of state.residents) {
+    if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
+    else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
+    if (state.resources.water < reserve.water) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
+    else if (!p.roomId || !burning.has(p.roomId))
+      p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
+  }
+  stepIncidents(state, offline)
+}
+
+/**
+ * lastTick is the persistent settlement cursor. Retaining fractional milliseconds
+ * between calls makes a sequence of animation frames equivalent to a single step.
+ */
+export function advance(state: State, now: number, offline = false): void {
+  if (!Number.isFinite(now) || now <= state.lastTick) return
+  const seconds = Math.floor((now - state.lastTick) / 1000)
+  if (seconds === 0) return
+  const end = state.lastTick + seconds * 1000
+  const away = offline || seconds > RULES.clock.stalledSeconds
+  const charged = away ? Math.min(seconds, RULES.clock.offlineDrainSeconds) : seconds
+  for (let i = 0; i < charged; i++) {
+    state.lastTick += 1000
+    step(state, away)
+  }
+  if (away && seconds > charged) {
+    const rested = Math.min(seconds, RULES.clock.maxOfflineSeconds) - charged
+    if (rested > 0) progressWork(state, rested, unpoweredRooms(state))
+  }
+  state.lastTick = end
+}

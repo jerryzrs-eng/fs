@@ -1,0 +1,5 @@
+{
+  "id":"./","name":"岚谷前哨 · 地下避难所","short_name":"岚谷前哨","description":"离线地下避难所经营游戏","lang":"zh-CN",
+  "start_url":"./","scope":"./","display":"standalone","orientation":"landscape","background_color":"#162a27","theme_color":"#162a27",
+  "icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]
+}
