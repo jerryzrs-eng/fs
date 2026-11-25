@@ -29,7 +29,10 @@ export type GrowthAction =
   | { type: 'unequip'; residentId: string }
   | { type: 'claimTraining'; residentId: string }
 
-export type PresentationAction = Action | GrowthAction
+export type PresentationAction =
+  | Action
+  | GrowthAction
+  | { type: 'build'; kind: PresentationKind; x: number; y: number }
 
 export type PresentationRoom = Omit<Room, 'kind'> & { kind: PresentationKind }
 

@@ -528,9 +528,12 @@
 }
 .fp-stats strong {
   font-size: 15px;
+  line-height: 1.25;
 }
 .fp-stats strong em {
-  display: block;
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 1px;
   font-style: normal;
   font-size: 9px;
   line-height: 1.1;
@@ -880,8 +883,30 @@
   .fp-bio h3 {
     font-size: 17px;
   }
+  .fp-vitals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fp-vitals .fp-meter {
+    margin-top: 2px;
+  }
+  .fp-vitals .fp-meter > div {
+    font-size: 10.5px;
+    margin-bottom: 3px;
+    gap: 2px;
+    white-space: nowrap;
+  }
   .fp-subhead {
-    padding: 10px 0 6px;
+    padding: 8px 0 5px;
+  }
+  .fp-stat-breakdown {
+    margin-top: 6px;
+    padding: 4px 6px;
+  }
+  .fp-gear-card {
+    margin-top: 6px;
+    padding: 5px 8px;
   }
 }
 @media (hover: hover) {

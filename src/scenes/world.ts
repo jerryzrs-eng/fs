@@ -372,10 +372,14 @@ class ShelterScene extends Phaser.Scene {
     if (walker.readyTag) return walker.readyTag
     const tag = this.add.container(0, 0).setVisible(false)
     const bg = this.add.graphics()
-    bg.fillStyle(0x162621, 0.9).fillRoundedRect(-16, -9, 32, 17, 5)
-    bg.fillStyle(0xf2c86e, 1).fillRoundedRect(-15, -10, 30, 16, 5)
-    bg.lineStyle(1, 0xfff5d8, 0.85).strokeRoundedRect(-14.5, -9.5, 29, 15, 4.5)
-    const label = lettering(this, 0, -2, 'S+1', 10, '#22332b').setOrigin(0.5)
+    bg.fillStyle(0x162621, 0.9)
+      .fillRoundedRect(-17, -10, 34, 17, 5)
+      .fillTriangle(-3, 7, 3, 7, 0, 11)
+    bg.fillStyle(0xf2c86e, 1)
+      .fillRoundedRect(-16, -11, 32, 16, 5)
+      .fillTriangle(-3, 5, 3, 5, 0, 9)
+    bg.lineStyle(1, 0xfff5d8, 0.85).strokeRoundedRect(-15.5, -10.5, 31, 15, 4.5)
+    const label = lettering(this, 0, -3, 'S+1', 10, '#22332b').setOrigin(0.5)
     tag.add([bg, label])
     this.residents.add(tag)
     walker.readyTag = tag
