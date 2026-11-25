@@ -14,11 +14,15 @@
 
 |核对项|结果|
 |---|---|
-|发布 ZIP|554204 字节，40 个文件，逐文件与 dist 比对一致|
-|ZIP SHA-256|`ed7c4589c0b33d3a27bd10c4eb90ca5644087ba3cace62bd59881d7f9f6e236e`|
-|PWA 内容标识|`17a64e4f3625f0d8`，预缓存清单包含除 sw.js 外的全部 39 个文件|
+|发布 ZIP|553741 字节，40 个文件，逐文件与 dist 比对一致|
+|ZIP SHA-256|`79871cf2f8972765ea0eb5c15b53cbb2370d1b734b53dfb064ef95bfd3a076ef`|
+|PWA 内容标识|`4156cb2a0c64ba08`，预缓存清单包含除 sw.js 外的全部 39 个文件|
 
-## 平台与结果
+## 竖屏锁定修复
+
+在 440 × 956 触屏视口模拟方向锁 API 缺失、被拒绝及请求成功后视口仍竖向，三种情况下都直接进入游戏。实际轻触发电站可收取电力，系统转横和转回后可在原设置面板继续操作。截图保留设备坐标方向。[WebKit 锁屏布局](screenshots/locked-landscape-webkit.png)
+
+## 原 v0.2.0 联调平台与结果
 
 2026 年 11 月 25 日，Linux 本机使用锁文件安装后，76/76 项单元测试、独立 TypeScript 检查和 Vite 生产构建通过。完整生产浏览器测试使用一个 worker，63 项通过，6 项因设备能力或输入方式不适用而跳过。Windows Server 2022 的桌面 Chromium 另通过 18 项，5 项移动设备用例跳过。[本机 HTML 报告 ZIP](../delivery/playwright-report-v0.2.0.zip) · [PR #5 最新 Linux 与 Windows 检查](https://github.com/jerryzrs-eng/fs/pull/5/checks)
 
