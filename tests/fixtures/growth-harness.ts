@@ -1,7 +1,8 @@
 import type { Result, Stat, State } from '../../src/core/types'
 import { decodeSave } from '../../src/storage/codec'
-import { perform } from '../../src/systems/game'
+import { createGame, perform } from '../../src/systems/game'
 import {
+  hasModelRoomKind,
   type GearView,
   type GrowthViewAdapter,
   type PresentationAction,
@@ -35,6 +36,7 @@ declare global {
 }
 
 const initialV1: State = decodeSave(JSON.stringify(starterEnvelope))
+const runtimeModelVersion = createGame(0).version
 
 function buildPreviewState(): PresentationState {
   const base = structuredClone(initialV1)
@@ -46,19 +48,22 @@ function buildPreviewState(): PresentationState {
     { id: 'r21', kind: 'strengthRoom', x: -4, y: 1, size: 1, level: 1, progress: 0, heat: 0 },
     { id: 'r22', kind: 'strengthRoom', x: 1, y: 2, size: 2, level: 1, progress: 0, heat: 0 },
   ]
-  const residents = structuredClone(base.residents)
+  const residents = structuredClone(base.residents).map((p) => ({ ...p, trainingSeconds: 0 }))
   // Configure preview residents:
   // residents[0] ('林岑'): in power room, Base S = 4, wears workGloves -> Effective S = 6
   residents[0]!.stats.S = previewData.strength.base
   // residents[1] ('杜衡'): in B02 strengthRoom r21 (ready to claim: 300/300s, Base S = 4)
   residents[1]!.roomId = 'r21'
   residents[1]!.stats.S = 4
+  residents[1]!.trainingSeconds = 300
   // residents[4] ('方禾'): in B02 strengthRoom r21 (active training: 120/300s, Base S = 4)
   residents[4]!.roomId = 'r21'
   residents[4]!.stats.S = 4
+  residents[4]!.trainingSeconds = 120
   // residents[5] ('陶青'): in B03 2-wide strengthRoom r22 (active training: 120/300s, Base S = 4)
   residents[5]!.roomId = 'r22'
   residents[5]!.stats.S = 4
+  residents[5]!.trainingSeconds = 120
 
   return {
     ...base,
@@ -255,19 +260,26 @@ const controller: PresentationController = {
       }
     }
     const clone = structuredClone(state)
-    const v1Slice: State = {
-      ...(clone as unknown as State),
-      version: 1,
-      rooms: clone.rooms.filter((r) => r.kind !== 'strengthRoom') as State['rooms'],
-    }
-    const res = perform(v1Slice, action as Parameters<typeof perform>[1])
+    const candidate: State = hasModelRoomKind('strengthRoom')
+      ? (clone as unknown as State)
+      : ({
+          ...(clone as unknown as State),
+          version: runtimeModelVersion,
+          rooms: clone.rooms.filter((r) => hasModelRoomKind(r.kind)) as State['rooms'],
+        })
+    const res = perform(candidate, action as Parameters<typeof perform>[1])
     if (res.ok) {
-      state = {
-        ...clone,
-        resources: v1Slice.resources,
-        residents: v1Slice.residents,
-        tutorial: v1Slice.tutorial,
-      }
+      state = hasModelRoomKind('strengthRoom')
+        ? (candidate as unknown as PresentationState)
+        : {
+            ...clone,
+            resources: candidate.resources,
+            residents: candidate.residents.map((p, idx) => ({
+              ...p,
+              trainingSeconds: clone.residents[idx]?.trainingSeconds ?? 0,
+            })),
+            tutorial: candidate.tutorial,
+          }
       refreshAll()
       shell.toast(res.message)
     } else {

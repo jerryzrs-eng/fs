@@ -25,7 +25,13 @@ const preview: GrowthPreviewFixture = JSON.parse(
 )
 
 function loadSave(name: string): State {
-  return decodeSave(readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8'))
+  const decoded = decodeSave(readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8'))
+  const record = decoded as unknown as Record<string, unknown>
+  if (!('gear' in record)) record.gear = { kind: 'workGloves', holderId: null }
+  for (const person of decoded.residents as unknown as Record<string, unknown>[]) {
+    if (!('trainingSeconds' in person)) person.trainingSeconds = 0
+  }
+  return decoded
 }
 
 describe('v0.2 居民档案、装备与力量训练室面板组件测试', () => {
