@@ -1,0 +1,14 @@
+#portrait:not([hidden]) {
+  position: fixed;
+  display: flex;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+#landscape-retry {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #ecc17e;
+  color: #1e362b;
+}
