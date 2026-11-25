@@ -40,6 +40,8 @@ export async function layout(page: Page): Promise<Layout> {
 export async function screenPoint(page: Page, point: Point): Promise<Point> {
   const box = await page.locator('#world').boundingBox()
   if (!box) throw new Error('World is hidden')
+  if (await page.locator('html[data-rotated]').count())
+    return { x: box.x + box.width - point.y, y: box.y + point.x }
   return { x: box.x + point.x, y: box.y + point.y }
 }
 
