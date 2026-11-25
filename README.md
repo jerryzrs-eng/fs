@@ -1,4 +1,4 @@
-# 岚谷前哨 · v0.1.0
+# 岚谷前哨 · v0.2.0
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 
@@ -6,7 +6,7 @@
 
 ## 开始游玩
 
-**直接使用构建包。** 下载 [ridgepost-v0.1.0.zip](delivery/ridgepost-v0.1.0.zip)，解压。包根目录包含 `index.html`、`sw.js`、`manifest.webmanifest` 和 `assets/`。部署到静态 HTTPS 目录即可让 iPhone 安装。使用 Windows 或 macOS 在本机试看，可在解压目录运行 `python -m http.server 8080`，打开 `http://localhost:8080/`。通过 HTTP(S) 地址进入才能加载模块。
+**直接使用构建包。** 下载 [ridgepost-v0.2.0.zip](delivery/ridgepost-v0.2.0.zip)，解压。包根目录包含 `index.html`、`sw.js`、`manifest.webmanifest` 和 `assets/`。部署到静态 HTTPS 目录即可让 iPhone 安装。使用 Windows 或 macOS 在本机试看，可在解压目录运行 `python -m http.server 8080`，打开 `http://localhost:8080/`。通过 HTTP(S) 地址进入才能加载模块。
 
 **从源码运行。** 使用 Node.js 22 LTS 或 24 LTS 与 npm。测试 PR 时先检出对应开发分支。
 
@@ -37,7 +37,7 @@ npm run preview
 3. 从 Safari 的分享菜单选「添加到主屏幕」。出现选项时开启「作为网页 App 打开」。从新增图标联网启动一次，在设置确认缓存状态。再开启飞行模式，关闭并重开游戏，收取一次并检查库存。菜单位置随 iOS 版本而异。[Apple 安装说明](https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/ios)
 4. 更新时在**同一地址**替换完整构建，给 `sw.js` 和 `index.html` 使用重新验证缓存策略。联网打开一次，关闭该站点各窗口后再打开，新构建会接管缓存。跨设备、跨域名或切换到独立主屏幕实例时，可用设置中的 JSON 导出、导入转移进度。
 
-测试横屏更新时，使用当前开发分支生成的 `dist/` 或对应 PR 的 PWA 构建产物。在支持方向锁定的触屏浏览器上，游戏会在启动和返回前台时请求横屏。浏览器需要用户操作时，竖屏提示会提供「启用横屏」或「全屏进入横屏」。在限制网页锁定方向的 iPhone Safari 或主屏幕模式下，请关闭系统的竖排方向锁定并转动手机。画面变为横向后，提示会自动关闭，继续当前操作。桌面可自由调整窗口大小。
+触屏设备始终以横向布局进入游戏。若系统锁定竖屏，游戏会将画面顺时针旋转 90°，横握手机即可直接操作；系统切到横屏后自动恢复原生横向布局，保留当前面板。
 
 ### 两种静态部署方式
 
@@ -84,4 +84,5 @@ Windows 可用 `npx playwright install chromium webkit` 安装浏览器。Playwr
 |[测试报告](docs/TEST_REPORT.md)|实际运行环境、结果、截图、设备覆盖范围|
 |[路线图](docs/ROADMAP.md)|当前交付、已知限制与后续优先级|
 |[更新记录](CHANGELOG.md)|版本变更|
+|[多 Agent 开发入口](docs/MULTI_AGENT.md)|模块归属、接口、测试样本与三份独立任务书|
 |[协作约定](AGENTS.md)|后续开发、分支及验收要求|

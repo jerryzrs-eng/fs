@@ -1,0 +1,13 @@
+{
+  "residentId": "p12",
+  "item": { "kind": "workGloves", "holderId": "p12" },
+  "strength": { "base": 4, "bonus": 2, "effective": 6 },
+  "training": [
+    { "status": "active", "elapsedSeconds": 120, "requiredSeconds": 300 },
+    { "status": "noPower", "elapsedSeconds": 120, "requiredSeconds": 300 },
+    { "status": "fire", "elapsedSeconds": 120, "requiredSeconds": 300 },
+    { "status": "ready", "elapsedSeconds": 300, "requiredSeconds": 300 },
+    { "status": "max", "elapsedSeconds": 0, "requiredSeconds": 0 },
+    { "status": "unassigned", "elapsedSeconds": 0, "requiredSeconds": 0 }
+  ]
+}

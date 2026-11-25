@@ -1,15 +1,22 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
+import { effectiveStat, trainingDuration } from './attributes'
 import { stepIncidents } from './incidents'
-import { consumption, reserves, maxHP, roomSeconds, unpoweredRooms } from './metrics'
+import { consumption, reserves, maxHP, roomSeconds, staff, unpoweredRooms } from './metrics'
 
 function progressWork(state: State, seconds: number, cut: Set<string>) {
   const burning = new Set(state.incidents.map((fire) => fire.roomId))
   for (const room of state.rooms) {
     room.heat = Math.max(0, room.heat - RULES.rush.coolPerSecond * seconds)
-    if (!ROOM_TYPES[room.kind].resource || room.progress >= 1 || cut.has(room.id) || burning.has(room.id))
-      continue
-    room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
+    if (cut.has(room.id) || burning.has(room.id)) continue
+    if (room.kind === 'strengthRoom') {
+      for (const person of staff(state, room)) {
+        if (person.stats[RULES.growth.trainingStat] < RULES.people.statLimit)
+          person.trainingSeconds = Math.min(trainingDuration(person), person.trainingSeconds + seconds)
+      }
+    } else if (ROOM_TYPES[room.kind].resource && room.progress < 1) {
+      room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
+    }
   }
 }
 
@@ -26,8 +33,10 @@ function step(state: State, offline: boolean) {
     if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
     if (state.resources.water < reserve.water) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
-    else if (!p.roomId || !burning.has(p.roomId))
-      p.hp = Math.min(maxHP(p), p.hp + hpRecovery * (1 + p.stats.I * RULES.people.carePerIntelligence))
+    else if (!p.roomId || !burning.has(p.roomId)) {
+      const recovery = hpRecovery * (1 + effectiveStat(state, p, 'I') * RULES.people.carePerIntelligence)
+      p.hp = Math.min(maxHP(p), p.hp + recovery)
+    }
   }
   stepIncidents(state, offline)
 }

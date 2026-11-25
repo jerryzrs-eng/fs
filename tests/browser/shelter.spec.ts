@@ -105,82 +105,94 @@ test('在剖面中手动收取，选址建造，刷新与关闭后离线重开',
   await closePanel(offline)
 })
 
-test('长按居民后跨房调动，手势结束不误开面板', async ({ page, context, browserName, isMobile }) => {
-  await boot(page)
-  const before = await snapshot(page)
-  const map = await layout(page)
-  const person = before.residents.find((p) => p.roomId && map.residents[p.id])!
-  const candidates = before.rooms.filter(
-    (r) =>
-      r.id !== person.roomId &&
-      ['power', 'diner', 'water', 'quarters'].includes(r.kind) &&
-      before.residents.filter((p) => p.roomId === r.id).length < workerCap(r)
-  )
-  const flags = await Promise.all(candidates.map((room) => visiblePoint(page, map.rooms[room.id])))
-  const target = candidates[flags.indexOf(true)]
-  expect(target).toBeTruthy()
-  const a = await screenPoint(page, map.residents[person.id])
-  const b = await screenPoint(page, map.rooms[target.id])
-  if (isMobile && browserName === 'chromium') {
-    const session = await context.newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }] })
-    await page.waitForTimeout(450) // user holds the resident before moving
-    for (let step = 1; step <= 8; step++) {
-      const p = { x: a.x + ((b.x - a.x) * step) / 8, y: a.y + ((b.y - a.y) * step) / 8, id: 0 }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] })
-    }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await session.detach()
-  } else {
-    await page.mouse.move(a.x, a.y)
-    await page.mouse.down()
-    await page.waitForTimeout(450)
-    await page.mouse.move(b.x, b.y, { steps: 8 })
-    await page.mouse.up()
-  }
-  await expect
-    .poll(async () => (await snapshot(page)).residents.find((p) => p.id === person.id)!.roomId)
-    .toBe(target.id)
-  await expect(page.locator('[data-action="close"]:visible')).toHaveCount(0)
-})
-
-test('真实双触点缩放与单指平移不会误操作房间', async ({ page, context, browserName, isMobile }) => {
-  test.skip(!isMobile || browserName !== 'chromium', '多触点通过 Chromium DevTools Protocol 投递')
-  await boot(page)
-  const session = await context.newCDPSession(page)
-  const view = page.viewportSize()!
-  const center = { x: view.width / 2, y: view.height * 0.45 }
-  const pair = (span: number) => [
-    { x: center.x - span, y: center.y, id: 0 },
-    { x: center.x + span, y: center.y, id: 1 },
-  ]
-  const start = await layout(page)
-  const initial = await snapshot(page)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(36) })
-  for (const span of [42, 50, 61, 73])
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(span) })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect.poll(async () => (await layout(page)).zoom).toBeGreaterThan(start.zoom * 1.12)
-  const mid = await layout(page)
-  const ref = Object.keys(mid.rooms)[0]
-  const pan = { x: view.width * 0.27, y: view.height * 0.28 }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pan] })
-  for (const delta of [12, 26, 52, 74]) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: pan.x + delta, y: pan.y }],
+for (const locked of [false, true]) {
+  test.describe(locked ? '锁定竖屏' : '原生布局', () => {
+    test('长按居民后跨房调动，手势结束不误开面板', async ({ page, context, browserName, isMobile }) => {
+      if (locked) {
+        test.skip(!isMobile, '锁屏模拟需要触屏设备')
+        await page.setViewportSize({ width: 440, height: 956 })
+      }
+      await boot(page)
+      const before = await snapshot(page)
+      const map = await layout(page)
+      const person = before.residents.find((p) => p.roomId && map.residents[p.id])!
+      const candidates = before.rooms.filter(
+        (r) =>
+          r.id !== person.roomId &&
+          ['power', 'diner', 'water', 'quarters'].includes(r.kind) &&
+          before.residents.filter((p) => p.roomId === r.id).length < workerCap(r)
+      )
+      const flags = await Promise.all(candidates.map((room) => visiblePoint(page, map.rooms[room.id])))
+      const target = candidates[flags.indexOf(true)]
+      expect(target).toBeTruthy()
+      const a = await screenPoint(page, map.residents[person.id])
+      const b = await screenPoint(page, map.rooms[target.id])
+      if (isMobile && browserName === 'chromium') {
+        const session = await context.newCDPSession(page)
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }] })
+        await page.waitForTimeout(450) // user holds the resident before moving
+        for (let step = 1; step <= 8; step++) {
+          const p = { x: a.x + ((b.x - a.x) * step) / 8, y: a.y + ((b.y - a.y) * step) / 8, id: 0 }
+          await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] })
+        }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await session.detach()
+      } else {
+        await page.mouse.move(a.x, a.y)
+        await page.mouse.down()
+        await page.waitForTimeout(450)
+        await page.mouse.move(b.x, b.y, { steps: 8 })
+        await page.mouse.up()
+      }
+      await expect
+        .poll(async () => (await snapshot(page)).residents.find((p) => p.id === person.id)!.roomId)
+        .toBe(target.id)
+      await expect(page.locator('[data-action="close"]:visible')).toHaveCount(0)
     })
-  }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect
-    .poll(async () => Math.abs((await layout(page)).rooms[ref].x - mid.rooms[ref].x))
-    .toBeGreaterThan(15)
-  await session.detach()
-  const after = await snapshot(page)
-  expect(after.residents.map((p) => p.roomId)).toEqual(initial.residents.map((p) => p.roomId))
-  expect(after.rooms.length).toBe(initial.rooms.length)
-  await expect(page.locator('[data-action="close"]:visible')).toHaveCount(0)
-})
+
+    test('真实双触点缩放与单指平移不会误操作房间', async ({ page, context, browserName, isMobile }) => {
+      test.skip(!isMobile || browserName !== 'chromium', '多触点通过 Chromium DevTools Protocol 投递')
+      if (locked) {
+        test.skip(!isMobile, '锁屏模拟需要触屏设备')
+        await page.setViewportSize({ width: 440, height: 956 })
+      }
+      await boot(page)
+      const session = await context.newCDPSession(page)
+      const view = page.viewportSize()!
+      const center = { x: view.width / 2, y: view.height * 0.45 }
+      const pair = (span: number) => [
+        { x: center.x - span, y: center.y, id: 0 },
+        { x: center.x + span, y: center.y, id: 1 },
+      ]
+      const start = await layout(page)
+      const initial = await snapshot(page)
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(36) })
+      for (const span of [42, 50, 61, 73])
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(span) })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect.poll(async () => (await layout(page)).zoom).toBeGreaterThan(start.zoom * 1.12)
+      const mid = await layout(page)
+      const ref = Object.keys(mid.rooms)[0]
+      const pan = { x: view.width * 0.27, y: view.height * 0.28 }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pan] })
+      for (const delta of [12, 26, 52, 74]) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [locked ? { x: pan.x, y: pan.y + delta } : { x: pan.x + delta, y: pan.y }],
+        })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect
+        .poll(async () => Math.abs((await layout(page)).rooms[ref].x - mid.rooms[ref].x))
+        .toBeGreaterThan(15)
+      await session.detach()
+      const after = await snapshot(page)
+      expect(after.residents.map((p) => p.roomId)).toEqual(initial.residents.map((p) => p.roomId))
+      expect(after.rooms.length).toBe(initial.rooms.length)
+      await expect(page.locator('[data-action="close"]:visible')).toHaveCount(0)
+    })
+  })
+}
 
 function largeShelter(now: number) {
   const state = createGame(now)
@@ -270,7 +282,7 @@ test('导入六层三十二人避难所，跨三天离线结算只执行一次',
   expect(again.residents.map((p) => p.hp)).toEqual(later.residents.map((p) => p.hp))
 })
 
-test('窄横屏按钮可以触达，竖屏提示随方向切换', async ({ page, isMobile }) => {
+test('窄横屏按钮可以触达，竖屏锁定仍可操作', async ({ page, isMobile }) => {
   test.skip(!isMobile, '横竖屏测试在移动设备配置执行')
   await page.setViewportSize({ width: 740, height: 360 })
   await boot(page)
@@ -284,7 +296,7 @@ test('窄横屏按钮可以触达，竖屏提示随方向切换', async ({ page,
     expect(box!.x + box!.width).toBeLessThanOrEqual(740)
   }
   await page.setViewportSize({ width: 440, height: 956 })
-  await expect(page.locator('#portrait')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-rotated', '')
   await page.setViewportSize({ width: 956, height: 440 })
   await expect(page.locator('#portrait')).toBeHidden()
   await openPanel(page, 'settings')

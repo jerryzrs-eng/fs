@@ -19,6 +19,7 @@ export function makeResident(state: State): Resident {
     id: 'p' + state.nextId++,
     name: pick(state, FAMILY_NAMES) + pick(state, GIVEN_NAMES),
     stats: attributes,
+    trainingSeconds: 0,
     look: Math.floor(random(state) * RULES.people.appearanceCount),
     level: 1,
     xp: 0,

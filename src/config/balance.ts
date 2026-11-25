@@ -68,6 +68,17 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     storage: 55,
     draw: 0.038,
   },
+  strengthRoom: {
+    name: '力量训练室',
+    resource: null,
+    stat: null,
+    maxLevel: 1,
+    cost: 150,
+    baseYield: 0,
+    baseSeconds: 0,
+    storage: 0,
+    draw: 0.04,
+  },
   quarters: {
     name: '居住区',
     resource: null,
@@ -96,7 +107,12 @@ export const RESOURCE_NAMES: Record<Resource, string> = {
   credits: '建设券',
 }
 
+export const GEAR_TYPES = {
+  workGloves: { name: '工作手套', icon: 'workGloves', stat: 'S', bonus: 2 },
+} as const
+
 export const RULES = {
+  growth: { effectiveLimit: 12, trainingStat: 'S', secondsPerRank: 60 },
   grid: { minX: -24, endX: 25, floors: 12, maxSize: 3, standardWidth: 2, staffPerUnit: 2 },
   economy: {
     initial: { power: 76, food: 70, water: 74, credits: 460 },
