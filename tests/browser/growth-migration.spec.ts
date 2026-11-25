@@ -2,14 +2,14 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { boot, openPanel, snapshot } from './helpers'
 import { decodeSave, encodeSave } from '../../src/storage/codec'
-import { createGame, perform } from '../../src/systems/game'
+import { capacity, createGame, perform } from '../../src/systems/game'
 
 const start = 1_800_000_000_000
 
 /** A v2 state with a powered strength room and one resident equipped + training. */
 function growthSave(): string {
   const state = createGame(start)
-  state.resources.power = 1_000
+  state.resources.power = capacity(state).power
   const built = perform(state, { type: 'build', kind: 'strengthRoom', x: 3, y: 0 })
   const gym = state.rooms.find((r) => r.id === built.roomId)!
   const person = state.residents[0]
