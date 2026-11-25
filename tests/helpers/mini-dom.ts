@@ -34,6 +34,7 @@ export class MiniEvent {
   target: MiniNode | null = null
   key = ''
   propagationStopped = false
+  defaultPrevented = false
 
   constructor(type: string, init?: { key?: string }) {
     this.type = type
@@ -42,6 +43,10 @@ export class MiniEvent {
 
   stopPropagation() {
     this.propagationStopped = true
+  }
+
+  preventDefault() {
+    this.defaultPrevented = true
   }
 }
 
@@ -57,6 +62,16 @@ export class MiniNode {
     this.nodeType = nodeType
     this.nodeName = nodeName
     this.nodeValue = nodeValue
+  }
+
+  get parentElement(): MiniElement | null {
+    return this.parentNode
+  }
+
+  get isConnected(): boolean {
+    let cur: MiniNode | null = this
+    while (cur.parentNode) cur = cur.parentNode
+    return Boolean(this.ownerDocument && cur === this.ownerDocument.documentElement)
   }
 
   get lastChild(): MiniNode | null {
@@ -80,9 +95,12 @@ export class MiniNode {
 
   remove() {
     if (!this.parentNode) return
+    const doc = this.ownerDocument
+    const lostFocus = Boolean(doc?.activeElement && this.contains(doc.activeElement))
     const idx = this.parentNode.childNodes.indexOf(this)
     if (idx >= 0) this.parentNode.childNodes.splice(idx, 1)
     this.parentNode = null
+    if (lostFocus && doc) doc.activeElement = doc.body
   }
 
   contains(other: MiniNode | null): boolean {
@@ -246,11 +264,14 @@ export class MiniElement extends MiniNode {
   replaceChild(newChild: MiniNode, oldChild: MiniNode): MiniNode {
     const idx = this.childNodes.indexOf(oldChild)
     if (idx < 0) throw new Error('Child not found')
+    const doc = this.ownerDocument
+    const lostFocus = Boolean(doc?.activeElement && oldChild.contains(doc.activeElement))
     newChild.remove()
     oldChild.parentNode = null
     newChild.parentNode = this
     newChild.ownerDocument = this.ownerDocument
     this.childNodes[idx] = newChild
+    if (lostFocus && doc) doc.activeElement = doc.body
     return oldChild
   }
 
@@ -286,8 +307,16 @@ export class MiniElement extends MiniNode {
     return `<${tag}${attrStr}>${this.innerHTML}</${tag}>`
   }
 
+  onclick: ((event: MiniEvent) => void) | null = null
+
   focus(_options?: { preventScroll?: boolean }) {
     if (this.ownerDocument) this.ownerDocument.activeElement = this
+  }
+
+  blur() {
+    if (this.ownerDocument && this.ownerDocument.activeElement === this) {
+      this.ownerDocument.activeElement = this.ownerDocument.body
+    }
   }
 
   scrollTo(x: number, y: number) {
@@ -295,23 +324,43 @@ export class MiniElement extends MiniNode {
     this.scrollTop = y
   }
 
-  addEventListener(type: string, listener: Listener) {
-    const list = this.listeners.get(type) ?? []
+  addEventListener(type: string, listener: Listener, options?: boolean | { capture?: boolean }) {
+    const capture = typeof options === 'boolean' ? options : Boolean(options?.capture)
+    const key = (capture ? 'capture:' : 'bubble:') + type
+    const list = this.listeners.get(key) ?? []
     list.push(listener)
-    this.listeners.set(type, list)
+    this.listeners.set(key, list)
+  }
+
+  invokeListeners(type: string, event: MiniEvent, capture: boolean) {
+    const key = (capture ? 'capture:' : 'bubble:') + type
+    const list = this.listeners.get(key)
+    if (list) {
+      for (const fn of [...list]) fn(event)
+    }
+    if (!capture && type === 'click' && this.onclick) {
+      this.onclick(event)
+    }
   }
 
   dispatchEvent(event: MiniEvent): boolean {
     if (!event.target) event.target = this
+    const chain: Array<MiniElement | MiniDocument> = []
     let cur: MiniElement | null = this
-    while (cur && !event.propagationStopped) {
-      const list = cur.listeners.get(event.type)
-      if (list) {
-        for (const fn of [...list]) fn(event)
-      }
+    while (cur) {
+      chain.push(cur)
       cur = cur.parentNode
     }
-    return true
+    if (this.ownerDocument && chain[chain.length - 1] === this.ownerDocument.documentElement) {
+      chain.push(this.ownerDocument)
+    }
+    for (let i = chain.length - 1; i >= 0 && !event.propagationStopped; i--) {
+      chain[i]!.invokeListeners(event.type, event, true)
+    }
+    for (let i = 0; i < chain.length && !event.propagationStopped; i++) {
+      chain[i]!.invokeListeners(event.type, event, false)
+    }
+    return !event.defaultPrevented
   }
 
   matches(selector: string): boolean {
@@ -491,16 +540,34 @@ export class MiniDocument {
   readonly documentElement: MiniElement
   readonly body: MiniElement
   activeElement: MiniElement | null = null
+  private listeners = new Map<string, Listener[]>()
 
   constructor() {
     this.documentElement = new MiniElement('html', this)
     this.documentElement.dataset.offline = 'ready'
     this.body = new MiniElement('body', this)
     this.documentElement.append(this.body)
+    this.activeElement = this.body
   }
 
   createElement(tag: string): MiniElement {
     return createElementByTag(tag, this)
+  }
+
+  addEventListener(type: string, listener: Listener, options?: boolean | { capture?: boolean }) {
+    const capture = typeof options === 'boolean' ? options : Boolean(options?.capture)
+    const key = (capture ? 'capture:' : 'bubble:') + type
+    const list = this.listeners.get(key) ?? []
+    list.push(listener)
+    this.listeners.set(key, list)
+  }
+
+  invokeListeners(type: string, event: MiniEvent, capture: boolean) {
+    const key = (capture ? 'capture:' : 'bubble:') + type
+    const list = this.listeners.get(key)
+    if (list) {
+      for (const fn of [...list]) fn(event)
+    }
   }
 }
 

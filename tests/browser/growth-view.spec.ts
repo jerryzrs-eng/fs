@@ -141,10 +141,35 @@ test('居民档案穿脱手套、有效属性排序、训练室领奖与取消/�
   await page.locator('[data-action="back"]').click()
   expect(await page.evaluate(() => window.__growthHarness!.snapshot().rooms.some((r) => r.id === 'r21'))).toBe(true)
 
-  // 5) 验证停电与火情警报定位及关闭后焦点恢复
+  // 5) 验证停电与火情警报定位及关闭后焦点恢复（含 Windows/Safari WebKit 点击按钮失焦与底栏切换）
   await page.keyboard.press('Escape')
   await expect(page.locator('#panels')).toBeHidden()
   await expect(peopleBtn).toBeFocused()
+
+  const buildBtn = page.locator('#actions button[data-view="build"]')
+  await page.evaluate(() => {
+    const blurButtonBeforeClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.('button') && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur()
+      }
+    }
+    window.addEventListener('mouseup', blurButtonBeforeClick, true)
+    ;(window as unknown as { __removeBlurProbe?: () => void }).__removeBlurProbe = () =>
+      window.removeEventListener('mouseup', blurButtonBeforeClick, true)
+  })
+  await peopleBtn.focus()
+  await peopleBtn.click()
+  await page.locator(`[data-resident="${holder.id}"]`).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#panels')).toBeHidden()
+  await expect(peopleBtn).toBeFocused()
+
+  await peopleBtn.click()
+  await buildBtn.click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#panels')).toBeHidden()
+  await expect(buildBtn).toBeFocused()
+  await page.evaluate(() => (window as unknown as { __removeBlurProbe?: () => void }).__removeBlurProbe?.())
 
   await page.evaluate(() => window.__growthHarness!.setPowerCut(['r21']))
   await hit(page, (await layout(page)).rooms.r21!, info.project.name !== 'desktop-chromium')

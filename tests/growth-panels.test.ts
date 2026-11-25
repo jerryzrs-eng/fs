@@ -316,4 +316,75 @@ describe('v0.2 居民档案、装备与力量训练室面板组件测试', () =>
     expect(host.hidden).toBe(true)
     expect(doc.activeElement).toBe(opener)
   })
+
+  it('兼容 Windows/Safari WebKit 点击按钮失焦行为：内部子页切换后按 Escape 仍归还触发按钮焦点，切换底栏更新归还目标', async () => {
+    const state = loadSave('starter-v1')
+    const diner = state.rooms.find((r) => r.kind === 'diner')!
+    const resident = state.residents[0]!
+    const c = createMockController(state)
+    const panels = createPanels(host as unknown as HTMLElement, c)
+    c.open.mockImplementation((nextView, nextId) => panels.open(nextView, nextId))
+    c.close.mockImplementation(() => panels.close())
+
+    const peopleSpan = doc.createElement('span')
+    peopleSpan.textContent = '居民'
+    opener.append(peopleSpan)
+    opener.onclick = () => c.open('people')
+
+    const buildBtn = doc.createElement('button') as MiniButtonElement
+    buildBtn.onclick = () => c.open('build')
+    const homeBtn = doc.createElement('button') as MiniButtonElement
+    homeBtn.onclick = () => c.close()
+    doc.body.append(buildBtn, homeBtn)
+
+    // 模拟 Windows/Safari WebKit：mousedown 默认行为使 <button> 失焦落回 document.body，随后触发 click
+    opener.focus()
+    peopleSpan.dispatchEvent(new MiniEvent('pointerdown'))
+    peopleSpan.dispatchEvent(new MiniEvent('mousedown'))
+    opener.blur()
+    expect(doc.activeElement).toBe(doc.body)
+    peopleSpan.dispatchEvent(new MiniEvent('click'))
+    await Promise.resolve()
+
+    expect(host.hidden).toBe(false)
+    expect(doc.activeElement).toBe(host)
+
+    // 面板内多级跳转与取消拆除子页移除焦点按钮后，焦点仍留在面板容器内，按 Escape 归还给 opener
+    host.querySelector<MiniButtonElement>(`[data-resident="${resident.id}"]`)!.click()
+    panels.open('room', diner.id)
+    const demolishBtn = host.querySelector<MiniButtonElement>('[data-action="demolish"]')!
+    demolishBtn.focus()
+    demolishBtn.click()
+    const backBtn = host.querySelector<MiniButtonElement>('[data-action="back"]')!
+    backBtn.focus()
+    backBtn.click()
+    expect(doc.activeElement).toBe(host)
+
+    host.dispatchEvent(new MiniEvent('keydown', { key: 'Escape' }))
+    expect(host.hidden).toBe(true)
+    expect(doc.activeElement).toBe(opener)
+
+    // 未预先聚焦直接点击 opener 打开，再从外部底栏切换到 buildBtn，按 Escape 归还给最新触发按钮 buildBtn
+    opener.blur()
+    expect(doc.activeElement).toBe(doc.body)
+    opener.click()
+    await Promise.resolve()
+    buildBtn.click()
+    await Promise.resolve()
+    host.dispatchEvent(new MiniEvent('keydown', { key: 'Escape' }))
+    expect(host.hidden).toBe(true)
+    expect(doc.activeElement).toBe(buildBtn)
+
+    // 通过外部总览按钮关闭面板时，不应把焦点强行拉回旧的 buildBtn
+    buildBtn.blur()
+    buildBtn.click()
+    await Promise.resolve()
+    homeBtn.focus()
+    homeBtn.dispatchEvent(new MiniEvent('pointerdown'))
+    homeBtn.blur()
+    homeBtn.click()
+    await Promise.resolve()
+    expect(host.hidden).toBe(true)
+    expect(doc.activeElement).not.toBe(buildBtn)
+  })
 })

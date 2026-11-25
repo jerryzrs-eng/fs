@@ -222,12 +222,79 @@ export function createPanels(
   let sessionToken = 0
   let feedback: string | null = null
   let previousMarkup = ''
+  const doc = root.ownerDocument ?? document
   let returnFocus: HTMLElement | null = null
-  const template = document.createElement('div')
+  let prePressFocus: HTMLElement | null = null
+  let activeExternalTrigger: HTMLElement | null = null
+  const template = doc.createElement('div')
   root.classList.add('fs-panel-host')
   root.hidden = true
   root.setAttribute('role', 'region')
   root.tabIndex = -1
+
+  function isExternalFocusable(el: Element | null | undefined): el is HTMLElement {
+    return (
+      el instanceof HTMLElement &&
+      el !== doc.body &&
+      el !== doc.documentElement &&
+      !root.contains(el)
+    )
+  }
+
+  function eventElement(e: Event): Element | null {
+    const t = e.target
+    if (t instanceof Element) return t
+    if (t instanceof Node) return t.parentElement
+    return null
+  }
+
+  let cleanupTimer: ReturnType<typeof setTimeout> | undefined
+  function clearTriggerState() {
+    if (cleanupTimer !== undefined) {
+      clearTimeout(cleanupTimer)
+      cleanupTimer = undefined
+    }
+    activeExternalTrigger = null
+    prePressFocus = null
+  }
+
+  if (typeof doc.addEventListener === 'function') {
+    const capturePrePressFocus = (e: Event) => {
+      if (root.isConnected === false) return
+      const target = eventElement(e)
+      const active = doc.activeElement
+      prePressFocus =
+        isExternalFocusable(active) && (!target || active.contains(target)) ? active : null
+    }
+    doc.addEventListener('pointerdown', capturePrePressFocus, true)
+    doc.addEventListener(
+      'mousedown',
+      (e) => {
+        if (!prePressFocus) capturePrePressFocus(e)
+      },
+      true
+    )
+    doc.addEventListener(
+      'click',
+      (e) => {
+        if (root.isConnected === false) return
+        const candidate =
+          eventElement(e)?.closest<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]'
+          ) ?? null
+        activeExternalTrigger =
+          candidate &&
+          candidate.getAttribute('tabindex') !== '-1' &&
+          isExternalFocusable(candidate)
+            ? candidate
+            : null
+        if (cleanupTimer !== undefined) clearTimeout(cleanupTimer)
+        cleanupTimer = setTimeout(clearTriggerState, 0)
+      },
+      true
+    )
+    doc.addEventListener('click', clearTriggerState, false)
+  }
 
   function feedbackBanner(): string {
     return feedback
@@ -778,9 +845,13 @@ export function createPanels(
     }
     const markup = `<div class="fp-head"><span class="fp-symbol">${icon(viewIcons[view], 22)}</span><h2>${viewNames[view]}</h2>${button('close', 'close', '关闭', 'fp-close')}</div><div class="fp-scroll">${body}</div>`
     if (markup === previousMarkup) return
+    const hadFocusWithin = !root.hidden && root.contains(doc.activeElement)
     previousMarkup = markup
     template.innerHTML = markup
     patchChildren(root, template)
+    if (hadFocusWithin && !root.hidden && !root.contains(doc.activeElement)) {
+      root.focus({ preventScroll: true })
+    }
   }
 
   function resetScroll() {
@@ -792,9 +863,20 @@ export function createPanels(
     refresh()
     resetScroll()
   }
+  function canRestoreFocus(el: HTMLElement): boolean {
+    return (
+      isExternalFocusable(el) &&
+      el.isConnected !== false &&
+      !el.closest('[hidden]') &&
+      !(el as HTMLButtonElement).disabled
+    )
+  }
   function open(next: View, target?: string) {
-    if (root.hidden)
-      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (root.hidden || activeExternalTrigger) {
+      returnFocus = isExternalFocusable(doc.activeElement)
+        ? doc.activeElement
+        : activeExternalTrigger ?? prePressFocus
+    }
     sessionToken++
     pendingAct = ''
     feedback = null
@@ -815,6 +897,7 @@ export function createPanels(
     root.focus({ preventScroll: true })
   }
   function close() {
+    const wasOpen = !root.hidden
     sessionToken++
     pendingAct = ''
     feedback = null
@@ -822,8 +905,27 @@ export function createPanels(
     root.hidden = true
     root.removeAttribute('data-view')
     pendingFile = undefined
-    if (returnFocus && !root.contains(returnFocus)) returnFocus.focus({ preventScroll: true })
+    const target = returnFocus
     returnFocus = null
+    if (
+      wasOpen &&
+      target &&
+      canRestoreFocus(target) &&
+      (!activeExternalTrigger || activeExternalTrigger === target)
+    ) {
+      target.focus({ preventScroll: true })
+      if (doc.activeElement !== target) {
+        queueMicrotask(() => {
+          if (
+            root.hidden &&
+            (!doc.activeElement || doc.activeElement === doc.body) &&
+            canRestoreFocus(target)
+          ) {
+            target.focus({ preventScroll: true })
+          }
+        })
+      }
+    }
   }
 
   async function runAct(
@@ -856,6 +958,7 @@ export function createPanels(
 
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      e.preventDefault?.()
       e.stopPropagation()
       c.close()
     }
@@ -868,7 +971,7 @@ export function createPanels(
     if (pendingFile) setPage('import')
   })
   root.addEventListener('click', async (e) => {
-    const el = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('button') : null
+    const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
     if (d.build) {
