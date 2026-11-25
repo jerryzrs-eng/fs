@@ -22,7 +22,8 @@ declare global {
 
 export async function boot(page: Page, url = '/?qa=1') {
   await page.goto(url)
-  await expect.poll(() => page.locator('#world').getAttribute('data-layout')).toBeTruthy()
+  // Cold start includes IndexedDB recovery and rasterizing the local Phaser atlases.
+  await expect.poll(() => page.locator('#world').getAttribute('data-layout'), { timeout: 25_000 }).toBeTruthy()
   await expect
     .poll(() => page.evaluate(() => window.__shelterSnapshot?.().rooms.length ?? 0))
     .toBeGreaterThan(0)

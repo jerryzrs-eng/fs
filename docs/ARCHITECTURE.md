@@ -21,7 +21,7 @@
 
 `createGame(now)` 建立基地。`advance(state, now, offline)` 结算整秒并保存尾差。`perform(state, action)` 在该状态上执行建造、拆除、升级、收取、加速、分配、招募或引导命令，返回 `{ok, message, roomId?}`。命令先校验成本与限制，再修改状态。合并可能改变 ID，调用者应使用返回的 ID 更新选择。随机种子与下一个实体编号都是存档的一部分。
 
-`layout.ts` 维护几何与连通，`metrics.ts` 统一派生价格以外的生产、储备和工位指标，`people.ts` 管理招募与升级，`incidents.ts` 分派事件处理器，`clock.ts` 推进生产、居民和火势。`game.ts` 为交互提供公开查询与命令。加入新事故时在事件联合、处理器、校验、表现和对应测试各增加该类型的分支。未来装备、训练可通过扩展居民数据与有效属性查询接入，跨版本数据变更同时提供迁移。
+`layout.ts` 维护几何与连通，`metrics.ts` 统一派生价格以外的生产、储备和工位指标，`people.ts` 管理招募与升级，`incidents.ts` 分派事件处理器，`clock.ts` 推进生产、居民和火势。`game.ts` 为交互提供公开查询与命令。加入新事故时在事件联合、处理器、校验、表现和对应测试各增加该类型的分支。装备持有人存于 State.gear，训练秒数存于 Resident.trainingSeconds。面板通过 game.ts 导出的 statBreakdown 和 trainingStatus 获取有效属性和训练状态。
 
 ## 时间与交互
 

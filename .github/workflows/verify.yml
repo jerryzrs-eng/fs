@@ -33,7 +33,7 @@ jobs:
           npx playwright install --with-deps chromium webkit
           sudo apt-get install -y fonts-noto-cjk
       - name: Desktop and mobile browser acceptance
-        run: npm run test:e2e
+        run: npm run test:e2e -- --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
