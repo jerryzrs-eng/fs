@@ -16,6 +16,7 @@ import { earnXP, makeResident } from './people'
 import { clamp, note, random } from './shared'
 
 export * from './metrics'
+export { statBreakdown } from './attributes'
 export { roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
 export { advance } from './clock'
 
@@ -30,7 +31,8 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 1,
+    version: 2,
+    gear: { kind: 'workGloves', holderId: null },
     name: '岚谷前哨',
     started: now,
     lastTick: now,

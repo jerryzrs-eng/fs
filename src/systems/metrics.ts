@@ -1,5 +1,6 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
-import type { Resident, Resource, Room, State } from '../core/types'
+import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
+import { trainingDuration } from './attributes'
 import { roomWidth } from './layout'
 import { clamp } from './shared'
 
@@ -142,4 +143,21 @@ export function roomStatus(state: State, room: Room) {
       room.kind as 'entrance' | 'lift' | 'quarters'
     ]
   return staff(state, room).length ? '生产中' : '待分配'
+}
+
+
+export function trainingStatus(state: State, residentId: string): TrainingView | null {
+  const person = state.residents.find(p => p.id === residentId)
+  if (!person) return null
+  const room = state.rooms.find(r => r.id === person.roomId)
+  if (room?.kind !== 'strengthRoom') return { status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 }
+  if (person.stats[RULES.growth.trainingStat] >= RULES.people.statLimit)
+    return { status: 'max', elapsedSeconds: 0, requiredSeconds: 0 }
+  const elapsedSeconds = person.trainingSeconds
+  const requiredSeconds = trainingDuration(person)
+  let status: TrainingView['status'] = 'active'
+  if (state.incidents.some(i => i.roomId === room.id)) status = 'fire'
+  else if (elapsedSeconds >= requiredSeconds) status = 'ready'
+  else if (!isPowered(state, room)) status = 'noPower'
+  return { status, elapsedSeconds, requiredSeconds }
 }
