@@ -1,10 +1,23 @@
 import Phaser from 'phaser'
-import type { Controller, Kind, Resident, Room, State } from '../core/types'
+import type { Controller, Kind, Resident, Room } from '../core/types'
 import { ROOM_TYPES, RULES } from '../config/balance'
-import { canBuild, unpoweredRooms, roomWidth } from '../systems/game'
 import { bindGestures, type Point } from '../input/gestures'
+import {
+  dispatchAction,
+  placeRoomKind,
+  queryCanBuild,
+  queryRoomWidth as roomWidth,
+  queryTrainingStatus,
+  queryUnpoweredRooms,
+  readState,
+  roomSpec,
+  type GrowthViewAdapter,
+  type PresentationController,
+  type PresentationKind,
+  type PresentationRoom,
+  type PresentationState,
+} from '../ui/growth-view'
 import { Chamber, FLOOR, TILE, lettering, prepareRoomFrames } from './chamber'
-
 import { walkRoute, alongRoute } from './walking'
 
 interface Site {
@@ -15,6 +28,7 @@ interface Site {
 interface Walker {
   image: Phaser.GameObjects.Image
   shadow: Phaser.GameObjects.Ellipse
+  readyTag?: Phaser.GameObjects.Container
   phase: number
   home: string
   route: Point[]
@@ -23,6 +37,7 @@ interface Walker {
 }
 const clamp = Phaser.Math.Clamp
 const art = import.meta.env.BASE_URL + 'assets/art/'
+const REP_CYCLE = [0, 2, 0, 1] as const
 
 class ShelterScene extends Phaser.Scene {
   private sky!: Phaser.GameObjects.Image
@@ -42,14 +57,15 @@ class ShelterScene extends Phaser.Scene {
   private people = new Map<string, Walker>()
   private sites: Site[] = []
   private sitesKey = ''
-  private floorById = new Map<string, Room>()
+  private floorById = new Map<string, PresentationRoom>()
   private roster = new Map<string, Resident[]>()
   private z = 1
   private offset: Point = { x: 0, y: 0 }
   private initialGround = 0
   private homeScale = 1
   private cut = new Set<string>()
-  private placing: Kind | null = null
+  private burningIds = new Set<string>()
+  private placing: PresentationKind | null = null
   private carrying: { id: string; position: Point } | null = null
   private syncNext = 0
   private debugNext = 0
@@ -61,7 +77,8 @@ class ShelterScene extends Phaser.Scene {
 
   constructor(
     private host: HTMLElement,
-    private control: Controller
+    private control: Controller | PresentationController,
+    private adapter?: GrowthViewAdapter
   ) {
     super({ key: 'shelter' })
   }
@@ -69,11 +86,13 @@ class ShelterScene extends Phaser.Scene {
     this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
     this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
     this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
-    for (const kind of Object.keys(ROOM_TYPES) as Kind[]) {
+    const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), 'strengthRoom'])
+    for (const kind of roomKinds) {
       this.load.svg('vector:' + kind, art + kind + '.svg', { width: kind === 'lift' ? 240 : 480, height: 232 })
     }
     for (let i = 0; i < 6; i++) {
       this.load.svg('vector:person' + i, art + 'person-' + i + '-poses.svg', { width: 192, height: 108 })
+      this.load.svg('vector:person' + i + '-train', art + 'person-' + i + '-train.svg', { width: 192, height: 108 })
     }
   }
   create() {
@@ -134,8 +153,8 @@ class ShelterScene extends Phaser.Scene {
       },
       drop: async (id, p) => {
         const room = this.roomAt(this.local(p))
-        if (room && this.control.state().residents.find((p) => p.id === id)?.roomId !== room.id)
-          await this.control.act({ type: 'assign', residentId: id, roomId: room.id })
+        if (room && readState(this.control).residents.find((person) => person.id === id)?.roomId !== room.id)
+          await dispatchAction(this.control, { type: 'assign', residentId: id, roomId: room.id })
         this.sync()
       },
       heldResident: (id) => this.control.open('resident', id),
@@ -160,7 +179,7 @@ class ShelterScene extends Phaser.Scene {
   home() {
     if (!this.connected) return
     const { width: w, height: h } = this.scale
-    const rooms = this.control.state().rooms
+    const rooms = readState(this.control).rooms
     const left = Math.min(...rooms.map((r) => r.x)) * TILE
     const right = Math.max(...rooms.map((r) => r.x + roomWidth(r))) * TILE
     const depth = (Math.max(...rooms.map((r) => r.y)) + 1) * FLOOR
@@ -180,7 +199,7 @@ class ShelterScene extends Phaser.Scene {
       w * 0.23 - RULES.grid.endX * TILE * this.z,
       w * 0.77 - RULES.grid.minX * TILE * this.z
     )
-    const bottom = Math.min(RULES.grid.floors, Math.max(...this.control.state().rooms.map((r) => r.y + 3)))
+    const bottom = Math.min(RULES.grid.floors, Math.max(...readState(this.control).rooms.map((r) => r.y + 3)))
     this.offset.y = clamp(this.offset.y, h * 0.32 - bottom * FLOOR * this.z, h * 0.84)
     this.world.setPosition(this.offset.x, this.offset.y).setScale(this.z)
     this.staticWorld.setPosition(this.offset.x, this.offset.y).setScale(this.z)
@@ -202,16 +221,15 @@ class ShelterScene extends Phaser.Scene {
       view.root.setVisible(visible)
       view.interior.setVisible(visible)
     }
+    const rooms = readState(this.control).rooms
     this.depthMarkers.forEach((marker, i) => {
       const y = this.offset.y + (i + 0.5) * FLOOR * this.z
-      const overlaps = this.control
-        .state()
-        .rooms.some(
-          (r) =>
-            r.y === i &&
-            this.offset.x + r.x * TILE * this.z < 54 &&
-            this.offset.x + (r.x + roomWidth(r)) * TILE * this.z > 4
-        )
+      const overlaps = rooms.some(
+        (r) =>
+          r.y === i &&
+          this.offset.x + r.x * TILE * this.z < 54 &&
+          this.offset.x + (r.x + roomWidth(r)) * TILE * this.z > 4
+      )
       marker.setPosition(8, y).setVisible(y > 12 && y < h - 12 && !overlaps)
     })
     this.debugNext = 0
@@ -233,7 +251,7 @@ class ShelterScene extends Phaser.Scene {
   }
   focus(id: string) {
     if (!this.connected) return
-    const st = this.control.state()
+    const st = readState(this.control)
     const person = st.residents.find((r) => r.id === id)
     const room =
       st.rooms.find((r) => r.id === (person?.roomId ?? id)) ??
@@ -246,7 +264,7 @@ class ShelterScene extends Phaser.Scene {
     }
     this.project()
   }
-  place(kind: Kind | null) {
+  place(kind: PresentationKind | null) {
     this.placing = kind
     this.sitesKey = ''
     if (!this.connected) return
@@ -267,15 +285,13 @@ class ShelterScene extends Phaser.Scene {
     }
   }
   private roomAt(p: Point) {
-    return this.control
-      .state()
-      .rooms.find(
-        (r) =>
-          p.y >= r.y * FLOOR &&
-          p.y < (r.y + 1) * FLOOR &&
-          p.x >= r.x * TILE &&
-          p.x < (r.x + roomWidth(r)) * TILE
-      )
+    return readState(this.control).rooms.find(
+      (r) =>
+        p.y >= r.y * FLOOR &&
+        p.y < (r.y + 1) * FLOOR &&
+        p.x >= r.x * TILE &&
+        p.x < (r.x + roomWidth(r)) * TILE
+    )
   }
   private personAt(p: Point): string | null {
     let nearest: string | null = null
@@ -297,8 +313,13 @@ class ShelterScene extends Phaser.Scene {
     if (this.placing) {
       if (site) {
         const kind = this.placing
-        const result = await this.control.act({ type: 'build', kind, x: site.x, y: site.y })
-        if (result.ok && this.placing === kind) this.control.place(null)
+        const result = await dispatchAction(this.control, {
+          type: 'build',
+          kind: kind as Kind,
+          x: site.x,
+          y: site.y,
+        })
+        if (result.ok && this.placing === kind) placeRoomKind(this.control, null)
         this.sync()
       } else this.control.toast('请点选带有加号的可建位置')
       return
@@ -316,7 +337,7 @@ class ShelterScene extends Phaser.Scene {
         Math.abs(p.x - badgeX) < Math.max(32, 23 / this.z) &&
         Math.abs(p.y - badgeY) < Math.max(19, 22 / this.z)
       ) {
-        await this.control.act({ type: 'collect', roomId: room.id })
+        await dispatchAction(this.control, { type: 'collect', roomId: room.id })
         this.sync()
         return
       }
@@ -347,8 +368,25 @@ class ShelterScene extends Phaser.Scene {
     }
     this.outlines.lineStyle(2, 0xf8e3a2, 0.9).strokeEllipse(p.x, p.y + 16, 38, 10)
   }
+  private ensureReadyTag(walker: Walker): Phaser.GameObjects.Container {
+    if (walker.readyTag) return walker.readyTag
+    const tag = this.add.container(0, 0).setVisible(false)
+    const bg = this.add.graphics()
+    bg.fillStyle(0x162621, 0.9)
+      .fillRoundedRect(-17, -10, 34, 17, 5)
+      .fillTriangle(-3, 7, 3, 7, 0, 11)
+    bg.fillStyle(0xf2c86e, 1)
+      .fillRoundedRect(-16, -11, 32, 16, 5)
+      .fillTriangle(-3, 5, 3, 5, 0, 9)
+    bg.lineStyle(1, 0xfff5d8, 0.85).strokeRoundedRect(-15.5, -10.5, 31, 15, 4.5)
+    const label = lettering(this, 0, -3, 'S+1', 10, '#22332b').setOrigin(0.5)
+    tag.add([bg, label])
+    this.residents.add(tag)
+    walker.readyTag = tag
+    return tag
+  }
   private sync() {
-    const st = this.control.state()
+    const st = readState(this.control)
     const existing = new Set(st.rooms.map((r) => r.id))
     for (const [id, item] of this.chambers) {
       if (!existing.has(id)) {
@@ -358,7 +396,8 @@ class ShelterScene extends Phaser.Scene {
       }
     }
     this.floorById = new Map(st.rooms.map((room) => [room.id, room]))
-    this.cut = unpoweredRooms(st)
+    this.cut = queryUnpoweredRooms(st, this.adapter)
+    this.burningIds = new Set(st.incidents.map((i) => i.roomId))
     for (const room of st.rooms) {
       const key = [room.kind, room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
@@ -370,11 +409,13 @@ class ShelterScene extends Phaser.Scene {
         this.chambers.set(room.id, entry)
         this.backdropDirty = true
       }
-      const lightingChanged = entry.view.status(
-        room,
-        !this.cut.has(room.id),
-        st.incidents.some((i) => i.roomId === room.id)
-      )
+      const burning = this.burningIds.has(room.id)
+      const trainingActive =
+        room.kind === 'strengthRoom' &&
+        st.residents.some(
+          (p) => p.roomId === room.id && queryTrainingStatus(st, p.id, this.adapter)?.status === 'active'
+        )
+      const lightingChanged = entry.view.status(room, !this.cut.has(room.id), burning, trainingActive)
       if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
@@ -392,7 +433,7 @@ class ShelterScene extends Phaser.Scene {
       this.project()
     }
   }
-  private drawSites(st: State) {
+  private drawSites(st: PresentationState) {
     const g = this.sitesLayer.clear()
     const kind = this.placing ?? 'quarters'
     const width = kind === 'lift' ? 1 : 2
@@ -402,7 +443,7 @@ class ShelterScene extends Phaser.Scene {
     const bottom = Math.max(...st.rooms.map((r) => r.y)) + 1
     for (let y = 0; y <= bottom; y++) {
       for (let x = minX; x <= maxX; x++) {
-        if (canBuild(st, kind, x, y)) sites.push({ x, y, width })
+        if (queryCanBuild(st, kind, x, y, this.adapter)) sites.push({ x, y, width })
       }
     }
     // Leave a single discoverable expansion bay while surveying. All valid bays appear while building.
@@ -439,12 +480,13 @@ class ShelterScene extends Phaser.Scene {
         .lineBetween(cx, cy - 6, cx, cy + 6)
     }
   }
-  private syncPeople(st: State) {
+  private syncPeople(st: PresentationState) {
     const ids = new Set(st.residents.map((r) => r.id))
     for (const [id, walker] of this.people) {
       if (!ids.has(id)) {
         walker.image.destroy()
         walker.shadow.destroy()
+        walker.readyTag?.destroy()
         this.people.delete(id)
       }
     }
@@ -467,66 +509,122 @@ class ShelterScene extends Phaser.Scene {
         walker = { image, shadow, phase: (hash % 353) * 0.059, home: roomId, route: [], arrived: 0, pose: 0 }
         this.people.set(p.id, walker)
       }
-      if (walker.image.texture.key !== skin) walker.image.setTexture(skin, String(walker.pose))
       if (walker.home !== roomId) {
         const target = this.floorById.get(roomId)!
         const feet = { x: walker.image.x, y: walker.image.y }
         const origin = this.roomAt({ x: feet.x, y: feet.y - 8 }) ?? this.floorById.get(walker.home)
-        walker.route = this.still ? [] : walkRoute(st.rooms, origin, target, feet)
+        walker.route = this.still
+          ? []
+          : walkRoute(st.rooms as Room[], origin as Room | undefined, target as Room, feet)
         walker.home = roomId
         walker.arrived = this.lastTime
       }
     }
   }
   private animatePeople(t: number) {
+    const st = readState(this.control)
     for (const [id, people] of this.roster) {
       const room = this.floorById.get(id)
       if (!room) continue
       const w = roomWidth(room) * TILE
       const visible = !!this.chambers.get(room.id)?.view.root.visible
-      const working = !!ROOM_TYPES[room.kind].resource && room.progress < 1 && !this.cut.has(id)
+      const spec = roomSpec(room.kind)
+      const powered = !this.cut.has(id)
+      const burning = this.burningIds.has(id)
+      const working = !!spec.resource && room.progress < 1 && powered && !burning
       people.forEach((person, index) => {
         const walker = this.people.get(person.id)!
         const onScreen = visible || this.carrying?.id === person.id || walker.route.length > 0
         walker.image.setVisible(onScreen)
         walker.shadow.setVisible(onScreen)
-        if (!onScreen) return
+        if (!onScreen) {
+          walker.readyTag?.setVisible(false)
+          return
+        }
+        const skinIndex = Math.abs(person.look) % 6
+        const baseSkin = 'person' + skinIndex
+        const trainSkin = baseSkin + '-train'
         const phase = walker.phase
         const routine = (t * 0.00021 + phase) % 6
-        const stroll = !this.still && routine < 1
+        const stroll = !this.still && routine < 1 && !burning
         const phaseWave = this.still ? 0 : Math.sin(t * 0.004 + phase)
+
+        const tv = room.kind === 'strengthRoom' ? queryTrainingStatus(st, person.id, this.adapter) : null
+        const trainingActive = room.kind === 'strengthRoom' && powered && !burning && tv?.status === 'active'
+        const trainingReady = room.kind === 'strengthRoom' && !burning && tv?.status === 'ready'
+
         let x = room.x * TILE + 20 + ((w - 40) * (index + 0.5)) / people.length
-        if (!this.still)
+        if (trainingActive || trainingReady) {
+          const unit = Math.min(room.size - 1, Math.floor(index / 2))
+          const slot = index % 2
+          x = room.x * TILE + unit * 2 * TILE + (slot === 0 ? 58 : 178)
+        } else if (!this.still) {
           x += Math.sin(Math.min(1, routine) * Math.PI * 2) * Math.min(20, w / (people.length * 5))
+        }
         let y = room.y * FLOOR + FLOOR - 10 + (index % 2) * 2
-        let pose = stroll ? 2 : working && !this.still && phaseWave > 0.15 ? 1 : 0
+        let targetSkin = baseSkin
+        let pose = burning
+          ? 1
+          : stroll
+            ? 2
+            : working && !this.still && phaseWave > 0.15
+              ? 1
+              : 0
+        let flip = stroll ? Math.cos(routine * Math.PI * 2) < 0 : index % 2 === 1
+        let bob = this.still ? 0 : stroll ? Math.abs(Math.sin(t * 0.014 + phase)) * 2.3 : phaseWave * 0.7
+
+        if (trainingActive) {
+          targetSkin = trainSkin
+          const step = this.still ? 0 : Math.floor((t * 0.0023 + phase * 2.5) % 4)
+          pose = REP_CYCLE[step]!
+          flip = index % 2 === 1
+          bob = this.still ? 0 : pose === 1 ? 1.1 : pose === 2 ? -0.5 : Math.sin(t * 0.006 + phase) * 0.4
+        } else if (trainingReady) {
+          targetSkin = trainSkin
+          pose = 0
+          flip = index % 2 === 1
+          bob = this.still ? 0 : Math.sin(t * 0.004 + phase) * 0.5
+        }
+
+        let inTransit = false
         if (walker.route.length) {
           const moving = alongRoute(walker.route, { x, y }, (t - walker.arrived) * 0.32)
           if (moving) {
             x = moving.x
             y = moving.y
+            targetSkin = baseSkin
             pose = 2
+            inTransit = true
           } else walker.route = []
         }
         if (this.carrying?.id === person.id) {
           x = this.carrying.position.x
           y = this.carrying.position.y + 9
+          targetSkin = baseSkin
           pose = 2
+          inTransit = true
         }
-        if (walker.pose !== pose) {
-          walker.image.setFrame(String(pose))
+
+        if (walker.image.texture.key !== targetSkin || walker.pose !== pose) {
+          walker.image.setTexture(targetSkin, String(pose)).setDisplaySize(32, 54)
           walker.pose = pose
         }
         walker.shadow.setPosition(x, y + 1)
-        const flip = stroll ? Math.cos(routine * Math.PI * 2) < 0 : index % 2 === 1
-        const bob = this.still ? 0 : stroll ? Math.abs(Math.sin(t * 0.014 + phase)) * 2.3 : phaseWave * 0.7
         walker.image.setPosition(x, y - bob).setFlipX(flip)
+
+        if (trainingReady && !inTransit) {
+          const tag = this.ensureReadyTag(walker)
+          const tagFloat = this.still ? 0 : Math.sin(t / 320 + phase) * 1.5
+          tag.setPosition(x, y - 59 + tagFloat).setVisible(true)
+        } else {
+          walker.readyTag?.setVisible(false)
+        }
       })
     }
   }
   feedback(id: string, message: string) {
     if (!this.connected) return false
-    const room = this.control.state().rooms.find((r) => r.id === id)
+    const room = readState(this.control).rooms.find((r) => r.id === id)
     if (!room) return false
     const w = roomWidth(room) * TILE
     const center = this.screen({ x: room.x * TILE + w / 2, y: room.y * FLOOR + FLOOR / 2 })
@@ -613,8 +711,12 @@ class ShelterScene extends Phaser.Scene {
   }
 }
 
-export function createWorld(parent: HTMLElement, c: Controller) {
-  const scene = new ShelterScene(parent, c)
+export function createWorld(
+  parent: HTMLElement,
+  c: Controller | PresentationController,
+  adapter?: GrowthViewAdapter
+) {
+  const scene = new ShelterScene(parent, c, adapter)
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent,
@@ -642,7 +744,7 @@ export function createWorld(parent: HTMLElement, c: Controller) {
     zoom: (factor: number) => scene.zoom(factor),
     home: () => scene.home(),
     focus: (id: string) => scene.focus(id),
-    place: (kind: Kind | null) => scene.place(kind),
+    place: (kind: PresentationKind | null) => scene.place(kind),
     feedback: (id: string, msg: string) => scene.feedback(id, msg),
     destroy: () => {
       observer.disconnect()

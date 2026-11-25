@@ -12,7 +12,9 @@ import {
 import { createPanels } from './ui/panels'
 import { createShell } from './ui/shell'
 import { createWorld } from './scenes/world'
+import { setupLandscape } from './orientation'
 import './ui/shell.css'
+import './orientation.css'
 
 const startup = document.querySelector<HTMLElement>('#startup')!
 const autosaveInterval = 15_000
@@ -268,5 +270,6 @@ async function prepareOffline() {
     root.dataset.offline = 'unavailable'
   }
 }
+setupLandscape()
 void prepareOffline()
 void start().catch((error) => recoveryScreen(errorText(error), { 重新打开: () => location.reload() }))

@@ -1,17 +1,18 @@
 import Phaser from 'phaser'
-import type { Kind, Room } from '../core/types'
-import { ROOM_TYPES } from '../config/balance'
-import { output, roomWidth } from '../systems/game'
+import type { Room } from '../core/types'
+import { output } from '../systems/game'
+import { queryRoomWidth as roomWidth, roomSpec, type PresentationKind, type PresentationRoom } from '../ui/growth-view'
 
 export const TILE = 120
 export const FLOOR = 116
-export const PAINT: Record<Kind, number> = {
+export const PAINT: Record<PresentationKind, number> = {
   entrance: 0xbebc9d,
   lift: 0xb3ccc3,
   power: 0xffcd6a,
   diner: 0xff9c76,
   water: 0x78e0df,
   quarters: 0xe3b0ce,
+  strengthRoom: 0x8ec5ea,
 }
 const FAMILY = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
 export function lettering(
@@ -42,12 +43,15 @@ export class Chamber {
   private readonly fire: Phaser.GameObjects.Container
   private flames: Phaser.GameObjects.Image[] = []
   private smoke: Phaser.GameObjects.Arc[] = []
+  private paceLights: Phaser.GameObjects.Arc[] = []
   private readonly readyText: Phaser.GameObjects.Text
   private notice?: Phaser.GameObjects.Text
   private burning = false
+  private trainingActive = false
 
-  constructor(scene: Phaser.Scene, room: Room) {
+  constructor(scene: Phaser.Scene, room: PresentationRoom) {
     const w = roomWidth(room) * TILE
+    const spec = roomSpec(room.kind)
     this.width = w
     this.root = scene.add.container(room.x * TILE, room.y * FLOOR)
     this.interior = scene.add.container(this.root.x, this.root.y)
@@ -62,14 +66,14 @@ export class Chamber {
     }
     this.shade = scene.add.rectangle(2, 2, w - 4, FLOOR - 4, 0x081b22, 0.62).setOrigin(0)
     this.interior.add(this.shade)
-    const label = ROOM_TYPES[room.kind].name
+    const label = spec.name
     const plaque = scene.add.graphics()
     const text = lettering(scene, 18, 7, label, 11.5, '#fbf4dd')
     const plateWidth = Math.ceil(text.width) + 20
     plaque.fillStyle(0x122323, 0.9).fillRoundedRect(7, 5, plateWidth, 20, 4)
     plaque.fillStyle(PAINT[room.kind], 1).fillRoundedRect(11, 10, 2, 10, 1)
     this.interior.add([plaque, text])
-    const production = ROOM_TYPES[room.kind].resource !== null
+    const production = spec.resource !== null
     const track = scene.add
       .rectangle(9, FLOOR - 6, w - 18, 2.5, 0x0d2021, 0.85)
       .setOrigin(0, 0.5)
@@ -91,6 +95,15 @@ export class Chamber {
       )
       level.setStroke('#122323', 3)
       this.interior.add(level)
+    }
+
+    if (room.kind === 'strengthRoom') {
+      for (let i = 0; i < room.size; i++) {
+        const unitX = (i * w) / room.size
+        const pulse = scene.add.circle(unitX + 122.5, 34.5, 2.4, 0x9ef0be, 0).setVisible(false)
+        this.paceLights.push(pulse)
+        this.root.add(pulse)
+      }
     }
 
     this.badge = scene.add.container(w - 40, 17)
@@ -120,18 +133,22 @@ export class Chamber {
       badgeInk.fillRoundedRect(-23, -2, 15, 7, 3).fillRect(-19, 5, 7, 2)
       badgeInk.lineStyle(1.5, 0x22312e).lineBetween(-19, -8, -19, -4).lineBetween(-15, -9, -15, -5)
     }
-    this.readyText = lettering(scene, -5, -3, '+' + output(room), 13, '#24332d').setOrigin(0, 0.5)
+    const batchAmount = production ? output(room as Room) : 0
+    this.readyText = lettering(scene, -5, -3, '+' + batchAmount, 13, '#24332d').setOrigin(0, 0.5)
     this.badge.add([badgeInk, this.readyText]).setVisible(false)
     this.root.add(this.badge)
     this.fire = scene.add.container()
     this.root.add(this.fire)
   }
-  status(room: Room, powered: boolean, burning: boolean) {
+  status(room: PresentationRoom, powered: boolean, burning: boolean, trainingActive = false) {
+    const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
     const shaded = !powered
     const lightingChanged = this.shade.visible !== shaded
     this.shade.setVisible(shaded)
     this.burning = burning
+    this.trainingActive = trainingActive && powered && !burning
+    for (const light of this.paceLights) light.setVisible(this.trainingActive)
     this.fire.setVisible(burning)
     if (burning && !this.flames.length) {
       const count = Math.min(8, Math.ceil(this.width / 72))
@@ -157,12 +174,16 @@ export class Chamber {
       this.root.add(this.notice)
     }
     this.notice?.setText(notice).setVisible(!!notice)
-    this.badge.setVisible(!burning && room.progress >= 1 && !!ROOM_TYPES[room.kind].resource)
-    if (this.badge.visible) this.readyText.setText('+' + output(room))
+    this.badge.setVisible(!burning && room.progress >= 1 && !!spec.resource)
+    if (this.badge.visible) this.readyText.setText('+' + output(room as Room))
     return lightingChanged
   }
   animate(t: number) {
     if (this.badge.visible) this.badge.y = 17 + Math.sin(t / 380) * 1.6
+    if (this.trainingActive) {
+      const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 260))
+      for (const light of this.paceLights) light.setAlpha(alpha)
+    }
     if (!this.burning) return
     this.flames.forEach((flame, i) => {
       const frame = (Math.floor(t / 135) + i) % 3
@@ -183,7 +204,8 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
   const fire = scene.textures.get('fire')
   const { width, height } = fire.getSourceImage()
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
-  for (const kind of ['power', 'diner', 'quarters', 'water']) {
+  for (const kind of ['power', 'diner', 'quarters', 'water', 'strengthRoom']) {
+    if (!scene.textures.exists(kind)) continue
     const tex = scene.textures.get(kind)
     const { width: w, height: h } = tex.getSourceImage()
     const trim = Math.round(w * 0.042)
@@ -192,9 +214,12 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
     tex.add('middle', 0, trim, 0, w - 2 * trim, h)
   }
   for (let i = 0; i < 6; i++) {
-    const tex = scene.textures.get('person' + i)
-    const image = tex.getSourceImage()
-    const w = image.width / 3
-    for (let pose = 0; pose < 3; pose++) tex.add(String(pose), 0, pose * w, 0, w, image.height)
+    for (const key of ['person' + i, 'person' + i + '-train']) {
+      if (!scene.textures.exists(key)) continue
+      const tex = scene.textures.get(key)
+      const image = tex.getSourceImage()
+      const w = image.width / 3
+      for (let pose = 0; pose < 3; pose++) tex.add(String(pose), 0, pose * w, 0, w, image.height)
+    }
   }
 }

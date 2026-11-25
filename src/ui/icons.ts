@@ -35,6 +35,11 @@ const paths: Record<string, string> = {
   overview: '<path d="m2 8 10-5 10 5-10 5Zm1 5 9 5 9-5M3 17l9 5 9-5"/>',
   flag: '<path d="M5 21V3m0 1c4-4 8 4 14 0v9c-6 4-10-4-14 0"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c2 4 6 4 8 0M8.5 9v.5m7-.5v.5"/>',
+  strengthRoom:
+    '<path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/><rect x="4" y="7.5" width="2.2" height="9" rx=".8" fill="currentColor" stroke="none"/><rect x="17.8" y="7.5" width="2.2" height="9" rx=".8" fill="currentColor" stroke="none"/>',
+  workGloves:
+    '<path d="M7 14V7.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v5V7a1.5 1.5 0 0 1 3 0v6l1.6-1.4a1.5 1.5 0 0 1 2.2 2L16.5 18H7.5L6 15.5V10a1.5 1.5 0 0 1 1-.5"/><path d="M6.5 18h10.5v3H6.5z"/>',
+  award: '<path d="m12 3 2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 16.2 6.7 19l1-5.8L3.5 9.1l5.9-.8Z"/>',
 }
 paths.diner = paths.food
 export function icon(name: string, size = 22): string {
