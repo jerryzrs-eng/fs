@@ -12,7 +12,8 @@ import {
 
 function fixture(): State {
   return {
-    version: 1,
+    version: 2,
+    gear: { kind: 'workGloves', holderId: null },
     name: '岚谷前哨',
     started: 125_000,
     lastTick: 180_000,
@@ -35,6 +36,7 @@ function fixture(): State {
         happiness: 75,
         level: 1,
         xp: 2,
+        trainingSeconds: 0,
         stats: { S: 5, P: 1, E: 2, C: 3, I: 4, A: 1, L: 3 },
         roomId: 'r4',
       },
@@ -43,6 +45,27 @@ function fixture(): State {
     incidents: [{ type: 'fire', roomId: 'r4', strength: 22, age: 3, spread: false }],
     log: [{ time: 180_000, text: '发电站出现火情' }],
   }
+}
+
+/** A valid v2 state with a strength room and a resident midway through training. */
+function growthFixture(): State {
+  const state = fixture()
+  state.nextId = 7
+  state.gear = { kind: 'workGloves', holderId: 'p6' }
+  state.rooms.push({ id: 'r6', kind: 'strengthRoom', x: 3, y: 0, size: 1, level: 1, progress: 0, heat: 0 })
+  state.residents.push({
+    id: 'p6',
+    name: '训练员',
+    look: 1,
+    hp: 100,
+    happiness: 78,
+    level: 1,
+    xp: 0,
+    trainingSeconds: 150,
+    stats: { S: 4, P: 1, E: 2, C: 3, I: 4, A: 1, L: 3 },
+    roomId: 'r6',
+  })
+  return state
 }
 
 let databaseNumber = 0
@@ -74,14 +97,24 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(fixture()))).toEqual(fixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v1 copy', () => {
+  it('round trips a growth state with a held glove and partial training progress', () => {
+    expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
+  })
+
+  it('migrates the pre-release raw v0 format and exports an independent v2 copy', () => {
     const source = fixture()
     const legacy = {
-      ...source,
       version: 0,
+      name: source.name,
+      started: source.started,
+      lastTick: source.lastTick,
+      seed: source.seed,
+      nextId: source.nextId,
       rooms: source.rooms.map(({ heat: _heat, ...r }) => r),
-      recruitedAt: undefined,
-      incidents: undefined,
+      residents: source.residents.map(({ trainingSeconds: _t, ...p }) => p),
+      resources: source.resources,
+      log: source.log,
+      tutorial: source.tutorial,
     }
     const migrated = decodeSave(JSON.stringify(legacy))
     const expected = { ...source, incidents: [], rooms: source.rooms.map((r) => ({ ...r, heat: 0 })) }
@@ -95,6 +128,31 @@ describe('portable save files', () => {
     expect(() => decodeSave(JSON.stringify(copy))).toThrow('校验和')
     copy.schema = 10
     expect(() => decodeSave(JSON.stringify(copy))).toThrow(SaveVersionError)
+  })
+
+  it('rejects a schema-1 envelope whose original CRC was tampered with', () => {
+    const source = fixture()
+    const v1 = {
+      format: 'ridgepost.shelter',
+      schema: 1,
+      checksum: '00000000',
+      state: {
+        version: 1,
+        name: source.name,
+        started: source.started,
+        lastTick: source.lastTick,
+        seed: source.seed,
+        nextId: source.nextId,
+        rooms: source.rooms,
+        residents: source.residents.map(({ trainingSeconds: _t, ...p }) => p),
+        resources: source.resources,
+        incidents: source.incidents,
+        log: source.log,
+        tutorial: source.tutorial,
+        recruitedAt: source.recruitedAt,
+      },
+    }
+    expect(() => decodeSave(JSON.stringify(v1))).toThrow('校验和')
   })
 
   it.each<[string, (state: State) => void]>([
@@ -158,10 +216,48 @@ describe('portable save files', () => {
         s.incidents[0].roomId = 'removed'
       },
     ],
+    [
+      'unknown gear kind',
+      (s) => {
+        s.gear = { kind: 'bogus' as 'workGloves', holderId: null }
+      },
+    ],
+    [
+      'dangling gear holder',
+      (s) => {
+        s.gear.holderId = 'removed'
+      },
+    ],
+    [
+      'training progress without post',
+      (s) => {
+        s.residents[0].trainingSeconds = 60
+      },
+    ],
+    [
+      'non-integer training seconds',
+      (s) => {
+        s.residents[0].trainingSeconds = 1.5
+      },
+    ],
   ])('rejects %s before serialization', (_, mutate) => {
     const state = fixture()
     mutate(state)
     expect(() => encodeSave(state)).toThrow(SaveCorruptionError)
+  })
+
+  it('rejects growth-state inconsistencies introduced in a strength room', () => {
+    const overCap = growthFixture()
+    overCap.residents[1].trainingSeconds = 301 // S4 round is 300 seconds
+    expect(() => encodeSave(overCap)).toThrow('训练进度上限')
+
+    const maxed = growthFixture()
+    maxed.residents[1].stats.S = 10
+    expect(() => encodeSave(maxed)).toThrow('训练满级进度')
+
+    const busyRoom = growthFixture()
+    busyRoom.rooms.find((r) => r.kind === 'strengthRoom')!.progress = 0.5
+    expect(() => encodeSave(busyRoom)).toThrow('训练房状态')
   })
 })
 
@@ -252,7 +348,7 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 2 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 3 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
