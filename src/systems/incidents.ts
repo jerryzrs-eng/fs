@@ -1,5 +1,6 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { Incident, Room, State } from '../core/types'
+import { effectiveStat } from './attributes'
 import { touchesFloor, touchesSide } from './layout'
 import { staff } from './metrics'
 import { earnXP } from './people'
@@ -28,7 +29,7 @@ function fightFire(state: State, fire: Incident, offline: boolean) {
   fire.strength -= rules.fuelLoss
   for (const person of team) {
     person.hp = Math.max(RULES.people.minHP, person.hp - rules.damage)
-    fire.strength -= rules.crewStrength + person.stats.E * rules.enduranceStrength
+    fire.strength -= rules.crewStrength + effectiveStat(state, person, 'E') * rules.enduranceStrength
   }
   if (fire.strength <= 0) {
     state.incidents = state.incidents.filter((i) => i !== fire)

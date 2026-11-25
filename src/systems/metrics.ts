@@ -1,6 +1,6 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
-import { trainingDuration } from './attributes'
+import { effectiveStat, trainingDuration } from './attributes'
 import { roomWidth } from './layout'
 import { clamp } from './shared'
 
@@ -64,7 +64,7 @@ export function roomSeconds(state: State, room: Room) {
   const performance = staff(state, room).reduce(
     (sum, p) =>
       sum +
-      (rules.baseSkill + p.stats[stat] * rules.skillScale) *
+      (rules.baseSkill + effectiveStat(state, p, stat) * rules.skillScale) *
         (rules.baseMorale + p.happiness * rules.moraleScale),
     0
   )
@@ -115,8 +115,10 @@ export function rushRisk(state: State, room: Room) {
   const people = staff(state, room)
   const stat = ROOM_TYPES[room.kind].stat
   if (!people.length || !stat) return 1
-  const reduction =
-    people.reduce((n, p) => n + p.stats[stat] * skillWeight + p.stats.L * luckWeight, 0) / people.length
+  const reduction = people.reduce(
+    (sum, p) => sum + effectiveStat(state, p, stat) * skillWeight + effectiveStat(state, p, 'L') * luckWeight,
+    0
+  ) / people.length
   return clamp(baseRisk - reduction + room.heat, minimum, maximum)
 }
 
@@ -129,13 +131,21 @@ export function xpNeeded(p: Resident) {
 export function recruitWait(state: State) {
   if (state.recruitedAt === 0) return 0
   const entry = state.rooms.find((r) => r.kind === 'entrance')
-  const charisma = entry ? staff(state, entry).reduce((sum, p) => sum + p.stats.C, 0) : 0
+  const charisma = entry ? staff(state, entry).reduce((sum, p) => sum + effectiveStat(state, p, 'C'), 0) : 0
   const interval = RULES.people.recruitInterval / (1 + charisma * RULES.people.welcomePerCharisma)
   return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + interval))
 }
 
 export function roomStatus(state: State, room: Room) {
   if (state.incidents.some((i) => i.roomId === room.id)) return '火灾中'
+  if (room.kind === 'strengthRoom') {
+    const people = staff(state, room)
+    if (!people.length) return '待分配'
+    const trainees = people.filter(p => p.stats[RULES.growth.trainingStat] < RULES.people.statLimit)
+    if (!trainees.length) return '力量已满'
+    if (trainees.some(p => p.trainingSeconds >= trainingDuration(p))) return '待领取'
+    return isPowered(state, room) ? '训练中' : '停电'
+  }
   if (ROOM_TYPES[room.kind].resource && room.progress >= 1) return '待收取'
   if (!isPowered(state, room)) return '停电'
   if (!ROOM_TYPES[room.kind].resource)
@@ -144,7 +154,6 @@ export function roomStatus(state: State, room: Room) {
     ]
   return staff(state, room).length ? '生产中' : '待分配'
 }
-
 
 export function trainingStatus(state: State, residentId: string): TrainingView | null {
   const person = state.residents.find(p => p.id === residentId)
