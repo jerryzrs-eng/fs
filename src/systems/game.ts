@@ -1,5 +1,6 @@
-import { RESOURCE_NAMES, ROOM_TYPES, RULES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
-import type { Action, Kind, Result, Room, State } from '../core/types'
+import { GEAR_TYPES, RESOURCE_NAMES, ROOM_TYPES, RULES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import type { Action, GrowthAction, Kind, Result, Room, State } from '../core/types'
+import { effectiveStat } from './attributes'
 import { ignite } from './incidents'
 import { buildCost, buildReason, isConnected, merge, touchesSide, upgradeCost } from './layout'
 import {
@@ -10,12 +11,14 @@ import {
   recruitWait,
   rushRisk,
   staff,
+  trainingStatus,
   workerCap,
 } from './metrics'
 import { earnXP, makeResident } from './people'
 import { clamp, note, random } from './shared'
 
 export * from './metrics'
+export { statBreakdown } from './attributes'
 export { roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
 export { advance } from './clock'
 
@@ -30,7 +33,8 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 1,
+    version: 2,
+    gear: { kind: 'workGloves', holderId: null },
     name: '岚谷前哨',
     started: now,
     lastTick: now,
@@ -113,7 +117,11 @@ function demolish(state: State, room: Room) {
   if (!isConnected(remaining)) return fail('拆除会切断其他房间的通道')
   if (populationCap({ ...state, rooms: remaining }) < state.residents.length) return fail('拆除后床位不足')
   state.rooms = remaining
-  for (const p of state.residents) if (p.roomId === room.id) p.roomId = null
+  for (const p of state.residents) {
+    if (p.roomId !== room.id) continue
+    p.roomId = null
+    p.trainingSeconds = 0
+  }
   const caps = capacity(state)
   const returned = Math.floor(ROOM_TYPES[room.kind].cost * room.size * RULES.economy.salvage)
   state.resources.credits = Math.min(caps.credits, state.resources.credits + returned)
@@ -128,7 +136,7 @@ function payBatch(state: State, room: Room, rushed: boolean): Result {
   const caps = capacity(state)
   const amount = Math.min(output(room), caps[resource] - state.resources[resource])
   state.resources[resource] += amount
-  const luck = team.reduce((v, p) => v + p.stats.L, 0) / Math.max(1, team.length)
+  const luck = team.reduce((v, p) => v + effectiveStat(state, p, 'L'), 0) / Math.max(1, team.length)
   const pay = Math.floor(
     room.size * (RULES.work.pay + RULES.work.luckPay * luck) + (rushed ? RULES.rush.bonusPay : 0)
   )
@@ -148,7 +156,33 @@ function payBatch(state: State, room: Room, rushed: boolean): Result {
   )
 }
 
+function grow(state: State, action: GrowthAction): Result {
+  const person = state.residents.find(p => p.id === action.residentId)
+  if (!person) return fail('未找到该居民')
+  const gear = state.gear
+  const label = GEAR_TYPES[gear.kind].name
+  if (action.type === 'equip') {
+    if (gear.holderId !== null) return fail('请先由当前持有人卸下' + label)
+    gear.holderId = person.id
+    return success(state, person.name + ' 已佩戴' + label)
+  }
+  if (action.type === 'unequip') {
+    if (gear.holderId !== person.id) return fail('该居民没有佩戴' + label)
+    gear.holderId = null
+    return success(state, person.name + ' 已卸下' + label)
+  }
+  const training = trainingStatus(state, person.id)
+  if (training?.status === 'fire') return fail('请先处理训练室的火情')
+  if (training?.status === 'max') return fail('基础力量已达上限')
+  if (training?.status !== 'ready') return fail('该居民没有可领取的训练成果')
+  person.stats[RULES.growth.trainingStat]++
+  person.trainingSeconds = 0
+  return success(state, person.name + ' 基础力量 +1', person.roomId ?? undefined)
+}
+
 export function perform(state: State, action: Action): Result {
+  if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
+    return grow(state, action)
   if (action.type === 'build') return build(state, action)
   if (action.type === 'guide') {
     if (!Number.isInteger(action.step) || action.step < 0 || action.step > 99) return fail('无效的引导步骤')
@@ -171,6 +205,7 @@ export function perform(state: State, action: Action): Result {
     if (action.roomId !== null && !dest) return fail('目标房间已不存在')
     if (dest && p.roomId !== dest.id && staff(state, dest).length >= workerCap(dest))
       return fail('目标房间没有空位')
+    if (p.roomId !== action.roomId) p.trainingSeconds = 0
     p.roomId = action.roomId
     return success(
       state,

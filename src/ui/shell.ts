@@ -1,6 +1,17 @@
-import type { Controller, Kind, Resource, View } from '../core/types'
-import { RESOURCE_NAMES, ROOM_TYPES } from '../config/balance'
-import { capacity, populationCap, reserves } from '../systems/game'
+import type { Controller, Resource, View } from '../core/types'
+import { RESOURCE_NAMES } from '../config/balance'
+import { populationCap } from '../systems/game'
+import {
+  dispatchAction,
+  placeRoomKind,
+  queryCapacity,
+  queryReserves,
+  readState,
+  roomSpec,
+  type GrowthViewAdapter,
+  type PresentationController,
+  type PresentationKind,
+} from './growth-view'
 import { icon } from './icons'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -8,10 +19,10 @@ const keys: Resource[] = ['power', 'food', 'water', 'credits']
 const colors = ['#f4c366', '#ef9e76', '#84cfd3', '#d9ca88']
 const guideSteps = ['点按发电站的闪电，收取电力', '调动一名居民到新岗位', '建造一间设施，扩展前哨']
 
-export function createShell(c: Controller) {
+export function createShell(c: Controller | PresentationController, _adapter?: GrowthViewAdapter) {
   const guide = $('#guide')
   const placement = $('#placement')
-  let kind: Kind | null = null
+  let kind: PresentationKind | null = null
   let selected: View | 'home' = 'home'
   let timer = 0
   let alarm: string | undefined
@@ -49,12 +60,12 @@ export function createShell(c: Controller) {
   $('#welfare').innerHTML = icon('smile', 25) + '<span><small>幸福度</small><strong></strong></span>'
   guide.innerHTML = `<button class="guide-main">${icon('flag', 20)}<small></small><strong></strong></button><button class="guide-skip" title="跳过新手引导" aria-label="跳过新手引导">${icon('close', 15)}</button>`
   placement.innerHTML = `<span></span><button aria-label="取消建造">${icon('close', 17)}</button>`
-  placement.querySelector('button')!.onclick = () => c.place(null)
+  placement.querySelector('button')!.onclick = () => placeRoomKind(c, null)
   document.querySelectorAll<HTMLButtonElement>('#hud [data-view], #dock [data-view]').forEach((btn) => {
     btn.onclick = () => {
       const view = btn.dataset.view as View | 'home'
       if (view === 'home') {
-        c.place(null)
+        placeRoomKind(c, null)
         c.close()
         c.home()
       } else if (selected === view) c.close()
@@ -66,9 +77,9 @@ export function createShell(c: Controller) {
     if (key === 'target') c.home()
     else if (key) c.zoom(key === 'plus' ? 1.22 : 1 / 1.22)
   }
-  $('.guide-skip').onclick = () => c.act({ type: 'guide', step: 99 })
+  $('.guide-skip').onclick = () => dispatchAction(c, { type: 'guide', step: 99 })
   $('.guide-main').onclick = () => {
-    const state = c.state()
+    const state = readState(c)
     if (alarm) {
       c.focus(alarm)
       c.open('room', alarm)
@@ -93,9 +104,9 @@ export function createShell(c: Controller) {
     })
   }
   function refresh() {
-    const s = c.state(),
-      caps = capacity(s),
-      minimum = reserves(s)
+    const s = readState(c),
+      caps = queryCapacity(s),
+      minimum = queryReserves(s)
     keys.forEach((key) => {
       const el = $(`[data-resource="${key}"]`)
       el.querySelector('.res-value')!.textContent = Math.floor(s.resources[key]).toLocaleString('zh-CN')
@@ -109,7 +120,7 @@ export function createShell(c: Controller) {
       '%'
     $('#station strong').textContent =
       '第 ' + String(1 + Math.floor((s.lastTick - s.started) / 86400000)).padStart(2, '0') + ' 天'
-    $('.crew-count').textContent = s.residents.length + '/' + populationCap(s)
+    $('.crew-count').textContent = s.residents.length + '/' + populationCap(s as unknown as Parameters<typeof populationCap>[0])
     const fire = s.rooms.find((r) => r.id === s.incidents[0]?.roomId)
     alarm = fire?.id
     guide.dataset.alarm = String(!!fire)
@@ -117,17 +128,17 @@ export function createShell(c: Controller) {
     guide.hidden = !!kind || (!fire && !guideSteps[s.tutorial])
     if (fire) {
       guide.querySelector('small')!.textContent = '火情警报　B' + String(fire.y + 1).padStart(2, '0')
-      guide.querySelector('strong')!.textContent = ROOM_TYPES[fire.kind].name + '失火 · 前往支援'
+      guide.querySelector('strong')!.textContent = roomSpec(fire.kind).name + '失火 · 前往支援'
     } else if (!guide.hidden) {
       guide.querySelector('small')!.textContent =
         '值班指引　' + String(s.tutorial + 1).padStart(2, '0') + ' / 03'
       guide.querySelector('strong')!.textContent = guideSteps[s.tutorial]
     }
   }
-  function place(value: Kind | null) {
+  function place(value: PresentationKind | null) {
     kind = value
     placement.hidden = !value
-    if (value) placement.querySelector('span')!.textContent = ROOM_TYPES[value].name + ' · 点选施工位置'
+    if (value) placement.querySelector('span')!.textContent = roomSpec(value).name + ' · 点选施工位置'
     refresh()
   }
   function toast(message: string) {

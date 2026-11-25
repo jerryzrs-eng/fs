@@ -1,6 +1,25 @@
-export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters'
+export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters' | 'strengthRoom'
 export type Resource = 'power' | 'food' | 'water' | 'credits'
 export type Stat = 'S' | 'P' | 'E' | 'C' | 'I' | 'A' | 'L'
+export interface Gear {
+  kind: 'workGloves'
+  holderId: string | null
+}
+export interface StatBreakdown {
+  base: number
+  bonus: number
+  effective: number
+}
+export interface TrainingView {
+  status: 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
+  elapsedSeconds: number
+  requiredSeconds: number
+}
+export type GrowthAction =
+  | { type: 'equip'; residentId: string }
+  | { type: 'unequip'; residentId: string }
+  | { type: 'claimTraining'; residentId: string }
+
 export interface Room {
   id: string
   kind: Kind
@@ -19,6 +38,7 @@ export interface Resident {
   happiness: number
   level: number
   xp: number
+  trainingSeconds: number
   stats: Record<Stat, number>
   roomId: string | null
 }
@@ -30,7 +50,8 @@ export interface Incident {
   spread: boolean
 }
 export interface State {
-  version: 1
+  version: 2
+  gear: Gear
   name: string
   started: number
   lastTick: number
@@ -45,6 +66,7 @@ export interface State {
   recruitedAt: number
 }
 export type Action =
+  | GrowthAction
   | { type: 'build'; kind: Kind; x: number; y: number }
   | { type: 'upgrade' | 'demolish' | 'collect' | 'rush'; roomId: string }
   | { type: 'assign'; residentId: string; roomId: string | null }

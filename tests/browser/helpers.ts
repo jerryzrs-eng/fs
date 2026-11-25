@@ -22,7 +22,8 @@ declare global {
 
 export async function boot(page: Page, url = '/?qa=1') {
   await page.goto(url)
-  await expect.poll(() => page.locator('#world').getAttribute('data-layout')).toBeTruthy()
+  // Cold start includes IndexedDB recovery and rasterizing the local Phaser atlases.
+  await expect.poll(() => page.locator('#world').getAttribute('data-layout'), { timeout: 25_000 }).toBeTruthy()
   await expect
     .poll(() => page.evaluate(() => window.__shelterSnapshot?.().rooms.length ?? 0))
     .toBeGreaterThan(0)
@@ -39,6 +40,8 @@ export async function layout(page: Page): Promise<Layout> {
 export async function screenPoint(page: Page, point: Point): Promise<Point> {
   const box = await page.locator('#world').boundingBox()
   if (!box) throw new Error('World is hidden')
+  if (await page.locator('html[data-rotated]').count())
+    return { x: box.x + box.width - point.y, y: box.y + point.x }
   return { x: box.x + point.x, y: box.y + point.y }
 }
 

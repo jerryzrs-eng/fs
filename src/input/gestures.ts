@@ -27,6 +27,8 @@ export function bindGestures(canvas: HTMLCanvasElement, target: GestureTarget): 
   let timer: ReturnType<typeof setTimeout> | undefined
   const position = (event: MouseEvent): Point => {
     const bounds = canvas.getBoundingClientRect()
+    if (document.documentElement.hasAttribute('data-rotated'))
+      return { x: event.clientY - bounds.top, y: bounds.right - event.clientX }
     return { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
   }
   function reset() {
@@ -122,6 +124,7 @@ export function bindGestures(canvas: HTMLCanvasElement, target: GestureTarget): 
   canvas.addEventListener('pointercancel', cancel)
   canvas.addEventListener('lostpointercapture', cancel)
   canvas.addEventListener('wheel', wheel, { passive: false })
+  window.addEventListener('resize', reset)
   window.addEventListener('blur', reset)
   return () => {
     reset()
@@ -132,6 +135,7 @@ export function bindGestures(canvas: HTMLCanvasElement, target: GestureTarget): 
     canvas.removeEventListener('pointercancel', cancel)
     canvas.removeEventListener('lostpointercapture', cancel)
     canvas.removeEventListener('wheel', wheel)
+    window.removeEventListener('resize', reset)
     window.removeEventListener('blur', reset)
   }
 }

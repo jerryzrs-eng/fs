@@ -1,0 +1,15 @@
+:root[data-rotated] {
+  --safe-left: env(safe-area-inset-top);
+  --safe-right: env(safe-area-inset-bottom);
+  --safe-top: env(safe-area-inset-right);
+  --safe-bottom: env(safe-area-inset-left);
+}
+[data-rotated] #app {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
