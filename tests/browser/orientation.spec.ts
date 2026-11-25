@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { boot, closePanel, openPanel, snapshot } from './helpers'
+import { boot, closePanel, layout, openPanel, snapshot } from './helpers'
 
 const portrait = { width: 440, height: 956 }
 const landscape = { width: 956, height: 440 }
@@ -46,91 +46,35 @@ async function emulateDirectionAPI(page: Page, mode: 'missing' | 'fullscreen-onl
   }, mode)
 }
 
-test('方向锁受限时由玩家进入全屏，实际视口转横后才放行', async ({ page, isMobile }) => {
-  test.skip(!isMobile, '触屏入口')
-  await page.setViewportSize(portrait)
-  await emulateDirectionAPI(page, 'fullscreen-only')
-  await boot(page)
-  const gate = page.getByRole('dialog', { name: '将设备转为横屏' })
-  await expect(gate).toBeVisible()
-  await expect(page.locator('#app')).toHaveJSProperty('inert', true)
-  expect(await page.evaluate(() => window.orientationProbe.locks)).toEqual(['landscape'])
-  expect(await page.evaluate(() => window.orientationProbe.fullscreens)).toBe(0)
-  const retry = gate.getByRole('button', { name: '全屏进入横屏' })
-  const box = await retry.boundingBox()
-  expect(box!.width).toBeGreaterThanOrEqual(44)
-  expect(box!.height).toBeGreaterThanOrEqual(44)
-  await retry.click()
-  await expect(retry).toBeHidden()
-  expect(await page.evaluate(() => window.orientationProbe.fullscreens)).toBe(1)
-  expect(await page.evaluate(() => window.orientationProbe.locks)).toEqual(['landscape', 'landscape'])
-  await expect(gate).toBeVisible()
-  await page.setViewportSize(landscape)
-  await expect(gate).toBeHidden()
-  await page.evaluate(() => document.exitFullscreen())
-  await page.setViewportSize(portrait)
-  await expect(retry).toBeVisible()
-})
-
-test('Safari 缺少方向锁时跟随视口与系统方向，恢复原面板', async ({ page, isMobile }, info) => {
-  test.skip(!isMobile, '触屏入口')
-  await emulateDirectionAPI(page, 'missing')
-  await boot(page)
-  await openPanel(page, 'settings')
-  const initial = await snapshot(page)
-  await page.setViewportSize(portrait)
-  const gate = page.getByRole('dialog', { name: '将设备转为横屏' })
-  await expect(gate).toBeVisible()
-  await expect(page.locator('#landscape-retry')).toBeHidden()
-  await expect(page.locator('#portrait')).toBeFocused()
-  await page.keyboard.press('Escape')
-  if (process.env.SHELTER_ORIENTATION_SCREENSHOTS && info.project.name === 'landscape-webkit') {
-    await page.screenshot({ path: 'docs/screenshots/portrait-entry-webkit.png', scale: 'css' })
-  }
-
-  // A system event can arrive before the resize, in either landscape direction.
-  for (const direction of ['landscape-primary', 'landscape-secondary'] as const) {
-    await page.evaluate(direction => {
-      window.orientationProbe.direction = direction
-      screen.orientation.dispatchEvent(new Event('change'))
-      window.dispatchEvent(new Event('orientationchange'))
-    }, direction)
-    await expect(gate).toBeVisible()
-    await page.setViewportSize(landscape)
-    await expect(gate).toBeHidden()
-    await expect(page.locator('#app')).toHaveJSProperty('inert', false)
-    await expect(page.locator('[data-action="save"]')).toBeVisible()
-    expect((await snapshot(page)).started).toBe(initial.started)
+for (const mode of ['missing', 'fullscreen-only', 'available'] as const) {
+  test('竖屏进入和系统转横保留会话 · ' + mode, async ({ page, isMobile }) => {
+    test.skip(!isMobile, '触屏入口')
+    await emulateDirectionAPI(page, mode)
     await page.setViewportSize(portrait)
-    await expect(gate).toBeVisible()
-  }
-  await page.setViewportSize(landscape)
-  await closePanel(page)
-  expect(await page.evaluate(() => window.orientationProbe.fullscreens)).toBe(0)
-})
-
-test('启动和后台恢复按能力请求横屏，桌面竖窗仍可操作', async ({ page, isMobile }) => {
-  await emulateDirectionAPI(page, 'available')
-  if (!isMobile) await page.setViewportSize({ width: 720, height: 900 })
+    await boot(page)
+    const initial = await snapshot(page)
+    const app = page.locator('#app')
+    expect(await app.evaluate(el => [el.clientWidth, el.clientHeight])).toEqual([956, 440])
+    const id = initial.rooms.find(room => room.progress === 1)!.id
+    const point = (await layout(page)).ready[id]
+    const bounds = (await page.locator('#world canvas').boundingBox())!
+    await page.touchscreen.tap(bounds.x + bounds.width - point.y, bounds.y + point.x)
+    await expect.poll(async () => (await snapshot(page)).rooms.find(r => r.id === id)?.progress).toBeLessThan(1)
+    await openPanel(page, 'settings')
+    await page.setViewportSize(landscape)
+    await expect(page.locator('html')).not.toHaveAttribute('data-rotated', '')
+    await expect(page.locator('[data-action="save"]')).toBeVisible()
+    await page.setViewportSize(portrait)
+    await expect(page.locator('html')).toHaveAttribute('data-rotated', '')
+    await page.locator('[data-action="save"]').click()
+    await closePanel(page)
+    expect((await snapshot(page)).started).toBe(initial.started)
+  })
+}
+test('桌面竖窗保留正常方向', async ({ page, isMobile }) => {
+  test.skip(isMobile, '桌面入口')
+  await page.setViewportSize({ width: 720, height: 900 })
   await boot(page)
-  await expect(page.locator('#portrait')).toBeHidden()
-  expect(await page.evaluate(() => window.orientationProbe.locks)).toEqual(isMobile ? ['landscape'] : [])
-  // Exercise both the visibility transition and a restored page from the browser cache.
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
-    document.dispatchEvent(new Event('visibilitychange'))
-  })
-  expect(await page.evaluate(() => window.orientationProbe.locks.length)).toBe(isMobile ? 1 : 0)
-  await page.evaluate(() => {
-    Reflect.deleteProperty(document, 'hidden')
-    document.dispatchEvent(new Event('visibilitychange'))
-    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
-  })
-  await expect.poll(() => page.evaluate(() => window.orientationProbe.locks.length))
-    .toBe(isMobile ? 2 : 0)
-  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
-  await expect.poll(() => page.evaluate(() => window.orientationProbe.locks.length))
-    .toBe(isMobile ? 3 : 0)
-  expect(await page.evaluate(() => window.orientationProbe.fullscreens)).toBe(0)
+  await expect(page.locator('html')).not.toHaveAttribute('data-rotated', '')
   await openPanel(page, 'settings')
 })
