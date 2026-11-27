@@ -1,0 +1,296 @@
+{
+  "format": "ridgepost.shelter",
+  "schema": 3,
+  "checksum": "8663739f",
+  "state": {
+    "version": 3,
+    "gear": {
+      "kind": "workGloves",
+      "holderId": null
+    },
+    "name": "岚谷前哨",
+    "started": 1700000000000,
+    "lastTick": 1700021600000,
+    "seed": 2496772328,
+    "nextId": 15,
+    "rooms": [
+      {
+        "id": "r1",
+        "kind": "entrance",
+        "x": -2,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "progress": 0,
+        "heat": 0
+      },
+      {
+        "id": "r2",
+        "kind": "lift",
+        "x": 0,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "progress": 0,
+        "heat": 0
+      },
+      {
+        "id": "r3",
+        "kind": "lift",
+        "x": 0,
+        "y": 1,
+        "size": 1,
+        "level": 1,
+        "progress": 0,
+        "heat": 0
+      },
+      {
+        "id": "r4",
+        "kind": "power",
+        "x": -4,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "progress": 1,
+        "heat": 0
+      },
+      {
+        "id": "r5",
+        "kind": "diner",
+        "x": 1,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "progress": 0.46,
+        "heat": 0
+      },
+      {
+        "id": "r6",
+        "kind": "quarters",
+        "x": -2,
+        "y": 1,
+        "size": 1,
+        "level": 1,
+        "progress": 0,
+        "heat": 0
+      },
+      {
+        "id": "r7",
+        "kind": "water",
+        "x": 1,
+        "y": 1,
+        "size": 1,
+        "level": 1,
+        "progress": 0.75,
+        "heat": 0
+      }
+    ],
+    "residents": [
+      {
+        "id": "p8",
+        "name": "林岑",
+        "roomId": "r4",
+        "look": 0,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 7,
+          "P": 3,
+          "E": 2,
+          "C": 3,
+          "I": 3,
+          "A": 3,
+          "L": 2
+        },
+        "sex": "female",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": {
+          "fatherId": "p9",
+          "dueAt": 1700021599000
+        }
+      },
+      {
+        "id": "p9",
+        "name": "杜衡",
+        "roomId": "r4",
+        "look": 7,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 3,
+          "P": 4,
+          "E": 7,
+          "C": 6,
+          "I": 4,
+          "A": 4,
+          "L": 3
+        },
+        "sex": "male",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": null
+      },
+      {
+        "id": "p10",
+        "name": "周芒",
+        "roomId": "r5",
+        "look": 14,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 1,
+          "P": 7,
+          "E": 1,
+          "C": 4,
+          "I": 2,
+          "A": 7,
+          "L": 2
+        },
+        "sex": "female",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": null
+      },
+      {
+        "id": "p11",
+        "name": "莫澄",
+        "roomId": "r7",
+        "look": 21,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 4,
+          "P": 7,
+          "E": 4,
+          "C": 4,
+          "I": 1,
+          "A": 2,
+          "L": 7
+        },
+        "sex": "male",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": null
+      },
+      {
+        "id": "p12",
+        "name": "方禾",
+        "roomId": "r6",
+        "look": 28,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 3,
+          "P": 2,
+          "E": 5,
+          "C": 7,
+          "I": 1,
+          "A": 4,
+          "L": 3
+        },
+        "sex": "female",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": null
+      },
+      {
+        "id": "p13",
+        "name": "陶青",
+        "roomId": "r6",
+        "look": 5,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 1,
+          "P": 3,
+          "E": 2,
+          "C": 1,
+          "I": 7,
+          "A": 4,
+          "L": 1
+        },
+        "sex": "male",
+        "parents": null,
+        "adultAt": null,
+        "pregnancy": null
+      },
+      {
+        "id": "p14",
+        "name": "周岚",
+        "roomId": null,
+        "look": 14,
+        "hp": 100,
+        "happiness": 78,
+        "level": 1,
+        "xp": 0,
+        "trainingSeconds": 0,
+        "stats": {
+          "S": 1,
+          "P": 7,
+          "E": 1,
+          "C": 4,
+          "I": 2,
+          "A": 7,
+          "L": 2
+        },
+        "sex": "female",
+        "parents": [
+          "p10",
+          "p11"
+        ],
+        "adultAt": 1700021660000,
+        "pregnancy": null
+      }
+    ],
+    "resources": {
+      "power": 76,
+      "food": 70,
+      "water": 74,
+      "credits": 460
+    },
+    "incidents": [
+      {
+        "type": "fire",
+        "roomId": "r6",
+        "strength": 38,
+        "age": 0,
+        "spread": false
+      }
+    ],
+    "log": [
+      {
+        "time": 1700000000000,
+        "text": "前哨启用。首批电力已就绪，请收取。"
+      }
+    ],
+    "tutorial": 0,
+    "recruitedAt": 0,
+    "peakPopulation": 7,
+    "pairs": [
+      {
+        "motherId": "p12",
+        "fatherId": "p13",
+        "elapsedSeconds": 59
+      }
+    ]
+  }
+}

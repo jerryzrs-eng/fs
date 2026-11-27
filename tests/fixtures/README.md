@@ -32,6 +32,12 @@ c.act.mockResolvedValueOnce({ ok: false, message: '建设券不足' })
 
 [training-v2.json](saves/training-v2.json) 来自 v0.2.0 正式 codec。复现方式为解码 starter-v1，在 (3,1) 建 strengthRoom，将 p12 派到 r14 并为其穿戴手套，推进 120 秒再 encode。固定最后时刻 **1700000120000**，CRC **6b9218cf**，p12 基础 S3、有效 S5、训练 120/240。用此时刻固定浏览器时钟后导入。旧 v0/v1 三份继续用各自原文，以上四份均为迁移输入。
 
-预期 v3 迁移此档后，p8/p10/p12 为 female，p9/p11/p13 为 male，全部成年、无亲属、无孕，peakPopulation=6、pairs=[]；gear.holderId=p12、nextId=15、lastTick 和 trainingSeconds 原值保留。正式迁移完成后另存 v3 输出用于回归。当前基准可运行 `npx vitest run tests/v2-golden.test.ts tests/migration.test.ts`。
+预期 v3 迁移此档后，p8/p10/p12 为 female，p9/p11/p13 为 male，全部成年、无亲属、无孕，peakPopulation=6、pairs=[]；gear.holderId=p12、nextId=15、lastTick 和 trainingSeconds 原值保留。v3 家庭黄金档如下。当前基准可运行 `npx vitest run tests/v2-golden.test.ts tests/migration.test.ts`。
 
 [population-preview.json](population-preview.json) 按查询名提供独立画面样例。例如以 lifeStatus.full 渲染满床待产，切到 ready 检查接生按钮；以 buildingUnlock.beforeBirth/afterBirth 切换感知训练室。每项为一个查询的预设返回值，供组件测试注入，文件不用于导入游戏。[字段和判定顺序](../../docs/PRESENTATION_API.md)
+
+## v0.3.0 家庭黄金档
+
+[family-v3.json](saves/family-v3.json) 使用正式 schema 3 编码器封装，固定时刻为 1700021600000 毫秒、CRC 为 8663739f。7 人占用 8 张床：p8 已到预产期，p14 距成年 60 秒，p12 与 p13 在有火情的居住区已配对 59 秒。用 `node tests/fixtures/fresh-save.mjs family-v3 > family-now.json` 生成当前时刻的本地试玩文件并从设置导入。接生后检查人口为 8 和感知训练室解锁，刷新再查一次。原文件用于固定时钟、损坏回退与 CRC 验证。
+
+`npx vitest run tests/migration.test.ts tests/population-migration.test.ts tests/storage.test.ts tests/v2-golden.test.ts` 覆盖历史档、原 CRC、亲属和训练校验与 IndexedDB 事务。生产浏览器从设置导入五份样本、导出并重载的断言在 [growth-migration.spec.ts](../browser/growth-migration.spec.ts)。
