@@ -51,8 +51,16 @@ export function upgradeCost(room: Room) {
   )
 }
 
+export function buildingUnlock(state: State, kind: Kind) {
+  if (kind === 'entrance') return null
+  const required = ROOM_TYPES[kind].unlockPopulation
+  return { required, peak: state.peakPopulation, unlocked: state.peakPopulation >= required }
+}
+
 export function buildReason(state: State, kind: Kind, x: number, y: number): string | null {
   if (!Object.hasOwn(ROOM_TYPES, kind) || kind === 'entrance') return '前哨已有唯一入口'
+  const unlock = buildingUnlock(state, kind)
+  if (unlock && !unlock.unlocked) return '需要人口达到 ' + unlock.required + ' 人'
   const site: Room = { id: '', kind, x, y, level: 1, size: 1, progress: 0, heat: 0 }
   const { minX, endX, floors } = RULES.grid
   if (

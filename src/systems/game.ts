@@ -19,7 +19,8 @@ import { clamp, note, random } from './shared'
 
 export * from './metrics'
 export { statBreakdown } from './attributes'
-export { roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
+export { lifeStatus, pairReason, populationStatus } from './population'
+export { buildingUnlock, roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
 export { advance } from './clock'
 
 const fail = (message: string): Result => ({ ok: false, message })

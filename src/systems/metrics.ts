@@ -1,4 +1,4 @@
-import { ROOM_TYPES, RULES } from '../config/balance'
+import { ROOM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
 import { roomWidth } from './layout'
@@ -138,12 +138,13 @@ export function recruitWait(state: State) {
 
 export function roomStatus(state: State, room: Room) {
   if (state.incidents.some((i) => i.roomId === room.id)) return '火灾中'
-  if (room.kind === 'strengthRoom') {
+  const stat = ROOM_TYPES[room.kind].trainingStat
+  if (stat) {
     const people = staff(state, room)
     if (!people.length) return '待分配'
-    const trainees = people.filter(p => p.stats[RULES.growth.trainingStat] < RULES.people.statLimit)
-    if (!trainees.length) return '力量已满'
-    if (trainees.some(p => p.trainingSeconds >= trainingDuration(p))) return '待领取'
+    const trainees = people.filter(p => p.stats[stat] < RULES.people.statLimit)
+    if (!trainees.length) return STAT_NAMES[stat] + '已满'
+    if (trainees.some(p => p.trainingSeconds >= trainingDuration(p, stat))) return '待领取'
     return isPowered(state, room) ? '训练中' : '停电'
   }
   if (ROOM_TYPES[room.kind].resource && room.progress >= 1) return '待收取'
@@ -159,14 +160,15 @@ export function trainingStatus(state: State, residentId: string): TrainingView |
   const person = state.residents.find(p => p.id === residentId)
   if (!person) return null
   const room = state.rooms.find(r => r.id === person.roomId)
-  if (room?.kind !== 'strengthRoom') return { status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 }
-  if (person.stats[RULES.growth.trainingStat] >= RULES.people.statLimit)
-    return { status: 'max', elapsedSeconds: 0, requiredSeconds: 0 }
+  const stat = room && ROOM_TYPES[room.kind].trainingStat
+  if (!room || !stat) return { stat: null, status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 }
+  if (person.stats[stat] >= RULES.people.statLimit)
+    return { stat, status: 'max', elapsedSeconds: 0, requiredSeconds: 0 }
   const elapsedSeconds = person.trainingSeconds
-  const requiredSeconds = trainingDuration(person)
+  const requiredSeconds = trainingDuration(person, stat)
   let status: TrainingView['status'] = 'active'
   if (state.incidents.some(i => i.roomId === room.id)) status = 'fire'
   else if (elapsedSeconds >= requiredSeconds) status = 'ready'
   else if (!isPowered(state, room)) status = 'noPower'
-  return { status, elapsedSeconds, requiredSeconds }
+  return { stat, status, elapsedSeconds, requiredSeconds }
 }

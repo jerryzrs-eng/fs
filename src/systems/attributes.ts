@@ -16,6 +16,6 @@ export function statBreakdown(state: State, residentId: string, stat: Stat): Sta
   return { base: person.stats[stat], bonus: gearBonus(state, person, stat), effective: effectiveStat(state, person, stat) }
 }
 
-export function trainingDuration(person: Resident) {
-  return RULES.growth.secondsPerRank * (person.stats[RULES.growth.trainingStat] + 1)
+export function trainingDuration(person: Resident, stat: Stat) {
+  return RULES.growth.secondsPerRank * (person.stats[stat] + 1)
 }
