@@ -1,4 +1,5 @@
-import { RULES } from '../config/balance'
+import { note } from './shared'
+import { ROOM_TYPES, RULES } from '../config/balance'
 import type { LifeStatus, Pair, PairReason, Resident, State } from '../core/types'
 import { isPowered, populationCap } from './metrics'
 
@@ -74,4 +75,50 @@ export function pairReason(state: State, motherId: string, fatherId: string): Pa
   if (room?.kind !== 'quarters' || room.id !== father.roomId) return 'quarters'
   if (state.incidents.some(i => i.roomId === room.id)) return 'fire'
   return isPowered(state, room) ? null : 'noPower'
+}
+
+export function cancelPair(state: State, residentId: string): boolean {
+  const index = state.pairs.findIndex(pair => involves(pair, residentId))
+  if (index < 0) return false
+  const [pair] = state.pairs.splice(index, 1)
+  note(state, pair.motherId + ' 与 ' + pair.fatherId + ' 已取消配对')
+  return true
+}
+
+export function updatePopulationPeak(state: State) {
+  const count = state.residents.length
+  if (count <= state.peakPopulation) return
+  for (const room of Object.values(ROOM_TYPES)) {
+    if (room.unlockPopulation > state.peakPopulation && room.unlockPopulation <= count)
+      note(state, room.name + ' 已解锁')
+  }
+  state.peakPopulation = count
+}
+
+export function progressPairs(state: State, cut: Set<string>) {
+  state.pairs = state.pairs.filter(pair => {
+    const mother = state.residents.find(p => p.id === pair.motherId)!
+    const roomId = mother.roomId!
+    if (cut.has(roomId) || state.incidents.some(i => i.roomId === roomId)) return true
+    pair.elapsedSeconds++
+    if (pair.elapsedSeconds < RULES.population.pairSeconds) return true
+    mother.pregnancy = { fatherId: pair.fatherId, dueAt: state.lastTick + RULES.population.pregnancyMs }
+    note(state, mother.name + ' 已怀孕')
+    return false
+  })
+}
+
+export function settleLifeDeadlines(state: State, from: number, end: number) {
+  const deadlines: { person: Resident; time: number }[] = []
+  for (const person of state.residents) {
+    const time = person.adultAt ?? person.pregnancy?.dueAt
+    if (time !== undefined && from < time && time <= end) deadlines.push({ person, time })
+  }
+  deadlines.sort((a, b) => a.time - b.time || (a.person.id < b.person.id ? -1 : 1))
+  for (const { person, time } of deadlines) {
+    if (person.adultAt !== null) {
+      person.adultAt = null
+      note(state, person.name + ' 已成年，可分配岗位', time)
+    } else note(state, person.name + ' 已待产', time)
+  }
 }

@@ -1,5 +1,5 @@
 import { FAMILY_NAMES, GIVEN_NAMES, RULES, STAT_NAMES } from '../config/balance'
-import type { Resident, Stat, State } from '../core/types'
+import type { Resident, Sex, Stat, State } from '../core/types'
 import { maxHP, xpNeeded } from './metrics'
 import { note, random } from './shared'
 
@@ -7,7 +7,7 @@ function pick<T>(state: State, items: T[]) {
   return items[Math.floor(random(state) * items.length)]!
 }
 
-export function makeResident(state: State): Resident {
+export function makeResident(state: State, sex?: Sex): Resident {
   const attributes = {} as Record<Stat, number>
   const { baseStatMin, baseStatMax, talentMin, talentMax } = RULES.people
   for (const key of Object.keys(STAT_NAMES) as Stat[]) {
@@ -26,6 +26,10 @@ export function makeResident(state: State): Resident {
     hp: RULES.people.baseHP,
     happiness: RULES.people.initialHappiness,
     roomId: null,
+    sex: sex ?? (random(state) < 0.5 ? 'female' : 'male'),
+    pregnancy: null,
+    adultAt: null,
+    parents: null,
   }
 }
 
