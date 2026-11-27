@@ -1,6 +1,7 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
+import { progressPairs, settleLifeDeadlines } from './population'
 import { stepIncidents } from './incidents'
 import { consumption, reserves, maxHP, roomSeconds, staff, unpoweredRooms } from './metrics'
 
@@ -9,10 +10,11 @@ function progressWork(state: State, seconds: number, cut: Set<string>) {
   for (const room of state.rooms) {
     room.heat = Math.max(0, room.heat - RULES.rush.coolPerSecond * seconds)
     if (cut.has(room.id) || burning.has(room.id)) continue
-    if (room.kind === 'strengthRoom') {
+    const stat = ROOM_TYPES[room.kind].trainingStat
+    if (stat) {
       for (const person of staff(state, room)) {
-        if (person.stats[RULES.growth.trainingStat] < RULES.people.statLimit)
-          person.trainingSeconds = Math.min(trainingDuration(person), person.trainingSeconds + seconds)
+        if (person.stats[stat] < RULES.people.statLimit)
+          person.trainingSeconds = Math.min(trainingDuration(person, stat), person.trainingSeconds + seconds)
       }
     } else if (ROOM_TYPES[room.kind].resource && room.progress < 1) {
       room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
@@ -25,7 +27,9 @@ function step(state: State, offline: boolean) {
   const reserve = reserves(state, use)
   for (const resource of ['power', 'food', 'water'] as const)
     state.resources[resource] = Math.max(0, state.resources[resource] - use[resource])
-  progressWork(state, 1, unpoweredRooms(state, use))
+  const cut = unpoweredRooms(state, use)
+  progressWork(state, 1, cut)
+  if (!offline) progressPairs(state, cut)
   const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } =
     RULES.people
   const burning = new Set(state.incidents.map((event) => event.roomId))
@@ -55,10 +59,12 @@ export function advance(state: State, now: number, offline = false): void {
   for (let i = 0; i < charged; i++) {
     state.lastTick += 1000
     step(state, away)
+    settleLifeDeadlines(state, state.lastTick - 1000, state.lastTick)
   }
   if (away && seconds > charged) {
     const rested = Math.min(seconds, RULES.clock.maxOfflineSeconds) - charged
     if (rested > 0) progressWork(state, rested, unpoweredRooms(state))
+    settleLifeDeadlines(state, state.lastTick, end)
   }
   state.lastTick = end
 }

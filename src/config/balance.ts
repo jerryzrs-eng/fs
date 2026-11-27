@@ -1,6 +1,8 @@
 import type { Kind, Resource, Stat } from '../core/types'
 
 interface RoomSpec {
+  unlockPopulation: number
+  trainingStat?: Stat
   name: string
   resource: Resource | null
   stat: Stat | null
@@ -12,8 +14,14 @@ interface RoomSpec {
   draw: number
 }
 
+function trainingRoom(name: string, trainingStat: Stat, unlockPopulation: number): RoomSpec {
+  return { name, trainingStat, unlockPopulation, resource: null, stat: null, maxLevel: 1,
+    cost: 150, baseYield: 0, baseSeconds: 0, storage: 0, draw: 0.04 }
+}
+
 export const ROOM_TYPES: Record<Kind, RoomSpec> = {
   entrance: {
+    unlockPopulation: 0,
     name: '前哨入口',
     resource: null,
     stat: null,
@@ -25,6 +33,7 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     draw: 0,
   },
   lift: {
+    unlockPopulation: 0,
     name: '电梯',
     resource: null,
     stat: null,
@@ -36,6 +45,7 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     draw: 0,
   },
   power: {
+    unlockPopulation: 0,
     name: '发电站',
     resource: 'power',
     stat: 'S',
@@ -47,6 +57,7 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     draw: 0,
   },
   diner: {
+    unlockPopulation: 4,
     name: '餐厅',
     resource: 'food',
     stat: 'A',
@@ -58,6 +69,7 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     draw: 0.034,
   },
   water: {
+    unlockPopulation: 5,
     name: '净水站',
     resource: 'water',
     stat: 'P',
@@ -68,18 +80,15 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
     storage: 55,
     draw: 0.038,
   },
-  strengthRoom: {
-    name: '力量训练室',
-    resource: null,
-    stat: null,
-    maxLevel: 1,
-    cost: 150,
-    baseYield: 0,
-    baseSeconds: 0,
-    storage: 0,
-    draw: 0.04,
-  },
+  strengthRoom: trainingRoom('力量训练室', 'S', 6),
+  perceptionRoom: trainingRoom('感知训练室', 'P', 8),
+  agilityRoom: trainingRoom('敏捷训练室', 'A', 10),
+  intelligenceRoom: trainingRoom('智力训练室', 'I', 12),
+  enduranceRoom: trainingRoom('耐力训练室', 'E', 14),
+  charismaRoom: trainingRoom('魅力训练室', 'C', 16),
+  luckRoom: trainingRoom('幸运训练室', 'L', 18),
   quarters: {
+    unlockPopulation: 0,
     name: '居住区',
     resource: null,
     stat: null,
@@ -112,6 +121,7 @@ export const GEAR_TYPES = {
 } as const
 
 export const RULES = {
+  population: { pairSeconds: 60, pregnancyMs: 3 * 3600_000, childMs: 3 * 3600_000 },
   growth: { effectiveLimit: 12, trainingStat: 'S', secondsPerRank: 60 },
   grid: { minX: -24, endX: 25, floors: 12, maxSize: 3, standardWidth: 2, staffPerUnit: 2 },
   economy: {
