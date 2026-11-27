@@ -1,7 +1,14 @@
 import Phaser from 'phaser'
 import type { Room } from '../core/types'
 import { output } from '../systems/game'
-import { queryRoomWidth as roomWidth, roomSpec, type PresentationKind, type PresentationRoom } from '../ui/growth-view'
+import {
+  TRAINING_ROOM_KINDS,
+  isTrainingRoomKind,
+  queryRoomWidth as roomWidth,
+  roomSpec,
+  type PresentationKind,
+  type PresentationRoom,
+} from '../ui/growth-view'
 
 export const TILE = 120
 export const FLOOR = 116
@@ -13,7 +20,16 @@ export const PAINT: Record<PresentationKind, number> = {
   water: 0x78e0df,
   quarters: 0xe3b0ce,
   strengthRoom: 0x8ec5ea,
+  perceptionRoom: 0x86dfd2,
+  agilityRoom: 0xf2a96b,
+  intelligenceRoom: 0x99bde8,
+  enduranceRoom: 0xa6d48a,
+  charismaRoom: 0xe8a3ae,
+  luckRoom: 0xf0cf72,
 }
+
+export const V03_POSE_ROWS = ['child', 'pair', 'preg', 'P', 'A', 'I', 'E', 'C', 'L'] as const
+
 const FAMILY = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
 export function lettering(
   scene: Phaser.Scene,
@@ -97,7 +113,7 @@ export class Chamber {
       this.interior.add(level)
     }
 
-    if (room.kind === 'strengthRoom') {
+    if (isTrainingRoomKind(room.kind)) {
       for (let i = 0; i < room.size; i++) {
         const unitX = (i * w) / room.size
         const pulse = scene.add.circle(unitX + 122.5, 34.5, 2.4, 0x9ef0be, 0).setVisible(false)
@@ -204,7 +220,7 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
   const fire = scene.textures.get('fire')
   const { width, height } = fire.getSourceImage()
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
-  for (const kind of ['power', 'diner', 'quarters', 'water', 'strengthRoom']) {
+  for (const kind of ['power', 'diner', 'quarters', 'water', ...TRAINING_ROOM_KINDS]) {
     if (!scene.textures.exists(kind)) continue
     const tex = scene.textures.get(kind)
     const { width: w, height: h } = tex.getSourceImage()
@@ -220,6 +236,18 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
       const image = tex.getSourceImage()
       const w = image.width / 3
       for (let pose = 0; pose < 3; pose++) tex.add(String(pose), 0, pose * w, 0, w, image.height)
+    }
+    const v03Key = 'person' + i + '-v03'
+    if (scene.textures.exists(v03Key)) {
+      const tex = scene.textures.get(v03Key)
+      const image = tex.getSourceImage()
+      const w = image.width / 3
+      const h = image.height / V03_POSE_ROWS.length
+      V03_POSE_ROWS.forEach((rowName, rowIdx) => {
+        for (let pose = 0; pose < 3; pose++) {
+          tex.add(`${rowName}:${pose}`, 0, pose * w, rowIdx * h, w, h)
+        }
+      })
     }
   }
 }

@@ -40,6 +40,26 @@ const paths: Record<string, string> = {
   workGloves:
     '<path d="M7 14V7.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v5V7a1.5 1.5 0 0 1 3 0v6l1.6-1.4a1.5 1.5 0 0 1 2.2 2L16.5 18H7.5L6 15.5V10a1.5 1.5 0 0 1 1-.5"/><path d="M6.5 18h10.5v3H6.5z"/>',
   award: '<path d="m12 3 2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 16.2 6.7 19l1-5.8L3.5 9.1l5.9-.8Z"/>',
+  perceptionRoom:
+    '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  agilityRoom:
+    '<path d="M4 19h16M7 19v-6h10v6M5 10l4-4 3 3 5-5m0 0h-3.5M17 4v3.5"/>',
+  intelligenceRoom:
+    '<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.5 1.3 2.4h5c.1-.9.6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/>',
+  enduranceRoom:
+    '<path d="M3 13h4l2.2-5 3.6 9 2.4-6H21"/><path d="M12 20.5s-6.5-4.2-6.5-9A4 4 0 0 1 12 8.4a4 4 0 0 1 6.5 3.1c0 4.8-6.5 9-6.5 9Z"/>',
+  charismaRoom:
+    '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 10a6 6 0 0 0 12 0M12 16v5m-3.5 0h7"/>',
+  luckRoom:
+    '<path d="m12 2.5 2.4 5.6 5.6 2.4-5.6 2.4L12 18.5l-2.4-5.6-5.6-2.4 5.6-2.4Z"/><circle cx="18.5" cy="18.5" r="2"/>',
+  pair:
+    '<circle cx="8.5" cy="7.5" r="2.8"/><circle cx="15.5" cy="7.5" r="2.8"/><path d="M3.5 19.5v-1.2a5 5 0 0 1 8.5-3.6 5 5 0 0 1 8.5 3.6v1.2M12 11.5l-1.4-1.3a1.5 1.5 0 0 1 2.1-2.1l.7.7.7-.7a1.5 1.5 0 0 1 2.1 2.1Z"/>',
+  baby:
+    '<circle cx="12" cy="8" r="4"/><path d="M11.5 4c1 0 1.8.8 1.5 1.8M6.5 19.5a5.5 5.5 0 0 1 11 0Z"/>',
+  lock:
+    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/>',
+  kin:
+    '<circle cx="7" cy="6.5" r="2.5"/><circle cx="17" cy="6.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><path d="M7 9v3h10V9m-5 3v3"/>',
 }
 paths.diner = paths.food
 export function icon(name: string, size = 22): string {
