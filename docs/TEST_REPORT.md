@@ -1,3 +1,20 @@
+# v0.3.0 本地包验收与 WorkBuddy 交接
+
+联调目标为 `integration/v0.3.0-population`，正式运行源码合并点为 `f317ab847b1cfaf348ed532d7c90ded1300fabbb`。主题提交来自模型 #11、存档 #12、表现 #13。最终提交对应的 Linux / Windows CI、全量浏览器结果见[联调 PR #14](https://github.com/jerryzrs-eng/fs/pull/14)。
+
+|检查|结果与复验入口|
+|---|---|
+|P1–P5 人口、救援、解锁与训练|模型、组件、迁移和 IndexedDB 合计 118 项单测通过；TypeScript、Vite 生产构建及 SW 清单生成通过。|
+|P6 存档|原始 v0、两个 v1、半程训练 v2、家庭 v3 五个黄金输入都可复验。覆盖设置导入/导出重载、主备恢复和陈旧修订冲突。[样本说明](../tests/fixtures/README.md)|
+|P7 表现与生产联动|新增 [生产人口闭环用例](../tests/browser/population-integration.spec.ts)，通过设置导入七人档，在真实控制器下配对、接生、刷新、解锁感知室、成年派岗、领取并再重开。Mock 表现预览另测并发待产、拒绝后重试与拖拽取消。|
+|横屏与素材|六间新训练室、六张儿童肖像及六份新姿态图集随包提供。[原创源稿](../src/art/population_v03.py) · [紧凑横屏](screenshots/v03-quarters-pair-740x360.png) · [956 × 440 满床待产](screenshots/v03-birth-full-956x440.png) · [锁定竖屏](screenshots/v03-rotated-portrait-440x956.png)|
+|ZIP|611843 字节，58 个文件。路径与内容逐项等于 dist，ZIP SHA-256 为 `bc6c9bcf6784e5dc290f660ae22a0f15f7895453a57f4c1b253880b73816a7e7`。[本地体验包](../delivery/ridgepost-v0.3.0.zip)|
+|离线冷启动|SW 内容标识 `00fb96b6ca259221`。在 localhost 的 /fs/ 子路径提供实际解压包，Chromium 141.0.7390.37、Linux WebKit 26.0 均缓存 57 项；关页面、停止服务器、重新打开后，六名居民、schema 3 与场景画布正常恢复。|
+
+WorkBuddy 下周接回存档模块及独立验收。按 [README 的本地启动方法](../README.md)复验同一包的 SHA-256、五档导入和离线重开，分别记录平台和浏览器。iPhone Safari 与主屏幕模式的安全区、实际旋转、锁屏后恢复、飞行模式冷启动及持续帧率须由真机核验。维护者另行安排云端部署和发布。
+
+---
+
 # v0.2.0 实机测试包验收报告
 
 ## 交付范围

@@ -1,5 +1,7 @@
 # 岚谷前哨 v0.3.0 跨账户开发交接
 
+**联调进展。** #13 已合入联调工作分支。当前测试包、散列、浏览器证据及 WorkBuddy 独立验收入口见[验收记录](TEST_REPORT.md)与[联调 PR #14](https://github.com/jerryzrs-eng/fs/pull/14)。以下保留交接时的分支与监控快照。
+
 **2026-11-28（北京时间）**。新账户从远端 **`integrate/v0.3.0-population`** 接手，此分支已包含模型、存档及联调记录。Antigravity Carbon 已通过 PR #13 交付表现层。**接手后的第一步是将已核实的表现提交合入该联调工作分支，然后在合并结果上验收。**交付目标是供维护者在桌面浏览器和 iPhone 横屏体验的本地离线 PWA 测试包。当前线上版本为 v0.2.0，云端部署和 v0.3.0 合入 main 由维护者另行安排。[协作流程](MULTI_AGENT.md) · [P1–P7 契约](POPULATION_V03.md) · [模块归属](MODULE_OWNERSHIP.md)
 
 ## 从哪个提交接续
