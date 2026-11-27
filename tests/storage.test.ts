@@ -1,4 +1,6 @@
 import 'fake-indexeddb/auto'
+import { readFileSync } from 'node:fs'
+import { perform } from '../src/systems/game'
 import { describe, expect, it, vi } from 'vitest'
 import type { State } from '../src/core/types'
 import {
@@ -12,7 +14,9 @@ import {
 
 function fixture(): State {
   return {
-    version: 2,
+    version: 3,
+    peakPopulation: 6,
+    pairs: [],
     gear: { kind: 'workGloves', holderId: null },
     name: '岚谷前哨',
     started: 125_000,
@@ -31,6 +35,7 @@ function fixture(): State {
       {
         id: 'p5',
         name: '阿青',
+        sex: 'female', parents: null, adultAt: null, pregnancy: null,
         look: 3,
         hp: 100,
         happiness: 75,
@@ -47,7 +52,7 @@ function fixture(): State {
   }
 }
 
-/** A valid v2 state with a strength room and a resident midway through training. */
+/** A valid state with a strength room and a resident midway through training. */
 function growthFixture(): State {
   const state = fixture()
   state.nextId = 7
@@ -56,6 +61,7 @@ function growthFixture(): State {
   state.residents.push({
     id: 'p6',
     name: '训练员',
+    sex: 'male', parents: null, adultAt: null, pregnancy: null,
     look: 1,
     hp: 100,
     happiness: 78,
@@ -101,7 +107,7 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v2 copy', () => {
+  it('migrates the pre-release raw v0 format and exports an independent v3 copy', () => {
     const source = fixture()
     const legacy = {
       version: 0,
@@ -348,9 +354,82 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 3 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 4 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
   })
+})
+
+const golden = (name: string) => readFileSync(new URL('./fixtures/saves/' + name + '.json', import.meta.url), 'utf8')
+
+async function readSlots(name: string): Promise<Record<string, unknown>> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(name, 1)
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+  try {
+    const store = db.transaction('saves').objectStore('saves')
+    return Object.fromEntries(await Promise.all(['current', 'backup', 'revision'].map(key =>
+      new Promise<[string, unknown]>((resolve, reject) => {
+        const request = store.get(key)
+        request.onsuccess = () => resolve([key, request.result])
+        request.onerror = () => reject(request.error)
+      })
+    )))
+  } finally {
+    db.close()
+  }
+}
+
+it('preserves the exact original legacy primary when checkpointing its migrated v3 state', async () => {
+  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2']) {
+    const store = newClient()
+    await store.loadGame()
+    const original = golden(name)
+    await overwriteSlot(store.name, 'current', original)
+    const loaded = await store.loadGame()
+    expect(loaded.state).toEqual(decodeSave(original))
+    await store.saveGame(loaded.state!)
+    expect(await readSlots(store.name)).toEqual({
+      current: encodeSave(loaded.state!), backup: original, revision: 1,
+    })
+    await overwriteSlot(store.name, 'current', '损坏')
+    expect(await store.loadGame()).toEqual({ state: loaded.state, recovered: true })
+  }
+})
+
+it('keeps a failed birth retryable and resolves a race with recruitment for the last bed', async () => {
+  const a = newClient()
+  await a.loadGame()
+  await a.saveGame(decodeSave(golden('family-v3')))
+  const before = await readSlots(a.name)
+  const b = createSaveStore(a.name)
+  const first = (await a.loadGame()).state!
+  const second = (await b.loadGame()).state!
+  const birth = { type: 'giveBirth', motherId: 'p8' } as const
+  const birthCandidate = structuredClone(first)
+  expect(perform(birthCandidate, birth).ok).toBe(true)
+  expect(perform(second, { type: 'recruit' }).ok).toBe(true)
+  const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(() => {
+    throw new DOMException('模拟提交中断', 'QuotaExceededError')
+  })
+  try {
+    await expect(a.saveGame(birthCandidate)).rejects.toThrow('模拟提交中断')
+  } finally {
+    put.mockRestore()
+  }
+  expect(await readSlots(a.name)).toEqual(before)
+  const retry = (await a.loadGame()).state!
+  expect(perform(retry, birth).ok).toBe(true)
+  expect(retry).toEqual(birthCandidate)
+  await a.saveGame(retry)
+  await expect(b.saveGame(second)).rejects.toThrow(SaveConflictError)
+  const settled = (await b.loadGame()).state!
+  expect(settled).toEqual(retry)
+  expect(settled.residents).toHaveLength(8)
+  expect(perform(settled, birth).ok).toBe(false)
+  expect(perform(settled, { type: 'recruit' }).ok).toBe(false)
+  expect(await readSlots(a.name)).toEqual({ current: encodeSave(retry), backup: before.current, revision: 2 })
 })

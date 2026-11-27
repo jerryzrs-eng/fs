@@ -14,7 +14,7 @@ const starterV1 = load('starter-v1')
 const incidentV1 = load('incident-v1')
 const legacyV0 = load('legacy-v0')
 
-describe('黄金存档冻结（schema 1 → 2 迁移）', () => {
+describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
   it('旧 v1 信封的原始 CRC 仍在冻结的 v1 投影下通过', () => {
     const starter = JSON.parse(starterV1)
     const incident = JSON.parse(incidentV1)
@@ -22,11 +22,11 @@ describe('黄金存档冻结（schema 1 → 2 迁移）', () => {
     expect(starter.checksum).toBe('f77643b3')
     expect(incident.checksum).toBe('b58a9f8f')
     // Unmodified decode succeeding proves the frozen v1 reader reproduces them.
-    expect(decodeSave(starterV1).version).toBe(2)
-    expect(decodeSave(incidentV1).version).toBe(2)
+    expect(decodeSave(starterV1).version).toBe(3)
+    expect(decodeSave(incidentV1).version).toBe(3)
   })
 
-  it('raw v0 与带校验和 v1 迁移到完全相同的 v2 经营状态', () => {
+  it('raw v0 与带校验和 v1 迁移到完全相同的 v3 经营状态', () => {
     const fromV0 = decodeSave(legacyV0)
     const fromV1 = decodeSave(starterV1)
     expect(fromV0).toEqual(fromV1)
@@ -77,11 +77,11 @@ describe('黄金存档冻结（schema 1 → 2 迁移）', () => {
     expect(state.tutorial).toBe(99)
   })
 
-  it('v1 业务字段在迁移中被逐个保留，仅新增 gear 与 trainingSeconds', () => {
+  it('v1 业务字段在迁移中被逐个保留，并确定性初始化人口字段', () => {
     const raw = JSON.parse(starterV1).state
     const migrated = decodeSave(starterV1)
     expect(migrated.rooms).toEqual(raw.rooms)
-    expect(migrated.residents.map(({ trainingSeconds: _t, ...p }) => p)).toEqual(raw.residents)
+    expect(migrated.residents.map(({ trainingSeconds, sex, parents, adultAt, pregnancy, ...p }) => p)).toEqual(raw.residents)
     expect(migrated.resources).toEqual(raw.resources)
     expect(migrated.incidents).toEqual(raw.incidents)
     expect(migrated.log).toEqual(raw.log)
@@ -94,12 +94,12 @@ describe('黄金存档冻结（schema 1 → 2 迁移）', () => {
     expect(migrated.recruitedAt).toBe(raw.recruitedAt)
   })
 
-  it('导出只生成规范 v2：schema 2 且可被再次导入', () => {
+  it('导出只生成规范 v3：schema 3 且可被再次导入', () => {
     const state = decodeSave(starterV1)
     const envelope = JSON.parse(encodeSave(state))
     expect(envelope.format).toBe('ridgepost.shelter')
-    expect(envelope.schema).toBe(2)
-    expect(envelope.state.version).toBe(2)
+    expect(envelope.schema).toBe(3)
+    expect(envelope.state.version).toBe(3)
     expect(decodeSave(JSON.stringify(envelope))).toEqual(state)
   })
 
