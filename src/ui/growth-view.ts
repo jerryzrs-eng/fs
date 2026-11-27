@@ -92,8 +92,12 @@ export type PresentationAction =
 
 export type PresentationRoom = Omit<Room, 'kind'> & { kind: PresentationKind }
 
-export type PresentationResident = Resident & {
+export type PresentationResident = Omit<
+  Resident,
+  'trainingSeconds' | 'sex' | 'parents' | 'adultAt' | 'pregnancy'
+> & {
   trainingSeconds?: number
+  training?: Partial<Record<Stat, number>>
   sex?: Sex
   parents?: [string, string] | null
   adultAt?: number | null

@@ -655,7 +655,9 @@ export function createPanels(
       )
     }
 
-    const sortedMothers = [...crew].sort((a, b) => {
+    const femaleCrew = crew.filter((r) => r.sex === 'female')
+    const motherPool = femaleCrew.length > 0 ? femaleCrew : crew
+    const sortedMothers = [...motherPool].sort((a, b) => {
       const aFemale = a.sex === 'female' ? 0 : 1
       const bFemale = b.sex === 'female' ? 0 : 1
       const aAdult = queryLifeStatus(s, a.id, adapter)?.phase === 'adult' ? 0 : 1
@@ -663,7 +665,7 @@ export function createPanels(
       return aFemale - bFemale || aAdult - bAdult
     })
 
-    const validMotherInCrew = crew.some((r) => r.id === pairMotherId)
+    const validMotherInCrew = motherPool.some((r) => r.id === pairMotherId)
     const activeMotherId = validMotherInCrew ? pairMotherId : (sortedMothers[0]?.id ?? '')
     pairMotherId = activeMotherId
 
@@ -1249,12 +1251,14 @@ export function createPanels(
         ? '调动或解除分配'
         : '分配工作'
 
-    return (
+      const hpMax = maxHP(r as unknown as Resident)
+      const xpMax = xpNeeded(r as unknown as Resident)
+      return (
       `<div class="fp-bio">${portrait(r, isChild)}<div><div class="fp-bio-tags">${bioChips}</div><h3>${esc(r.name)}</h3><small>${location(s, r, isChild)}</small></div>${button('all-people', 'people', '名册', 'fp-focus')}</div>` +
       feedbackBanner() +
-      `<div class="fp-vitals">${meter('生命', r.hp, maxHP(r), `${Math.ceil(r.hp)} / ${maxHP(r)}`)}
+      `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
-      ${meter('成长经验', r.xp, xpNeeded(r), `${Math.floor(r.xp)} / ${xpNeeded(r)}`)}</div>` +
+      ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
       familySection +
       heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : '') +
       `<div class="fp-stats">${stats
