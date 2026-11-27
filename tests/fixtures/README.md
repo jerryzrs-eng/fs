@@ -1,6 +1,6 @@
 # 协作样本
 
-三个文件均为合成的本地游戏进度，固定结算时间为 Unix 毫秒 `1700000000000`。在独立浏览器配置中通过「设置 → 导入」确认载入。自动化用 `page.clock.setFixedTime(new Date(1700000000000))` 再打开游戏，可在每次运行重现同一帧经营状态。[导入与刷新示例](../browser/collaboration.spec.ts)
+以下三个历史文件均为合成的本地游戏进度，固定结算时间为 Unix 毫秒 `1700000000000`。在独立浏览器配置中通过「设置 → 导入」确认载入。自动化用 `page.clock.setFixedTime(new Date(1700000000000))` 再打开游戏，可在每次运行重现同一帧经营状态。[导入与刷新示例](../browser/collaboration.spec.ts)
 
 |文件|可验证的状态|
 |---|---|
@@ -27,3 +27,11 @@ c.act.mockResolvedValueOnce({ ok: false, message: '建设券不足' })
 ```
 
 [growth-preview.json](growth-preview.json) 是 v0.2 设计的查询结果示例。用 strength 驱动基础值、加成、有效值三列，用 training 数组逐个替换训练视图。该文件没有存档信封，供组件预览使用，不能通过设置导入。最终接线和断言以 [成长协议](../../docs/GROWTH_V02.md) 为准。
+
+## v0.3 合同样本
+
+[training-v2.json](saves/training-v2.json) 来自 v0.2.0 正式 codec。复现方式为解码 starter-v1，在 (3,1) 建 strengthRoom，将 p12 派到 r14 并为其穿戴手套，推进 120 秒再 encode。固定最后时刻 **1700000120000**，CRC **6b9218cf**，p12 基础 S3、有效 S5、训练 120/240。用此时刻固定浏览器时钟后导入。旧 v0/v1 三份继续用各自原文，以上四份均为迁移输入。
+
+预期 v3 迁移此档后，p8/p10/p12 为 female，p9/p11/p13 为 male，全部成年、无亲属、无孕，peakPopulation=6、pairs=[]；gear.holderId=p12、nextId=15、lastTick 和 trainingSeconds 原值保留。正式迁移完成后另存 v3 输出用于回归。当前基准可运行 `npx vitest run tests/v2-golden.test.ts tests/migration.test.ts`。
+
+[population-preview.json](population-preview.json) 按查询名提供独立画面样例。例如以 lifeStatus.full 渲染满床待产，切到 ready 检查接生按钮；以 buildingUnlock.beforeBirth/afterBirth 切换感知训练室。每项为一个查询的预设返回值，供组件测试注入，文件不用于导入游戏。[字段和判定顺序](../../docs/PRESENTATION_API.md)
