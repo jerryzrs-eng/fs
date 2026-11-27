@@ -1,0 +1,17 @@
+{
+  "lifeStatus": {
+    "adult":     { "phase": "adult",      "partnerId": null,  "remainingSeconds": 0,     "canAssign": true,  "canRescue": true,  "birthBlock": null },
+    "pairing":   { "phase": "pairing",    "partnerId": "p9",  "remainingSeconds": 1,     "canAssign": true,  "canRescue": true,  "birthBlock": null },
+    "pregnant":  { "phase": "pregnant",   "partnerId": "p9",  "remainingSeconds": 10800, "canAssign": true,  "canRescue": false, "birthBlock": null },
+    "full":      { "phase": "birthReady", "partnerId": "p9",  "remainingSeconds": 0,     "canAssign": true,  "canRescue": false, "birthBlock": "full" },
+    "ready":     { "phase": "birthReady", "partnerId": "p9",  "remainingSeconds": 0,     "canAssign": true,  "canRescue": false, "birthBlock": null },
+    "child":     { "phase": "child",      "partnerId": null,  "remainingSeconds": 10800, "canAssign": false, "canRescue": false, "birthBlock": null }
+  },
+  "populationStatus": { "count": 7, "capacity": 8, "peak": 7 },
+  "buildingUnlock": {
+    "beforeBirth": { "required": 8, "peak": 7, "unlocked": false },
+    "afterBirth":  { "required": 8, "peak": 8, "unlocked": true }
+  },
+  "trainingStatus": { "stat": "P", "status": "noPower", "elapsedSeconds": 150, "requiredSeconds": 300 },
+  "pairReason": { "halfSiblings": "kin", "sameQuartersAvailable": null }
+}

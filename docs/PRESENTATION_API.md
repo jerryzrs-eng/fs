@@ -1,5 +1,21 @@
 # 表现层对接与边界审查
 
+## v0.3.0 拟冻结的模型 → 表现接口
+
+调用者从 `systems/game.ts` 取以下纯查询，参数 s 为 State。ID 不存在时 lifeStatus/trainingStatus 返回 null，pairReason 返回 missing。布尔资格只描述居民本人的能力，房间容量、电力和火情仍由模型检查。面板和拖放使用同一个命令；最终判断发生在排队提交时。
+
+|签名|结果与用途|
+|---|---|
+|`lifeStatus(s,residentId)`|返回 `{phase,partnerId,remainingSeconds,canAssign,canRescue,birthBlock}`。phase 为 adult、pairing、pregnant、birthReady 或 child；partnerId 为配对另一方或孕期父亲，否则 null。余秒向上取整，配对为尚需有效秒数，adult/birthReady 为 0。canAssign 对成年人为 true，canRescue 还要求未怀孕。birthReady 检查母亲房间起火优先于满床，birthBlock 为 fire、full 或 null；其他阶段为 null。|
+|`pairReason(s,motherId,fatherId)`|返回 null 或第一个拒绝码：missing、sameResident、child、sex、busy、kin、quarters、fire、noPower。busy 包括任一方正在配对或女方已有孕。选择界面与 startPair 同源。|
+|`populationStatus(s)`|返回 `{count,capacity,peak}`，均为人数。床位与峰值分列，待产显示扩床入口。|
+|`buildingUnlock(s,kind)`|对可建 Kind 返回 `{required,peak,unlocked}`。entrance 不进目录且返回 null。解锁与成本分别显示，buildReason/canBuild 叠加地块、事故和费用检查。|
+|`trainingStatus(s,id)`|保留 v2 status、elapsedSeconds、requiredSeconds，新增 `stat:Stat|null`，所在训练房给目标属性，否则 null。claimTraining 仍只传 residentId。|
+
+动作的精确载荷、时钟与日志见[人口契约](POPULATION_V03.md)。名册和 DOM 面板从查询翻译提示，场景用 phase 选择原创姿态和避险表现。并列等待的孕妇以居民 ID 提交，读取 act 返回结果后刷新 ID；出生后可从亲属关系找到孩子。iPhone 的名册按钮提供与拖放等价的入口。沿用现有 View、Controller、指针识别器和安全区布局。前端测试可直接取[查询 Mock](../tests/fixtures/population-preview.json)。
+
+## 历史基线
+
 审查基线为 v0.1.0 合并提交 `fc350c2`。模型、时钟与 codec 均可在无 DOM、无 Phaser 的测试进程运行。表现层可用注入的 Controller 独立开发。两层通过同一份 TypeScript 领域类型以及同步查询连接，修改枚举或改变查询语义需要共同升级调用点。[类型定义](../src/core/types.ts) · [模拟入口](../src/systems/game.ts) · [装配与提交](../src/main.ts)
 
 ## 当前状态的读取边界
