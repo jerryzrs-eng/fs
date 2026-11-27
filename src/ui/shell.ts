@@ -1,10 +1,10 @@
 import type { Controller, Resource, View } from '../core/types'
 import { RESOURCE_NAMES } from '../config/balance'
-import { populationCap } from '../systems/game'
 import {
   dispatchAction,
   placeRoomKind,
   queryCapacity,
+  queryPopulationStatus,
   queryReserves,
   readState,
   roomSpec,
@@ -19,7 +19,7 @@ const keys: Resource[] = ['power', 'food', 'water', 'credits']
 const colors = ['#f4c366', '#ef9e76', '#84cfd3', '#d9ca88']
 const guideSteps = ['点按发电站的闪电，收取电力', '调动一名居民到新岗位', '建造一间设施，扩展前哨']
 
-export function createShell(c: Controller | PresentationController, _adapter?: GrowthViewAdapter) {
+export function createShell(c: Controller | PresentationController, adapter?: GrowthViewAdapter) {
   const guide = $('#guide')
   const placement = $('#placement')
   let kind: PresentationKind | null = null
@@ -120,7 +120,8 @@ export function createShell(c: Controller | PresentationController, _adapter?: G
       '%'
     $('#station strong').textContent =
       '第 ' + String(1 + Math.floor((s.lastTick - s.started) / 86400000)).padStart(2, '0') + ' 天'
-    $('.crew-count').textContent = s.residents.length + '/' + populationCap(s as unknown as Parameters<typeof populationCap>[0])
+    const pop = queryPopulationStatus(s, adapter)
+    $('.crew-count').textContent = pop.count + '/' + pop.capacity
     const fire = s.rooms.find((r) => r.id === s.incidents[0]?.roomId)
     alarm = fire?.id
     guide.dataset.alarm = String(!!fire)

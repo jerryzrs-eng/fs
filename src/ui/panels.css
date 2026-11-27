@@ -297,6 +297,66 @@
   --tone: #bfd0dc;
   color: #345266;
 }
+.fs-panel-host .teal {
+  --tone: #bce0d8;
+  color: #285953;
+}
+.fs-panel-host .amber {
+  --tone: #ebd0b3;
+  color: #784822;
+}
+.fs-panel-host .indigo {
+  --tone: #c5d3e6;
+  color: #344a6d;
+}
+.fs-panel-host .olive {
+  --tone: #cadbbd;
+  color: #3d5c32;
+}
+.fs-panel-host .rose {
+  --tone: #e4c3c8;
+  color: #713a45;
+}
+.fs-panel-host .jade {
+  --tone: #e5dec0;
+  color: #59501e;
+}
+.fp-thumb {
+  position: relative;
+}
+.fp-thumb-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #172a259e;
+  color: #f6e7bd;
+}
+.fp-catalog-row.is-locked .fp-thumb img {
+  filter: grayscale(0.45) brightness(0.86);
+}
+.fp-catalog-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: none;
+}
+.fp-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #d8dcd0;
+  color: #4a5a50;
+  font:
+    700 10px/1.35 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+}
 .fp-price {
   display: inline-flex;
   align-items: center;
@@ -908,6 +968,150 @@
     margin-top: 6px;
     padding: 5px 8px;
   }
+  .fp-family-card,
+  .fp-birth-card,
+  .fp-pair-card {
+    margin-top: 6px;
+    padding: 6px 8px;
+  }
+}
+.fp-chip-sex {
+  background: #dce3d5;
+  border-color: #9fb09d;
+  color: #355042;
+}
+.fp-chip-sex.is-female {
+  background: #ead5d7;
+  border-color: #c6989f;
+  color: #6b3640;
+}
+.fp-chip-phase {
+  background: #dfd8e8;
+  border-color: #a99bbe;
+  color: #493863;
+}
+.fp-chip-phase.is-birthReady {
+  background: #f0db9f;
+  border-color: #c89d47;
+  color: #5c3d0c;
+}
+.fp-chip-phase.is-child {
+  background: #cfe3e6;
+  border-color: #88b4bd;
+  color: #26515c;
+}
+.fp-room-art.teal {
+  background: #1f3936;
+  border-color: #3a605b;
+}
+.fp-room-art.amber {
+  background: #3a2f26;
+  border-color: #665242;
+}
+.fp-room-art.indigo {
+  background: #233042;
+  border-color: #415570;
+}
+.fp-room-art.olive {
+  background: #273728;
+  border-color: #465f47;
+}
+.fp-room-art.rose {
+  background: #3a282d;
+  border-color: #684951;
+}
+.fp-room-art.jade {
+  background: #22382e;
+  border-color: #3f6352;
+}
+.fp-birth-card,
+.fp-family-card,
+.fp-pair-card {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #e6e9da;
+  border: 1px solid #b8c2ac;
+}
+.fp-birth-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0e4c3;
+  border-color: #c5a15b;
+}
+.fp-birth-card.is-full,
+.fp-birth-card.is-fire {
+  background: #ede0cc;
+  border-color: #c69a7b;
+}
+.fp-birth-card > .fp-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.fp-birth-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.fp-birth-actions .fp-btn {
+  min-width: 58px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.fp-pair-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fp-pair-names {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fp-pair-names span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-row.is-selected {
+  background: #e1ead6;
+  border-radius: 6px;
+  padding-inline: 6px;
+}
+.fp-kin-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.fs-panel-host .fp-kin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #aeb8a2;
+  background: #eef0e3;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fp-ink);
+}
+.fs-panel-host .fp-kin-chip.is-child {
+  background: #e0ecee;
+  border-color: #95b8bf;
+}
+.fp-kin-empty {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--fp-soft);
 }
 @media (hover: hover) {
   .fs-panel-host button:not([disabled]):hover {
@@ -915,6 +1119,7 @@
   }
   .fs-panel-host .fp-row:hover,
   .fs-panel-host .fp-trainee-person:hover,
+  .fs-panel-host .fp-kin-chip:hover,
   .fs-panel-host .fp-catalog-row:not([disabled]):hover {
     background: #e5e7d7;
   }
