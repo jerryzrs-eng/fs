@@ -282,12 +282,19 @@ export const ANIM_SHEET_ROWS = [
   'child-idle',
   'child-walk',
   'evade',
+  'work-diner',
+  'work-water',
+  'guard',
+  'firefight',
 ] as const
 
 export type AnimClipName =
   | 'idle'
   | 'walk'
   | 'work'
+  | 'work-diner'
+  | 'work-water'
+  | 'guard'
   | 'firefight'
   | 'pair'
   | 'train-S'
@@ -311,25 +318,28 @@ const ANIM_SPECS: ReadonlyArray<{
   cols: readonly number[]
   frameRate: number
 }> = [
-  { clip: 'idle', row: 'idle', cols: [0, 1, 0, 2, 0, 3, 1, 0], frameRate: 3.4 },
-  { clip: 'walk', row: 'walk', cols: [0, 1, 2, 3], frameRate: 8.5 },
-  { clip: 'work', row: 'work', cols: [0, 1, 2, 3, 1, 2], frameRate: 4.6 },
-  { clip: 'firefight', row: 'work', cols: [0, 1, 2, 1, 2, 3], frameRate: 7.2 },
-  { clip: 'pair', row: 'pair', cols: [0, 1, 2, 3], frameRate: 3.6 },
-  { clip: 'train-S', row: 'train-S', cols: [0, 1, 2, 3, 2, 0], frameRate: 3.8 },
-  { clip: 'train-P', row: 'train-P', cols: [0, 1, 2, 1, 3, 0], frameRate: 3.5 },
-  { clip: 'train-A', row: 'train-A', cols: [0, 1, 2, 3], frameRate: 5.2 },
-  { clip: 'train-I', row: 'train-I', cols: [0, 1, 2, 3, 1, 0], frameRate: 3.6 },
-  { clip: 'train-E', row: 'train-E', cols: [0, 1, 2, 3], frameRate: 7.4 },
-  { clip: 'train-C', row: 'train-C', cols: [0, 1, 2, 3], frameRate: 3.8 },
-  { clip: 'train-L', row: 'train-L', cols: [0, 1, 2, 3], frameRate: 4.2 },
-  { clip: 'preg-idle', row: 'preg-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 3.0 },
+  { clip: 'idle', row: 'idle', cols: [0, 1, 0, 2, 0, 3, 1, 0], frameRate: 3.2 },
+  { clip: 'walk', row: 'walk', cols: [0, 1, 2, 3], frameRate: 8.6 },
+  { clip: 'work', row: 'work', cols: [0, 1, 2, 3, 1, 2], frameRate: 4.8 },
+  { clip: 'work-diner', row: 'work-diner', cols: [0, 1, 2, 1, 3, 0], frameRate: 4.8 },
+  { clip: 'work-water', row: 'work-water', cols: [0, 1, 0, 1, 2, 3], frameRate: 4.4 },
+  { clip: 'guard', row: 'guard', cols: [0, 1, 0, 2, 3, 0], frameRate: 3.4 },
+  { clip: 'firefight', row: 'firefight', cols: [0, 1, 2, 3, 1, 2], frameRate: 7.4 },
+  { clip: 'pair', row: 'pair', cols: [0, 1, 2, 3], frameRate: 3.8 },
+  { clip: 'train-S', row: 'train-S', cols: [0, 1, 2, 3, 2, 0], frameRate: 4.0 },
+  { clip: 'train-P', row: 'train-P', cols: [0, 1, 2, 1, 3, 0], frameRate: 3.8 },
+  { clip: 'train-A', row: 'train-A', cols: [0, 1, 2, 3], frameRate: 5.4 },
+  { clip: 'train-I', row: 'train-I', cols: [0, 1, 2, 3, 1, 0], frameRate: 3.8 },
+  { clip: 'train-E', row: 'train-E', cols: [0, 1, 2, 3], frameRate: 7.8 },
+  { clip: 'train-C', row: 'train-C', cols: [0, 1, 2, 3], frameRate: 4.0 },
+  { clip: 'train-L', row: 'train-L', cols: [0, 1, 2, 3], frameRate: 4.4 },
+  { clip: 'preg-idle', row: 'preg-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 3.2 },
   { clip: 'preg-walk', row: 'preg-walk', cols: [0, 1, 2, 3], frameRate: 6.8 },
-  { clip: 'preg-work', row: 'preg-work', cols: [0, 1, 2, 3], frameRate: 4.0 },
-  { clip: 'preg-evade', row: 'evade', cols: [2, 3], frameRate: 2.6 },
-  { clip: 'child-idle', row: 'child-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 3.8 },
-  { clip: 'child-walk', row: 'child-walk', cols: [0, 1, 2, 3], frameRate: 8.8 },
-  { clip: 'child-evade', row: 'evade', cols: [0, 1], frameRate: 2.8 },
+  { clip: 'preg-work', row: 'preg-work', cols: [0, 1, 2, 3], frameRate: 4.2 },
+  { clip: 'preg-evade', row: 'evade', cols: [2, 3], frameRate: 3.0 },
+  { clip: 'child-idle', row: 'child-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 4.0 },
+  { clip: 'child-walk', row: 'child-walk', cols: [0, 1, 2, 3], frameRate: 9.0 },
+  { clip: 'child-evade', row: 'evade', cols: [0, 1], frameRate: 3.2 },
 ]
 
 export function registerResidentAnims(scene: Phaser.Scene) {

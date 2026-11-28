@@ -60,7 +60,7 @@ describe('v0.3.0 体验优化：性别一致头像、Phaser 动画图集、正�
       expect(existsSync(animSvg)).toBe(true)
       expect(readFileSync(adultSvg, 'utf8')).toContain('viewBox="0 0 32 54"')
       expect(readFileSync(childSvg, 'utf8')).toContain('viewBox="0 0 32 54"')
-      expect(readFileSync(animSvg, 'utf8')).toContain('viewBox="0 0 128 918"')
+      expect(readFileSync(animSvg, 'utf8')).toContain('viewBox="0 0 128 1134"')
     }
 
     const state = createGame(1_700_000_000_000) as unknown as PresentationState
