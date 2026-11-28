@@ -3,11 +3,11 @@ import { advance, createGame, perform } from './systems/game'
 import {
   decodeSave,
   encodeSave,
-  loadGame,
+  createSaveStore,
   MAX_SAVE_BYTES,
   SaveConflictError,
   SaveCorruptionError,
-  saveGame,
+
 } from './storage/save'
 import { createPanels } from './ui/panels'
 import { createShell } from './ui/shell'
@@ -49,6 +49,9 @@ function recoveryScreen(message: string, actions: Record<string, () => void>) {
 }
 
 async function start() {
+  const { loadGame, saveGame } = createSaveStore(
+    import.meta.env.MODE === 'test-console' ? 'ridgepost-shelter-test-console' : undefined
+  )
   let loaded
   try {
     loaded = await loadGame()
@@ -198,6 +201,29 @@ async function start() {
       shell.toast('新前哨已启用')
     },
   }
+  if (import.meta.env.MODE === 'test-console') {
+    const { applyTestCommand } = await import('./systems/test-console')
+    c.testCommand = command => inOrder(async () => {
+      if (blocked || suspended) return { ok: false, message: '请等待前哨恢复' }
+      const next = structuredClone(state)
+      advance(next, Date.now())
+      const result = applyTestCommand(next, command)
+      if (!result.ok) return result
+      try {
+        await write(next)
+      } catch (error) {
+        return { ok: false, message: errorText(error) }
+      }
+      state = next
+      if (command.type === 'resetTestSave') {
+        c.place(null)
+        world.home()
+      }
+      refresh()
+      return result
+    })
+    Object.defineProperty(window, 'shelterTest', { value: c.testCommand })
+  }
   shell = createShell(c)
   panels = createPanels(document.querySelector('#panels')!, c)
   world = createWorld(document.querySelector('#world')!, c)
@@ -247,7 +273,7 @@ async function start() {
 }
 async function prepareOffline() {
   const root = document.documentElement
-  if (!import.meta.env.PROD) {
+  if (!import.meta.env.PROD || import.meta.env.MODE === 'test-console') {
     root.dataset.offline = 'dev'
     return
   }
