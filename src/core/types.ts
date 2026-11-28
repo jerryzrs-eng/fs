@@ -104,7 +104,16 @@ export interface Result {
   roomId?: string
 }
 export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident'
+export type TestCommand =
+  | { type: 'setCredits'; amount: number }
+  | { type: 'generateResident' }
+  | { type: 'setStat'; residentId: string; stat: Stat; value: number }
+  | { type: 'advanceTime'; seconds: number; mode: 'foreground' | 'offline' }
+  | { type: 'triggerFire'; roomId: string }
+  | { type: 'resetTestSave'; confirm: true }
+
 export interface Controller {
+  testCommand?: (command: TestCommand) => Promise<Result>
   state: () => State
   act: (action: Action) => Promise<Result>
   open: (view: View, id?: string) => void
