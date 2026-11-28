@@ -231,6 +231,13 @@ body[data-console-open='true'] #guide {
 }
 .tc-input {
   font-family: ui-monospace, Menlo, Consolas, monospace;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.tc-input::-webkit-inner-spin-button,
+.tc-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .tc-select {
   width: 100%;
@@ -311,13 +318,13 @@ body[data-console-open='true'] #guide {
   }
 }
 
-@container shelter (orientation: portrait), (max-width: 560px) {
+@container shelter (orientation: portrait) or (max-width: 560px) {
   .fs-test-console {
-    top: auto;
+    top: calc(var(--hud-h, 54px) + 58px);
+    bottom: auto;
     left: max(8px, var(--safe-left, env(safe-area-inset-left)));
     right: max(8px, var(--safe-right, env(safe-area-inset-right)));
-    bottom: calc(var(--dock-h, 56px) + 8px);
     width: auto;
-    max-height: min(46cqh, 390px);
+    max-height: min(44cqh, 380px);
   }
 }

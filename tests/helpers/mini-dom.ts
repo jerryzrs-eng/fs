@@ -162,6 +162,7 @@ export class MiniElement extends MiniNode {
     add: (...names: string[]) => void
     remove: (...names: string[]) => void
     contains: (name: string) => boolean
+    toggle: (name: string, force?: boolean) => boolean
   }
 
   constructor(tagName: string, doc: MiniDocument | null = null) {
@@ -213,11 +214,34 @@ export class MiniElement extends MiniNode {
         else self.attrs.delete('class')
       },
       contains: (name: string) => self.classTokens().includes(name),
+      toggle: (name: string, force?: boolean) => {
+        const has = self.classTokens().includes(name)
+        const shouldAdd = force !== undefined ? force : !has
+        if (shouldAdd) self.classList.add(name)
+        else self.classList.remove(name)
+        return shouldAdd
+      },
     }
   }
 
   private classTokens(): string[] {
     return (this.attrs.get('class') ?? '').split(/\s+/).filter(Boolean)
+  }
+
+  get id(): string {
+    return this.attrs.get('id') ?? ''
+  }
+  set id(val: string) {
+    if (val) this.attrs.set('id', String(val))
+    else this.attrs.delete('id')
+  }
+
+  get className(): string {
+    return this.attrs.get('class') ?? ''
+  }
+  set className(val: string) {
+    if (val) this.attrs.set('class', String(val))
+    else this.attrs.delete('class')
   }
 
   get hidden(): boolean {
@@ -422,7 +446,16 @@ export class MiniButtonElement extends MiniElement {
 
 export class MiniInputElement extends MiniElement {
   value = ''
+  type = 'text'
+  max = ''
+  min = ''
+  step = ''
   files: File[] | null = null
+  override setAttribute(name: string, value: string) {
+    super.setAttribute(name, value)
+    if (name.toLowerCase() === 'value') this.value = value
+    if (name.toLowerCase() === 'type') this.type = value
+  }
   get disabled(): boolean {
     return this.attrs.has('disabled')
   }
@@ -436,10 +469,22 @@ export class MiniInputElement extends MiniElement {
   }
 }
 
+export class MiniSelectElement extends MiniElement {
+  value = ''
+  get disabled(): boolean {
+    return this.attrs.has('disabled')
+  }
+  set disabled(val: boolean) {
+    if (val) this.attrs.set('disabled', '')
+    else this.attrs.delete('disabled')
+  }
+}
+
 function createElementByTag(tag: string, doc: MiniDocument | null): MiniElement {
   const lower = tag.toLowerCase()
   if (lower === 'button') return new MiniButtonElement(lower, doc)
   if (lower === 'input') return new MiniInputElement(lower, doc)
+  if (lower === 'select') return new MiniSelectElement(lower, doc)
   return new MiniElement(lower, doc)
 }
 
@@ -580,5 +625,6 @@ export function installMiniDom() {
   g.HTMLElement = MiniElement
   g.HTMLButtonElement = MiniButtonElement
   g.HTMLInputElement = MiniInputElement
+  g.HTMLSelectElement = MiniSelectElement
   return doc
 }

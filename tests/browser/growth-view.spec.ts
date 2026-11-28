@@ -21,6 +21,7 @@ async function getPreviewAssets() {
         define: {
           'import.meta.env.BASE_URL': '"./"',
           'import.meta.env.PROD': 'false',
+          'import.meta.env.MODE': '"production"',
         },
       })
       const jsFile = result.outputFiles.find((f) => f.path.endsWith('.js'))!
