@@ -32,6 +32,10 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit
           sudo apt-get install -y fonts-noto-cjk
+      - name: Test console build and same-origin save isolation
+        run: |
+          npm run build:test-console
+          npx playwright test --config playwright.console.config.ts
       - name: Desktop and mobile browser acceptance
         run: npm run test:e2e -- --workers=1
       - uses: actions/upload-artifact@v4

@@ -19,7 +19,7 @@ import { earnXP, makeResident } from './people'
 import { clamp, note, random } from './shared'
 
 export * from './metrics'
-export { statBreakdown } from './attributes'
+export { statBreakdown, portraitIndex, residentRadar } from './attributes'
 export { lifeStatus, pairReason, populationStatus } from './population'
 export { buildingUnlock, roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
 export { advance } from './clock'
