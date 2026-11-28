@@ -60,6 +60,16 @@ export class Chamber {
   private flames: Phaser.GameObjects.Image[] = []
   private smoke: Phaser.GameObjects.Arc[] = []
   private paceLights: Phaser.GameObjects.Arc[] = []
+  private liftOverlay?: Phaser.GameObjects.Container
+  private liftLeftDoor?: Phaser.GameObjects.Rectangle
+  private liftRightDoor?: Phaser.GameObjects.Rectangle
+  private liftUpLight?: Phaser.GameObjects.Arc
+  private liftDownLight?: Phaser.GameObjects.Arc
+  private liftCallGlow?: Phaser.GameObjects.Arc
+  private liftDoorOpen = 0
+  private liftWantOpen = false
+  private liftShaftActive = false
+  private liftDirection: -1 | 0 | 1 = 0
   private readonly readyText: Phaser.GameObjects.Text
   private notice?: Phaser.GameObjects.Text
   private burning = false
@@ -113,6 +123,35 @@ export class Chamber {
       this.interior.add(level)
     }
 
+    if (room.kind === 'lift') {
+      const overlay = scene.add.container(0, 0).setVisible(false)
+      const cabBg = scene.add.rectangle(39, 39, 41, 42, 0x1d2e29, 1).setOrigin(0)
+      const cabGlow = scene.add.rectangle(41, 42, 37, 37, 0xf3d894, 0.16).setOrigin(0)
+      const cabLamp = scene.add.rectangle(44, 40, 31, 2.4, 0xffe8a3, 0.92).setOrigin(0)
+      const railL = scene.add.rectangle(46, 43, 1.4, 35, 0x4b6159, 0.85).setOrigin(0)
+      const railR = scene.add.rectangle(71, 43, 1.4, 35, 0x4b6159, 0.85).setOrigin(0)
+      const sill = scene.add.rectangle(39, 79, 41, 2.2, 0xc7ad77, 0.92).setOrigin(0)
+      const leftDoor = scene.add
+        .rectangle(39, 39, 19.5, 42, 0xb2a17d, 1)
+        .setOrigin(0, 0)
+        .setStrokeStyle(1, 0x222e32)
+      const rightDoor = scene.add
+        .rectangle(80, 39, 19.5, 42, 0x9a9279, 1)
+        .setOrigin(1, 0)
+        .setStrokeStyle(1, 0x222e32)
+      const upLight = scene.add.circle(52, 31.5, 2.2, 0xa8f5be, 0.95).setVisible(false)
+      const downLight = scene.add.circle(65, 31.5, 2.2, 0xffd275, 0.95).setVisible(false)
+      const callGlow = scene.add.circle(93, 53, 3.4, 0xffda7b, 0.55).setVisible(false)
+      overlay.add([cabBg, cabGlow, cabLamp, railL, railR, sill, leftDoor, rightDoor, upLight, downLight, callGlow])
+      this.root.add(overlay)
+      this.liftOverlay = overlay
+      this.liftLeftDoor = leftDoor
+      this.liftRightDoor = rightDoor
+      this.liftUpLight = upLight
+      this.liftDownLight = downLight
+      this.liftCallGlow = callGlow
+    }
+
     if (isTrainingRoomKind(room.kind)) {
       for (let i = 0; i < room.size; i++) {
         const unitX = (i * w) / room.size
@@ -156,6 +195,18 @@ export class Chamber {
     this.fire = scene.add.container()
     this.root.add(this.fire)
   }
+  setLiftActivity(wantOpen: boolean, shaftActive: boolean, direction: -1 | 0 | 1) {
+    this.liftWantOpen = wantOpen
+    this.liftShaftActive = shaftActive
+    this.liftDirection = direction
+  }
+  get liftSnapshot() {
+    return {
+      doorOpen: Number(this.liftDoorOpen.toFixed(2)),
+      active: this.liftShaftActive || this.liftDoorOpen > 0.01,
+      direction: this.liftDirection,
+    }
+  }
   status(room: PresentationRoom, powered: boolean, burning: boolean, trainingActive = false) {
     const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
@@ -194,7 +245,30 @@ export class Chamber {
     if (this.badge.visible) this.readyText.setText('+' + output(room as Room))
     return lightingChanged
   }
-  animate(t: number) {
+  animate(t: number, dt = 16) {
+    if (this.liftOverlay) {
+      const target = this.liftWantOpen ? 1 : 0
+      if (t === 0 && dt === 0) {
+        this.liftDoorOpen = target
+      } else if (this.liftDoorOpen !== target) {
+        const step = Math.max(0.01, dt / 180)
+        this.liftDoorOpen =
+          this.liftDoorOpen < target
+            ? Math.min(target, this.liftDoorOpen + step)
+            : Math.max(target, this.liftDoorOpen - step)
+      }
+      const showLift = this.liftDoorOpen > 0.01 || this.liftShaftActive
+      this.liftOverlay.setVisible(showLift)
+      if (showLift) {
+        const doorScale = Math.max(0.12, 1 - this.liftDoorOpen * 0.88)
+        this.liftLeftDoor!.setScale(doorScale, 1)
+        this.liftRightDoor!.setScale(doorScale, 1)
+        const pulse = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t / 150))
+        this.liftUpLight!.setVisible(this.liftDirection < 0).setAlpha(pulse)
+        this.liftDownLight!.setVisible(this.liftDirection > 0).setAlpha(pulse)
+        this.liftCallGlow!.setVisible(true).setAlpha(0.35 + 0.35 * pulse)
+      }
+    }
     if (this.badge.visible) this.badge.y = 17 + Math.sin(t / 380) * 1.6
     if (this.trainingActive) {
       const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 260))

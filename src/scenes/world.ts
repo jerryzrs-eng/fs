@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import type { Controller, Kind, Room } from '../core/types'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
+import { workerCap } from '../systems/game'
 import {
   TRAINING_ROOM_KINDS,
   dispatchAction,
@@ -35,13 +36,39 @@ import {
   registerResidentAnims,
   type AnimClipName,
 } from './chamber'
-import { walkRoute, alongRoute } from './walking'
+import {
+  floorFootY,
+  planResidentRoute,
+  sampleResidentRoute,
+  updateRouteEndpoint,
+  type RouteSegment,
+} from './walking'
+
+export type ResidentVisualState =
+  | 'idle'
+  | 'walk'
+  | 'lift-enter'
+  | 'lift-ride'
+  | 'lift-exit'
+  | 'work'
+  | 'train'
+  | 'pair'
+  | 'firefight'
+  | 'evade'
 
 interface Site {
   x: number
   y: number
   width: number
 }
+
+interface Workstation {
+  x: number
+  y: number
+  flip: boolean
+  slot: number
+}
+
 interface Walker {
   image: Phaser.GameObjects.Sprite
   shadow: Phaser.GameObjects.Ellipse
@@ -54,12 +81,18 @@ interface Walker {
   timeScale: number
   skinIndex: number
   home: string
-  route: Point[]
-  arrived: number
+  groundPos: Point
+  baseStation: Point
+  routePlan: RouteSegment[]
+  routeStartedAt: number
+  stationedAt: number
+  activeLiftCol: number | null
+  state: ResidentVisualState
   animKey: string
   lastX: number
   lastFlip: boolean
 }
+
 const clamp = Phaser.Math.Clamp
 const art = import.meta.env.BASE_URL + 'assets/art/'
 
@@ -73,8 +106,16 @@ class ShelterScene extends Phaser.Scene {
   private backdropDirty = true
   private world!: Phaser.GameObjects.Container
   private rooms!: Phaser.GameObjects.Container
+  private liftCabs!: Phaser.GameObjects.Graphics
   private residents!: Phaser.GameObjects.Container
   private outlines!: Phaser.GameObjects.Graphics
+  private dragLayer!: Phaser.GameObjects.Container
+  private dragGhostShadow!: Phaser.GameObjects.Ellipse
+  private dragGhost!: Phaser.GameObjects.Sprite
+  private dragBadge!: Phaser.GameObjects.Container
+  private dragBadgeBg!: Phaser.GameObjects.Graphics
+  private dragBadgeText!: Phaser.GameObjects.Text
+  private dragBadgeStyleKey = ''
   private sitesLayer!: Phaser.GameObjects.Graphics
   private depthMarkers: Phaser.GameObjects.Text[] = []
   private chambers = new Map<string, { key: string; view: Chamber }>()
@@ -93,9 +134,12 @@ class ShelterScene extends Phaser.Scene {
   private carrying: { id: string; position: Point } | null = null
   private syncNext = 0
   private debugNext = 0
-  private lastTime = 0
+  private animClock = 0
+  private hiddenAt: number | null = null
+  private bootSynced = false
   private connected = false
   private unbind?: () => void
+  private unbindVisibility?: () => void
   private readonly qa = new URLSearchParams(location.search).get('qa') === '1'
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -106,6 +150,7 @@ class ShelterScene extends Phaser.Scene {
   ) {
     super({ key: 'shelter' })
   }
+
   preload() {
     this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
     this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
@@ -121,9 +166,9 @@ class ShelterScene extends Phaser.Scene {
       })
     }
   }
+
   create() {
-    // Canvas drawImage can replay the SVG display list on every animation frame.
-    // Bake each shared illustration once, including the full resident animation sheet.
+    // Bake each shared vector illustration once into a Canvas texture for fast mobile drawImage blits.
     for (const key of this.textures.getTextureKeys()) {
       if (!key.startsWith('vector:')) continue
       const source = this.textures.get(key).getSourceImage() as HTMLImageElement
@@ -135,11 +180,17 @@ class ShelterScene extends Phaser.Scene {
     prepareRoomFrames(this)
     registerResidentAnims(this)
     if (this.qa) {
-      // Resolve the real Phaser animation frames once for browser acceptance.
-      const clips = Array.from({ length: 6 }, (_, i) => this.anims.getAnimsFromTexture('person' + i + '-anim')).flat().map(key => this.anims.get(key))
-      this.host.dataset.animationFrames = JSON.stringify(Object.fromEntries(clips.map(anim => [
-        anim.key, anim.frames.filter(f => this.textures.get(f.textureKey).has(String(f.textureFrame))).length,
-      ])))
+      const clips = Array.from({ length: 6 }, (_, i) => this.anims.getAnimsFromTexture('person' + i + '-anim'))
+        .flat()
+        .map((key) => this.anims.get(key))
+      this.host.dataset.animationFrames = JSON.stringify(
+        Object.fromEntries(
+          clips.map((anim) => [
+            anim.key,
+            anim.frames.filter((f) => this.textures.get(f.textureKey).has(String(f.textureFrame))).length,
+          ])
+        )
+      )
     }
     this.backdropSource = this.add.container().setVisible(false)
     this.backdrop = this.add.renderTexture(0, 0, this.scale.width, this.scale.height).setOrigin(0)
@@ -150,11 +201,23 @@ class ShelterScene extends Phaser.Scene {
     this.world = this.add.container()
     this.sitesLayer = this.add.graphics()
     this.rooms = this.add.container()
+    this.liftCabs = this.add.graphics()
     this.residents = this.add.container()
     this.outlines = this.add.graphics()
+
+    this.dragLayer = this.add.container(0, 0).setVisible(false)
+    this.dragGhostShadow = this.add.ellipse(0, 0, 28, 8, 0x06130f, 0.34)
+    this.dragGhost = this.add.sprite(0, 0, 'person0-anim', 'idle:0').setOrigin(0.5, 1).setScale(0.55).setAlpha(0.86)
+    this.dragBadge = this.add.container(0, 0)
+    this.dragBadgeBg = this.add.graphics()
+    this.dragBadgeText = lettering(this, 0, -2, '', 10.5, '#1c2c25').setOrigin(0.5)
+    this.dragBadge.add([this.dragBadgeBg, this.dragBadgeText])
+    this.dragLayer.add([this.dragGhostShadow, this.dragGhost, this.dragBadge])
+
     this.staticWorld.add([this.sitesLayer, this.interiors])
     this.backdropSource.add([this.sky, this.soil, this.staticWorld])
-    this.world.add([this.rooms, this.residents, this.outlines])
+    this.world.add([this.rooms, this.liftCabs, this.residents, this.outlines, this.dragLayer])
+
     for (let i = 0; i < RULES.grid.floors; i++) {
       this.depthMarkers.push(
         lettering(this, 0, 0, 'B' + String(i + 1).padStart(2, '0'), 10, '#b6c0ae')
@@ -164,10 +227,47 @@ class ShelterScene extends Phaser.Scene {
           .setAlpha(0.84)
       )
     }
+
     this.connected = true
     this.home()
     this.scale.on('resize', this.home, this)
     this.sync()
+
+    const onHide = () => {
+      if (this.hiddenAt === null) this.hiddenAt = performance.now()
+      this.clearCarry()
+      for (const walker of this.people.values()) {
+        if (walker.image.anims.isPlaying) walker.image.anims.pause()
+      }
+    }
+    const onShow = () => {
+      if (document.hidden) return
+      if (this.hiddenAt !== null) {
+        const away = Math.max(0, performance.now() - this.hiddenAt)
+        this.hiddenAt = null
+        if (away > 3_500 && !this.still) {
+          this.animClock += Math.min(away, 60_000)
+        }
+      }
+      this.syncNext = 0
+      this.backdropDirty = true
+      this.debugNext = 0
+      for (const walker of this.people.values()) {
+        if (walker.image.visible && walker.image.anims.isPaused && !this.still) {
+          walker.image.anims.resume()
+        }
+      }
+    }
+    const onVisibilityChange = () => (document.hidden ? onHide() : onShow())
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('pagehide', onHide)
+    window.addEventListener('pageshow', onShow)
+    this.unbindVisibility = () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('pagehide', onHide)
+      window.removeEventListener('pageshow', onShow)
+    }
+
     const canvas = this.game.canvas
     canvas.setAttribute('aria-label', '前哨剖面，拖动查看，双指缩放。点击房间查看详情，拖动居民调配岗位。')
     canvas.style.cursor = 'grab'
@@ -186,30 +286,64 @@ class ShelterScene extends Phaser.Scene {
         this.dragOutline()
       },
       drop: async (id, p) => {
-        const room = this.roomAt(this.local(p))
-        if (room && readState(this.control).residents.find((person) => person.id === id)?.roomId !== room.id)
-          await dispatchAction(this.control, { type: 'assign', residentId: id, roomId: room.id })
+        const dropWorld = this.local(p)
+        const room = this.roomAt(dropWorld)
+        this.clearCarry()
+        const prevRoomId = readState(this.control).residents.find((person) => person.id === id)?.roomId
+        if (room && prevRoomId !== room.id) {
+          const result = await dispatchAction(this.control, { type: 'assign', residentId: id, roomId: room.id })
+          if (result.ok) this.spawnArrivalRipple(room)
+        }
         this.sync()
       },
-      heldResident: (id) => this.control.open('resident', id),
+      heldResident: (id) => {
+        this.clearCarry()
+        this.control.open('resident', id)
+      },
       cancelCarry: () => {
-        this.carrying = null
-        this.outlines.clear()
+        this.clearCarry()
       },
     })
     this.events.once('shutdown', () => {
       this.connected = false
       this.unbind?.()
+      this.unbindVisibility?.()
       this.scale.off('resize', this.home, this)
     })
     this.host.dataset.ready = 'true'
   }
+
+  private clearCarry() {
+    this.carrying = null
+    this.outlines.clear()
+    this.dragLayer?.setVisible(false)
+  }
+
+  private spawnArrivalRipple(room: PresentationRoom) {
+    if (this.still || !this.connected) return
+    const cx = (room.x + roomWidth(room) / 2) * TILE
+    const cy = floorFootY(room.y)
+    const ring = this.add.ellipse(cx, cy, 22, 7).setStrokeStyle(2, 0xbef2b4, 0.95)
+    this.world.add(ring)
+    this.tweens.add({
+      targets: ring,
+      scaleX: 2.1,
+      scaleY: 2.0,
+      alpha: 0,
+      duration: 460,
+      ease: 'Cubic.easeOut',
+      onComplete: () => ring.destroy(),
+    })
+  }
+
   private local(p: Point): Point {
     return { x: (p.x - this.offset.x) / this.z, y: (p.y - this.offset.y) / this.z }
   }
+
   private screen(p: Point): Point {
     return { x: p.x * this.z + this.offset.x, y: p.y * this.z + this.offset.y }
   }
+
   home() {
     if (!this.connected) return
     const { width: w, height: h } = this.scale
@@ -217,7 +351,6 @@ class ShelterScene extends Phaser.Scene {
     const left = Math.min(...rooms.map((r) => r.x)) * TILE
     const right = Math.max(...rooms.map((r) => r.x + roomWidth(r))) * TILE
     const depth = (Math.max(...rooms.map((r) => r.y)) + 1) * FLOOR
-    // Reserve some surface for the guide on short landscape screens.
     const occupiedHeight = depth > 2 * FLOOR ? 0.76 : h < 450 ? 0.6 : 0.66
     this.homeScale = clamp(Math.min((w * 0.85) / (right - left), (h * occupiedHeight) / depth), 0.1, 1.85)
     this.z = this.homeScale
@@ -226,6 +359,7 @@ class ShelterScene extends Phaser.Scene {
     this.offset = { x: (w - (right + left) * this.z) / 2, y: this.initialGround }
     this.project()
   }
+
   private project() {
     const { width: w, height: h } = this.scale
     this.offset.x = clamp(
@@ -268,6 +402,7 @@ class ShelterScene extends Phaser.Scene {
     })
     this.debugNext = 0
   }
+
   private scaleAround(factor: number, from: Point, to: Point) {
     if (!this.connected) return
     const local = this.local(from)
@@ -279,10 +414,12 @@ class ShelterScene extends Phaser.Scene {
     this.offset = { x: to.x - local.x * this.z, y: to.y - local.y * this.z }
     this.project()
   }
+
   zoom(factor: number) {
     const center = { x: this.scale.width / 2, y: this.scale.height / 2 }
     this.scaleAround(factor, center, center)
   }
+
   focus(id: string) {
     if (!this.connected) return
     const st = readState(this.control)
@@ -298,6 +435,7 @@ class ShelterScene extends Phaser.Scene {
     }
     this.project()
   }
+
   place(kind: PresentationKind | null) {
     this.placing = kind
     this.sitesKey = ''
@@ -309,7 +447,7 @@ class ShelterScene extends Phaser.Scene {
         return p.x > 30 && p.x < this.scale.width - 30 && p.y > 24 && p.y < this.scale.height - 24
       })
       if (!visible) {
-        const site = this.sites[0]
+        const site = this.sites[0]!
         this.offset = {
           x: this.scale.width * 0.5 - (site.x + site.width / 2) * TILE * this.z,
           y: this.scale.height * 0.55 - (site.y + 0.5) * FLOOR * this.z,
@@ -318,6 +456,7 @@ class ShelterScene extends Phaser.Scene {
       }
     }
   }
+
   private roomAt(p: Point) {
     return readState(this.control).rooms.find(
       (r) =>
@@ -327,12 +466,12 @@ class ShelterScene extends Phaser.Scene {
         p.x < (r.x + roomWidth(r)) * TILE
     )
   }
+
   private personAt(p: Point): string | null {
     let nearest: string | null = null
     let best = Infinity
     for (const [id, { image }] of this.people) {
       if (!image.visible) continue
-      // Expand small figures to finger-sized targets, resolving overlaps by nearest torso.
       const dx = Math.abs(p.x - image.x)
       const dy = Math.abs(p.y - (image.y - 23))
       if (dx < Math.max(15, 21 / this.z) && dy < Math.max(24, 22 / this.z) && dx + dy < best) {
@@ -342,6 +481,7 @@ class ShelterScene extends Phaser.Scene {
     }
     return nearest
   }
+
   private async tap(p: Point, held: boolean) {
     const site = this.closestSite(p)
     if (this.placing) {
@@ -380,6 +520,7 @@ class ShelterScene extends Phaser.Scene {
     if (personId) this.control.open('resident', personId)
     else this.control.open('room', room.id)
   }
+
   private closestSite(p: Point) {
     return this.sites
       .filter(
@@ -390,27 +531,149 @@ class ShelterScene extends Phaser.Scene {
         (a, b) => Math.abs(p.x - (a.x + a.width / 2) * TILE) - Math.abs(p.x - (b.x + b.width / 2) * TILE)
       )[0]
   }
+
+  private updateDragBadge(text: string, tone: 'valid' | 'warn' | 'neutral', x: number, y: number) {
+    const styleKey = tone + ':' + text
+    if (this.dragBadgeStyleKey !== styleKey) {
+      this.dragBadgeStyleKey = styleKey
+      this.dragBadgeText.setText(text)
+      const w = Math.max(48, Math.ceil(this.dragBadgeText.width) + 16)
+      const hw = w / 2
+      const fill = tone === 'valid' ? 0xcdf0be : tone === 'warn' ? 0xf2b3a2 : 0xe8deb9
+      this.dragBadgeBg
+        .clear()
+        .fillStyle(0x13221d, 0.92)
+        .fillRoundedRect(-hw - 1, -11, w + 2, 19, 5)
+        .fillStyle(fill, 1)
+        .fillRoundedRect(-hw, -12, w, 18, 5)
+        .lineStyle(1, 0xfff8df, 0.85)
+        .strokeRoundedRect(-hw + 0.5, -11.5, w - 1, 17, 4.5)
+    }
+    this.dragBadge.setPosition(x, y).setVisible(!!text)
+  }
+
   private dragOutline() {
     const p = this.carrying?.position
     this.outlines.clear()
-    if (!p || !this.carrying) return
+    if (!p || !this.carrying) {
+      this.dragLayer?.setVisible(false)
+      return
+    }
     const st = readState(this.control)
+    const resident = st.residents.find((r) => r.id === this.carrying!.id)
+    const walker = this.people.get(this.carrying.id)
+    if (!resident || !walker) {
+      this.dragLayer?.setVisible(false)
+      return
+    }
+
     const v03 = isPopulationV03Enabled(st, this.adapter)
     const life = v03 ? queryLifeStatus(st, this.carrying.id, this.adapter) : null
     const room = this.roomAt(p)
-    const blockedDrop = Boolean(
-      v03 &&
-        life &&
-        (!life.canAssign || (room && this.burningIds.has(room.id) && !life.canRescue))
-    )
-    const color = blockedDrop ? 0xe57a64 : 0xf8e3a2
-    if (room) {
+    const originPos = walker.groundPos
+
+    let tone: 'valid' | 'warn' | 'neutral' = 'neutral'
+    let color = 0xf8e3a2
+    let label = ''
+    let targetSpot: Point | null = null
+
+    if (v03 && life && !life.canAssign) {
+      tone = 'warn'
+      color = 0xe57a64
+      label = '成长期 · 无需派岗'
+    } else if (room) {
+      const cap = Object.hasOwn(ROOM_TYPES, room.kind)
+        ? workerCap(room as Room)
+        : room.kind === 'lift'
+          ? 0
+          : 2 * room.size
+      const staffed = st.residents.filter((person) => person.roomId === room.id).length
+      const burning = this.burningIds.has(room.id)
+      const spec = roomSpec(room.kind)
+      if (room.kind === 'lift' || cap <= 0) {
+        tone = 'warn'
+        color = 0xd9a97c
+        label = '电梯井道 · 不可驻留'
+      } else if (v03 && life && burning && !life.canRescue) {
+        tone = 'warn'
+        color = 0xe57a64
+        label = spec.name + ' · 火情禁入'
+      } else if (resident.roomId === room.id || (!resident.roomId && room.kind === 'entrance')) {
+        tone = 'neutral'
+        color = 0xe8db9e
+        label = spec.name + ' · 当前岗位'
+      } else if (staffed >= cap) {
+        tone = 'warn'
+        color = 0xe57a64
+        label = `${spec.name} · 已满员 (${staffed}/${cap})`
+      } else {
+        tone = 'valid'
+        color = 0xaef0b2
+        const tStat = roomTrainingStat(room.kind)
+        const actionText = burning
+          ? '紧急灭火'
+          : tStat
+            ? `训练 ${tStat}`
+            : spec.resource
+              ? '派驻生产'
+              : room.kind === 'quarters'
+                ? '入住休息'
+                : '门岗值守'
+        label = `${spec.name} · ${actionText} (${staffed + 1}/${cap})`
+        const previewSlot = staffed
+        const unit = Math.min(room.size - 1, Math.floor(previewSlot / 2))
+        const slotInUnit = previewSlot % 2
+        const stationX =
+          isTrainingRoomKind(room.kind) || spec.resource || room.kind === 'entrance'
+            ? room.x * TILE + unit * 2 * TILE + (slotInUnit === 0 ? 64 : 176)
+            : room.x * TILE + 36 + ((roomWidth(room) * TILE - 72) * (previewSlot + 0.5)) / Math.max(1, staffed + 1)
+        targetSpot = { x: stationX, y: floorFootY(room.y) }
+      }
+
       this.outlines
-        .lineStyle(3, color)
+        .fillStyle(color, tone === 'valid' ? 0.11 : 0.07)
+        .fillRoundedRect(room.x * TILE + 3, room.y * FLOOR + 3, roomWidth(room) * TILE - 6, FLOOR - 6, 4)
+        .lineStyle(3, color, 0.95)
         .strokeRoundedRect(room.x * TILE + 3, room.y * FLOOR + 3, roomWidth(room) * TILE - 6, FLOOR - 6, 4)
     }
-    this.outlines.lineStyle(2, color, 0.9).strokeEllipse(p.x, p.y + 16, 38, 10)
+
+    // Origin footprint ring & dashed command tether from resident's grounded location
+    this.outlines.lineStyle(1.6, color, 0.65).strokeEllipse(originPos.x, originPos.y + 1, 24, 6)
+    const dest = targetSpot ?? { x: p.x, y: p.y + 9 }
+    const total = Math.hypot(dest.x - originPos.x, dest.y - originPos.y)
+    if (total > 16) {
+      const steps = Math.min(24, Math.max(3, Math.floor(total / 14)))
+      this.outlines.lineStyle(1.8, color, 0.72)
+      for (let i = 0; i < steps; i += 2) {
+        const u0 = i / steps
+        const u1 = Math.min(1, (i + 1) / steps)
+        this.outlines.lineBetween(
+          originPos.x + (dest.x - originPos.x) * u0,
+          originPos.y - 16 + (dest.y - originPos.y) * u0,
+          originPos.x + (dest.x - originPos.x) * u1,
+          originPos.y - 16 + (dest.y - originPos.y) * u1
+        )
+      }
+    }
+    if (targetSpot) {
+      this.outlines
+        .fillStyle(color, 0.25)
+        .fillEllipse(targetSpot.x, targetSpot.y + 1, 28, 8)
+        .lineStyle(2, color, 0.95)
+        .strokeEllipse(targetSpot.x, targetSpot.y + 1, 28, 8)
+    } else {
+      this.outlines.lineStyle(2, color, 0.9).strokeEllipse(p.x, p.y + 16, 36, 10)
+    }
+
+    // Tactile floating ghost under pointer while grounded resident remains cleanly at origin
+    this.dragLayer.setVisible(true)
+    this.dragGhost.setTexture(walker.image.texture.key, walker.image.frame.name)
+    this.dragGhost.setFlipX(p.x < originPos.x - 4 ? true : p.x > originPos.x + 4 ? false : walker.lastFlip)
+    this.dragGhost.setPosition(p.x, p.y + 9)
+    this.dragGhostShadow.setPosition(p.x, p.y + 15)
+    this.updateDragBadge(label, tone, p.x, p.y - 46)
   }
+
   private showWalkerTag(
     walker: Walker,
     text: string,
@@ -453,6 +716,84 @@ class ShelterScene extends Phaser.Scene {
     }
     walker.readyTag.setPosition(x, y).setVisible(true)
   }
+
+  private computeWorkstation(
+    st: PresentationState,
+    room: PresentationRoom,
+    people: PresentationResident[],
+    person: PresentationResident,
+    index: number,
+    v03: boolean
+  ): Workstation {
+    const left = room.x * TILE
+    const w = roomWidth(room) * TILE
+    const y = floorFootY(room.y) + (index % 2) * 2
+    const powered = !this.cut.has(room.id)
+    const burning = this.burningIds.has(room.id)
+    const life = v03 ? queryLifeStatus(st, person.id, this.adapter) : null
+    const isChild = life?.phase === 'child'
+    const isMaternity = life?.phase === 'pregnant' || life?.phase === 'birthReady'
+    const isPairing = life?.phase === 'pairing' && room.kind === 'quarters'
+    const inTrainingRoom = isTrainingRoomKind(room.kind)
+    const tv = inTrainingRoom ? queryTrainingStatus(st, person.id, this.adapter) : null
+    const trainingActive = inTrainingRoom && powered && !burning && tv?.status === 'active'
+    const trainingReady = inTrainingRoom && !burning && tv?.status === 'ready'
+    const spec = roomSpec(room.kind)
+
+    if (burning && (isChild || isMaternity)) {
+      return {
+        x: isChild ? left + 24 + (index % 2) * 14 : left + w - 26 - (index % 2) * 14,
+        y,
+        flip: !isChild,
+        slot: index % 2,
+      }
+    }
+    if (burning) {
+      const x = left + 38 + ((w - 76) * (index + 0.5)) / Math.max(1, people.length)
+      return { x, y, flip: x > left + w * 0.52, slot: index % 2 }
+    }
+    if (isPairing && powered) {
+      const pairIdx = (st.pairs ?? []).findIndex(
+        (pr) => pr.motherId === person.id || pr.fatherId === person.id
+      )
+      const centerOffset = ((Math.max(0, pairIdx) + 0.5) * (w - 80)) / Math.max(1, (st.pairs ?? []).length)
+      const centerX = left + 40 + centerOffset
+      const isMotherSide = person.sex === 'female' || index % 2 === 0
+      return {
+        x: centerX + (isMotherSide ? -15 : 15),
+        y,
+        flip: !isMotherSide,
+        slot: isMotherSide ? 0 : 1,
+      }
+    }
+    if (trainingActive || trainingReady) {
+      const unit = Math.min(room.size - 1, Math.floor(index / 2))
+      const slot = index % 2
+      return {
+        x: left + unit * 2 * TILE + (slot === 0 ? 58 : 178),
+        y,
+        flip: slot === 1,
+        slot,
+      }
+    }
+    if (spec.resource !== null || room.kind === 'entrance') {
+      const unit = Math.min(room.size - 1, Math.floor(index / 2))
+      const slot = index % 2
+      return {
+        x: left + unit * 2 * TILE + (slot === 0 ? 66 : 174),
+        y,
+        flip: slot === 1,
+        slot,
+      }
+    }
+    return {
+      x: left + 26 + ((w - 52) * (index + 0.5)) / Math.max(1, people.length),
+      y,
+      flip: index % 2 === 1,
+      slot: index % 2,
+    }
+  }
+
   private sync() {
     const st = readState(this.control)
     const existing = new Set(st.rooms.map((r) => r.id))
@@ -487,6 +828,8 @@ class ShelterScene extends Phaser.Scene {
       if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
+    if (this.carrying) this.dragOutline()
+
     const peak = queryPopulationStatus(st, this.adapter).peak
     const key =
       this.placing +
@@ -503,7 +846,9 @@ class ShelterScene extends Phaser.Scene {
       this.drawSites(st)
       this.project()
     }
+    this.bootSynced = true
   }
+
   private drawSites(st: PresentationState) {
     const g = this.sitesLayer.clear()
     const kind = this.placing ?? 'quarters'
@@ -517,7 +862,6 @@ class ShelterScene extends Phaser.Scene {
         if (queryCanBuild(st, kind, x, y, this.adapter)) sites.push({ x, y, width })
       }
     }
-    // Leave a single discoverable expansion bay while surveying. All valid bays appear while building.
     this.sites = this.placing
       ? sites
       : sites
@@ -551,16 +895,20 @@ class ShelterScene extends Phaser.Scene {
         .lineBetween(cx, cy - 6, cx, cy + 6)
     }
   }
+
   private syncPeople(st: PresentationState) {
+    const prevCount = this.people.size
     const ids = new Set(st.residents.map((r) => r.id))
     for (const [id, walker] of this.people) {
       if (!ids.has(id)) {
+        if (this.carrying?.id === id) this.clearCarry()
         walker.image.destroy()
         walker.shadow.destroy()
         walker.readyTag?.destroy()
         this.people.delete(id)
       }
     }
+
     this.roster.clear()
     const entrance = st.rooms.find((r) => r.kind === 'entrance')
     for (const p of st.residents) {
@@ -569,44 +917,108 @@ class ShelterScene extends Phaser.Scene {
       const roster = this.roster.get(roomId) ?? []
       roster.push(p)
       this.roster.set(roomId, roster)
-      const skinIndex = queryPortraitIndex(p, this.adapter)
-      const animTexture = 'person' + skinIndex + '-anim'
-      let walker = this.people.get(p.id)
-      if (!walker) {
-        const image = this.add.sprite(0, 0, animTexture, 'idle:0').setOrigin(0.5, 1).setScale(0.5)
-        const shadow = this.add.ellipse(0, 0, 24, 6, 0x06130f, 0.36)
-        this.residents.add([shadow, image])
-        let hash = 0
-        for (const char of p.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
-        walker = {
-          image,
-          shadow,
-          phase: (hash % 353) * 0.059,
-          stagger: hash % 8,
-          timeScale: 0.92 + ((hash % 17) / 16) * 0.16,
-          skinIndex,
-          home: roomId,
-          route: [],
-          arrived: 0,
-          animKey: '',
-          lastX: Number.NaN,
-          lastFlip: false,
+    }
+
+    const v03 = isPopulationV03Enabled(st, this.adapter)
+    const singleNewArrival = this.bootSynced && st.residents.length - prevCount === 1
+
+    for (const [roomId, people] of this.roster) {
+      const targetRoom = this.floorById.get(roomId)
+      if (!targetRoom) continue
+      people.forEach((p, index) => {
+        const station = this.computeWorkstation(st, targetRoom, people, p, index, v03)
+        const skinIndex = queryPortraitIndex(p, this.adapter)
+        const animTexture = 'person' + skinIndex + '-anim'
+        let walker = this.people.get(p.id)
+        if (!walker) {
+          const spawnAtDoor =
+            singleNewArrival && !this.still && p.roomId === null && targetRoom.kind === 'entrance'
+          const startPos: Point = spawnAtDoor
+            ? { x: targetRoom.x * TILE + 22, y: floorFootY(targetRoom.y) }
+            : { x: station.x, y: station.y }
+          const initialRoute = spawnAtDoor
+            ? planResidentRoute(
+                st.rooms as Room[],
+                targetRoom as Room,
+                targetRoom as Room,
+                startPos,
+                { x: station.x, y: station.y }
+              )
+            : []
+          const image = this.add
+            .sprite(startPos.x, startPos.y, animTexture, 'idle:0')
+            .setOrigin(0.5, 1)
+            .setScale(0.5)
+          const shadow = this.add.ellipse(startPos.x, startPos.y + 1, 24, 6, 0x06130f, 0.36)
+          this.residents.add([shadow, image])
+          let hash = 0
+          for (const char of p.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
+          walker = {
+            image,
+            shadow,
+            phase: ((hash % 353) / 353) * Math.PI * 2,
+            stagger: hash % 8,
+            timeScale: 0.91 + ((hash % 19) / 18) * 0.18,
+            skinIndex,
+            home: roomId,
+            groundPos: { x: startPos.x, y: startPos.y },
+            baseStation: { x: station.x, y: station.y },
+            routePlan: initialRoute,
+            routeStartedAt: this.animClock,
+            stationedAt: this.animClock - 600,
+            activeLiftCol: null,
+            state: initialRoute.length ? 'walk' : 'idle',
+            animKey: '',
+            lastX: startPos.x,
+            lastFlip: station.flip,
+          }
+          this.people.set(p.id, walker)
+          return
         }
-        this.people.set(p.id, walker)
-      }
-      if (walker.home !== roomId) {
-        const target = this.floorById.get(roomId)!
-        const feet = { x: walker.image.x, y: walker.image.y }
-        const origin = this.roomAt({ x: feet.x, y: feet.y - 8 }) ?? this.floorById.get(walker.home)
-        walker.route = this.still
-          ? []
-          : walkRoute(st.rooms as Room[], origin as Room | undefined, target as Room, feet)
-        walker.home = roomId
-        walker.arrived = this.lastTime
-      }
+
+        if (walker.home !== roomId) {
+          const origin =
+            this.roomAt({ x: walker.groundPos.x, y: walker.groundPos.y - 8 }) ??
+            this.floorById.get(walker.home)
+          walker.routePlan = this.still
+            ? []
+            : planResidentRoute(
+                st.rooms as Room[],
+                origin as Room | undefined,
+                targetRoom as Room,
+                walker.groundPos,
+                { x: station.x, y: station.y },
+                walker.activeLiftCol
+              )
+          walker.home = roomId
+          walker.baseStation = { x: station.x, y: station.y }
+          walker.routeStartedAt = this.animClock
+          if (!walker.routePlan.length) {
+            walker.groundPos = { x: station.x, y: station.y }
+            walker.stationedAt = this.animClock
+          }
+        } else if (walker.routePlan.length > 0) {
+          walker.baseStation = { x: station.x, y: station.y }
+          updateRouteEndpoint(walker.routePlan, { x: station.x, y: station.y }, targetRoom.y)
+        } else {
+          const shift = Math.hypot(station.x - walker.baseStation.x, station.y - walker.baseStation.y)
+          walker.baseStation = { x: station.x, y: station.y }
+          if (!this.still && shift > 8) {
+            walker.routePlan = planResidentRoute(
+              st.rooms as Room[],
+              targetRoom as Room,
+              targetRoom as Room,
+              walker.groundPos,
+              { x: station.x, y: station.y }
+            )
+            walker.routeStartedAt = this.animClock
+          }
+        }
+      })
     }
   }
-  private applyWalkerClip(walker: Walker, skinIndex: number, clip: AnimClipName) {
+
+  private applyWalkerClip(walker: Walker, skinIndex: number, clip: AnimClipName, speedScale = 1) {
     const nextAnimKey = `person${skinIndex}:${clip}`
     walker.skinIndex = skinIndex
     if (this.still) {
@@ -619,7 +1031,7 @@ class ShelterScene extends Phaser.Scene {
       }
       return
     }
-    walker.image.anims.timeScale = walker.timeScale
+    walker.image.anims.timeScale = walker.timeScale * speedScale
     if (walker.animKey !== nextAnimKey) {
       const anim = this.anims.get(nextAnimKey)
       const startFrame = anim && anim.frames.length > 0 ? walker.stagger % anim.frames.length : 0
@@ -631,34 +1043,66 @@ class ShelterScene extends Phaser.Scene {
       walker.image.play(nextAnimKey, true)
     }
   }
+
+  private resolveStationDutyClip(room: PresentationRoom, isMaternity: boolean, fullBatch: boolean, subPhase: number): AnimClipName {
+    if (isMaternity) {
+      if (room.kind === 'power' || room.kind === 'diner' || room.kind === 'water') {
+        return fullBatch && subPhase > 0.62 ? 'preg-idle' : 'preg-work'
+      }
+      return 'preg-idle'
+    }
+    if (room.kind === 'power') return fullBatch && subPhase > 0.65 ? 'idle' : 'work'
+    if (room.kind === 'diner') return fullBatch && subPhase > 0.65 ? 'idle' : 'work-diner'
+    if (room.kind === 'water') return fullBatch && subPhase > 0.65 ? 'idle' : 'work-water'
+    if (room.kind === 'entrance') return subPhase > 0.72 ? 'idle' : 'guard'
+    return 'idle'
+  }
+
+  private drawElevatorCab(x: number, y: number) {
+    const g = this.liftCabs
+    g.lineStyle(1.2, 0x8b988e, 0.7)
+      .lineBetween(x - 6, y - 54, x - 6, y - 43)
+      .lineBetween(x + 6, y - 54, x + 6, y - 43)
+    g.fillStyle(0x1f302b, 0.92)
+      .fillRoundedRect(x - 19, y - 43, 38, 45, 3)
+      .fillStyle(0xf6df9b, 0.22)
+      .fillRect(x - 16, y - 39, 32, 37)
+      .fillStyle(0xffeba8, 0.92)
+      .fillRect(x - 13, y - 41, 26, 2.3)
+      .fillStyle(0xc7ad77, 0.95)
+      .fillRect(x - 18, y - 1, 36, 2.8)
+    g.lineStyle(1.8, 0xd1b375, 0.94).strokeRoundedRect(x - 19, y - 43, 38, 45, 3)
+  }
+
   private animatePeople(t: number) {
     const st = readState(this.control)
     const v03 = isPopulationV03Enabled(st, this.adapter)
+    const { width: viewW, height: viewH } = this.scale
+
+    this.liftCabs.clear()
+    const liftStates = new Map<string, { open: boolean; active: boolean; dir: -1 | 0 | 1 }>()
+    const markLift = (roomId: string | undefined, open: boolean, active: boolean, dir: -1 | 0 | 1) => {
+      if (!roomId) return
+      const cur = liftStates.get(roomId) ?? { open: false, active: false, dir: 0 as -1 | 0 | 1 }
+      if (open) cur.open = true
+      if (active) cur.active = true
+      if (dir !== 0) cur.dir = dir
+      liftStates.set(roomId, cur)
+    }
+
     for (const [id, people] of this.roster) {
       const room = this.floorById.get(id)
       if (!room) continue
-      const w = roomWidth(room) * TILE
-      const visible = !!this.chambers.get(room.id)?.view.root.visible
       const spec = roomSpec(room.kind)
       const powered = !this.cut.has(id)
       const burning = this.burningIds.has(id)
-      const working = !!spec.resource && room.progress < 1 && powered && !burning
       const inTrainingRoom = isTrainingRoomKind(room.kind)
       const roomStat = roomTrainingStat(room.kind)
 
       people.forEach((person, index) => {
         const walker = this.people.get(person.id)!
-        const onScreen = visible || this.carrying?.id === person.id || walker.route.length > 0
-        walker.image.setVisible(onScreen)
-        walker.shadow.setVisible(onScreen)
-        if (!onScreen) {
-          if (walker.image.anims.isPlaying) walker.image.anims.pause()
-          walker.readyTag?.setVisible(false)
-          return
-        }
+        const station = this.computeWorkstation(st, room, people, person, index, v03)
         const skinIndex = queryPortraitIndex(person, this.adapter)
-        const phase = walker.phase
-        const routine = (t * 0.00021 + phase) % 6
         const life = v03 ? queryLifeStatus(st, person.id, this.adapter) : null
         const isChild = life?.phase === 'child'
         const isMaternity = life?.phase === 'pregnant' || life?.phase === 'birthReady'
@@ -668,97 +1112,192 @@ class ShelterScene extends Phaser.Scene {
         const tStat = tv?.stat ?? roomStat ?? 'S'
         const trainingActive = inTrainingRoom && powered && !burning && tv?.status === 'active'
         const trainingReady = inTrainingRoom && !burning && tv?.status === 'ready'
-        const stroll =
-          !this.still &&
-          routine < 1 &&
-          !burning &&
-          !working &&
-          !trainingActive &&
-          !trainingReady &&
-          !(isPairing && powered)
 
-        let x = room.x * TILE + 20 + ((w - 40) * (index + 0.5)) / people.length
-        let flip = stroll ? Math.cos(routine * Math.PI * 2) < 0 : index % 2 === 1
-
-        if (burning && (isChild || isMaternity)) {
-          // Sheltering away from central flames along room bulkhead margins (P4)
-          x = isChild
-            ? room.x * TILE + 24 + (index % 2) * 14
-            : room.x * TILE + w - 26 - (index % 2) * 14
-          flip = !isChild
-        } else if (isPairing && powered && !burning) {
-          const pairIdx = (st.pairs ?? []).findIndex(
-            (pr) => pr.motherId === person.id || pr.fatherId === person.id
-          )
-          const centerOffset = ((Math.max(0, pairIdx) + 0.5) * (w - 80)) / Math.max(1, (st.pairs ?? []).length)
-          const centerX = room.x * TILE + 40 + centerOffset
-          const isMotherSide = person.sex === 'female' || index % 2 === 0
-          x = centerX + (isMotherSide ? -15 : 15)
-          flip = !isMotherSide
-        } else if (trainingActive || trainingReady) {
-          const unit = Math.min(room.size - 1, Math.floor(index / 2))
-          const slot = index % 2
-          x = room.x * TILE + unit * 2 * TILE + (slot === 0 ? 58 : 178)
-          flip = slot === 1
-        } else if (stroll) {
-          x += Math.sin(Math.min(1, routine) * Math.PI * 2) * Math.min(20, w / (people.length * 5))
-        }
-
-        let y = room.y * FLOOR + FLOOR - 10 + (index % 2) * 2
+        let x = station.x
+        let y = station.y
+        let flip = station.flip
         let inTransit = false
-        if (walker.route.length) {
-          const moving = alongRoute(walker.route, { x, y }, (t - walker.arrived) * 0.32)
-          if (moving) {
-            if (Number.isFinite(walker.lastX) && Math.abs(moving.x - walker.lastX) > 0.05) {
-              flip = moving.x < walker.lastX
-            } else {
-              flip = walker.lastFlip
-            }
-            x = moving.x
-            y = moving.y
-            inTransit = true
-          } else {
-            walker.route = []
-          }
-        }
-        if (this.carrying?.id === person.id) {
-          if (Number.isFinite(walker.lastX) && Math.abs(this.carrying.position.x - walker.lastX) > 0.25) {
-            flip = this.carrying.position.x < walker.lastX
-          } else {
-            flip = walker.lastFlip
-          }
-          x = this.carrying.position.x
-          y = this.carrying.position.y + 9
-          inTransit = true
-        }
-
+        let depthScale = 0.5
+        let speedScale = 1
+        let visualState: ResidentVisualState = 'idle'
         let clip: AnimClipName = 'idle'
-        if (inTransit) {
-          clip = isChild ? 'child-walk' : isMaternity ? 'preg-walk' : 'walk'
-        } else if (burning) {
-          clip = isChild ? 'child-evade' : isMaternity ? 'preg-evade' : 'firefight'
-        } else if (isChild) {
-          clip = stroll ? 'child-walk' : 'child-idle'
-        } else if (isPairing && powered) {
-          clip = 'pair'
-        } else if (trainingActive) {
-          clip = `train-${tStat}` as AnimClipName
-        } else if (trainingReady) {
-          clip = isMaternity ? 'preg-idle' : 'idle'
-        } else if (isMaternity) {
-          clip = stroll ? 'preg-walk' : working ? 'preg-work' : 'preg-idle'
+
+        if (walker.routePlan.length > 0) {
+          const sample = sampleResidentRoute(walker.routePlan, t - walker.routeStartedAt)
+          if (sample) {
+            x = sample.x
+            y = sample.y
+            inTransit = true
+            visualState = sample.kind
+            if (sample.kind === 'walk') {
+              walker.activeLiftCol = null
+              if (Math.abs(sample.dx) > 0.2) flip = sample.dx < 0
+              else flip = walker.lastFlip
+              clip = isChild ? 'child-walk' : isMaternity ? 'preg-walk' : 'walk'
+            } else if (sample.kind === 'lift-enter') {
+              walker.activeLiftCol = sample.liftCol ?? null
+              markLift(sample.liftRoomId, true, true, 0)
+              depthScale = 0.5 - 0.035 * sample.progress
+              flip = false
+              clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
+            } else if (sample.kind === 'lift-ride') {
+              walker.activeLiftCol = sample.liftCol ?? null
+              const dir: -1 | 0 | 1 = sample.dy < 0 ? -1 : sample.dy > 0 ? 1 : 0
+              for (const shaftId of sample.shaftRoomIds ?? []) markLift(shaftId, false, true, dir)
+              if (sample.progress > 0.82) markLift(sample.liftRoomId, true, true, dir)
+              depthScale = 0.465
+              flip = false
+              clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
+            } else {
+              walker.activeLiftCol = sample.liftCol ?? null
+              markLift(sample.liftRoomId, true, true, 0)
+              depthScale = 0.465 + 0.035 * sample.progress
+              flip = false
+              clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
+            }
+          } else {
+            walker.routePlan = []
+            walker.activeLiftCol = null
+            walker.stationedAt = t
+          }
         } else {
-          clip = stroll ? 'walk' : working ? 'work' : 'idle'
+          walker.activeLiftCol = null
         }
 
-        this.applyWalkerClip(walker, skinIndex, clip)
+        if (!inTransit) {
+          const stationedMs = Math.max(0, t - walker.stationedAt)
+          const allowMicroPatrol =
+            !this.still &&
+            stationedMs > 4_500 &&
+            !burning &&
+            !trainingActive &&
+            !trainingReady &&
+            !(isPairing && powered) &&
+            room.kind !== 'lift'
+
+          let patrolling = false
+          const subCycle = ((stationedMs - 4_500) * 0.000056 * walker.timeScale + walker.phase / (Math.PI * 2)) % 1
+
+          if (allowMicroPatrol) {
+            const isDutyRoom = powered && (spec.resource !== null || room.kind === 'entrance')
+            const span = isDutyRoom ? (station.slot === 0 ? 24 : -24) : station.slot === 0 ? 20 : -20
+            if (isDutyRoom) {
+              if (subCycle >= 0.42 && subCycle < 0.50) {
+                const u = (subCycle - 0.42) / 0.08
+                x += span * u
+                flip = span < 0
+                patrolling = true
+                speedScale = 0.78
+              } else if (subCycle >= 0.50 && subCycle < 0.92) {
+                x += span
+                flip = !station.flip
+              } else if (subCycle >= 0.92) {
+                const u = (subCycle - 0.92) / 0.08
+                x += span * (1 - u)
+                flip = span > 0
+                patrolling = true
+                speedScale = 0.78
+              }
+            } else {
+              if (subCycle >= 0.68 && subCycle < 0.78) {
+                const u = (subCycle - 0.68) / 0.10
+                x += span * u
+                flip = span < 0
+                patrolling = true
+                speedScale = 0.76
+              } else if (subCycle >= 0.78 && subCycle < 0.90) {
+                x += span
+                flip = !station.flip
+              } else if (subCycle >= 0.90) {
+                const u = (subCycle - 0.90) / 0.10
+                x += span * (1 - u)
+                flip = span > 0
+                patrolling = true
+                speedScale = 0.76
+              }
+            }
+          }
+
+          if (burning) {
+            if (isChild) {
+              visualState = 'evade'
+              clip = 'child-evade'
+            } else if (isMaternity) {
+              visualState = 'evade'
+              clip = 'preg-evade'
+            } else {
+              visualState = 'firefight'
+              clip = 'firefight'
+            }
+          } else if (isChild) {
+            visualState = patrolling ? 'walk' : 'idle'
+            clip = patrolling ? 'child-walk' : 'child-idle'
+          } else if (isPairing && powered) {
+            visualState = 'pair'
+            clip = 'pair'
+          } else if (trainingActive) {
+            visualState = 'train'
+            clip = `train-${tStat}` as AnimClipName
+          } else if (trainingReady) {
+            visualState = 'idle'
+            clip = isMaternity ? 'preg-idle' : 'idle'
+          } else if (patrolling) {
+            visualState = 'walk'
+            clip = isMaternity ? 'preg-walk' : 'walk'
+          } else if (powered && (spec.resource !== null || room.kind === 'entrance')) {
+            const dutyClip = this.resolveStationDutyClip(
+              room,
+              isMaternity,
+              room.progress >= 1,
+              allowMicroPatrol ? subCycle : 0.2
+            )
+            visualState = dutyClip === 'idle' || dutyClip === 'preg-idle' ? 'idle' : 'work'
+            clip = dutyClip
+          } else {
+            visualState = 'idle'
+            clip = isMaternity ? 'preg-idle' : 'idle'
+          }
+        }
+
+        walker.groundPos = { x, y }
+        walker.state = visualState
+
+        const screenPos = this.screen({ x, y })
+        const onScreen =
+          (screenPos.x >= -64 &&
+            screenPos.x <= viewW + 64 &&
+            screenPos.y >= -40 &&
+            screenPos.y <= viewH + 84) ||
+          this.carrying?.id === person.id
+
+        walker.image.setVisible(onScreen)
+        walker.shadow.setVisible(onScreen && visualState !== 'lift-ride')
+        if (!onScreen) {
+          if (walker.image.anims.isPlaying) walker.image.anims.pause()
+          walker.readyTag?.setVisible(false)
+          return
+        }
+
+        if (visualState === 'lift-ride') {
+          this.drawElevatorCab(x, y)
+        }
+
+        this.applyWalkerClip(walker, skinIndex, clip, speedScale)
+        const breath =
+          this.still || visualState === 'walk' || visualState === 'lift-ride'
+            ? 0
+            : Math.sin(t * 0.0026 * walker.timeScale + walker.phase) * 0.016
+        walker.image
+          .setPosition(x, y)
+          .setFlipX(flip)
+          .setScale(depthScale * (1 - breath * 0.45), depthScale * (1 + breath))
+          .setAlpha(this.carrying?.id === person.id ? 0.56 : 1)
+        walker.shadow.setDisplaySize(isChild ? 18 : 24, isChild ? 5 : 6).setPosition(x, y + 1)
         walker.lastX = x
         walker.lastFlip = flip
-        walker.shadow.setDisplaySize(isChild ? 18 : 24, isChild ? 5 : 6).setPosition(x, y + 1)
-        walker.image.setPosition(x, y).setFlipX(flip)
 
         if (!inTransit && life?.phase === 'birthReady') {
-          const tagFloat = this.still ? 0 : Math.sin(t / 320 + phase) * 1.5
+          const tagFloat = this.still ? 0 : Math.sin(t / 320 + walker.phase) * 1.5
           const text =
             life.birthBlock === 'full' ? '满床' : life.birthBlock === 'fire' ? '暂缓' : '待产'
           this.showWalkerTag(
@@ -769,17 +1308,25 @@ class ShelterScene extends Phaser.Scene {
             y - 59 + tagFloat
           )
         } else if (!inTransit && trainingReady) {
-          const tagFloat = this.still ? 0 : Math.sin(t / 320 + phase) * 1.5
+          const tagFloat = this.still ? 0 : Math.sin(t / 320 + walker.phase) * 1.5
           this.showWalkerTag(walker, `${tStat}+1`, 'gold', x, y - 59 + tagFloat)
         } else if (!inTransit && isPairing && powered && !burning && person.sex === 'female') {
-          const tagFloat = this.still ? 0 : Math.sin(t / 360 + phase) * 1.2
+          const tagFloat = this.still ? 0 : Math.sin(t / 360 + walker.phase) * 1.2
           this.showWalkerTag(walker, '配对', 'pair', x + 15, y - 59 + tagFloat)
         } else {
           walker.readyTag?.setVisible(false)
         }
       })
     }
+
+    for (const [roomId, { view }] of this.chambers) {
+      const room = this.floorById.get(roomId)
+      if (room?.kind !== 'lift') continue
+      const ls = liftStates.get(roomId)
+      view.setLiftActivity(Boolean(ls?.open), Boolean(ls?.active), ls?.dir ?? 0)
+    }
   }
+
   feedback(id: string, message: string) {
     if (!this.connected) return false
     const room = readState(this.control).rooms.find((r) => r.id === id)
@@ -818,15 +1365,15 @@ class ShelterScene extends Phaser.Scene {
     this.syncNext = 0
     return !!message
   }
-  update(time: number) {
-    if (!this.connected) return
-    this.lastTime = time
-    if (time >= this.syncNext) {
+
+  update(_time: number, delta: number) {
+    if (!this.connected || document.hidden) return
+    const dt = this.still ? 0 : clamp(delta, 0, 100)
+    this.animClock += dt
+    if (this.animClock >= this.syncNext || this.syncNext === 0) {
       this.sync()
-      this.syncNext = time + 160
+      this.syncNext = this.animClock + 150
     }
-    // Scenery and room equipment share one opaque viewport bitmap until the camera,
-    // building layout, or lighting changes. Residents and fire still animate each frame.
     if (this.backdropDirty) {
       const { width, height } = this.scale
       if (this.backdrop.width !== width || this.backdrop.height !== height)
@@ -834,25 +1381,42 @@ class ShelterScene extends Phaser.Scene {
       this.backdrop.fill(0x86adb0).draw(this.backdropSource)
       this.backdropDirty = false
     }
-    for (const { view } of this.chambers.values()) if (view.root.visible) view.animate(this.still ? 0 : time)
-    this.animatePeople(time)
-    if (this.qa && time >= this.debugNext) {
+    this.animatePeople(this.animClock)
+    for (const { view } of this.chambers.values()) {
+      if (view.root.visible) view.animate(this.still ? 0 : this.animClock, dt)
+    }
+    if (this.qa && (this.animClock >= this.debugNext || this.debugNext === 0)) {
       this.publishLayout()
-      this.debugNext = time + 80
+      this.debugNext = this.animClock + 75
     }
   }
+
   /** Active only in QA sessions. Coordinates are CSS pixels relative to the playable viewport. */
   private publishLayout() {
     const rooms: Record<string, Point> = {},
       ready: Record<string, Point> = {},
       residents: Record<string, Point> = {},
-      anims: Record<string, { key: string; frame: string; playing: boolean; skin: number }> = {},
+      anims: Record<
+        string,
+        {
+          key: string
+          frame: string
+          playing: boolean
+          skin: number
+          state: ResidentVisualState
+          worldX: number
+          worldY: number
+          targetRoomId: string
+        }
+      > = {},
+      lifts: Record<string, { doorOpen: number; active: boolean; direction: -1 | 0 | 1 }> = {},
       sites: Record<string, Point> = {}
     for (const [id, { view }] of this.chambers) {
       const r = this.floorById.get(id)!
       rooms[id] = this.screen({ x: r.x * TILE + view.width / 2, y: r.y * FLOOR + 29 })
       if (view.badge.visible)
         ready[id] = this.screen({ x: r.x * TILE + view.width - 40, y: r.y * FLOOR + view.badge.y })
+      if (r.kind === 'lift') lifts[id] = view.liftSnapshot
     }
     for (const [id, walker] of this.people) {
       if (walker.image.visible) {
@@ -862,6 +1426,10 @@ class ShelterScene extends Phaser.Scene {
           frame: String(walker.image.frame.name),
           playing: walker.image.anims.isPlaying,
           skin: walker.skinIndex,
+          state: walker.state,
+          worldX: Number(walker.image.x.toFixed(1)),
+          worldY: Number(walker.image.y.toFixed(1)),
+          targetRoomId: walker.home,
         }
       }
     }
@@ -872,6 +1440,7 @@ class ShelterScene extends Phaser.Scene {
       ready,
       residents,
       anims,
+      lifts,
       sites,
       placing: this.placing,
       zoom: this.z,
