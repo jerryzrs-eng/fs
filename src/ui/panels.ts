@@ -1,3 +1,4 @@
+import { esc } from './html'
 import type { Controller, Resident, Resource, Room, Stat, State, View } from '../core/types'
 import { RESOURCE_NAMES, STAT_NAMES } from '../config/balance'
 import {
@@ -116,12 +117,6 @@ const viewIcons: Record<View, string> = {
 }
 const timeFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
 
-function esc(value: string | number): string {
-  return String(value).replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!
-  )
-}
 function attr(name: string, value: string): string {
   return `data-${name}="${esc(value)}"`
 }
@@ -424,7 +419,8 @@ export function createPanels(
   root.setAttribute('role', 'region')
   root.tabIndex = -1
 
-  if ((import.meta.env.MODE === 'test-console' || import.meta.env.MODE === 'test') && getTestCommand(c)) {
+  const consoleEnabled = (import.meta.env.MODE === 'test-console' || import.meta.env.MODE === 'test') && !!getTestCommand(c)
+  if (consoleEnabled) {
     void import('./test-console').then(({ mountTestConsole }) => {
       const hostContainer = root.parentElement ?? doc.body
       testConsole = mountTestConsole(hostContainer, c, adapter)
@@ -1432,7 +1428,7 @@ export function createPanels(
           : offline === 'dev'
             ? '开发模式'
             : '离线缓存不可用'
-    const testConsoleSection = getTestCommand(c)
+    const testConsoleSection = consoleEnabled
       ? heading('开发测试', '隔离测试库') +
         button('open-test-console', 'console', '打开测试控制台', 'fp-wide')
       : ''
@@ -1662,6 +1658,13 @@ export function createPanels(
       return
     }
     const action = d.action
+    if (consoleEnabled && action === 'open-test-console') {
+      const targetResident = view === 'resident' ? id : undefined
+      c.close()
+      if (testConsole) testConsole.open(targetResident)
+      else pendingConsoleOpen = true
+      return
+    }
     switch (action) {
       case 'close':
         c.close()
@@ -1674,13 +1677,6 @@ export function createPanels(
         statsListOpen = !statsListOpen
         refresh()
         return
-      case 'open-test-console': {
-        const targetResident = view === 'resident' ? id : undefined
-        c.close()
-        if (testConsole) testConsole.open(targetResident)
-        else pendingConsoleOpen = true
-        return
-      }
       case 'all-people':
         c.open('people')
         return

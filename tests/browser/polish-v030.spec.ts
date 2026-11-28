@@ -80,6 +80,13 @@ test('Phaser 动画播放核查：待机/行走/工作/七维训练/孕妇/儿�
   await page.evaluate(() => window.__populationHarness!.showcaseActiveAnimations())
   await page.waitForTimeout(260)
 
+  const registered = JSON.parse((await page.locator('#world').getAttribute('data-animation-frames'))!)
+  const clips = ['idle', 'walk', 'work', 'firefight', 'pair', ...'SPECIAL'.split('').map(s => 'train-' + s),
+    'preg-idle', 'preg-walk', 'preg-work', 'preg-evade', 'child-idle', 'child-walk', 'child-evade']
+  expect(Object.keys(registered)).toHaveLength(6 * clips.length)
+  for (let skin = 0; skin < 6; skin++)
+    for (const clip of clips) expect(registered[`person${skin}:${clip}`]).toBeGreaterThanOrEqual(2)
+
   const snap1 = await animLayout(page)
   const residents = await page.evaluate(() => window.__populationHarness!.snapshot().residents)
 

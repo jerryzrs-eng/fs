@@ -1,3 +1,4 @@
+import { esc } from './html'
 import type { Controller, Stat } from '../core/types'
 import { STAT_NAMES } from '../config/balance'
 import {
@@ -233,7 +234,7 @@ export function mountTestConsole(
         .map((r) => {
           const sex = r.sex === 'female' ? '女' : r.sex === 'male' ? '男' : ''
           const label = `${r.name}${sex ? `(${sex})` : ''} · ${selectedStat}:${r.stats[selectedStat]}`
-          return `<option value="${r.id}">${label}</option>`
+          return `<option value="${esc(r.id)}">${esc(label)}</option>`
         })
         .join('')
       if (residentSelect.innerHTML !== nextResidentOptions) {
@@ -256,7 +257,7 @@ export function mountTestConsole(
     }
     if (doc.activeElement !== roomSelect) {
       const nextRoomOptions = sortedRooms
-        .map((r) => `<option value="${r.id}">${roomOptionLabel(r)}</option>`)
+        .map((r) => `<option value="${esc(r.id)}">${esc(roomOptionLabel(r))}</option>`)
         .join('')
       if (roomSelect.innerHTML !== nextRoomOptions) {
         roomSelect.innerHTML = nextRoomOptions

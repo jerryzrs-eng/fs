@@ -1,4 +1,4 @@
-import type { Action, Controller, Kind, Resident, Resource, Result, Room, Stat, State } from '../core/types'
+import type { TestCommand, Action, Controller, Kind, Resident, Resource, Result, Room, Stat, State } from '../core/types'
 import * as balanceModule from '../config/balance'
 import * as gameModule from '../systems/game'
 
@@ -113,13 +113,7 @@ export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents'> &
   pairs?: PairView[]
 }
 
-export type TestCommand =
-  | { type: 'setCredits'; amount: number }
-  | { type: 'generateResident' }
-  | { type: 'setStat'; residentId: string; stat: Stat; value: number }
-  | { type: 'advanceTime'; seconds: number; mode: 'foreground' | 'offline' }
-  | { type: 'triggerFire'; roomId: string }
-  | { type: 'resetTestSave'; confirm: true }
+export type { TestCommand } from '../core/types'
 
 export interface RadarAxisView extends StatBreakdown {
   stat: Stat

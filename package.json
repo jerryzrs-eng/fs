@@ -7,7 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:test-console": "npm run typecheck && vite build --mode test-console --outDir dist-test-console",
+    "build:test-console": "npm run typecheck && vite build --mode test-console --outDir dist-test-console && node scripts/offline.mjs qa",
     "build": "npm run typecheck && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test"

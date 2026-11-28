@@ -134,6 +134,13 @@ class ShelterScene extends Phaser.Scene {
     }
     prepareRoomFrames(this)
     registerResidentAnims(this)
+    if (this.qa) {
+      // Resolve the real Phaser animation frames once for browser acceptance.
+      const clips = Array.from({ length: 6 }, (_, i) => this.anims.getAnimsFromTexture('person' + i + '-anim')).flat().map(key => this.anims.get(key))
+      this.host.dataset.animationFrames = JSON.stringify(Object.fromEntries(clips.map(anim => [
+        anim.key, anim.frames.filter(f => this.textures.get(f.textureKey).has(String(f.textureFrame))).length,
+      ])))
+    }
     this.backdropSource = this.add.container().setVisible(false)
     this.backdrop = this.add.renderTexture(0, 0, this.scale.width, this.scale.height).setOrigin(0)
     this.sky = this.add.image(0, 0, 'panorama').setOrigin(0.5, 1)
