@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
-import type { Room } from '../core/types'
+import { RULES } from '../config/balance'
+import type { Incident, Room } from '../core/types'
 import { output } from '../systems/game'
 import {
   TRAINING_ROOM_KINDS,
@@ -49,6 +50,26 @@ export function lettering(
   })
 }
 
+interface FlameSlot {
+  flame: Phaser.GameObjects.Image
+  glow: Phaser.GameObjects.Ellipse
+  baseX: number
+  baseY: number
+  baseW: number
+  baseH: number
+  threshold: number
+}
+
+interface SmokeSlot {
+  arc: Phaser.GameObjects.Arc
+  baseX: number
+}
+
+interface EmberSlot {
+  arc: Phaser.GameObjects.Arc
+  baseX: number
+}
+
 export class Chamber {
   readonly root: Phaser.GameObjects.Container
   readonly interior: Phaser.GameObjects.Container
@@ -57,8 +78,14 @@ export class Chamber {
   private readonly progress: Phaser.GameObjects.Rectangle
   private readonly shade: Phaser.GameObjects.Rectangle
   private readonly fire: Phaser.GameObjects.Container
-  private flames: Phaser.GameObjects.Image[] = []
-  private smoke: Phaser.GameObjects.Arc[] = []
+  private fireRoomGlow?: Phaser.GameObjects.Rectangle
+  private flames: FlameSlot[] = []
+  private smokePuffs: SmokeSlot[] = []
+  private embers: EmberSlot[] = []
+  private hazardLayer?: Phaser.GameObjects.Container
+  private heatGlow?: Phaser.GameObjects.Rectangle
+  private heatWisps: Phaser.GameObjects.Arc[] = []
+  private outageBeacon?: Phaser.GameObjects.Arc
   private paceLights: Phaser.GameObjects.Arc[] = []
   private liftOverlay?: Phaser.GameObjects.Container
   private liftLeftDoor?: Phaser.GameObjects.Rectangle
@@ -73,6 +100,13 @@ export class Chamber {
   private readonly readyText: Phaser.GameObjects.Text
   private notice?: Phaser.GameObjects.Text
   private burning = false
+  private fireSpread = false
+  private targetIntensity = 0
+  private flameLife = 0
+  private smokeLife = 0
+  private activeFlameCount = 0
+  private heatRatio = 0
+  private outageAlert = false
   private trainingActive = false
 
   constructor(scene: Phaser.Scene, room: PresentationRoom) {
@@ -192,14 +226,79 @@ export class Chamber {
     this.readyText = lettering(scene, -5, -3, '+' + batchAmount, 13, '#24332d').setOrigin(0, 0.5)
     this.badge.add([badgeInk, this.readyText]).setVisible(false)
     this.root.add(this.badge)
-    this.fire = scene.add.container()
+    this.fire = scene.add.container().setVisible(false)
     this.root.add(this.fire)
   }
+
+  private ensureFirePool() {
+    if (this.flames.length > 0) return
+    const scene = this.root.scene
+    this.fireRoomGlow = scene.add.rectangle(4, 5, this.width - 8, FLOOR - 11, 0xff7426, 0).setOrigin(0)
+    this.fire.add(this.fireRoomGlow)
+
+    const smokeCount = Math.min(14, Math.max(6, Math.round(this.width / 34)))
+    for (let i = 0; i < smokeCount; i++) {
+      const baseX = 24 + ((this.width - 48) * (i + 0.5)) / smokeCount
+      const arc = scene.add.circle(baseX, 74, 5.5 + (i % 3) * 1.8, 0x525957, 0)
+      this.fire.add(arc)
+      this.smokePuffs.push({ arc, baseX })
+    }
+
+    const flameCount = Math.min(9, Math.max(3, Math.round(this.width / 54)))
+    const centerIdx = Math.floor(flameCount / 2)
+    for (let i = 0; i < flameCount; i++) {
+      const jitter = ((i * 19) % 9) - 4
+      const baseX = 26 + ((this.width - 52) * (i + 0.5)) / flameCount + jitter
+      const baseY = 99 + (i % 2) * 2
+      const baseW = 28 + (i % 3) * 5
+      const baseH = 38 + ((i * 7) % 16)
+      const distFromCore = Math.abs(i - centerIdx) / Math.max(1, flameCount - 1)
+      const threshold = i === centerIdx || i === 0 ? 0.02 : 0.1 + distFromCore * 0.42
+      const glow = scene.add.ellipse(baseX, baseY - 2, 54, 11, 0xff8f2b, 0)
+      const flame = scene.add
+        .image(baseX, baseY, 'fire', String(i % 3))
+        .setOrigin(0.5, 1)
+        .setDisplaySize(baseW, baseH)
+      this.fire.add([glow, flame])
+      this.flames.push({ flame, glow, baseX, baseY, baseW, baseH, threshold })
+    }
+
+    const emberCount = Math.min(10, Math.max(4, Math.round(this.width / 48)))
+    for (let i = 0; i < emberCount; i++) {
+      const baseX = 28 + ((this.width - 56) * (i + 0.45)) / emberCount
+      const arc = scene.add.circle(baseX, 88, 1.55, i % 2 === 0 ? 0xffe07d : 0xff9838, 0)
+      this.fire.add(arc)
+      this.embers.push({ arc, baseX })
+    }
+  }
+
+  private ensureHazardLayer() {
+    if (this.hazardLayer) return
+    const scene = this.root.scene
+    const layer = scene.add.container(0, 0).setVisible(false)
+    const heatGlow = scene.add.rectangle(4, 6, this.width - 8, FLOOR - 12, 0xff9b3d, 0).setOrigin(0)
+    layer.add(heatGlow)
+    const wispCount = Math.min(6, Math.max(3, Math.round(this.width / 80)))
+    for (let i = 0; i < wispCount; i++) {
+      const x = 36 + ((this.width - 72) * (i + 0.5)) / wispCount
+      const wisp = scene.add.circle(x, 68, 3.2, 0xffcf87, 0)
+      layer.add(wisp)
+      this.heatWisps.push(wisp)
+    }
+    const beacon = scene.add.circle(this.width - 14, 15, 3.2, 0xffaa4c, 0)
+    layer.add(beacon)
+    this.root.addAt(layer, 1)
+    this.hazardLayer = layer
+    this.heatGlow = heatGlow
+    this.outageBeacon = beacon
+  }
+
   setLiftActivity(wantOpen: boolean, shaftActive: boolean, direction: -1 | 0 | 1) {
     this.liftWantOpen = wantOpen
     this.liftShaftActive = shaftActive
     this.liftDirection = direction
   }
+
   get liftSnapshot() {
     return {
       doorOpen: Number(this.liftDoorOpen.toFixed(2)),
@@ -207,31 +306,62 @@ export class Chamber {
       direction: this.liftDirection,
     }
   }
-  status(room: PresentationRoom, powered: boolean, burning: boolean, trainingActive = false) {
+
+  get fireSnapshot() {
+    return {
+      burning: this.burning,
+      extinguishing: !this.burning && (this.flameLife > 0.01 || this.smokeLife > 0.01),
+      flameLife: Number(this.flameLife.toFixed(3)),
+      smokeLife: Number(this.smokeLife.toFixed(3)),
+      intensity: Number(this.targetIntensity.toFixed(3)),
+      activeFlames: this.activeFlameCount,
+    }
+  }
+
+  status(
+    room: PresentationRoom,
+    powered: boolean,
+    incidentOrBurning: Incident | boolean | undefined,
+    trainingActive = false
+  ) {
     const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
     const shaded = !powered
     const lightingChanged = this.shade.visible !== shaded
     this.shade.setVisible(shaded)
+
+    const incident = typeof incidentOrBurning === 'object' ? incidentOrBurning : undefined
+    const burning = Boolean(incidentOrBurning)
     this.burning = burning
     this.trainingActive = trainingActive && powered && !burning
     for (const light of this.paceLights) light.setVisible(this.trainingActive)
-    this.fire.setVisible(burning)
-    if (burning && !this.flames.length) {
-      const count = Math.min(8, Math.ceil(this.width / 72))
-      for (let i = 0; i < count; i++) {
-        const x = (this.width * (i + 0.58)) / count
-        const smoke = this.root.scene.add.circle(x, 50, 5, 0x5a605e, 0.47)
-        const glow = this.root.scene.add.ellipse(x, 97, 60, 11, 0xff972f, 0.28)
-        const flame = this.root.scene.add
-          .image(x, 99, 'fire', '0')
-          .setOrigin(0.5, 1)
-          .setDisplaySize(31, 43 + (i % 3) * 5)
-        this.fire.add([smoke, glow, flame])
-        this.flames.push(flame)
-        this.smoke.push(smoke)
+
+    if (burning) {
+      this.ensureFirePool()
+      const { baseStrength, levelStrength, sizeStrength, spreadAge } = RULES.fire
+      const refStrength =
+        baseStrength * (1 + levelStrength * (room.level - 1) + sizeStrength * (room.size - 1))
+      const rawRatio = incident ? incident.strength / Math.max(1, refStrength) : 0.65
+      const clampedRatio = Math.max(0.08, Math.min(1.25, rawRatio))
+      const spreadBoost =
+        incident && (incident.spread || incident.age >= spreadAge - 4) ? 0.12 : 0
+      this.targetIntensity = Math.min(1.15, 0.28 + 0.72 * clampedRatio + spreadBoost)
+      this.fireSpread = Boolean(incident?.spread)
+      if (this.flameLife < 0.04) {
+        this.flameLife = Math.min(this.targetIntensity, 0.34)
+        this.smokeLife = Math.max(this.smokeLife, 0.28)
       }
+      this.fire.setVisible(true)
+    } else {
+      this.targetIntensity = 0
+      this.fireSpread = false
     }
+
+    this.heatRatio =
+      !burning && powered && room.heat > 0.1 ? Math.min(1, room.heat / RULES.rush.maxHeat) : 0
+    this.outageAlert = !burning && !powered && room.kind !== 'lift' && room.kind !== 'entrance'
+    if (this.heatRatio > 0 || this.outageAlert) this.ensureHazardLayer()
+
     const notice = burning ? '火情' : !powered && room.progress < 1 ? '待供电' : ''
     if (notice && !this.notice) {
       this.notice = lettering(this.root.scene, this.width - 8, 7, notice, 11, '#ffddb1')
@@ -245,6 +375,36 @@ export class Chamber {
     if (this.badge.visible) this.readyText.setText('+' + output(room as Room))
     return lightingChanged
   }
+
+  stepTimers(dt: number, still = false) {
+    if (still) {
+      this.flameLife = this.burning ? this.targetIntensity : 0
+      this.smokeLife = this.burning ? Math.min(1, 0.35 + this.targetIntensity * 0.65) : 0
+      return
+    }
+    if (this.burning) {
+      const targetSmoke = Math.min(1, 0.36 + this.targetIntensity * 0.66)
+      const fStep = dt / 250
+      this.flameLife =
+        this.flameLife < this.targetIntensity
+          ? Math.min(this.targetIntensity, this.flameLife + fStep)
+          : Math.max(this.targetIntensity, this.flameLife - fStep)
+      const sStep = dt / 340
+      this.smokeLife =
+        this.smokeLife < targetSmoke
+          ? Math.min(targetSmoke, this.smokeLife + sStep)
+          : Math.max(targetSmoke, this.smokeLife - sStep)
+    } else {
+      if (this.flameLife > 0) this.flameLife = Math.max(0, this.flameLife - dt / 620)
+      if (this.smokeLife > 0) this.smokeLife = Math.max(0, this.smokeLife - dt / 1380)
+    }
+    const showFire = this.flameLife > 0.005 || this.smokeLife > 0.005
+    if (!showFire && this.fire.visible) {
+      this.fire.setVisible(false)
+      this.activeFlameCount = 0
+    }
+  }
+
   animate(t: number, dt = 16) {
     if (this.liftOverlay) {
       const target = this.liftWantOpen ? 1 : 0
@@ -269,21 +429,120 @@ export class Chamber {
         this.liftCallGlow!.setVisible(true).setAlpha(0.35 + 0.35 * pulse)
       }
     }
+
     if (this.badge.visible) this.badge.y = 17 + Math.sin(t / 380) * 1.6
     if (this.trainingActive) {
       const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 260))
       for (const light of this.paceLights) light.setAlpha(alpha)
     }
-    if (!this.burning) return
-    this.flames.forEach((flame, i) => {
-      const frame = (Math.floor(t / 135) + i) % 3
-      if (flame.frame.name !== String(frame)) flame.setFrame(String(frame))
-      const rise = (t / 55 + i * 11) % 35
-      this.smoke[i]
-        .setPosition(flame.x + Math.sin(t / 580 + i) * 5, 63 - rise)
-        .setAlpha(0.4 * (1 - rise / 35))
+
+    if (this.hazardLayer) {
+      const showHazard = this.heatRatio > 0 || this.outageAlert
+      this.hazardLayer.setVisible(showHazard)
+      if (showHazard) {
+        if (this.heatGlow) {
+          const shimmer = 0.5 + 0.5 * Math.sin(t / 240)
+          this.heatGlow.setVisible(this.heatRatio > 0).setAlpha(this.heatRatio * (0.04 + 0.07 * shimmer))
+        }
+        this.heatWisps.forEach((wisp, i) => {
+          if (this.heatRatio <= 0) {
+            wisp.setVisible(false)
+            return
+          }
+          const rise = ((t * 0.016 + i * 17) % 40) / 40
+          const baseX = 36 + ((this.width - 72) * (i + 0.5)) / this.heatWisps.length
+          wisp
+            .setVisible(true)
+            .setPosition(baseX + Math.sin(t / 340 + i) * 3.5, 76 - rise * 42)
+            .setScale(0.7 + rise * 0.8)
+            .setAlpha(this.heatRatio * 0.26 * (1 - rise))
+        })
+        if (this.outageBeacon) {
+          const blink = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t / 320), 2)
+          this.outageBeacon.setVisible(this.outageAlert).setAlpha(this.outageAlert ? 0.55 * blink : 0)
+        }
+      }
+    }
+
+    const showFire = this.flameLife > 0.005 || this.smokeLife > 0.005
+    this.fire.setVisible(showFire)
+    if (!showFire) {
+      this.activeFlameCount = 0
+      return
+    }
+
+    if (this.fireRoomGlow) {
+      const flicker = 0.72 + 0.28 * Math.sin(t / 88) * Math.cos(t / 137)
+      this.fireRoomGlow
+        .setFillStyle(this.fireSpread ? 0xff4d1f : 0xff7828)
+        .setAlpha(Math.min(0.28, this.flameLife * 0.18 * flicker))
+    }
+
+    let visibleFlames = 0
+    this.flames.forEach((slot, i) => {
+      const span = Math.max(0.2, 1 - slot.threshold)
+      const local = Math.max(0, Math.min(1.15, (this.flameLife - slot.threshold) / span))
+      if (local <= 0.02) {
+        slot.flame.setVisible(false)
+        slot.glow.setVisible(false)
+        return
+      }
+      visibleFlames++
+      const frame = (Math.floor(t / (96 + (i % 3) * 18)) + i) % 3
+      if (slot.flame.frame.name !== String(frame)) slot.flame.setFrame(String(frame))
+      const wobbleY = t === 0 ? 1 : 1 + 0.15 * Math.sin(t / (108 + i * 15) + i * 1.7)
+      const wobbleX = t === 0 ? 1 : 1 + 0.09 * Math.cos(t / (132 + i * 13) + i)
+      const swayX = t === 0 ? 0 : Math.sin(t / (185 + i * 21) + i * 2.1) * 2.1
+      const wScale = 0.52 + 0.48 * Math.min(1, local)
+      const hScale = 0.28 + 0.8 * local
+      slot.flame
+        .setVisible(true)
+        .setPosition(slot.baseX + swayX, slot.baseY)
+        .setDisplaySize(slot.baseW * wobbleX * wScale, slot.baseH * wobbleY * hScale)
+        .setAlpha(Math.min(1, local * 1.25))
+      slot.glow
+        .setVisible(true)
+        .setPosition(slot.baseX + swayX * 0.5, slot.baseY - 2)
+        .setScale(0.45 + 0.65 * Math.min(1, local), 0.7 + 0.35 * Math.min(1, local))
+        .setAlpha(0.36 * Math.min(1, local))
+    })
+    this.activeFlameCount = visibleFlames
+
+    const smokeTint = !this.burning ? 0x939e9b : 0x505755
+    const smokeAltTint = !this.burning ? 0xaab4b1 : 0x69716e
+    this.smokePuffs.forEach((slot, i) => {
+      if (this.smokeLife <= 0.01) {
+        slot.arc.setVisible(false)
+        return
+      }
+      const cycle = t === 0 ? (i % 4) * 0.22 : ((t * (0.017 + (i % 4) * 0.0024) + i * 19) % 66) / 66
+      const env = cycle < 0.18 ? cycle / 0.18 : 1 - (cycle - 0.18) / 0.82
+      const driftX = t === 0 ? 0 : Math.sin(t / 450 + i * 1.4 + cycle * 2.4) * (3.5 + cycle * 8.5)
+      const puffScale = (0.62 + cycle * 1.45) * (0.65 + 0.45 * this.smokeLife)
+      slot.arc
+        .setVisible(true)
+        .setFillStyle(i % 2 === 0 ? smokeTint : smokeAltTint)
+        .setPosition(slot.baseX + driftX, 78 - cycle * 63)
+        .setScale(puffScale)
+        .setAlpha(Math.min(0.54, 0.48 * env * this.smokeLife))
+    })
+
+    this.embers.forEach((slot, i) => {
+      if (this.flameLife <= 0.08 || t === 0) {
+        slot.arc.setVisible(false)
+        return
+      }
+      const eCycle = ((t * (0.036 + (i % 3) * 0.008) + i * 29) % 54) / 54
+      const ex = slot.baseX + Math.sin(t / 210 + i * 2.3) * 6.5
+      const ey = 92 - eCycle * 66
+      slot.arc
+        .setVisible(true)
+        .setPosition(ex, ey)
+        .setScale(1.15 - eCycle * 0.65)
+        .setAlpha((1 - eCycle) * Math.min(0.95, this.flameLife * 1.1))
     })
   }
+
   dispose() {
     this.root.destroy()
     this.interior.destroy()

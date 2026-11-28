@@ -806,7 +806,8 @@ class ShelterScene extends Phaser.Scene {
     }
     this.floorById = new Map(st.rooms.map((room) => [room.id, room]))
     this.cut = queryUnpoweredRooms(st, this.adapter)
-    this.burningIds = new Set(st.incidents.map((i) => i.roomId))
+    const incidentByRoom = new Map(st.incidents.map((inc) => [inc.roomId, inc]))
+    this.burningIds = new Set(incidentByRoom.keys())
     for (const room of st.rooms) {
       const key = [room.kind, room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
@@ -818,13 +819,13 @@ class ShelterScene extends Phaser.Scene {
         this.chambers.set(room.id, entry)
         this.backdropDirty = true
       }
-      const burning = this.burningIds.has(room.id)
+      const incident = incidentByRoom.get(room.id)
       const trainingActive =
         isTrainingRoomKind(room.kind) &&
         st.residents.some(
           (p) => p.roomId === room.id && queryTrainingStatus(st, p.id, this.adapter)?.status === 'active'
         )
-      const lightingChanged = entry.view.status(room, !this.cut.has(room.id), burning, trainingActive)
+      const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive)
       if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
@@ -1383,6 +1384,7 @@ class ShelterScene extends Phaser.Scene {
     }
     this.animatePeople(this.animClock)
     for (const { view } of this.chambers.values()) {
+      view.stepTimers(dt, this.still)
       if (view.root.visible) view.animate(this.still ? 0 : this.animClock, dt)
     }
     if (this.qa && (this.animClock >= this.debugNext || this.debugNext === 0)) {
@@ -1410,6 +1412,17 @@ class ShelterScene extends Phaser.Scene {
         }
       > = {},
       lifts: Record<string, { doorOpen: number; active: boolean; direction: -1 | 0 | 1 }> = {},
+      fires: Record<
+        string,
+        {
+          burning: boolean
+          extinguishing: boolean
+          flameLife: number
+          smokeLife: number
+          intensity: number
+          activeFlames: number
+        }
+      > = {},
       sites: Record<string, Point> = {}
     for (const [id, { view }] of this.chambers) {
       const r = this.floorById.get(id)!
@@ -1417,6 +1430,8 @@ class ShelterScene extends Phaser.Scene {
       if (view.badge.visible)
         ready[id] = this.screen({ x: r.x * TILE + view.width - 40, y: r.y * FLOOR + view.badge.y })
       if (r.kind === 'lift') lifts[id] = view.liftSnapshot
+      const fireSnap = view.fireSnapshot
+      if (fireSnap.burning || fireSnap.extinguishing) fires[id] = fireSnap
     }
     for (const [id, walker] of this.people) {
       if (walker.image.visible) {
@@ -1441,6 +1456,7 @@ class ShelterScene extends Phaser.Scene {
       residents,
       anims,
       lifts,
+      fires,
       sites,
       placing: this.placing,
       zoom: this.z,
