@@ -3,6 +3,7 @@ import type { Incident, Room, State } from '../core/types'
 import { effectiveStat } from './attributes'
 import { touchesFloor, touchesSide } from './layout'
 import { staff } from './metrics'
+import { canRescue } from './population'
 import { earnXP } from './people'
 import { note, random } from './shared'
 
@@ -24,7 +25,7 @@ function fightFire(state: State, fire: Incident, offline: boolean) {
   const room = state.rooms.find((r) => r.id === fire.roomId)
   if (!room) return
   const rules = RULES.fire
-  const team = staff(state, room)
+  const team = staff(state, room).filter(canRescue)
   fire.age++
   fire.strength -= rules.fuelLoss
   for (const person of team) {

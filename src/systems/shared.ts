@@ -11,7 +11,7 @@ export function random(state: State): number {
   return state.seed / 0x100000000
 }
 
-export function note(state: State, text: string) {
-  state.log.unshift({ time: state.lastTick, text })
+export function note(state: State, text: string, time = state.lastTick) {
+  state.log.unshift({ time, text })
   if (state.log.length > RULES.logLimit) state.log.pop()
 }

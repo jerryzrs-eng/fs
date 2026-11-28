@@ -13,16 +13,26 @@ import {
   xpNeeded,
 } from '../systems/game'
 import {
+  TRAINING_ROOM_KINDS,
   baseStatLimit,
+  describePairReason,
   dispatchAction,
   effectiveStatLimit,
   gearSpec,
+  hasModelRoomKind,
+  isPopulationV03Enabled,
   isStrengthBuildEnabled,
+  isTrainingRoomKind,
+  pairRequiredSeconds,
   placeRoomKind,
   queryBuildCost,
+  queryBuildingUnlock,
   queryCapacity,
   queryConsumption,
   queryIsPowered,
+  queryLifeStatus,
+  queryPairReason,
+  queryPopulationStatus,
   queryReserves,
   queryRoomStatus,
   queryStatBreakdown,
@@ -30,10 +40,13 @@ import {
   readGear,
   readState,
   roomSpec,
+  roomTrainingStat,
   trainingTargetStat,
   type GrowthViewAdapter,
+  type LifeStatusView,
   type PresentationController,
   type PresentationKind,
+  type PresentationResident,
   type PresentationRoom,
   type PresentationState,
   type TrainingView,
@@ -41,26 +54,46 @@ import {
 import { icon } from './icons'
 import './panels.css'
 
-const catalogOrder: PresentationKind[] = ['power', 'diner', 'water', 'quarters', 'strengthRoom', 'lift']
+const catalogOrder: PresentationKind[] = [
+  'power',
+  'diner',
+  'water',
+  'quarters',
+  'lift',
+  ...TRAINING_ROOM_KINDS,
+]
+const v02CatalogOrder: PresentationKind[] = ['power', 'diner', 'water', 'quarters', 'strengthRoom', 'lift']
 const resources: Resource[] = ['power', 'food', 'water', 'credits']
 const stats: Stat[] = ['S', 'P', 'E', 'C', 'I', 'A', 'L']
 const descriptions: Record<PresentationKind, string> = {
   power: '为设施供电',
   diner: '烹饪食物',
   water: '过滤饮用水',
-  quarters: '增加居住容量',
-  strengthRoom: '锻炼居民基础力量',
+  quarters: '增加居住容量与家庭配对',
   lift: '连接上下楼层',
   entrance: '连接地表与地下通道',
+  strengthRoom: '锻炼居民基础力量',
+  perceptionRoom: '锻炼居民基础感知',
+  agilityRoom: '锻炼居民基础敏捷',
+  intelligenceRoom: '锻炼居民基础智力',
+  enduranceRoom: '锻炼居民基础耐力',
+  charismaRoom: '锻炼居民基础魅力',
+  luckRoom: '锻炼居民基础幸运',
 }
 const accents: Record<PresentationKind, string> = {
   power: 'ochre',
   diner: 'rust',
   water: 'aqua',
   quarters: 'plum',
-  strengthRoom: 'cobalt',
   lift: 'slate',
   entrance: 'moss',
+  strengthRoom: 'cobalt',
+  perceptionRoom: 'teal',
+  agilityRoom: 'amber',
+  intelligenceRoom: 'indigo',
+  enduranceRoom: 'olive',
+  charismaRoom: 'rose',
+  luckRoom: 'jade',
 }
 const viewNames: Record<View, string> = {
   build: '建造目录',
@@ -104,17 +137,54 @@ function placeName(room: PresentationRoom): string {
 function asset(name: string): string {
   return `${import.meta.env.BASE_URL}assets/art/${name}.svg`
 }
-function portrait(resident: Resident): string {
-  return `<span class="fp-portrait tone-${resident.look % 6}"><img alt="" src="${asset('person-' + (resident.look % 6))}"></span>`
+function portrait(resident: PresentationResident, isChild = false): string {
+  const idx = Math.abs(resident.look) % 6
+  const file = isChild ? `person-${idx}-child` : `person-${idx}`
+  return `<span class="fp-portrait tone-${idx}"><img alt="" src="${asset(file)}"></span>`
 }
-function location(s: PresentationState, resident: Resident): string {
+function location(s: PresentationState, resident: PresentationResident, isChild = false): string {
   const room = s.rooms.find((r) => r.id === resident.roomId)
-  return room ? placeName(room) : '待分配'
+  if (room) return placeName(room)
+  return isChild ? '前哨成长中 · 待成年' : '待分配'
 }
 function duration(seconds: number): string {
   if (!Number.isFinite(seconds)) return '—'
   const value = Math.max(0, Math.ceil(seconds))
-  return value < 60 ? `${value} 秒` : `${Math.floor(value / 60)} 分 ${String(value % 60).padStart(2, '0')} 秒`
+  if (value < 60) return `${value} 秒`
+  if (value < 3600) return `${Math.floor(value / 60)} 分 ${String(value % 60).padStart(2, '0')} 秒`
+  const hours = Math.floor(value / 3600)
+  const mins = Math.floor((value % 3600) / 60)
+  return mins > 0 ? `${hours} 小时 ${String(mins).padStart(2, '0')} 分` : `${hours} 小时`
+}
+function shortDuration(seconds: number): string {
+  const value = Math.max(0, Math.ceil(seconds))
+  if (value < 60) return `${value}秒`
+  if (value < 3600) return `${Math.ceil(value / 60)}分`
+  const h = Math.floor(value / 3600)
+  const m = Math.ceil((value % 3600) / 60)
+  return m > 0 && m < 60 ? `${h}h${m}m` : `${m === 60 ? h + 1 : h}h`
+}
+function sexLabel(sex: PresentationResident['sex']): string {
+  return sex === 'female' ? '女' : sex === 'male' ? '男' : ''
+}
+function phaseBadgeLabel(life: LifeStatusView | null): string {
+  if (!life) return ''
+  switch (life.phase) {
+    case 'child':
+      return '未成年'
+    case 'pairing':
+      return '配对中'
+    case 'pregnant':
+      return '孕期中'
+    case 'birthReady':
+      return life.birthBlock === 'full'
+        ? '满床待产'
+        : life.birthBlock === 'fire'
+          ? '火情待产'
+          : '待接生'
+    case 'adult':
+      return ''
+  }
 }
 function meter(label: string, value: number, max: number, text: string): string {
   return `<div class="fp-meter"><div><span>${label}</span><b>${text}</b></div><progress max="${max}" value="${Math.min(max, Math.max(0, value))}" aria-label="${label}"></progress></div>`
@@ -131,15 +201,37 @@ function button(action: string, symbol: string, label: string, style = '', disab
 function confirmBox(title: string, detail: string, action: string, label: string, disabled = false): string {
   return `<section class="fp-confirm"><h3>${icon('alert', 18)}${title}</h3>${hint(detail)}<div class="fp-btns">${button('back', 'close', '取消', '', disabled)}${button(action, 'check', label, 'fp-danger', disabled)}</div></section>`
 }
-function residentRow(s: PresentationState, r: Resident, attrs: string, tail = ''): string {
-  return `<button class="fp-row fp-person" type="button" ${attrs}>${portrait(r)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${location(s, r)}</small></span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
+function residentRow(
+  s: PresentationState,
+  r: PresentationResident,
+  attrs: string,
+  tail = '',
+  adapter?: GrowthViewAdapter,
+  extraClass = ''
+): string {
+  const life = queryLifeStatus(s, r.id, adapter)
+  const isChild = life?.phase === 'child'
+  const sex = sexLabel(r.sex)
+  const sub = sex ? `${sex} · ${location(s, r, isChild)}` : location(s, r, isChild)
+  return `<button class="fp-row fp-person ${extraClass}" type="button" ${attrs}>${portrait(r, isChild)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${sub}</small></span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
 }
-function roomRow(s: PresentationState, room: PresentationRoom, attrs: string): string {
+function roomRow(
+  s: PresentationState,
+  room: PresentationRoom,
+  attrs: string,
+  tagOverride?: string
+): string {
   const current = staff(s as unknown as State, room as Room).length
-  return `<button class="fp-row" type="button" ${attrs}><span class="fp-tile ${accents[room.kind]}">${icon(room.kind, 21)}</span><span class="fp-row-text"><strong>${roomSpec(room.kind).name}</strong><small>${floor(room.y)} · ${section(room.x)} · ${level(room.level)}</small></span><span class="fp-tag">${current}/${workerCap(room as Room)}</span>${icon('chevron', 14)}</button>`
+  const tag = tagOverride ?? `${current}/${workerCap(room as Room)}`
+  return `<button class="fp-row" type="button" ${attrs}><span class="fp-tile ${accents[room.kind]}">${icon(room.kind, 21)}</span><span class="fp-row-text"><strong>${roomSpec(room.kind).name}</strong><small>${floor(room.y)} · ${section(room.x)} · ${level(room.level)}</small></span><span class="fp-tag">${tag}</span>${icon('chevron', 14)}</button>`
 }
 
-function describeTraining(tv: TrainingView): { badge: string; progress: string; detail: string } {
+function describeTraining(
+  tv: TrainingView,
+  targetStat: Stat,
+  genericUnassigned = false
+): { badge: string; progress: string; detail: string } {
+  const statName = STAT_NAMES[targetStat]
   switch (tv.status) {
     case 'active':
       return {
@@ -163,19 +255,21 @@ function describeTraining(tv: TrainingView): { badge: string; progress: string; 
       return {
         badge: '可领取',
         progress: `${tv.elapsedSeconds} / ${tv.requiredSeconds} 秒`,
-        detail: '本轮已完成，领取永久 +1 基础力量',
+        detail: `本轮已完成，领取永久 +1 基础${statName}`,
       }
     case 'max':
       return {
-        badge: '力量已满',
+        badge: `${statName}已满`,
         progress: '已达上限',
-        detail: `基础力量已达上限 ${baseStatLimit()}，可留岗支援救火`,
+        detail: `基础${statName}已达上限 ${baseStatLimit()}，可留岗支援救火`,
       }
     case 'unassigned':
       return {
         badge: '未派驻',
         progress: '未训练',
-        detail: '派驻力量训练室可永久提升基础力量',
+        detail: genericUnassigned
+          ? '派驻七维训练室可永久提升对应基础属性'
+          : `派驻对应训练室可永久提升基础${statName}`,
       }
   }
 }
@@ -222,6 +316,8 @@ export function createPanels(
   let sessionToken = 0
   let feedback: string | null = null
   let previousMarkup = ''
+  let pairMotherId = ''
+  let pairFatherId = ''
   const doc = root.ownerDocument ?? document
   let returnFocus: HTMLElement | null = null
   let prePressFocus: HTMLElement | null = null
@@ -302,52 +398,120 @@ export function createPanels(
       : ''
   }
 
+  function renderBirthCard(s: PresentationState, mother: PresentationResident, life: LifeStatusView): string {
+    const pop = queryPopulationStatus(s, adapter)
+    const birthing = pendingAct === 'birth:' + mother.id
+    const block = life.birthBlock
+    const detail =
+      block === 'full'
+        ? `当前满床（${pop.count}/${pop.capacity}），扩建居住区后即可接生`
+        : block === 'fire'
+          ? '所在房间起火暂缓，灭火或调离至安全房间后可接生'
+          : `${location(s, mother)} · 已足月可安全接生`
+    const actions =
+      block === 'full'
+        ? `${button('expand-quarters', 'quarters', '扩建床位', 'fp-small fp-primary', Boolean(pendingAct))}<button type="button" class="fp-btn fp-small" ${attr('give-birth', mother.id)} disabled>满床</button>`
+        : block === 'fire'
+          ? `<button type="button" class="fp-btn fp-small" ${attr('give-birth', mother.id)} disabled>火情暂缓</button>`
+          : `<button type="button" class="fp-btn fp-small fp-primary" ${attr('give-birth', mother.id)} ${pendingAct ? 'disabled' : ''}>${icon('baby', 15)}<span>${birthing ? '接生中…' : '接生'}</span></button>`
+    return `<div class="fp-birth-card is-${block ?? 'ready'}" ${attr('birth-card', mother.id)} ${attr('birth-block', block ?? 'none')}>
+      ${portrait(mother)}
+      <div class="fp-row-text"><strong>${esc(mother.name)} · 待接生</strong><small>${detail}</small></div>
+      <div class="fp-birth-actions">${actions}</div>
+    </div>`
+  }
+
   function buildPanel(s: PresentationState) {
-    const buildable = catalogOrder.filter(
-      (kind) => kind !== 'strengthRoom' || isStrengthBuildEnabled(adapter)
-    )
+    const v03 = isPopulationV03Enabled(s, adapter)
+    const pop = queryPopulationStatus(s, adapter)
+    const order = v03 ? catalogOrder : v02CatalogOrder
+    const buildable = order.filter((kind) => {
+      if (v03) return true
+      if (kind === 'strengthRoom') return isStrengthBuildEnabled(adapter)
+      return hasModelRoomKind(kind)
+    })
     const cards = buildable
       .map((kind) => {
         const info = roomSpec(kind)
         const cost = queryBuildCost(s, kind, adapter)
+        const unlock = v03 ? queryBuildingUnlock(s, kind, adapter) : null
+        const locked = Boolean(unlock && !unlock.unlocked)
+        const tStat = roomTrainingStat(kind)
         const statHint = info.stat
-          ? ' · ' + info.stat
-          : kind === 'strengthRoom'
-            ? ' · ' + trainingTargetStat()
+          ? ` · ${info.stat} ${STAT_NAMES[info.stat]}`
+          : tStat
+            ? ` · ${tStat} ${STAT_NAMES[tStat]}`
             : ''
-        return `<button type="button" class="fp-catalog-row" data-build="${kind}" aria-label="建造${info.name}，${cost}建设券" ${s.resources.credits < cost ? 'disabled' : ''}>
-        <span class="fp-thumb ${accents[kind]}"><img src="${asset(kind)}" alt=""></span>
-        <span class="fp-row-text"><strong>${info.name}</strong><small>${descriptions[kind]}${statHint}</small></span>
-        <span class="fp-price">${icon('credits', 15)}${cost}</span>${icon('chevron', 13)}</button>`
+        const desc = locked
+          ? `需历史人口达到 ${unlock!.required} 人（当前峰值 ${unlock!.peak} 人）`
+          : `${descriptions[kind]}${statHint}`
+        const disabled = locked || s.resources.credits < cost
+        const rightBlock = v03
+          ? `<span class="fp-catalog-right">${locked ? `<span class="fp-lock-pill">${icon('lock', 12)}${unlock!.peak}/${unlock!.required}人</span>` : unlock && unlock.required > 0 ? `<span class="fp-lock-pill">${unlock.required}人已解锁</span>` : ''}<span class="fp-price">${icon('credits', 15)}${cost}</span></span>`
+          : `<span class="fp-price">${icon('credits', 15)}${cost}</span>`
+        return `<button type="button" class="fp-catalog-row ${locked ? 'is-locked' : ''}" data-build="${kind}" data-unlocked="${String(!locked)}" aria-label="建造${info.name}，${cost}建设券${locked ? `，需历史人口${unlock!.required}人` : ''}" ${disabled ? 'disabled' : ''}>
+        <span class="fp-thumb ${accents[kind]}"><img src="${asset(kind)}" alt="">${locked ? `<i class="fp-thumb-lock" aria-hidden="true">${icon('lock', 15)}</i>` : ''}</span>
+        <span class="fp-row-text"><strong>${info.name}</strong><small>${desc}</small></span>
+        ${rightBlock}${icon('chevron', 13)}</button>`
       })
       .join('')
+    const headerRight = v03
+      ? `峰值 ${pop.peak} 人 · ${icon('credits', 15)} 可用 ${Math.floor(s.resources.credits)}`
+      : `${icon('credits', 15)} 可用 ${Math.floor(s.resources.credits)}`
     return (
-      heading('选择设施', `${icon('credits', 15)} 可用 ${Math.floor(s.resources.credits)}`) +
+      heading('选择设施', headerRight) +
       cards +
-      hint('选中设施后，点选地层上的空位施工。相邻同级同类房间会合并，最多三间。')
+      hint(
+        v03
+          ? '达标人口按历史在册峰值永久解锁。相邻同级同类设施最多三联合并。'
+          : '选中设施后，点选地层上的空位施工。相邻同级同类房间会合并，最多三间。'
+      )
     )
   }
 
   function peoplePanel(s: PresentationState) {
+    const v03 = isPopulationV03Enabled(s, adapter)
     const wait = recruitWait(s as unknown as State)
-    const cap = populationCap(s as unknown as State)
-    const full = s.residents.length >= cap
+    const pop = queryPopulationStatus(s, adapter)
+    const full = pop.count >= pop.capacity
     const gear = readGear(s, adapter)
     const arrivals = full
       ? '居住区已满，扩建后可继续招募。'
       : wait
         ? `下一位抵达还需 ${duration(wait)}。`
         : '有一名新居民在入口等候。'
+
+    const birthCards = v03
+      ? s.residents
+          .map((r) => ({ r, life: queryLifeStatus(s, r.id, adapter) }))
+          .filter((item): item is { r: PresentationResident; life: LifeStatusView } => item.life?.phase === 'birthReady')
+          .map(({ r, life }) => renderBirthCard(s, r, life))
+          .join('')
+      : ''
+
     const roster = s.residents
       .map((r) => {
-        const tail = gear?.holderId === r.id ? `${gearSpec(gear.kind).name} · ${level(r.level)}` : level(r.level)
-        return residentRow(s, r, attr('resident', r.id), tail)
+        const life = v03 ? queryLifeStatus(s, r.id, adapter) : null
+        let tail = gear?.holderId === r.id ? `${gearSpec(gear.kind).name} · ${level(r.level)}` : level(r.level)
+        if (life) {
+          if (life.phase === 'birthReady') tail = phaseBadgeLabel(life)
+          else if (life.phase === 'pregnant') tail = `孕期 · ${shortDuration(life.remainingSeconds)}`
+          else if (life.phase === 'pairing') tail = `配对 · ${life.remainingSeconds}秒`
+          else if (life.phase === 'child') tail = `未成年 · ${shortDuration(life.remainingSeconds)}`
+        }
+        return residentRow(s, r, attr('resident', r.id), tail, adapter)
       })
       .join('')
+
+    const countInfo = v03
+      ? `在册 ${pop.count} / ${pop.capacity} 床 · 峰值 ${pop.peak} 人`
+      : `${pop.count} / ${pop.capacity} 人`
+
     return (
       feedbackBanner() +
       `<div class="fp-arrival"><span class="fp-tile moss">${icon('entrance', 22)}</span><div><strong>入口接待</strong><small>${arrivals}</small></div>${button('recruit', 'plus', pendingAct === 'recruit' ? '招募中…' : '招募', 'fp-small', Boolean(pendingAct) || full || wait > 0)}</div>` +
-      heading('全体居民', `${s.residents.length} / ${cap} 人`) +
+      birthCards +
+      heading('全体居民', countInfo) +
       roster
     )
   }
@@ -400,15 +564,15 @@ export function createPanels(
     )
   }
 
-  function strengthRoomSection(
+  function trainingRoomSection(
     s: PresentationState,
     room: PresentationRoom,
-    crew: Resident[],
+    crew: PresentationResident[],
     max: number,
     powered: boolean,
     hasIncident: boolean
   ): string {
-    const tStat = trainingTargetStat()
+    const roomStat = trainingTargetStat(room.kind)
     const statusText = queryRoomStatus(s, room, adapter)
     const powerBanner =
       !hasIncident && !powered
@@ -418,16 +582,18 @@ export function createPanels(
       ? crew
           .map((r) => {
             const tv = queryTrainingStatus(s, r.id, adapter) ?? {
+              stat: roomStat,
               status: 'active',
               elapsedSeconds: 0,
               requiredSeconds: 0,
             }
+            const tStat = tv.stat ?? roomStat
             const sb = queryStatBreakdown(s, r.id, tStat, adapter) ?? {
               base: r.stats[tStat],
               bonus: 0,
               effective: r.stats[tStat],
             }
-            const meta = describeTraining(tv)
+            const meta = describeTraining(tv, tStat)
             const claiming = pendingAct === 'claim:' + r.id
             const statSummary =
               sb.bonus > 0
@@ -453,14 +619,14 @@ export function createPanels(
             </article>`
           })
           .join('')
-      : `<div class="fp-empty-train">${icon('strengthRoom', 20)}<span>暂无受训居民。调入居民开始锻炼基础${STAT_NAMES[tStat]}。</span></div>`
+      : `<div class="fp-empty-train">${icon(room.kind, 20)}<span>暂无受训居民。调入成年居民开始锻炼基础${STAT_NAMES[roomStat]}。</span></div>`
 
     return (
       powerBanner +
       `<section class="fp-training-section">` +
       heading('个人训练进度', `${statusText} · ${crew.length} / ${max} 人`) +
       cards +
-      hint('每名居民独立计时，满轮后手动领取永久 +1 基础力量。装备加成不会缩短训练耗时。') +
+      hint(`每名居民独立计时，满轮后手动领取永久 +1 基础${STAT_NAMES[roomStat]}。装备加成不会缩短训练耗时。`) +
       button(
         'assign-picker',
         'people',
@@ -472,14 +638,191 @@ export function createPanels(
     )
   }
 
+  function quartersPairPage(
+    s: PresentationState,
+    room: PresentationRoom,
+    crew: PresentationResident[],
+    powered: boolean,
+    hasIncident: boolean
+  ): string {
+    if (!crew.length) {
+      return (
+        button('back', 'arrow', '返回居住区', 'fp-back', Boolean(pendingAct)) +
+        feedbackBanner() +
+        heading('安排居民配对', roomSpec(room.kind).name) +
+        hint('本间居住区暂无驻留居民。请先调入至少一女一男两名成年居民。') +
+        button('assign-picker', 'people', '调入居民', 'fp-wide fp-primary', Boolean(pendingAct))
+      )
+    }
+
+    const femaleCrew = crew.filter((r) => r.sex === 'female')
+    const motherPool = femaleCrew.length > 0 ? femaleCrew : crew
+    const sortedMothers = [...motherPool].sort((a, b) => {
+      const aFemale = a.sex === 'female' ? 0 : 1
+      const bFemale = b.sex === 'female' ? 0 : 1
+      const aAdult = queryLifeStatus(s, a.id, adapter)?.phase === 'adult' ? 0 : 1
+      const bAdult = queryLifeStatus(s, b.id, adapter)?.phase === 'adult' ? 0 : 1
+      return aFemale - bFemale || aAdult - bAdult
+    })
+
+    const validMotherInCrew = motherPool.some((r) => r.id === pairMotherId)
+    const activeMotherId = validMotherInCrew ? pairMotherId : (sortedMothers[0]?.id ?? '')
+    pairMotherId = activeMotherId
+
+    const partnerCandidates = crew.filter((r) => r.id !== activeMotherId)
+    const evaluatedPartners = partnerCandidates
+      .map((candidate) => ({
+        candidate,
+        reason: activeMotherId ? queryPairReason(s, activeMotherId, candidate.id, adapter) : 'missing',
+      }))
+      .sort((a, b) => (a.reason === null ? 0 : 1) - (b.reason === null ? 0 : 1))
+
+    if (!pairFatherId || !partnerCandidates.some((c) => c.id === pairFatherId)) {
+      const firstValid = evaluatedPartners.find((item) => item.reason === null)
+      pairFatherId = firstValid?.candidate.id ?? ''
+    }
+    const activeFatherId = pairFatherId
+    const finalReason =
+      activeMotherId && activeFatherId
+        ? queryPairReason(s, activeMotherId, activeFatherId, adapter)
+        : 'missing'
+
+    const roomAlert = hasIncident
+      ? `<div class="fp-alert">${icon('alert', 16)} 居住区正在起火，灭火后方可开始配对。</div>`
+      : !powered
+        ? `<div class="fp-alert fp-power-notice">${icon('power', 16)} 居住区停电中，恢复供电后方可开始配对。</div>`
+        : ''
+
+    const motherRows = sortedMothers
+      .map((m) => {
+        const mLife = queryLifeStatus(s, m.id, adapter)
+        const selected = m.id === activeMotherId
+        const tag =
+          m.sex !== 'female'
+            ? '需选女方'
+            : mLife?.phase && mLife.phase !== 'adult'
+              ? phaseBadgeLabel(mLife)
+              : selected
+                ? '已选女方'
+                : '可选女方'
+        return residentRow(
+          s,
+          m,
+          `${attr('pair-mother', m.id)} aria-pressed="${String(selected)}" ${pendingAct ? 'disabled' : ''}`,
+          tag,
+          adapter,
+          selected ? 'is-selected' : ''
+        )
+      })
+      .join('')
+
+    const fatherRows = evaluatedPartners.length
+      ? evaluatedPartners
+          .map(({ candidate, reason }) => {
+            const selected = candidate.id === activeFatherId && reason === null
+            const disabled = Boolean(pendingAct) || reason !== null
+            const tag = reason === null ? (selected ? '已选男方' : '可配对') : describePairReason(reason)
+            return residentRow(
+              s,
+              candidate,
+              `${attr('pair-father', candidate.id)} ${attr('pair-reason', reason ?? 'ok')} aria-pressed="${String(selected)}" ${disabled ? 'disabled' : ''}`,
+              tag,
+              adapter,
+              selected ? 'is-selected' : ''
+            )
+          })
+          .join('')
+      : hint('本间居住区尚无第二名居民，请再调入一名成年异性居民。')
+
+    return (
+      button('back', 'arrow', '返回居住区', 'fp-back', Boolean(pendingAct)) +
+      feedbackBanner() +
+      roomAlert +
+      heading('1. 选择女方居民', `${crew.length} 人在房`) +
+      motherRows +
+      heading('2. 选择配对伴侣', activeMotherId ? '资格实时核查' : '') +
+      fatherRows +
+      button(
+        'confirm-pair',
+        'pair',
+        pendingAct === 'startPair' ? '提交配对…' : '开始配对',
+        'fp-wide fp-primary',
+        Boolean(pendingAct) || finalReason !== null
+      )
+    )
+  }
+
+  function quartersFamilySection(
+    s: PresentationState,
+    room: PresentationRoom,
+    crew: PresentationResident[],
+    powered: boolean,
+    hasIncident: boolean
+  ): string {
+    const reqSec = pairRequiredSeconds()
+    const roomPairs = (s.pairs ?? []).filter((pr) =>
+      crew.some((member) => member.id === pr.motherId || member.id === pr.fatherId)
+    )
+    const pairCards = roomPairs
+      .map((pr) => {
+        const mother = s.residents.find((p) => p.id === pr.motherId)
+        const father = s.residents.find((p) => p.id === pr.fatherId)
+        const rem = Math.max(0, reqSec - pr.elapsedSeconds)
+        const status = hasIncident ? 'fire' : !powered ? 'noPower' : 'active'
+        const statusBadge = hasIncident ? '火情暂停' : !powered ? '停电暂停' : '配对中'
+        const detail = hasIncident
+          ? '正在灭火，已相处秒数保留'
+          : !powered
+            ? '供电恢复后继续相处'
+            : `剩余 ${duration(rem)}`
+        const canceling = pendingAct === 'cancelPair:' + pr.motherId
+        return `<div class="fp-pair-card" ${attr('pair-card', pr.motherId)}>
+          <div class="fp-pair-head">
+            <div class="fp-pair-names">${icon('pair', 16)}<span>${esc(mother?.name ?? pr.motherId)} &amp; ${esc(father?.name ?? pr.fatherId)}</span></div>
+            <span class="fp-status-pill is-${status}">${statusBadge}</span>
+          </div>
+          <div class="fp-trainee-meter">
+            <div><span>${detail}</span><b>${pr.elapsedSeconds} / ${reqSec} 秒</b></div>
+            <progress class="is-${status}" max="${reqSec}" value="${Math.min(reqSec, Math.max(0, pr.elapsedSeconds))}" aria-label="配对进度"></progress>
+          </div>
+          <button type="button" class="fp-btn fp-wide" ${attr('cancel-pair', pr.motherId)} ${pendingAct ? 'disabled' : ''}>${icon('close', 15)}<span>${canceling ? '取消中…' : '取消配对'}</span></button>
+        </div>`
+      })
+      .join('')
+
+    const roomBirthCards = crew
+      .map((r) => ({ r, life: queryLifeStatus(s, r.id, adapter) }))
+      .filter((item): item is { r: PresentationResident; life: LifeStatusView } => item.life?.phase === 'birthReady')
+      .map(({ r, life }) => renderBirthCard(s, r, life))
+      .join('')
+
+    const pop = queryPopulationStatus(s, adapter)
+    return (
+      `<section class="fp-quarters-family">` +
+      heading('家庭与配对', `床位 ${pop.count} / ${pop.capacity} · 峰值 ${pop.peak}`) +
+      roomBirthCards +
+      pairCards +
+      (roomPairs.length === 0 && !roomBirthCards
+        ? hint('将成年男女调入同一间通电安全的居住区，相处满 60 秒后进入孕期。近亲属不可配对。')
+        : '') +
+      button('pair-picker', 'pair', '安排居民配对', 'fp-wide fp-primary', Boolean(pendingAct)) +
+      `</section>`
+    )
+  }
+
   function roomPanel(s: PresentationState, room: PresentationRoom) {
+    const v03 = isPopulationV03Enabled(s, adapter)
     const info = roomSpec(room.kind)
-    const crew = staff(s as unknown as State, room as Room),
+    const crew = staff(s as unknown as State, room as Room) as PresentationResident[],
       max = workerCap(room as Room)
+    const incident = s.incidents.find((e) => e.roomId === room.id)
+    const powered = queryIsPowered(s, room, adapter)
+
     if (page === 'demolish') {
-      const detail =
-        room.kind === 'strengthRoom'
-          ? '将拆除整间训练设施，原有人员返回待分配状态，未领取的个人训练进度将清零。'
+      const detail = isTrainingRoomKind(room.kind)
+        ? '将拆除整间训练设施，原有人员返回待分配状态，未领取的个人训练进度将清零。'
+        : room.kind === 'quarters' && v03
+          ? '将拆除整间居住区，驻留人员返回待分配并取消房内未完成的配对；总床位不得低于在册人口。'
           : '将拆除整间设施，原有工作人员返回待分配状态。连通性及居住容量会在施工前核查。'
       return (
         feedbackBanner() +
@@ -492,11 +835,17 @@ export function createPanels(
         )
       )
     }
+
+    if (page === 'pair' && room.kind === 'quarters' && v03) {
+      return quartersPairPage(s, room, crew, powered, Boolean(incident))
+    }
+
     if (page === 'assign') {
       const stat = info.stat
-      const isTrainingRoom = room.kind === 'strengthRoom'
-      const tStat = trainingTargetStat()
+      const isTrainingRoom = isTrainingRoomKind(room.kind)
+      const tStat = trainingTargetStat(room.kind)
       const candidates = s.residents.filter((r) => r.roomId !== room.id)
+      const lifeMap = new Map(candidates.map((r) => [r.id, queryLifeStatus(s, r.id, adapter)]))
       const breakdowns = new Map(
         candidates.map((r) => {
           const target = stat ?? (isTrainingRoom ? tStat : null)
@@ -512,7 +861,16 @@ export function createPanels(
           ]
         })
       )
+      const isCandidateBlocked = (r: PresentationResident) => {
+        if (!v03) return false
+        const lf = lifeMap.get(r.id)
+        if (lf && !lf.canAssign) return true
+        if (incident && lf && !lf.canRescue) return true
+        return false
+      }
       const available = [...candidates].sort((a, b) => {
+        const blockDiff = (isCandidateBlocked(a) ? 1 : 0) - (isCandidateBlocked(b) ? 1 : 0)
+        if (blockDiff !== 0) return blockDiff
         if (stat) {
           const sa = breakdowns.get(a.id)!
           const sb = breakdowns.get(b.id)!
@@ -539,33 +897,41 @@ export function createPanels(
         (available.length
           ? available
               .map((r) => {
+                const lf = lifeMap.get(r.id)
+                const blockedChild = v03 && lf && !lf.canAssign
+                const blockedPregnantFire = v03 && Boolean(incident) && lf && !lf.canRescue
                 const sb = breakdowns.get(r.id)
                 let tag = ''
-                if (stat && sb) {
+                if (blockedChild) {
+                  tag = `未成年 · 不可派岗`
+                } else if (blockedPregnantFire) {
+                  tag = `孕期避险 · 禁入火场`
+                } else if (stat && sb) {
                   tag = sb.bonus > 0 ? `${stat} · ${sb.effective} (+${sb.bonus})` : `${stat} · ${sb.effective}`
                 } else if (isTrainingRoom && sb) {
                   tag =
                     sb.base >= baseStatLimit()
                       ? `基础 ${tStat} · ${sb.base} 已满`
                       : `基础 ${tStat} · ${sb.base}`
+                } else if (v03 && r.sex) {
+                  tag = `${sexLabel(r.sex)} · ${level(r.level)}`
                 }
-                const attrs = `${attr('assign-person', r.id)}${pendingAct ? ' disabled' : ''}`
-                return residentRow(s, r, attrs, tag)
+                const disabled = Boolean(pendingAct) || Boolean(blockedChild) || Boolean(blockedPregnantFire)
+                const attrs = `${attr('assign-person', r.id)}${disabled ? ' disabled' : ''}`
+                return residentRow(s, r, attrs, tag, adapter)
               })
               .join('')
           : hint('其他房间暂无可调入的居民。'))
       )
     }
-    const incident = s.incidents.find((e) => e.roomId === room.id)
-    const powered = queryIsPowered(s, room, adapter)
 
-    if (room.kind === 'strengthRoom') {
+    if (isTrainingRoomKind(room.kind)) {
       return (
         `<div class="fp-room-art ${accents[room.kind]}"><img src="${asset(room.kind)}" alt=""><span>${floor(room.y)} · ${room.size} 联</span></div>
         <div class="fp-room-title"><strong>${info.name}</strong><span class="fp-tag">${level(room.level)}</span>${button('focus', 'target', '定位', 'fp-focus')}</div>` +
         feedbackBanner() +
-        (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，训练已暂停，可调入居民支援。</div>` : '') +
-        strengthRoomSection(s, room, crew, max, powered, Boolean(incident)) +
+        (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，训练已暂停，可调入成年居民支援。</div>` : '') +
+        trainingRoomSection(s, room, crew, max, powered, Boolean(incident)) +
         heading('设施管理') +
         `<div class="fp-btns">${button('demolish', 'minus', '拆除', 'fp-muted', Boolean(pendingAct) || !!incident)}</div>`
       )
@@ -580,10 +946,21 @@ export function createPanels(
           <div class="fp-btns">${button('collect', 'download', pendingAct === 'collect' ? '收取中…' : '收取资源', 'fp-primary', Boolean(pendingAct) || !ready || !!incident)}
           ${button('rush', 'power', `加速 · ${Math.round(rushRisk(s as unknown as State, room as Room) * 100)}% 风险`, '', Boolean(pendingAct) || ready || s.incidents.length > 0 || !crew.length || !powered)}</div></section>`
       : `<p class="fp-description">${descriptions[room.kind]}</p>`
+    const familyBlock =
+      room.kind === 'quarters' && v03
+        ? quartersFamilySection(s, room, crew, powered, Boolean(incident))
+        : ''
     const assignments =
       max > 0
         ? heading('房间居民', `${crew.length} / ${max} 人`) +
-          crew.map((r) => residentRow(s, r, attr('resident', r.id))).join('') +
+          crew
+            .map((r) => {
+              const lf = v03 ? queryLifeStatus(s, r.id, adapter) : null
+              const badge = phaseBadgeLabel(lf)
+              const tail = badge || (v03 && r.sex ? `${sexLabel(r.sex)} · ${level(r.level)}` : level(r.level))
+              return residentRow(s, r, attr('resident', r.id), tail, adapter)
+            })
+            .join('') +
           button(
             'assign-picker',
             'people',
@@ -610,8 +987,9 @@ export function createPanels(
       `<div class="fp-room-art ${accents[room.kind]}"><img src="${asset(room.kind)}" alt=""><span>${floor(room.y)} · ${room.size} 联</span></div>
       <div class="fp-room-title"><strong>${info.name}</strong><span class="fp-tag">${level(room.level)}</span>${button('focus', 'target', '定位', 'fp-focus')}</div>` +
       feedbackBanner() +
-      (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，可调入居民支援。</div>` : '') +
+      (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，可调入成年居民支援。</div>` : '') +
       production +
+      familyBlock +
       assignments +
       (room.kind !== 'entrance'
         ? heading('设施管理', room.level < info.maxLevel ? upgradeGain : '') +
@@ -620,9 +998,13 @@ export function createPanels(
     )
   }
 
-  function residentPanel(s: PresentationState, r: Resident) {
+  function residentPanel(s: PresentationState, r: PresentationResident) {
+    const v03 = isPopulationV03Enabled(s, adapter)
+    const life = queryLifeStatus(s, r.id, adapter)
+    const isChild = Boolean(v03 && life?.phase === 'child')
     const assigned = s.rooms.find((room) => room.id === r.roomId)
     const tv = queryTrainingStatus(s, r.id, adapter)
+
     if (page === 'assign') {
       const choices = s.rooms.filter(
         (room) =>
@@ -630,16 +1012,32 @@ export function createPanels(
           workerCap(room as Room) > staff(s as unknown as State, room as Room).length
       )
       const leaveTrainingWarn =
-        assigned?.kind === 'strengthRoom' && (tv?.elapsedSeconds ?? 0) > 0
-          ? `<div class="fp-alert fp-power-notice">${icon('alert', 16)} 离开当前力量训练室将清空未领取的本轮练习进度。</div>`
+        assigned && isTrainingRoomKind(assigned.kind) && (tv?.elapsedSeconds ?? 0) > 0 && tv?.status !== 'ready'
+          ? `<div class="fp-alert fp-power-notice">${icon('alert', 16)} 离开当前${roomSpec(assigned.kind).name}将清空未领取的本轮练习进度。</div>`
+          : ''
+      const leavePairWarn =
+        v03 && assigned?.kind === 'quarters' && life?.phase === 'pairing'
+          ? `<div class="fp-alert fp-power-notice">${icon('alert', 16)} 离开当前居住区将取消正在进行的配对进度。</div>`
           : ''
       return (
         button('back', 'arrow', '返回档案', 'fp-back', Boolean(pendingAct)) +
         feedbackBanner() +
         leaveTrainingWarn +
+        leavePairWarn +
         heading('选择房间', esc(r.name)) +
         choices
-          .map((room) => roomRow(s, room, `${attr('assign-room', room.id)}${pendingAct ? ' disabled' : ''}`))
+          .map((room) => {
+            const roomOnFire = s.incidents.some((inc) => inc.roomId === room.id)
+            const fireBlocked = Boolean(v03 && roomOnFire && life && !life.canRescue)
+            const disabled = Boolean(pendingAct) || fireBlocked
+            const tagOverride = fireBlocked ? '火情中 · 孕妇禁入' : undefined
+            return roomRow(
+              s,
+              room,
+              `${attr('assign-room', room.id)}${disabled ? ' disabled' : ''}`,
+              tagOverride
+            )
+          })
           .join('') +
         (choices.length ? '' : hint('目前各处人手已满，扩建或调动居民可腾出位置。')) +
         (r.roomId
@@ -650,7 +1048,7 @@ export function createPanels(
 
     const gear = readGear(s, adapter)
     const gInfo = gear ? gearSpec(gear.kind) : gearSpec('workGloves')
-    const tStat = trainingTargetStat()
+    const formulaStat = trainingTargetStat()
     const statBreakdowns = Object.fromEntries(
       stats.map((st) => [
         st,
@@ -661,28 +1059,116 @@ export function createPanels(
         },
       ])
     ) as Record<Stat, { base: number; bonus: number; effective: number }>
-    const strength = statBreakdowns[tStat]
+    const strength = statBreakdowns[formulaStat]
     const capped = strength.base + strength.bonus > strength.effective
     const wearingGloves = gear?.holderId === r.id
 
     const strengthFormula = `<div class="fp-stat-breakdown" aria-label="力量属性构成">
-      <div class="fp-bd-cell" data-breakdown="base"><span>基础${STAT_NAMES[tStat]}</span><strong>${strength.base}</strong></div>
+      <div class="fp-bd-cell" data-breakdown="base"><span>基础${STAT_NAMES[formulaStat]}</span><strong>${strength.base}</strong></div>
       <i class="fp-bd-op" aria-hidden="true">+</i>
       <div class="fp-bd-cell ${strength.bonus > 0 ? 'is-active' : ''}" data-breakdown="bonus"><span>${strength.bonus > 0 ? esc(gInfo.name) : '装备加成'}</span><strong>+${strength.bonus}</strong></div>
       <i class="fp-bd-op" aria-hidden="true">=</i>
-      <div class="fp-bd-cell is-total ${strength.bonus > 0 ? 'is-boosted' : ''}" data-breakdown="effective"><span>有效${STAT_NAMES[tStat]}${capped ? ` · 上限${effectiveStatLimit()}` : ''}</span><strong>${strength.effective}</strong></div>
+      <div class="fp-bd-cell is-total ${strength.bonus > 0 ? 'is-boosted' : ''}" data-breakdown="effective"><span>有效${STAT_NAMES[formulaStat]}${capped ? ` · 上限${effectiveStatLimit()}` : ''}</span><strong>${strength.effective}</strong></div>
     </div>`
+
+    let familySection = ''
+    if (v03 && life) {
+      const partner = life.partnerId ? s.residents.find((p) => p.id === life.partnerId) : undefined
+      const mother = r.parents?.[0] ? s.residents.find((p) => p.id === r.parents![0]) : undefined
+      const father = r.parents?.[1] ? s.residents.find((p) => p.id === r.parents![1]) : undefined
+      const children = s.residents.filter((cRes) => cRes.parents?.[0] === r.id || cRes.parents?.[1] === r.id)
+      const pop = queryPopulationStatus(s, adapter)
+      const reqPairSec = pairRequiredSeconds()
+
+      let phaseBody = ''
+      if (life.phase === 'child') {
+        phaseBody = `<div class="fp-family-card is-child" ${attr('life-phase', 'child')}>
+          <div class="fp-trainee-note"><span>未成年成长中 · 成年后自动待命</span><b>剩余 ${duration(life.remainingSeconds)}</b></div>
+          ${hint('未成年居民消耗一人份食水并占一床，暂不可派岗、穿戴装备、训练或参与救火。')}
+        </div>`
+      } else if (life.phase === 'pairing') {
+        const elapsed = Math.max(0, reqPairSec - life.remainingSeconds)
+        const canceling = pendingAct === 'cancelPair:' + r.id
+        const partnerBtn = partner
+          ? `<button type="button" class="fp-kin-chip" ${attr('resident', partner.id)}>${icon('pair', 14)}<span>伴侣 · ${esc(partner.name)}</span></button>`
+          : ''
+        phaseBody = `<div class="fp-family-card is-pairing" ${attr('life-phase', 'pairing')}>
+          <div class="fp-trainee-meter"><div><span>居住区配对中 · 剩余 ${duration(life.remainingSeconds)}</span><b>${elapsed} / ${reqPairSec} 秒</b></div><progress max="${reqPairSec}" value="${elapsed}" aria-label="配对进度"></progress></div>
+          ${partnerBtn ? `<div class="fp-kin-group">${partnerBtn}</div>` : ''}
+          <button type="button" class="fp-btn fp-wide" ${attr('cancel-pair', r.id)} ${pendingAct ? 'disabled' : ''}>${icon('close', 15)}<span>${canceling ? '取消中…' : '取消配对'}</span></button>
+        </div>`
+      } else if (life.phase === 'pregnant') {
+        const partnerBtn = partner
+          ? `<button type="button" class="fp-kin-chip" ${attr('resident', partner.id)}>${icon('heart', 14)}<span>胎儿父亲 · ${esc(partner.name)}</span></button>`
+          : ''
+        phaseBody = `<div class="fp-family-card is-pregnant" ${attr('life-phase', 'pregnant')}>
+          <div class="fp-trainee-note"><span>孕期中 · 可正常工作与训练，遇火自动避险</span><b>剩余 ${duration(life.remainingSeconds)}</b></div>
+          ${partnerBtn ? `<div class="fp-kin-group">${partnerBtn}</div>` : ''}
+        </div>`
+      } else if (life.phase === 'birthReady') {
+        const birthing = pendingAct === 'birth:' + r.id
+        const partnerBtn = partner
+          ? `<div class="fp-kin-group"><button type="button" class="fp-kin-chip" ${attr('resident', partner.id)}>${icon('heart', 14)}<span>胎儿父亲 · ${esc(partner.name)}</span></button></div>`
+          : ''
+        const birthAction =
+          life.birthBlock === 'full'
+            ? `<div class="fp-alert fp-power-notice">${icon('alert', 16)} 床位已满（${pop.count}/${pop.capacity}），请先扩建居住区后再接生。</div>
+               <div class="fp-btns">${button('expand-quarters', 'quarters', '扩建居住区', 'fp-primary', Boolean(pendingAct))}<button type="button" class="fp-btn" ${attr('give-birth', r.id)} disabled>床位已满</button></div>`
+            : life.birthBlock === 'fire'
+              ? `<div class="fp-alert">${icon('alert', 16)} 所在房间起火暂缓接生，灭火或调离至安全房间后可接生。</div>
+                 <button type="button" class="fp-btn fp-wide" ${attr('give-birth', r.id)} disabled>火情暂缓接生</button>`
+              : `<button type="button" class="fp-btn fp-wide fp-primary" ${attr('give-birth', r.id)} ${pendingAct ? 'disabled' : ''}>${icon('baby', 16)}<span>${birthing ? '接生中…' : '接生新居民'}</span></button>`
+        phaseBody = `<div class="fp-family-card is-birthReady" ${attr('life-phase', 'birthReady')} ${attr('birth-block', life.birthBlock ?? 'none')}>
+          <div class="fp-trainee-note"><span>已足月待接生</span><b>${phaseBadgeLabel(life)}</b></div>
+          ${partnerBtn}
+          ${birthAction}
+        </div>`
+      } else if (assigned?.kind === 'quarters') {
+        phaseBody = `<div class="fp-family-card" ${attr('life-phase', 'adult')}>
+          <div class="fp-trainee-note"><span>当前驻留${roomSpec(assigned.kind).name}</span><b>成年可配对</b></div>
+          ${button('open-quarters-pair', 'pair', '在居住区挑选配对', 'fp-wide', Boolean(pendingAct))}
+        </div>`
+      } else {
+        phaseBody = `<div class="fp-family-card" ${attr('life-phase', 'adult')}>
+          <div class="fp-trainee-note"><span>生命周期状态</span><b>成年在岗 / 待命</b></div>
+        </div>`
+      }
+
+      const kinChips: string[] = []
+      if (r.parents) {
+        kinChips.push(
+          `<button type="button" class="fp-kin-chip" ${attr('resident', r.parents[0])}>${icon('kin', 14)}<span>母亲 · ${esc(mother?.name ?? r.parents[0])}</span></button>`,
+          `<button type="button" class="fp-kin-chip" ${attr('resident', r.parents[1])}>${icon('kin', 14)}<span>父亲 · ${esc(father?.name ?? r.parents[1])}</span></button>`
+        )
+      }
+      for (const child of children) {
+        const cLife = queryLifeStatus(s, child.id, adapter)
+        kinChips.push(
+          `<button type="button" class="fp-kin-chip is-child" ${attr('resident', child.id)}>${icon('baby', 14)}<span>子女 · ${esc(child.name)}${cLife?.phase === 'child' ? '（未成年）' : ''}</span></button>`
+        )
+      }
+      const kinMarkup = kinChips.length
+        ? `<div class="fp-kin-group" aria-label="亲属关系">${kinChips.join('')}</div>`
+        : `<p class="fp-kin-empty">暂无在册直系亲属记录（初代或外来招募居民）。</p>`
+
+      familySection =
+        heading('家庭与亲属', sexLabel(r.sex) ? `性别 · ${sexLabel(r.sex)}` : '') +
+        phaseBody +
+        kinMarkup
+    }
 
     let gearSection = ''
     if (gear) {
       const isAvailable = gear.holderId === null
       const holder = gear.holderId ? s.residents.find((p) => p.id === gear.holderId) : undefined
       const holderState = wearingGloves ? 'equipped' : isAvailable ? 'available' : 'held'
-      const holderText = isAvailable
-        ? '在库可用 · 全站唯一装备'
-        : wearingGloves
-          ? `当前佩戴：${esc(r.name)}（本人）`
-          : `当前持有人：${esc(holder?.name ?? gear.holderId!)} · 需先卸下`
+      const holderText = isChild
+        ? '未成年居民不可穿戴装备'
+        : isAvailable
+          ? '在库可用 · 全站唯一装备'
+          : wearingGloves
+            ? `当前佩戴：${esc(r.name)}（本人）`
+            : `当前持有人：${esc(holder?.name ?? gear.holderId!)} · 需先卸下`
       const actionBtn = wearingGloves
         ? button(
             'unequip',
@@ -695,15 +1181,18 @@ export function createPanels(
             'equip',
             'workGloves',
             pendingAct === 'equip' ? '穿戴中…' : '穿戴',
-            `fp-small ${isAvailable ? 'fp-primary' : ''}`,
-            Boolean(pendingAct) || !isAvailable
+            `fp-small ${isAvailable && !isChild ? 'fp-primary' : ''}`,
+            Boolean(pendingAct) || !isAvailable || isChild
           )
       const holderJump =
         !isAvailable && !wearingGloves && holder
           ? `<button type="button" class="fp-row fp-holder-link" ${attr('resident', holder.id)}>${portrait(holder)}<span class="fp-row-text"><strong>前往 ${esc(holder.name)} 的档案卸下</strong><small>${location(s, holder)}</small></span>${icon('chevron', 14)}</button>`
           : ''
       gearSection =
-        heading('前哨装备', wearingGloves ? '佩戴中' : isAvailable ? '在库' : `持有人 · ${esc(holder?.name ?? gear.holderId!)}`) +
+        heading(
+          '前哨装备',
+          wearingGloves ? '佩戴中' : isAvailable ? '在库' : `持有人 · ${esc(holder?.name ?? gear.holderId!)}`
+        ) +
         `<div class="fp-gear-card is-${holderState}" ${attr('gear-state', holderState)}>
           <span class="fp-gear-thumb"><img src="${asset(gInfo.icon)}" alt=""></span>
           <div class="fp-gear-meta">
@@ -715,36 +1204,63 @@ export function createPanels(
         holderJump
     }
 
+    const explicitTrainStat = tv?.stat ?? roomTrainingStat(assigned?.kind)
+    const activeTrainStat = explicitTrainStat ?? formulaStat
+    const genericUnassigned = Boolean(v03 && !explicitTrainStat && tv?.status === 'unassigned')
     const showTraining =
+      !isChild &&
       Boolean(tv) &&
-      (gear !== null || Boolean(adapter?.trainingStatus) || assigned?.kind === 'strengthRoom' || s.version >= 2)
+      (Boolean(tv?.stat) ||
+        gear !== null ||
+        Boolean(adapter?.trainingStatus) ||
+        isTrainingRoomKind(assigned?.kind) ||
+        s.version >= 2)
     let trainingSection = ''
     if (showTraining && tv) {
-      const meta = describeTraining(tv)
+      const meta = describeTraining(tv, activeTrainStat, genericUnassigned)
       const claiming = pendingAct === 'claim:' + r.id
+      const trainTitle = genericUnassigned ? '专项训练' : `${STAT_NAMES[activeTrainStat]}训练`
       trainingSection =
-        heading('力量训练', `<span class="fp-status-pill is-${tv.status}">${meta.badge}</span>`) +
+        heading(trainTitle, `<span class="fp-status-pill is-${tv.status}">${meta.badge}</span>`) +
         `<div class="fp-resident-training is-${tv.status}" ${attr('training-status', tv.status)}>
           ${
             tv.requiredSeconds > 0
-              ? `<div class="fp-trainee-meter"><div><span>${meta.detail}</span><b>${meta.progress}</b></div><progress class="is-${tv.status}" max="${tv.requiredSeconds}" value="${Math.min(tv.requiredSeconds, Math.max(0, tv.elapsedSeconds))}" aria-label="力量训练进度"></progress></div>`
+              ? `<div class="fp-trainee-meter"><div><span>${meta.detail}</span><b>${meta.progress}</b></div><progress class="is-${tv.status}" max="${tv.requiredSeconds}" value="${Math.min(tv.requiredSeconds, Math.max(0, tv.elapsedSeconds))}" aria-label="${trainTitle}进度"></progress></div>`
               : `<div class="fp-trainee-note"><span>${meta.detail}</span><b>${meta.progress}</b></div>`
           }
           ${
             tv.status === 'ready'
-              ? `<button type="button" class="fp-btn fp-primary fp-claim-btn" ${attr('claim-training', r.id)} ${pendingAct ? 'disabled' : ''}>${icon('award', 16)}<span>${claiming ? '领取中…' : `领取${STAT_NAMES[tStat]} +1`}</span></button>`
+              ? `<button type="button" class="fp-btn fp-primary fp-claim-btn" ${attr('claim-training', r.id)} ${pendingAct ? 'disabled' : ''}>${icon('award', 16)}<span>${claiming ? '领取中…' : `领取${STAT_NAMES[activeTrainStat]} +1`}</span></button>`
               : ''
           }
         </div>`
     }
 
-    return (
-      `<div class="fp-bio">${portrait(r)}<div><div class="fp-bio-tags"><span class="fp-tag">${level(r.level)}</span>${wearingGloves ? `<span class="fp-chip fp-chip-gear">${icon(gInfo.icon, 12)}${esc(gInfo.name)}</span>` : ''}</div><h3>${esc(r.name)}</h3><small>${location(s, r)}</small></div>${button('all-people', 'people', '名册', 'fp-focus')}</div>` +
+    const sex = v03 ? sexLabel(r.sex) : ''
+    const phaseChip = v03 && life ? phaseBadgeLabel(life) : ''
+    const bioChips =
+      `<span class="fp-tag">${level(r.level)}</span>` +
+      (sex ? `<span class="fp-chip fp-chip-sex ${r.sex === 'female' ? 'is-female' : ''}">${sex}</span>` : '') +
+      (phaseChip ? `<span class="fp-chip fp-chip-phase is-${life!.phase}">${phaseChip}</span>` : '') +
+      (wearingGloves ? `<span class="fp-chip fp-chip-gear">${icon(gInfo.icon, 12)}${esc(gInfo.name)}</span>` : '')
+
+    const assignDisabled = Boolean(pendingAct) || isChild
+    const assignLabel = isChild
+      ? '未成年暂不可分配工作'
+      : assigned
+        ? '调动或解除分配'
+        : '分配工作'
+
+      const hpMax = maxHP(r as unknown as Resident)
+      const xpMax = xpNeeded(r as unknown as Resident)
+      return (
+      `<div class="fp-bio">${portrait(r, isChild)}<div><div class="fp-bio-tags">${bioChips}</div><h3>${esc(r.name)}</h3><small>${location(s, r, isChild)}</small></div>${button('all-people', 'people', '名册', 'fp-focus')}</div>` +
       feedbackBanner() +
-      `<div class="fp-vitals">${meter('生命', r.hp, maxHP(r), `${Math.ceil(r.hp)} / ${maxHP(r)}`)}
+      `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
-      ${meter('成长经验', r.xp, xpNeeded(r), `${Math.floor(r.xp)} / ${xpNeeded(r)}`)}</div>` +
-      heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[tStat]} ${strength.effective}` : '') +
+      ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
+      familySection +
+      heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : '') +
       `<div class="fp-stats">${stats
         .map((st) => {
           const sb = statBreakdowns[st]
@@ -755,14 +1271,10 @@ export function createPanels(
       gearSection +
       trainingSection +
       heading('工作分配') +
-      (assigned ? roomRow(s, assigned, attr('room', assigned.id)) : hint('该居民可前往任一有空位的房间。')) +
-      button(
-        'assign-picker',
-        'people',
-        assigned ? '调动或解除分配' : '分配工作',
-        'fp-wide fp-primary',
-        Boolean(pendingAct)
-      )
+      (assigned
+        ? roomRow(s, assigned, attr('room', assigned.id))
+        : hint(isChild ? '未成年居民成年后即可分配至任意设施。' : '该居民可前往任一有空位的房间。')) +
+      button('assign-picker', 'people', assignLabel, 'fp-wide fp-primary', assignDisabled)
     )
   }
 
@@ -788,15 +1300,14 @@ export function createPanels(
         button('back', 'arrow', '返回设置', 'fp-back') +
         heading('操作手册') +
         `<dl class="fp-manual"><dt>观察地层</dt><dd>单指拖动平移，双指捏合缩放。点选房间或居民查看详情。</dd>
-        <dt>安排工作</dt><dd>长按居民后拖至目标房间，也可在名册内分配。力量、敏捷、感知分别有助于发电、供餐和净水。</dd>
-        <dt>装备与训练</dt><dd>在居民档案穿戴或卸下工作手套可调配有效力量。派驻力量训练室完成整轮练习后，手动领取永久提升基础力量。</dd>
-        <dt>领取产出</dt><dd>点击房间的资源标记收取一批物资。连续加速会提高事故风险。</dd>
-        <dt>沿电梯扩建</dt><dd>电梯连接楼层。相邻的同类同级房间可以合并至三间，居住区提供招募名额。</dd>
-        <dt>应对火灾</dt><dd>失火房间暂停生产与训练。调入居民灭火，留意生命值，及时轮换人手。</dd></dl>` +
+        <dt>安排工作</dt><dd>长按成年居民拖至目标房间，也可在名册内分配。力量、敏捷、感知分别有助于发电、供餐和净水。</dd>
+        <dt>家庭与繁衍</dt><dd>将无近亲关系的成年男女调入同一间通电居住区可安排配对。孕期满后在空床位接生，儿童成年后自动待命。</dd>
+        <dt>人口解锁与七维训练</dt><dd>历史在册人口峰值可依次解锁七种属性训练室。居民完成整轮练习后手动领取永久 +1 基础属性。</dd>
+        <dt>应对火灾</dt><dd>失火房间暂停生产、训练与配对。孕妇与未成年人遇火自动避险免伤，请调入其他成年居民灭火。</dd></dl>` +
         button('replay-guide', 'log', '重新开启新手引导', 'fp-wide', Boolean(pendingAct))
       )
     }
-    const offline = document.documentElement.dataset.offline
+    const offline = doc.documentElement.dataset.offline
     const installStatus =
       offline === 'ready'
         ? '离线资源已就绪'
@@ -877,6 +1388,10 @@ export function createPanels(
         ? doc.activeElement
         : activeExternalTrigger ?? prePressFocus
     }
+    if (next !== 'room' || target !== id) {
+      pairMotherId = ''
+      pairFatherId = ''
+    }
     sessionToken++
     pendingAct = ''
     feedback = null
@@ -902,6 +1417,8 @@ export function createPanels(
     pendingAct = ''
     feedback = null
     view = null
+    pairMotherId = ''
+    pairFatherId = ''
     root.hidden = true
     root.removeAttribute('data-view')
     pendingFile = undefined
@@ -986,6 +1503,27 @@ export function createPanels(
       c.open('room', d.room)
       return
     }
+    if (d.pairMother) {
+      pairMotherId = d.pairMother
+      pairFatherId = ''
+      feedback = null
+      refresh()
+      return
+    }
+    if (d.pairFather) {
+      pairFatherId = d.pairFather
+      feedback = null
+      refresh()
+      return
+    }
+    if (d.cancelPair) {
+      await runAct('cancelPair:' + d.cancelPair, { type: 'cancelPair', residentId: d.cancelPair })
+      return
+    }
+    if (d.giveBirth) {
+      await runAct('birth:' + d.giveBirth, { type: 'giveBirth', motherId: d.giveBirth })
+      return
+    }
     if (d.claimTraining) {
       await runAct('claim:' + d.claimTraining, { type: 'claimTraining', residentId: d.claimTraining })
       return
@@ -1009,6 +1547,39 @@ export function createPanels(
       case 'all-people':
         c.open('people')
         return
+      case 'expand-quarters':
+        c.open('build')
+        return
+      case 'pair-picker':
+        setPage('pair')
+        return
+      case 'open-quarters-pair': {
+        if (!id) return
+        const s = readState(c)
+        const person = s.residents.find((p) => p.id === id)
+        if (person?.roomId) {
+          const nextMother = person.sex === 'female' ? person.id : ''
+          const nextFather = person.sex === 'male' ? person.id : ''
+          c.open('room', person.roomId)
+          pairMotherId = nextMother
+          pairFatherId = nextFather
+          setPage('pair')
+        }
+        return
+      }
+      case 'confirm-pair': {
+        if (!pairMotherId || !pairFatherId) return
+        await runAct(
+          'startPair',
+          { type: 'startPair', motherId: pairMotherId, fatherId: pairFatherId },
+          () => {
+            pairMotherId = ''
+            pairFatherId = ''
+            setPage('')
+          }
+        )
+        return
+      }
       case 'focus':
         if (id) {
           c.focus(id)

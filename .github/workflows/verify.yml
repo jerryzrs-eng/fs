@@ -25,7 +25,7 @@ jobs:
         run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: ridgepost-v0.2.0-pwa
+          name: ridgepost-v0.3.0-pwa
           path: dist/
           if-no-files-found: error
       - name: Install browsers and Chinese fonts

@@ -1,23 +1,30 @@
 import Phaser from 'phaser'
-import type { Controller, Kind, Resident, Room } from '../core/types'
+import type { Controller, Kind, Room } from '../core/types'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
 import {
+  TRAINING_ROOM_KINDS,
   dispatchAction,
+  isPopulationV03Enabled,
+  isTrainingRoomKind,
   placeRoomKind,
   queryCanBuild,
+  queryLifeStatus,
+  queryPopulationStatus,
   queryRoomWidth as roomWidth,
   queryTrainingStatus,
   queryUnpoweredRooms,
   readState,
   roomSpec,
+  roomTrainingStat,
   type GrowthViewAdapter,
   type PresentationController,
   type PresentationKind,
+  type PresentationResident,
   type PresentationRoom,
   type PresentationState,
 } from '../ui/growth-view'
-import { Chamber, FLOOR, TILE, lettering, prepareRoomFrames } from './chamber'
+import { Chamber, FLOOR, TILE, V03_POSE_ROWS, lettering, prepareRoomFrames } from './chamber'
 import { walkRoute, alongRoute } from './walking'
 
 interface Site {
@@ -29,15 +36,19 @@ interface Walker {
   image: Phaser.GameObjects.Image
   shadow: Phaser.GameObjects.Ellipse
   readyTag?: Phaser.GameObjects.Container
+  readyBg?: Phaser.GameObjects.Graphics
+  readyLabel?: Phaser.GameObjects.Text
+  readyStyleKey?: string
   phase: number
   home: string
   route: Point[]
   arrived: number
-  pose: number
+  poseKey: string
 }
 const clamp = Phaser.Math.Clamp
 const art = import.meta.env.BASE_URL + 'assets/art/'
 const REP_CYCLE = [0, 2, 0, 1] as const
+const RUN_CYCLE = [1, 0, 2, 0] as const
 
 class ShelterScene extends Phaser.Scene {
   private sky!: Phaser.GameObjects.Image
@@ -58,7 +69,7 @@ class ShelterScene extends Phaser.Scene {
   private sites: Site[] = []
   private sitesKey = ''
   private floorById = new Map<string, PresentationRoom>()
-  private roster = new Map<string, Resident[]>()
+  private roster = new Map<string, PresentationResident[]>()
   private z = 1
   private offset: Point = { x: 0, y: 0 }
   private initialGround = 0
@@ -86,13 +97,17 @@ class ShelterScene extends Phaser.Scene {
     this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
     this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
     this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
-    const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), 'strengthRoom'])
+    const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), ...TRAINING_ROOM_KINDS])
     for (const kind of roomKinds) {
       this.load.svg('vector:' + kind, art + kind + '.svg', { width: kind === 'lift' ? 240 : 480, height: 232 })
     }
     for (let i = 0; i < 6; i++) {
       this.load.svg('vector:person' + i, art + 'person-' + i + '-poses.svg', { width: 192, height: 108 })
       this.load.svg('vector:person' + i + '-train', art + 'person-' + i + '-train.svg', { width: 192, height: 108 })
+      this.load.svg('vector:person' + i + '-v03', art + 'person-' + i + '-v03.svg', {
+        width: 192,
+        height: 108 * V03_POSE_ROWS.length,
+      })
     }
   }
   create() {
@@ -359,31 +374,65 @@ class ShelterScene extends Phaser.Scene {
   private dragOutline() {
     const p = this.carrying?.position
     this.outlines.clear()
-    if (!p) return
+    if (!p || !this.carrying) return
+    const st = readState(this.control)
+    const v03 = isPopulationV03Enabled(st, this.adapter)
+    const life = v03 ? queryLifeStatus(st, this.carrying.id, this.adapter) : null
     const room = this.roomAt(p)
+    const blockedDrop = Boolean(
+      v03 &&
+        life &&
+        (!life.canAssign || (room && this.burningIds.has(room.id) && !life.canRescue))
+    )
+    const color = blockedDrop ? 0xe57a64 : 0xf8e3a2
     if (room) {
       this.outlines
-        .lineStyle(3, 0xf8e3a2)
+        .lineStyle(3, color)
         .strokeRoundedRect(room.x * TILE + 3, room.y * FLOOR + 3, roomWidth(room) * TILE - 6, FLOOR - 6, 4)
     }
-    this.outlines.lineStyle(2, 0xf8e3a2, 0.9).strokeEllipse(p.x, p.y + 16, 38, 10)
+    this.outlines.lineStyle(2, color, 0.9).strokeEllipse(p.x, p.y + 16, 38, 10)
   }
-  private ensureReadyTag(walker: Walker): Phaser.GameObjects.Container {
-    if (walker.readyTag) return walker.readyTag
-    const tag = this.add.container(0, 0).setVisible(false)
-    const bg = this.add.graphics()
-    bg.fillStyle(0x162621, 0.9)
-      .fillRoundedRect(-17, -10, 34, 17, 5)
-      .fillTriangle(-3, 7, 3, 7, 0, 11)
-    bg.fillStyle(0xf2c86e, 1)
-      .fillRoundedRect(-16, -11, 32, 16, 5)
-      .fillTriangle(-3, 5, 3, 5, 0, 9)
-    bg.lineStyle(1, 0xfff5d8, 0.85).strokeRoundedRect(-15.5, -10.5, 31, 15, 4.5)
-    const label = lettering(this, 0, -3, 'S+1', 10, '#22332b').setOrigin(0.5)
-    tag.add([bg, label])
-    this.residents.add(tag)
-    walker.readyTag = tag
-    return tag
+  private showWalkerTag(
+    walker: Walker,
+    text: string,
+    tone: 'gold' | 'birth' | 'muted' | 'pair',
+    x: number,
+    y: number
+  ) {
+    if (!walker.readyTag) {
+      const tag = this.add.container(0, 0).setVisible(false)
+      const bg = this.add.graphics()
+      const label = lettering(this, 0, -3, text, 10, '#22332b').setOrigin(0.5)
+      tag.add([bg, label])
+      this.residents.add(tag)
+      walker.readyTag = tag
+      walker.readyBg = bg
+      walker.readyLabel = label
+    }
+    const styleKey = tone + ':' + text
+    if (walker.readyStyleKey !== styleKey) {
+      walker.readyStyleKey = styleKey
+      walker.readyLabel!.setText(text)
+      const w = Math.max(32, Math.ceil(walker.readyLabel!.width) + 12)
+      const hw = w / 2
+      const fill =
+        tone === 'birth'
+          ? 0xf5d487
+          : tone === 'muted'
+            ? 0xe3baa0
+            : tone === 'pair'
+              ? 0xf0bcc3
+              : 0xf2c86e
+      const bg = walker.readyBg!.clear()
+      bg.fillStyle(0x162621, 0.9)
+        .fillRoundedRect(-hw - 1, -10, w + 2, 17, 5)
+        .fillTriangle(-3, 7, 3, 7, 0, 11)
+      bg.fillStyle(fill, 1)
+        .fillRoundedRect(-hw, -11, w, 16, 5)
+        .fillTriangle(-3, 5, 3, 5, 0, 9)
+      bg.lineStyle(1, 0xfff5d8, 0.85).strokeRoundedRect(-hw + 0.5, -10.5, w - 1, 15, 4.5)
+    }
+    walker.readyTag.setPosition(x, y).setVisible(true)
   }
   private sync() {
     const st = readState(this.control)
@@ -411,7 +460,7 @@ class ShelterScene extends Phaser.Scene {
       }
       const burning = this.burningIds.has(room.id)
       const trainingActive =
-        room.kind === 'strengthRoom' &&
+        isTrainingRoomKind(room.kind) &&
         st.residents.some(
           (p) => p.roomId === room.id && queryTrainingStatus(st, p.id, this.adapter)?.status === 'active'
         )
@@ -419,8 +468,11 @@ class ShelterScene extends Phaser.Scene {
       if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
+    const peak = queryPopulationStatus(st, this.adapter).peak
     const key =
       this.placing +
+      '|' +
+      peak +
       '|' +
       st.rooms.map((r) => r.id + ':' + r.x + ':' + r.y + ':' + r.size + ':' + r.level).join('/') +
       '|' +
@@ -506,7 +558,15 @@ class ShelterScene extends Phaser.Scene {
         this.residents.add([shadow, image])
         let hash = 0
         for (const char of p.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
-        walker = { image, shadow, phase: (hash % 353) * 0.059, home: roomId, route: [], arrived: 0, pose: 0 }
+        walker = {
+          image,
+          shadow,
+          phase: (hash % 353) * 0.059,
+          home: roomId,
+          route: [],
+          arrived: 0,
+          poseKey: skin + ':0',
+        }
         this.people.set(p.id, walker)
       }
       if (walker.home !== roomId) {
@@ -523,6 +583,7 @@ class ShelterScene extends Phaser.Scene {
   }
   private animatePeople(t: number) {
     const st = readState(this.control)
+    const v03 = isPopulationV03Enabled(st, this.adapter)
     for (const [id, people] of this.roster) {
       const room = this.floorById.get(id)
       if (!room) continue
@@ -532,6 +593,9 @@ class ShelterScene extends Phaser.Scene {
       const powered = !this.cut.has(id)
       const burning = this.burningIds.has(id)
       const working = !!spec.resource && room.progress < 1 && powered && !burning
+      const inTrainingRoom = isTrainingRoomKind(room.kind)
+      const roomStat = roomTrainingStat(room.kind)
+
       people.forEach((person, index) => {
         const walker = this.people.get(person.id)!
         const onScreen = visible || this.carrying?.id === person.id || walker.route.length > 0
@@ -544,46 +608,103 @@ class ShelterScene extends Phaser.Scene {
         const skinIndex = Math.abs(person.look) % 6
         const baseSkin = 'person' + skinIndex
         const trainSkin = baseSkin + '-train'
+        const v03Skin = baseSkin + '-v03'
         const phase = walker.phase
         const routine = (t * 0.00021 + phase) % 6
         const stroll = !this.still && routine < 1 && !burning
         const phaseWave = this.still ? 0 : Math.sin(t * 0.004 + phase)
 
-        const tv = room.kind === 'strengthRoom' ? queryTrainingStatus(st, person.id, this.adapter) : null
-        const trainingActive = room.kind === 'strengthRoom' && powered && !burning && tv?.status === 'active'
-        const trainingReady = room.kind === 'strengthRoom' && !burning && tv?.status === 'ready'
+        const life = v03 ? queryLifeStatus(st, person.id, this.adapter) : null
+        const isChild = life?.phase === 'child'
+        const isMaternity = life?.phase === 'pregnant' || life?.phase === 'birthReady'
+        const isPairing = life?.phase === 'pairing' && room.kind === 'quarters'
+
+        const tv = inTrainingRoom ? queryTrainingStatus(st, person.id, this.adapter) : null
+        const tStat = tv?.stat ?? roomStat ?? 'S'
+        const trainingActive = inTrainingRoom && powered && !burning && tv?.status === 'active'
+        const trainingReady = inTrainingRoom && !burning && tv?.status === 'ready'
 
         let x = room.x * TILE + 20 + ((w - 40) * (index + 0.5)) / people.length
-        if (trainingActive || trainingReady) {
-          const unit = Math.min(room.size - 1, Math.floor(index / 2))
-          const slot = index % 2
-          x = room.x * TILE + unit * 2 * TILE + (slot === 0 ? 58 : 178)
-        } else if (!this.still) {
-          x += Math.sin(Math.min(1, routine) * Math.PI * 2) * Math.min(20, w / (people.length * 5))
-        }
-        let y = room.y * FLOOR + FLOOR - 10 + (index % 2) * 2
-        let targetSkin = baseSkin
-        let pose = burning
-          ? 1
-          : stroll
-            ? 2
-            : working && !this.still && phaseWave > 0.15
-              ? 1
-              : 0
         let flip = stroll ? Math.cos(routine * Math.PI * 2) < 0 : index % 2 === 1
         let bob = this.still ? 0 : stroll ? Math.abs(Math.sin(t * 0.014 + phase)) * 2.3 : phaseWave * 0.7
 
-        if (trainingActive) {
-          targetSkin = trainSkin
-          const step = this.still ? 0 : Math.floor((t * 0.0023 + phase * 2.5) % 4)
-          pose = REP_CYCLE[step]!
-          flip = index % 2 === 1
-          bob = this.still ? 0 : pose === 1 ? 1.1 : pose === 2 ? -0.5 : Math.sin(t * 0.006 + phase) * 0.4
+        if (burning && (isChild || isMaternity)) {
+          // Sheltering away from central flames along room bulkhead margins (P4)
+          x = isChild
+            ? room.x * TILE + 24 + (index % 2) * 14
+            : room.x * TILE + w - 26 - (index % 2) * 14
+          flip = !isChild
+          bob = 0
+        } else if (isPairing && powered && !burning) {
+          const pairIdx = (st.pairs ?? []).findIndex(
+            (pr) => pr.motherId === person.id || pr.fatherId === person.id
+          )
+          const centerOffset = ((Math.max(0, pairIdx) + 0.5) * (w - 80)) / Math.max(1, (st.pairs ?? []).length)
+          const centerX = room.x * TILE + 40 + centerOffset
+          const isMotherSide = person.sex === 'female' || index % 2 === 0
+          x = centerX + (isMotherSide ? -15 : 15)
+          flip = !isMotherSide
+          bob = this.still ? 0 : Math.sin(t * 0.005 + phase) * 0.5
+        } else if (trainingActive || trainingReady) {
+          const unit = Math.min(room.size - 1, Math.floor(index / 2))
+          const slot = index % 2
+          x = room.x * TILE + unit * 2 * TILE + (slot === 0 ? 58 : 178)
+          flip = slot === 1
+        } else if (!this.still && !burning) {
+          x += Math.sin(Math.min(1, routine) * Math.PI * 2) * Math.min(20, w / (people.length * 5))
+        }
+
+        let y = room.y * FLOOR + FLOOR - 10 + (index % 2) * 2
+        let targetSkin = baseSkin
+        let frameName = '0'
+
+        if (burning) {
+          if (isChild) {
+            targetSkin = v03Skin
+            frameName = 'child:1'
+          } else if (isMaternity) {
+            targetSkin = v03Skin
+            frameName = 'preg:1'
+          } else {
+            targetSkin = baseSkin
+            frameName = '1'
+          }
+        } else if (isChild) {
+          targetSkin = v03Skin
+          frameName = stroll ? 'child:2' : 'child:0'
+        } else if (isPairing && powered) {
+          targetSkin = v03Skin
+          const step = this.still ? 0 : Math.floor((t * 0.0022 + phase * 2) % 4)
+          frameName = 'pair:' + REP_CYCLE[step]!
+        } else if (trainingActive) {
+          const step = this.still ? 0 : Math.floor((t * 0.0025 + phase * 2.5) % 4)
+          if (tStat === 'S') {
+            targetSkin = trainSkin
+            const poseNum = REP_CYCLE[step]!
+            frameName = String(poseNum)
+            bob = this.still ? 0 : poseNum === 1 ? 1.1 : poseNum === 2 ? -0.5 : Math.sin(t * 0.006 + phase) * 0.4
+          } else {
+            targetSkin = v03Skin
+            const cycle = tStat === 'E' ? RUN_CYCLE : REP_CYCLE
+            const poseNum = cycle[step]!
+            frameName = `${tStat}:${poseNum}`
+            bob = this.still ? 0 : Math.sin(t * 0.006 + phase) * 0.5
+          }
         } else if (trainingReady) {
-          targetSkin = trainSkin
-          pose = 0
-          flip = index % 2 === 1
+          if (tStat === 'S') {
+            targetSkin = trainSkin
+            frameName = '0'
+          } else {
+            targetSkin = v03Skin
+            frameName = `${tStat}:0`
+          }
           bob = this.still ? 0 : Math.sin(t * 0.004 + phase) * 0.5
+        } else if (isMaternity) {
+          targetSkin = v03Skin
+          frameName = stroll ? 'preg:2' : 'preg:0'
+        } else {
+          targetSkin = baseSkin
+          frameName = stroll ? '2' : working && !this.still && phaseWave > 0.15 ? '1' : '0'
         }
 
         let inTransit = false
@@ -592,30 +713,60 @@ class ShelterScene extends Phaser.Scene {
           if (moving) {
             x = moving.x
             y = moving.y
-            targetSkin = baseSkin
-            pose = 2
+            if (isChild) {
+              targetSkin = v03Skin
+              frameName = 'child:2'
+            } else if (isMaternity) {
+              targetSkin = v03Skin
+              frameName = 'preg:2'
+            } else {
+              targetSkin = baseSkin
+              frameName = '2'
+            }
             inTransit = true
           } else walker.route = []
         }
         if (this.carrying?.id === person.id) {
           x = this.carrying.position.x
           y = this.carrying.position.y + 9
-          targetSkin = baseSkin
-          pose = 2
+          if (isChild) {
+            targetSkin = v03Skin
+            frameName = 'child:2'
+          } else if (isMaternity) {
+            targetSkin = v03Skin
+            frameName = 'preg:2'
+          } else {
+            targetSkin = baseSkin
+            frameName = '2'
+          }
           inTransit = true
         }
 
-        if (walker.image.texture.key !== targetSkin || walker.pose !== pose) {
-          walker.image.setTexture(targetSkin, String(pose)).setDisplaySize(32, 54)
-          walker.pose = pose
+        const nextPoseKey = targetSkin + ':' + frameName
+        if (walker.poseKey !== nextPoseKey) {
+          walker.image.setTexture(targetSkin, frameName).setDisplaySize(32, 54)
+          walker.poseKey = nextPoseKey
         }
-        walker.shadow.setPosition(x, y + 1)
+        walker.shadow.setDisplaySize(isChild ? 18 : 24, isChild ? 5 : 6).setPosition(x, y + 1)
         walker.image.setPosition(x, y - bob).setFlipX(flip)
 
-        if (trainingReady && !inTransit) {
-          const tag = this.ensureReadyTag(walker)
+        if (!inTransit && life?.phase === 'birthReady') {
           const tagFloat = this.still ? 0 : Math.sin(t / 320 + phase) * 1.5
-          tag.setPosition(x, y - 59 + tagFloat).setVisible(true)
+          const text =
+            life.birthBlock === 'full' ? '满床' : life.birthBlock === 'fire' ? '暂缓' : '待产'
+          this.showWalkerTag(
+            walker,
+            text,
+            life.birthBlock ? 'muted' : 'birth',
+            x,
+            y - 59 + tagFloat
+          )
+        } else if (!inTransit && trainingReady) {
+          const tagFloat = this.still ? 0 : Math.sin(t / 320 + phase) * 1.5
+          this.showWalkerTag(walker, `${tStat}+1`, 'gold', x, y - 59 + tagFloat)
+        } else if (!inTransit && isPairing && powered && !burning && person.sex === 'female') {
+          const tagFloat = this.still ? 0 : Math.sin(t / 360 + phase) * 1.2
+          this.showWalkerTag(walker, '配对', 'pair', x + 15, y - 59 + tagFloat)
         } else {
           walker.readyTag?.setVisible(false)
         }

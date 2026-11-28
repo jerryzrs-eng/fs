@@ -1,5 +1,5 @@
-import { GEAR_TYPES, RESOURCE_NAMES, ROOM_TYPES, RULES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
-import type { Action, GrowthAction, Kind, Result, Room, State } from '../core/types'
+import { GEAR_TYPES, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
 import { effectiveStat } from './attributes'
 import { ignite } from './incidents'
 import { buildCost, buildReason, isConnected, merge, touchesSide, upgradeCost } from './layout'
@@ -14,12 +14,14 @@ import {
   trainingStatus,
   workerCap,
 } from './metrics'
+import { cancelPair, lifeStatus, pairReason, updatePopulationPeak } from './population'
 import { earnXP, makeResident } from './people'
 import { clamp, note, random } from './shared'
 
 export * from './metrics'
 export { statBreakdown } from './attributes'
-export { roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
+export { lifeStatus, pairReason, populationStatus } from './population'
+export { buildingUnlock, roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
 export { advance } from './clock'
 
 const fail = (message: string): Result => ({ ok: false, message })
@@ -33,7 +35,9 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 2,
+    version: 3,
+    peakPopulation: STARTING_PEOPLE.length,
+    pairs: [],
     gear: { kind: 'workGloves', holderId: null },
     name: '岚谷前哨',
     started: now,
@@ -54,7 +58,7 @@ export function createGame(now = Date.now()): State {
     state.rooms.push(room)
   }
   for (const { name, job, talent, look } of STARTING_PEOPLE) {
-    const person = makeResident(state)
+    const person = makeResident(state, state.residents.length % 2 === 0 ? 'female' : 'male')
     person.name = name
     person.stats[talent] = RULES.people.talentMax
     person.look = look
@@ -119,6 +123,7 @@ function demolish(state: State, room: Room) {
   state.rooms = remaining
   for (const p of state.residents) {
     if (p.roomId !== room.id) continue
+    cancelPair(state, p.id)
     p.roomId = null
     p.trainingSeconds = 0
   }
@@ -159,6 +164,7 @@ function payBatch(state: State, room: Room, rushed: boolean): Result {
 function grow(state: State, action: GrowthAction): Result {
   const person = state.residents.find(p => p.id === action.residentId)
   if (!person) return fail('未找到该居民')
+  if (person.adultAt !== null) return fail('儿童成年后可使用装备或训练')
   const gear = state.gear
   const label = GEAR_TYPES[gear.kind].name
   if (action.type === 'equip') {
@@ -173,16 +179,46 @@ function grow(state: State, action: GrowthAction): Result {
   }
   const training = trainingStatus(state, person.id)
   if (training?.status === 'fire') return fail('请先处理训练室的火情')
-  if (training?.status === 'max') return fail('基础力量已达上限')
-  if (training?.status !== 'ready') return fail('该居民没有可领取的训练成果')
-  person.stats[RULES.growth.trainingStat]++
+  if (training?.status === 'max') return fail('基础属性已达上限')
+  if (training?.status !== 'ready' || !training.stat) return fail('该居民没有可领取的训练成果')
+  person.stats[training.stat]++
   person.trainingSeconds = 0
-  return success(state, person.name + ' 基础力量 +1', person.roomId ?? undefined)
+  return success(state, person.name + ' 基础' + STAT_NAMES[training.stat] + ' +1', person.roomId ?? undefined)
+}
+
+const pairMessages: Record<PairReason, string> = {
+  missing: '未找到该居民', sameResident: '请选择两名不同居民', child: '成年后才可配对',
+  sex: '请选择一名成年女性和一名成年男性', busy: '居民正在配对或已怀孕', kin: '近亲无法配对',
+  quarters: '请先把双方调入同一居住区', fire: '请先处理火情', noPower: '请先恢复供电',
 }
 
 export function perform(state: State, action: Action): Result {
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
     return grow(state, action)
+  if (action.type === 'startPair') {
+    const reason = pairReason(state, action.motherId, action.fatherId)
+    if (reason) return fail(pairMessages[reason])
+    state.pairs.push({ motherId: action.motherId, fatherId: action.fatherId, elapsedSeconds: 0 })
+    return success(state, '居民已开始配对')
+  }
+  if (action.type === 'cancelPair') {
+    if (!cancelPair(state, action.residentId)) return fail('该居民当前没有配对')
+    return { ok: true, message: '已取消配对' }
+  }
+  if (action.type === 'giveBirth') {
+    const mother = state.residents.find(p => p.id === action.motherId)
+    const view = lifeStatus(state, action.motherId)
+    if (!mother?.pregnancy || view?.phase !== 'birthReady') return fail('该居民尚未待产')
+    if (view.birthBlock === 'fire') return fail('请先处理火情')
+    if (view.birthBlock === 'full') return fail('床位不足，请扩建居住区')
+    const child = makeResident(state)
+    child.parents = [mother.id, mother.pregnancy.fatherId]
+    child.adultAt = state.lastTick + RULES.population.childMs
+    mother.pregnancy = null
+    state.residents.push(child)
+    updatePopulationPeak(state)
+    return success(state, child.name + ' 出生了')
+  }
   if (action.type === 'build') return build(state, action)
   if (action.type === 'guide') {
     if (!Number.isInteger(action.step) || action.step < 0 || action.step > 99) return fail('无效的引导步骤')
@@ -195,17 +231,24 @@ export function perform(state: State, action: Action): Result {
     if (wait) return fail('下一位居民将在 ' + wait + ' 秒后抵达')
     const person = makeResident(state)
     state.residents.push(person)
+    updatePopulationPeak(state)
     state.recruitedAt = Math.max(1, state.lastTick)
     return success(state, person.name + ' 已加入前哨')
   }
   if (action.type === 'assign') {
     const p = state.residents.find((person) => person.id === action.residentId)
     if (!p) return fail('未找到该居民')
+    if (p.adultAt !== null) return fail('儿童成年后才可派岗')
     const dest = state.rooms.find((room) => room.id === action.roomId)
     if (action.roomId !== null && !dest) return fail('目标房间已不存在')
     if (dest && p.roomId !== dest.id && staff(state, dest).length >= workerCap(dest))
       return fail('目标房间没有空位')
-    if (p.roomId !== action.roomId) p.trainingSeconds = 0
+    if (dest && p.pregnancy && state.incidents.some(i => i.roomId === dest.id))
+      return fail('孕妇不能前往火场')
+    if (p.roomId !== action.roomId) {
+      p.trainingSeconds = 0
+      cancelPair(state, p.id)
+    }
     p.roomId = action.roomId
     return success(
       state,

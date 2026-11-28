@@ -16,3 +16,7 @@
 新增文件落在对应责任目录。确需跨区动手时，在任务 PR 指明文件、原因及归还时间，受影响方可以继续做其余文件。任何调用方发现现有契约不足，都走 [接口变更与集成流程](MULTI_AGENT.md)，保留可信的旧存档与独立失败用例。
 
 本轮联合基准（v2 黄金档、预览与对应断言）由 Codex 随设计提交，合并后样本归 WorkBuddy 维护。公共查询与 Action 由 Codex 发布签名，WorkBuddy 固定历史 reader，Carbon 维护图集、房型映射与 UI 调用点。三方的具体输入、输出和 PR 顺序见[当前协作入口](MULTI_AGENT.md)。
+
+## v0.3.0 本轮交接
+
+共同基线为 PR #10 的 merge commit `7ba4889f5bce4e50f03433d2088ffbce5f065986`。Codex 暂领 Git 协作、核心模型、src/storage、迁移测试和最终联调。存档使用独立 save 主题分支及 PR。Antigravity Carbon 独立交付 view 分支。下周 WorkBuddy 恢复后归还存档模块和部署职责，由其在独立环境复验黄金档、主备恢复及本地测试包。云端部署另按维护者安排执行。

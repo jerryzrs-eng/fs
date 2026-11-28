@@ -1,4 +1,4 @@
-# 岚谷前哨 · v0.2.0
+# 岚谷前哨 · v0.3.0 本地体验版
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 
@@ -6,7 +6,13 @@
 
 ## 开始游玩
 
-**直接使用构建包。** 下载 [ridgepost-v0.2.0.zip](delivery/ridgepost-v0.2.0.zip)，解压。包根目录包含 `index.html`、`sw.js`、`manifest.webmanifest` 和 `assets/`。部署到静态 HTTPS 目录即可让 iPhone 安装。使用 Windows 或 macOS 在本机试看，可在解压目录运行 `python -m http.server 8080`，打开 `http://localhost:8080/`。通过 HTTP(S) 地址进入才能加载模块。
+下载 [ridgepost-v0.3.0.zip](delivery/ridgepost-v0.3.0.zip) 并解压。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+
+```sh
+python3 -m http.server 8300 --bind 127.0.0.1
+```
+
+体验人口成长时，把两位可配对的成年人派到同一居住区并开始配对。保持前台有电、无火 60 秒后进入孕期，3 小时后有空床即可接生，儿童再过 3 小时成年。想直接体验待产、亲属和最后一床竞争，可从源码执行 `node tests/fixtures/fresh-save.mjs family-v3 > family-now.json`，在独立本地测试档通过设置导入。[验证与实机待测项](docs/TEST_REPORT.md)
 
 **从源码运行。** 使用 Node.js 22 LTS 或 24 LTS 与 npm。测试 PR 时先检出对应开发分支。
 

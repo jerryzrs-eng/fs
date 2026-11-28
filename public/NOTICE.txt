@@ -1,4 +1,4 @@
-岚谷前哨 / Ridgepost v0.2.0
+岚谷前哨 / Ridgepost v0.3.0
 All room, character and landscape illustrations were drawn for this project.
 Runtime components distributed with this build follow.
 

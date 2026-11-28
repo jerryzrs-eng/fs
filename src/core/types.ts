@@ -1,4 +1,5 @@
-export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters' | 'strengthRoom'
+export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters'
+  | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
 export type Resource = 'power' | 'food' | 'water' | 'credits'
 export type Stat = 'S' | 'P' | 'E' | 'C' | 'I' | 'A' | 'L'
 export interface Gear {
@@ -11,6 +12,7 @@ export interface StatBreakdown {
   effective: number
 }
 export interface TrainingView {
+  stat: Stat | null
   status: 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
   elapsedSeconds: number
   requiredSeconds: number
@@ -30,7 +32,26 @@ export interface Room {
   progress: number
   heat: number
 }
+export type Sex = 'female' | 'male'
+export interface Pair {
+  motherId: string
+  fatherId: string
+  elapsedSeconds: number
+}
+export type PairReason = 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
+export interface LifeStatus {
+  phase: 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
+  partnerId: string | null
+  remainingSeconds: number
+  canAssign: boolean
+  canRescue: boolean
+  birthBlock: 'fire' | 'full' | null
+}
 export interface Resident {
+  sex: Sex
+  parents: [string, string] | null
+  adultAt: number | null
+  pregnancy: { fatherId: string; dueAt: number } | null
   id: string
   name: string
   look: number
@@ -50,7 +71,9 @@ export interface Incident {
   spread: boolean
 }
 export interface State {
-  version: 2
+  version: 3
+  peakPopulation: number
+  pairs: Pair[]
   gear: Gear
   name: string
   started: number
@@ -67,6 +90,9 @@ export interface State {
 }
 export type Action =
   | GrowthAction
+  | { type: 'startPair'; motherId: string; fatherId: string }
+  | { type: 'cancelPair'; residentId: string }
+  | { type: 'giveBirth'; motherId: string }
   | { type: 'build'; kind: Kind; x: number; y: number }
   | { type: 'upgrade' | 'demolish' | 'collect' | 'rush'; roomId: string }
   | { type: 'assign'; residentId: string; roomId: string | null }

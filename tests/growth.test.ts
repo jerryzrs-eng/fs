@@ -38,7 +38,7 @@ function trainingGame(x = 3) {
 describe('single equipment slot and effective SPECIAL', () => {
   it('starts and recruits with legal growth state, and queries have no side effects', () => {
     const state = createGame(start)
-    expect(state.version).toBe(2)
+    expect(state.version).toBe(3)
     expect(state.gear).toEqual({ kind: 'workGloves', holderId: null })
     expect(state.residents.every(person => person.trainingSeconds === 0)).toBe(true)
     const wearer = state.residents[0]
@@ -50,7 +50,7 @@ describe('single equipment slot and effective SPECIAL', () => {
     expect(newcomer).toMatchObject({ trainingSeconds: 0, roomId: null })
     expect(state.gear.holderId).toBe(wearer.id)
     const before = structuredClone(state)
-    expect(trainingStatus(state, newcomer.id)).toEqual({ status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 })
+    expect(trainingStatus(state, newcomer.id)).toEqual({ stat: null, status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 })
     expect(statBreakdown(state, newcomer.id, 'S')).toEqual({ base: newcomer.stats.S, bonus: 0, effective: newcomer.stats.S })
     expect(trainingStatus(state, 'missing')).toBeNull()
     expect(statBreakdown(state, 'missing', 'S')).toBeNull()
@@ -239,13 +239,13 @@ describe('individual practice, outages, fires and collection', () => {
     advance(state, start + 150_000)
     state.resources.power = 0
     expect(isPowered(state, gym)).toBe(false)
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'noPower', elapsedSeconds: 150, requiredSeconds: 300 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'noPower', elapsedSeconds: 150, requiredSeconds: 300 })
     advance(state, start + 155_000)
     expect(person.trainingSeconds).toBe(150)
     rejectsWithoutChanges(state, { type: 'claimTraining', residentId: person.id })
     state.resources.power = capacity(state).power
     advance(state, start + 156_000)
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'active', elapsedSeconds: 151, requiredSeconds: 300 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'active', elapsedSeconds: 151, requiredSeconds: 300 })
   })
 
   it('earns a permanent point independently of the other trainee and can equip again after claiming', () => {
@@ -258,7 +258,7 @@ describe('individual practice, outages, fires and collection', () => {
     act(state, { type: 'unequip', residentId: person.id })
     expect(statBreakdown(state, person.id, 'S')?.effective).toBe(4)
     advance(state, start + 300_000, true)
-    expect(trainingStatus(state, partner.id)).toEqual({ status: 'active', elapsedSeconds: 300, requiredSeconds: 420 })
+    expect(trainingStatus(state, partner.id)).toEqual({ stat: 'S', status: 'active', elapsedSeconds: 300, requiredSeconds: 420 })
     rejectsWithoutChanges(state, { type: 'claimTraining', residentId: partner.id })
     const partnerBefore = structuredClone(partner)
     act(state, { type: 'claimTraining', residentId: person.id })
@@ -282,7 +282,7 @@ describe('individual practice, outages, fires and collection', () => {
     advance(state, start + 2_000)
     smallFire()
     state.resources.power = 0
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'fire', elapsedSeconds: 300, requiredSeconds: 300 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'fire', elapsedSeconds: 300, requiredSeconds: 300 })
     rejectsWithoutChanges(state, { type: 'claimTraining', residentId: person.id })
     advance(state, start + 3_000)
     expect(trainingStatus(state, person.id)?.status).toBe('ready')
@@ -291,7 +291,7 @@ describe('individual practice, outages, fires and collection', () => {
     act(state, { type: 'claimTraining', residentId: person.id })
     expect(person).toMatchObject({ trainingSeconds: 0, stats: { S: 5 }, xp })
     expect(state.resources.credits).toBe(credits)
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'noPower', elapsedSeconds: 0, requiredSeconds: 360 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'noPower', elapsedSeconds: 0, requiredSeconds: 360 })
     rejectsWithoutChanges(state, { type: 'claimTraining', residentId: person.id })
   })
 
@@ -306,7 +306,7 @@ describe('individual practice, outages, fires and collection', () => {
     expect(statBreakdown(state, person.id, 'S')).toEqual({ base: 10, bonus: 2, effective: 12 })
     state.resources.power = 0
     state.incidents.push({ type: 'fire', roomId: gym.id, strength: 1, age: 0, spread: false })
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'max', elapsedSeconds: 0, requiredSeconds: 0 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'max', elapsedSeconds: 0, requiredSeconds: 0 })
     rejectsWithoutChanges(state, { type: 'claimTraining', residentId: person.id })
     const hp = person.hp
     advance(state, start + 4_000)
@@ -317,7 +317,7 @@ describe('individual practice, outages, fires and collection', () => {
     advance(state, start + 10_000)
     expect(person.trainingSeconds).toBe(0)
     act(state, { type: 'assign', residentId: person.id, roomId: null })
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: null, status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 })
   })
 })
 
@@ -339,7 +339,7 @@ describe('controlled growth settlement', () => {
         advance(state, end, mode === 'three days offline')
       }
       expect(state.lastTick).toBe(end)
-      expect(trainingStatus(state, person.id)).toEqual({ status: 'ready', elapsedSeconds: 300, requiredSeconds: 300 })
+      expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'ready', elapsedSeconds: 300, requiredSeconds: 300 })
       expect(statBreakdown(state, person.id, 'S')).toEqual({ base: 4, bonus: 2, effective: 6 })
       const before = structuredClone(state)
       for (const repeated of [end, end - day, end + 999]) advance(state, repeated, true)
@@ -373,6 +373,6 @@ describe('controlled growth settlement', () => {
     const { state, gym, person } = trainingGame()
     state.incidents.push({ type: 'fire', roomId: gym.id, strength: 1, age: 0, spread: false })
     advance(state, start + 200_000, true)
-    expect(trainingStatus(state, person.id)).toEqual({ status: 'active', elapsedSeconds: 199, requiredSeconds: 300 })
+    expect(trainingStatus(state, person.id)).toEqual({ stat: 'S', status: 'active', elapsedSeconds: 199, requiredSeconds: 300 })
   })
 })
