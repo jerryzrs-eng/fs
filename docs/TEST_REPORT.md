@@ -1,3 +1,34 @@
+# v0.3.0 体验优化 · 双包验收
+
+[PR #16](https://github.com/jerryzrs-eng/fs/pull/16) 的目标是 `integration/v0.3.0-population`。#15 的 `ebc5871` 与表现交付 `c6109c1` 都是打包源码 **`ad3e40156026cca70f7b260427998cadd1275175`** 的祖先。两包使用该源码和同一锁文件。
+
+|下载|文件 / 字节|SHA-256|
+|---|---:|---|
+|[QA · 测试控制台](../delivery/ridgepost-v0.3.0-qa.zip)|67 / 682115|`a3579f7cbe4bed36cd6822e4ddf86ef00b0dca7ca617d71069464519f594e4ec`|
+|[Production · 游玩版](../delivery/ridgepost-v0.3.0-production.zip)|64 / 673709|`67910c35c982c4afa7308a85b91fcee7616064284b2799ea00edc7aae881cda8`|
+
+每个 ZIP 的相对路径、数量和逐文件内容均与对应 dist 目录一致。两个 SW 分别预缓存 66 / 63 项本地文件。两个浏览器均从实际解压包启动，关闭页面、停止 HTTP 服务后重新打开同一地址，校验存档、场景与对应的控制台入口。Windows 解压后，在含 index.html 的目录执行 `py -3 -m http.server 8300 --bind 127.0.0.1` 并打开 http://localhost:8300/；同时测试两包时第二个目录可用端口 8310。
+
+## 功能与平台
+
+- 单元与组件测试 126 项通过。TypeScript、Vite 双构建、同源隔离与真实控制台 UI 两项专项通过。正式包 JS 已核对开发命令、F12 调用和控制台按钮标识；QA 可从设置或快捷按钮操作六类命令。[命令说明](tasks/CONSOLE_V030.md)
+- 两种性别、32 种历史 look 映射分别核对。真实 Phaser 管理器按六张图集分别注册 19 种循环，测试检查已解析纹理帧及实际精灵播放状态。雷达与列表使用同次查询，按 SPECIAL 排列，基础上限 10，有效上限 12，装备加成参与有效值。[交付证据与布局截图](https://github.com/jerryzrs-eng/fs/pull/16#issuecomment-7241117320)
+- 表现交付提交的 Linux 浏览器回归 92 通过、13 项按平台跳过，Windows 桌面 Chromium 通过。最终包提交的单测、类型、双构建、Linux Chromium / WebKit、Windows Chromium 及全量浏览器日志由 PR 检查按 SHA 保存。[最终检查](https://github.com/jerryzrs-eng/fs/pull/16/checks)
+
+## 六人开局帧间隔
+
+同一台 Linux 云机，956×440、DPR 3、触摸模拟。对 #14 原始 ZIP 与本轮解压包各取连续 120 个 requestAnimationFrame 间隔。只固定模型的 Date.now，保留真实渲染时钟；压力组在每帧回调中增加 18 ms 主线程工作。下表为 P50 / P95，单位毫秒。
+
+|引擎与负载|#14 原包|Production|QA|
+|---|---:|---:|---:|
+|Chromium 156|16.7 / 16.8|16.7 / 16.7|16.7 / 16.8|
+|Linux WebKit 26|49 / 68|54 / 75|50 / 71|
+|Linux WebKit 26 加压|56 / 75|60 / 77|未测|
+
+本次普通 WebKit 的 Production P95 增加 7 ms，加压组增加 2 ms。单次短采样不能确定差异全部来自动画。所有采样前后完整 State 深等。跨 3 小时后离线重开，同一引擎、同一组的各包存档逐字段一致。实机 Safari 与主屏幕的持续帧率、温升和安全区仍待人工复验。
+
+---
+
 # v0.3.0 本地包验收与 WorkBuddy 交接
 
 联调目标为 `integration/v0.3.0-population`，正式运行源码合并点为 `f317ab847b1cfaf348ed532d7c90ded1300fabbb`。主题提交来自模型 #11、存档 #12、表现 #13。最终提交对应的 Linux / Windows CI、全量浏览器结果见[联调 PR #14](https://github.com/jerryzrs-eng/fs/pull/14)。
