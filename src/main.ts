@@ -273,7 +273,7 @@ async function start() {
 }
 async function prepareOffline() {
   const root = document.documentElement
-  if (!import.meta.env.PROD || import.meta.env.MODE === 'test-console') {
+  if (!import.meta.env.PROD) {
     root.dataset.offline = 'dev'
     return
   }

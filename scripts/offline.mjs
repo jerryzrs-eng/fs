@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
-const dist = new URL('../dist/', import.meta.url)
+const dist = new URL(process.argv[2] === 'qa' ? '../dist-test-console/' : '../dist/', import.meta.url)
 async function walk(dir = '') {
   const out = []
   for (const entry of await readdir(new URL(dir, dist), { withFileTypes: true })) {

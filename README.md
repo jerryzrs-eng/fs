@@ -6,7 +6,7 @@
 
 ## 开始游玩
 
-下载 [ridgepost-v0.3.0.zip](delivery/ridgepost-v0.3.0.zip) 并解压。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.0-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.0-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
 
 ```sh
 python3 -m http.server 8300 --bind 127.0.0.1
@@ -81,7 +81,7 @@ npx playwright install --with-deps chromium webkit
 npm run test:e2e
 ```
 
-Windows 可用 `npx playwright install chromium webkit` 安装浏览器。Playwright 会启动生产预览。设置环境变量 `SHELTER_SCREENSHOTS=1` 可重新采集截图，设置 `SHELTER_FRAME_SAMPLE=1` 会在六层场景采集帧回调。测试后的 `dist/` 即可部署，使用 Python 3 执行 `python scripts/package.py` 可重新生成交付 ZIP。构建与游玩使用已提交的美术文件。Python 绘图脚本供编辑源稿时使用。
+Windows 可用 `npx playwright install chromium webkit` 安装浏览器。Playwright 会启动生产预览。设置环境变量 `SHELTER_SCREENSHOTS=1` 可重新采集截图，设置 `SHELTER_FRAME_SAMPLE=1` 会在六层场景采集帧回调。测试后的 `dist/` 即可部署，使用 Python 3 执行 `python scripts/package.py --variant production` 可重新生成 Production ZIP；QA 构建使用 `npm run build:test-console` 后执行 `python scripts/package.py --variant qa`。构建与游玩使用已提交的美术文件。Python 绘图脚本供编辑源稿时使用。
 
 |进一步阅读|内容|
 |---|---|

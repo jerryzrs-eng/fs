@@ -134,9 +134,9 @@ describe('v0.3 家庭配对、待产接生、亲属档案、人口解锁与七�
     c.open.mockImplementation((nextView, nextId) => panels.open(nextView, nextId))
     c.close.mockImplementation(() => panels.close())
 
-    // 1) 未成年儿童档案：使用儿童头像，禁用派岗与装备，不显示成人训练区，并支持点击父母芯片跳转
+    // 1) 未成年儿童档案：使用与性别一致的儿童头像，禁用派岗与装备，不显示成人训练区，并支持点击父母芯片跳转
     panels.open('resident', child.id)
-    expect(host.querySelector('.fp-bio img')?.getAttribute('src')).toContain('person-4-child.svg')
+    expect(host.querySelector('.fp-bio img')?.getAttribute('src')).toContain('person-5-child.svg')
     expect(host.querySelector('[data-life-phase="child"]')?.textContent).toContain('未成年成长中')
     expect(host.querySelector<MiniButtonElement>('[data-action="equip"]')?.disabled).toBe(true)
     expect(host.querySelector<MiniButtonElement>('[data-action="assign-picker"]')?.disabled).toBe(true)

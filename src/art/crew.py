@@ -27,11 +27,14 @@ palettes=[
 def frame(i, pose):
     skin,shade,hair,shirt,shadow,accent,accent_shadow=palettes[i]
     out=[]
-    # Hair worn below the collar is behind the shoulders.
+    # Hair worn below the collar is behind the shoulders (female looks 1, 3, 5).
     if i==1:
         out += [path("M10 13q-6-1-7 3t2 5q2 3-1 6 7 0 8-6z",hair)]
     if i==3:
         out += [path("M8 9q-5 2-3 6-4 3-.5 5-1 4 4 5l6-4 2-10z",hair)]
+    if i==5:
+        out += [path("M9.6 13.4q-4.8.5-5.3 4.3-.5 3.1 2.1 4.6-1.1 2.9 2.5 3.3 3.1-.7 3.3-5.2z",hair),
+                path("M5.6 21.4h3.2l-.3 1.7H5.4z","#d97b66",line=.75)]
     # Weight settles on the back leg; a forward stride moves both boots.
     if pose==2:
         out += [path("M10 37l6 1-2 6-5 5-3-2 4-6z",shadow),
@@ -83,6 +86,8 @@ def frame(i, pose):
     # Three-quarter face: larger left cheek, a distinct ear and a tiny outside nose.
     out += [path("M8.4 11.5Q8 5.4 15.1 4.7q7-.8 9.4 5.3l-.2 3.9 1.8 2.2q.5 1.2-1.7 1.6l-.4 2.1q-1 3.6-7.1 3.4l-4.8-1.6-2.6-3.9q-3-.3-3.1-3.2-.2-2 2-2z",skin),
             path("M9.5 15.5q-.2-2-1.4-1.5m4.2 5.8q2.2 2.5 5.8 2.5",stroke=shade,line=.9)]
+    if i in [1,3,5]:
+        out += [ell(14.5,17.3,1.4,.8,"#e08b7866")]
     # Hair, outdoor caps, welding goggles and spectacles are separate silhouettes.
     if i==0:
         out += [path("M8.3 14.6l-1-3.6 2.9-3 2.1 4.1-2.2.3-.4 3.9z",hair),
@@ -104,10 +109,11 @@ def frame(i, pose):
         out += [path("M6.4 13.4l.3-5.2-1.4-.3L8 4.6l2.7-.7-.8-1.4q4.3-2.3 7.1-.8l4 .3-.3 1.4q3.8-1 5 2.3l-2 1.8q-4.5.7-7.5 2.1l-4.6 2.4-1.3 4.5-1.4-.3-.1-2.7z",hair),
                 path("M16.4 19.4q1-2 4.2-1.2l1.3-.4 2 1.8-2.4-.2-1.2.6-1.9-.6z",hair,line=.65)]
     else:
-        out += [path("M7.3 13l-.6-4.1q0-7 8.5-7 8.8.1 9.4 6.1l-4.5 2.1-1.7-.5-4.8 2.7-2.1 3.7-2.3-2.7z",hair),
+        out += [path("M7.3 13l-.6-4.1q0-7 8.5-7 8.8.1 9.4 6.1l-4.5 2.1-1.7-.5-4.8 2.7-1.4 5.2-2.6-.5-.3-3.2z",hair),
                 path("M6.6 9.3q1-5 6.1-6.7l-.3-1.4 5-.2.2 1.6q5.3-.1 7.1 4.7l-.3 2.6-8-.9-9.2 3.2z",accent),
                 path("M7 9.6l8.6-3.2 8.6.2.2 2-8.1.4-9 2.9z","#5b6c62",line=.75),
-                path("M14.5 6.7l4-.9 1.1 3-4 .9zm5.6-1 3.5.1.6 2.7-3.2.4z","#b8d0be",line=.8)]
+                path("M14.5 6.7l4-.9 1.1 3-4 .9zm5.6-1 3.5.1.6 2.7-3.2.4z","#b8d0be",line=.8),
+                ell(9.4,17.6,.85,.9,"#e89a7e")]
     if i not in [3,5]:
         out += [path("M15.2 12.8l2.9-.5m3.4-.6 1.7-.1",stroke=hair,line=.85)]
     if i in [1,2,3,5]:
@@ -116,6 +122,8 @@ def frame(i, pose):
         out += [path("M16.9 19.4q2.7 1.5 5 .1",stroke="#784f40",line=.85)]
     if i==4:
         out += [path("M12 14l2.2-.2m.6-.7 4-.2.3 2.5q-2.8 2-4.2-.2zm4.4 1 1.6-.3m0-1.3 3.2.1.2 1.9q-1.6 1.8-3 .1z","none","#57574e",.8)]
+    if i in [1,3,5]:
+        out += [path("M16.5 14.2l-.9-.4m7.6-.2.8-.4",stroke=INK,line=.65)]
     out += [ell(17.1,14.7,.79,1.16,INK),ell(22.7,14,.63,1.02,INK)]
     return ''.join(out)
 

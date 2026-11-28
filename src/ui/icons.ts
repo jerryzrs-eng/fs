@@ -60,6 +60,10 @@ const paths: Record<string, string> = {
     '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/>',
   kin:
     '<circle cx="7" cy="6.5" r="2.5"/><circle cx="17" cy="6.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><path d="M7 9v3h10V9m-5 3v3"/>',
+  console:
+    '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 14.5h4"/>',
+  radar:
+    '<path d="m12 2.5 7.4 3.6 1.8 8-5 6.4H7.8l-5-6.4 1.8-8Z"/><path d="m12 7.2 3.8 1.9.9 4.1-2.6 3.3H9.9L7.3 13.2l.9-4.1Z"/>',
 }
 paths.diner = paths.food
 export function icon(name: string, size = 22): string {

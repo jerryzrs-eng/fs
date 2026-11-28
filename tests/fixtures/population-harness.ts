@@ -23,6 +23,7 @@ import {
   type PresentationResident,
   type PresentationRoom,
   type PresentationState,
+  type TestCommand,
   type TrainingView,
 } from '../../src/ui/growth-view'
 import { createPanels } from '../../src/ui/panels'
@@ -33,6 +34,7 @@ import starterEnvelope from './saves/starter-v1.json'
 
 interface PopulationHarnessControl {
   recorded: PresentationAction[]
+  testCommands: TestCommand[]
   snapshot: () => PresentationState
   advanceSeconds: (seconds: number) => void
   setPowerCut: (roomIds: string[]) => void
@@ -41,6 +43,7 @@ interface PopulationHarnessControl {
   rejectNext: (message: string) => void
   setPeakPopulation: (peak: number) => void
   showcaseAllTrainingRooms: () => void
+  showcaseActiveAnimations: () => void
 }
 
 declare global {
@@ -638,6 +641,102 @@ const controller: PresentationController = {
   },
 }
 
+const testCommands: TestCommand[] = []
+if (new URLSearchParams(location.search).get('console') === '1') {
+  controller.testCommand = async (cmd: TestCommand): Promise<Result> => {
+    testCommands.push(cmd)
+    if (nextRejection) {
+      const msg = nextRejection
+      nextRejection = null
+      return { ok: false, message: msg }
+    }
+    switch (cmd.type) {
+      case 'setCredits': {
+        if (!Number.isSafeInteger(cmd.amount) || cmd.amount < 0 || cmd.amount > 999_999) {
+          return { ok: false, message: '建设券数量超出范围' }
+        }
+        state = { ...state, resources: { ...state.resources, credits: cmd.amount } }
+        refreshAll()
+        return { ok: true, message: '测试命令已执行' }
+      }
+      case 'generateResident': {
+        const cap = currentCapacity(state)
+        if (state.residents.length >= cap) {
+          return { ok: false, message: '床位不足' }
+        }
+        const next = structuredClone(state)
+        const newId = 'p' + next.nextId++
+        const sex: 'female' | 'male' = next.residents.length % 2 === 0 ? 'female' : 'male'
+        const newResident: PresentationResident = {
+          id: newId,
+          name: `测试员${next.residents.length + 1}`,
+          sex,
+          roomId: null,
+          look: (next.residents.length * 5 + 3) % 32,
+          hp: 100,
+          happiness: 82,
+          level: 1,
+          xp: 0,
+          stats: { S: 3, P: 4, E: 3, C: 4, I: 3, A: 4, L: 3 },
+          parents: null,
+          adultAt: null,
+          pregnancy: null,
+          training: {},
+          trainingSeconds: 0,
+        }
+        next.residents.push(newResident)
+        next.peakPopulation = Math.max(next.peakPopulation ?? 0, next.residents.length)
+        state = next
+        refreshAll()
+        return { ok: true, message: '测试命令已执行' }
+      }
+      case 'setStat': {
+        const next = structuredClone(state)
+        const p = next.residents.find((r) => r.id === cmd.residentId)
+        if (!p || !Number.isSafeInteger(cmd.value) || cmd.value < 1 || cmd.value > 10) {
+          return { ok: false, message: '居民或属性值无效' }
+        }
+        p.stats[cmd.stat] = cmd.value
+        state = next
+        refreshAll()
+        return { ok: true, message: '测试命令已执行' }
+      }
+      case 'advanceTime': {
+        const maxSec = cmd.mode === 'offline' ? 604800 : 3600
+        if (!Number.isSafeInteger(cmd.seconds) || cmd.seconds < 1 || cmd.seconds > maxSec) {
+          return { ok: false, message: '时间模式或秒数无效' }
+        }
+        stepSimulation(cmd.seconds)
+        return { ok: true, message: '测试命令已执行' }
+      }
+      case 'triggerFire': {
+        const room = state.rooms.find((r) => r.id === cmd.roomId)
+        if (!room || state.incidents.length > 0) {
+          return { ok: false, message: '请选择可起火的房间并先处理现有火情' }
+        }
+        if (room.kind === 'entrance' || room.kind === 'lift') {
+          return { ok: false, message: '该房间无法起火' }
+        }
+        state = {
+          ...state,
+          incidents: [{ type: 'fire', roomId: room.id, strength: 24, age: 1, spread: false }],
+        }
+        refreshAll()
+        return { ok: true, message: '测试命令已执行' }
+      }
+      case 'resetTestSave': {
+        if (cmd.confirm !== true) return { ok: false, message: '请确认重置测试存档' }
+        state = buildPreviewState()
+        unpoweredSet = new Set()
+        controller.place(null)
+        world.home()
+        refreshAll()
+        return { ok: true, message: '测试命令已执行' }
+      }
+    }
+  }
+}
+
 document.documentElement.dataset.offline = 'ready'
 shell = createShell(controller, adapter)
 panels = createPanels(document.querySelector<HTMLElement>('#panels')!, controller, adapter)
@@ -655,6 +754,7 @@ window.__shelterSnapshot = () => structuredClone(state) as unknown as State
 
 window.__populationHarness = {
   recorded,
+  testCommands,
   snapshot: () => structuredClone(state),
   advanceSeconds: (seconds) => stepSimulation(seconds),
   setPowerCut(roomIds) {
@@ -745,5 +845,130 @@ window.__populationHarness = {
     world.home()
     world.focus('r30')
     world.zoom(0.74)
+  },
+  showcaseActiveAnimations() {
+    const next = buildPreviewState()
+    next.peakPopulation = 20
+    next.resources.credits = 3600
+    next.incidents = []
+    unpoweredSet = new Set()
+
+    // Ensure r4 power is actively producing (progress < 1) so worker plays `work` and pregnant resident plays `preg-work`
+    const powerRoom = next.rooms.find((r) => r.id === 'r4')
+    if (powerRoom) powerRoom.progress = 0.42
+    // Expand r6 quarters to 2-unit so bed capacity covers 11 residents
+    const quarters = next.rooms.find((r) => r.id === 'r6')
+    if (quarters) {
+      quarters.x = -4
+      quarters.size = 2
+    }
+
+    const extraRooms: PresentationRoom[] = [
+      { id: 'r30', kind: 'lift', x: 0, y: 3, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r31', kind: 'lift', x: 0, y: 4, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r32', kind: 'perceptionRoom', x: 1, y: 2, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r33', kind: 'agilityRoom', x: -4, y: 3, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r34', kind: 'intelligenceRoom', x: -2, y: 3, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r35', kind: 'enduranceRoom', x: 1, y: 3, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r36', kind: 'charismaRoom', x: -2, y: 4, size: 1, level: 1, progress: 0, heat: 0 },
+      { id: 'r37', kind: 'luckRoom', x: 1, y: 4, size: 1, level: 1, progress: 0, heat: 0 },
+    ]
+    next.rooms = [...next.rooms, ...extraRooms]
+
+    // Add 4 extra residents (idle adult, pregnant worker, child, and 7th trainee) with varied looks (including opposite parity looks to verify portraitIndex in scene)
+    next.residents.push(
+      {
+        id: 'p40',
+        name: '宁川',
+        sex: 'male',
+        roomId: 'r1', // entrance -> idle
+        look: 1, // odd look on male -> must map to person0
+        hp: 100,
+        happiness: 85,
+        level: 2,
+        xp: 0,
+        stats: { S: 4, P: 4, E: 4, C: 4, I: 4, A: 4, L: 4 },
+        parents: null,
+        adultAt: null,
+        pregnancy: null,
+        training: {},
+        trainingSeconds: 0,
+      },
+      {
+        id: 'p41',
+        name: '苏穗',
+        sex: 'female',
+        roomId: 'r4', // power (progress 0.42) -> preg-work
+        look: 4, // even look on female -> must map to person5
+        hp: 100,
+        happiness: 88,
+        level: 3,
+        xp: 0,
+        stats: { S: 5, P: 5, E: 4, C: 6, I: 5, A: 4, L: 4 },
+        parents: null,
+        adultAt: null,
+        pregnancy: { fatherId: 'p40', dueAt: next.lastTick + PREGNANCY_MS },
+        training: {},
+        trainingSeconds: 0,
+      },
+      {
+        id: 'p42',
+        name: '林小苗',
+        sex: 'female',
+        roomId: null, // entrance -> child-idle
+        look: 2, // even look on female child -> must map to person3
+        hp: 100,
+        happiness: 90,
+        level: 1,
+        xp: 0,
+        stats: { S: 2, P: 3, E: 2, C: 3, I: 3, A: 2, L: 2 },
+        parents: ['p8', 'p9'],
+        adultAt: next.lastTick + CHILD_MS,
+        pregnancy: null,
+        training: {},
+        trainingSeconds: 0,
+      },
+      {
+        id: 'p43',
+        name: '叶原',
+        sex: 'male',
+        roomId: 'r4', // power -> work
+        look: 5, // odd look on male -> must map to person4
+        hp: 100,
+        happiness: 84,
+        level: 2,
+        xp: 0,
+        stats: { S: 6, P: 3, E: 5, C: 3, I: 4, A: 4, L: 3 },
+        parents: null,
+        adultAt: null,
+        pregnancy: null,
+        training: {},
+        trainingSeconds: 0,
+      }
+    )
+
+    // Spawn trainees directly at all 7 training rooms (active mid-round!)
+    const trainTargets: Array<{ idx: number; id: string; roomId: string; stat: Stat }> = [
+      { idx: 5, id: 'p31', roomId: 'r21', stat: 'S' },
+      { idx: 0, id: 'p32', roomId: 'r32', stat: 'P' },
+      { idx: 1, id: 'p33', roomId: 'r33', stat: 'A' },
+      { idx: 2, id: 'p34', roomId: 'r34', stat: 'I' },
+      { idx: 3, id: 'p35', roomId: 'r35', stat: 'E' },
+      { idx: 4, id: 'p36', roomId: 'r36', stat: 'C' },
+      { idx: 6, id: 'p37', roomId: 'r37', stat: 'L' },
+    ]
+    for (const item of trainTargets) {
+      const person = next.residents[item.idx]!
+      person.id = item.id
+      person.adultAt = null
+      person.pregnancy = null
+      person.roomId = item.roomId
+      person.training = { [item.stat]: 60 }
+      if (item.stat === 'S') person.trainingSeconds = 60
+    }
+
+    state = next
+    refreshAll()
+    world.home()
   },
 }

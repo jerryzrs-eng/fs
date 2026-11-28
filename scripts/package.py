@@ -1,16 +1,21 @@
 """Package the verified dist directory for a static HTTPS host."""
+import argparse
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parents[1]
-dist = root / 'dist'
+parser = argparse.ArgumentParser()
+parser.add_argument('--variant', choices=['qa', 'production'])
+variant = parser.parse_args().variant
+dist = root / ('dist-test-console' if variant == 'qa' else 'dist')
 version = json.loads((root / 'package.json').read_text())['version']
 for required in ['index.html', 'sw.js', 'manifest.webmanifest']:
     if not (dist / required).is_file():
         raise SystemExit('Run npm run build before packaging')
 
-archive = root / 'delivery' / f'ridgepost-v{version}.zip'
+suffix = f'-{variant}' if variant else ''
+archive = root / 'delivery' / f'ridgepost-v{version}{suffix}.zip'
 archive.parent.mkdir(exist_ok=True)
 with ZipFile(archive, 'w') as bundle:
     for path in sorted(p for p in dist.rglob('*') if p.is_file()):
