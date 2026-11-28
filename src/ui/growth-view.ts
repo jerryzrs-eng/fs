@@ -113,7 +113,26 @@ export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents'> &
   pairs?: PairView[]
 }
 
+export type TestCommand =
+  | { type: 'setCredits'; amount: number }
+  | { type: 'generateResident' }
+  | { type: 'setStat'; residentId: string; stat: Stat; value: number }
+  | { type: 'advanceTime'; seconds: number; mode: 'foreground' | 'offline' }
+  | { type: 'triggerFire'; roomId: string }
+  | { type: 'resetTestSave'; confirm: true }
+
+export interface RadarAxisView extends StatBreakdown {
+  stat: Stat
+  label: string
+}
+
+export interface ResidentRadarView {
+  max: number
+  axes: RadarAxisView[]
+}
+
 export interface PresentationController {
+  testCommand?: (command: TestCommand) => Promise<Result>
   state: () => PresentationState
   act: (action: PresentationAction) => Promise<Result>
   open: Controller['open']
@@ -153,6 +172,8 @@ export interface GearSpecView {
 export interface GrowthViewAdapter {
   gear?: (state: PresentationState) => GearView | null
   statBreakdown?: (state: PresentationState, residentId: string, stat: Stat) => StatBreakdown | null
+  portraitIndex?: (person: Pick<PresentationResident, 'sex' | 'look'>) => number
+  residentRadar?: (state: PresentationState, residentId: string) => ResidentRadarView | null
   trainingStatus?: (state: PresentationState, residentId: string) => TrainingView | null
   lifeStatus?: (state: PresentationState, residentId: string) => LifeStatusView | null
   pairReason?: (state: PresentationState, motherId: string, fatherId: string) => PairReasonKind | null
@@ -169,6 +190,8 @@ export interface GrowthViewAdapter {
 
 interface ModelPopulationExports {
   statBreakdown?: (state: State, residentId: string, stat: Stat) => StatBreakdown | null
+  portraitIndex?: (person: { sex: Sex; look: number }) => number
+  residentRadar?: (state: State, residentId: string) => ResidentRadarView | null
   trainingStatus?: (state: State, residentId: string) => TrainingView | null
   lifeStatus?: (state: State, residentId: string) => LifeStatusView | null
   pairReason?: (state: State, motherId: string, fatherId: string) => PairReasonKind | null
@@ -337,6 +360,13 @@ export function readState(c: Controller | PresentationController): PresentationS
   return c.state() as PresentationState
 }
 
+export function getTestCommand(
+  c: Controller | PresentationController
+): ((command: TestCommand) => Promise<Result>) | undefined {
+  const candidate = (c as PresentationController).testCommand
+  return typeof candidate === 'function' ? candidate.bind(c) : undefined
+}
+
 export function dispatchAction(
   c: Controller | PresentationController,
   action: PresentationAction
@@ -379,6 +409,22 @@ export function readGear(state: PresentationState, adapter?: GrowthViewAdapter):
   return state.gear ?? null
 }
 
+export function queryPortraitIndex(
+  person: Pick<PresentationResident, 'sex' | 'look'>,
+  adapter?: GrowthViewAdapter
+): number {
+  if (adapter?.portraitIndex) return adapter.portraitIndex(person)
+  if (modelExports.portraitIndex && (person.sex === 'female' || person.sex === 'male')) {
+    return modelExports.portraitIndex({ sex: person.sex, look: person.look })
+  }
+  const normalized = ((Math.trunc(person.look) % 6) + 6) % 6
+  if (person.sex === 'female' || person.sex === 'male') {
+    const pair = Math.floor(normalized / 2)
+    return pair * 2 + (person.sex === 'female' ? 1 : 0)
+  }
+  return normalized
+}
+
 export function queryStatBreakdown(
   state: PresentationState,
   residentId: string,
@@ -392,6 +438,36 @@ export function queryStatBreakdown(
   if (!person) return null
   const value = person.stats[stat]
   return { base: value, bonus: 0, effective: value }
+}
+
+const RADAR_STATS: readonly Stat[] = ['S', 'P', 'E', 'C', 'I', 'A', 'L']
+
+export function queryResidentRadar(
+  state: PresentationState,
+  residentId: string,
+  adapter?: GrowthViewAdapter
+): ResidentRadarView | null {
+  if (adapter?.residentRadar) return adapter.residentRadar(state, residentId)
+  if (modelExports.residentRadar && !adapter?.statBreakdown) {
+    return modelExports.residentRadar(modelCompatibleState(state), residentId)
+  }
+  const person = state.residents.find((p) => p.id === residentId)
+  if (!person) return null
+  return {
+    max: effectiveStatLimit(),
+    axes: RADAR_STATS.map((stat) => {
+      const breakdown = queryStatBreakdown(state, residentId, stat, adapter) ?? {
+        base: person.stats[stat],
+        bonus: 0,
+        effective: person.stats[stat],
+      }
+      return {
+        stat,
+        label: balanceModule.STAT_NAMES[stat],
+        ...breakdown,
+      }
+    }),
+  }
 }
 
 export function queryTrainingStatus(

@@ -249,5 +249,102 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
         }
       })
     }
+    const animKey = 'person' + i + '-anim'
+    if (scene.textures.exists(animKey)) {
+      const tex = scene.textures.get(animKey)
+      const image = tex.getSourceImage()
+      const w = image.width / 4
+      const h = image.height / ANIM_SHEET_ROWS.length
+      ANIM_SHEET_ROWS.forEach((rowName, rowIdx) => {
+        for (let col = 0; col < 4; col++) {
+          tex.add(`${rowName}:${col}`, 0, col * w, rowIdx * h, w, h)
+        }
+      })
+    }
+  }
+}
+
+export const ANIM_SHEET_ROWS = [
+  'idle',
+  'walk',
+  'work',
+  'pair',
+  'train-S',
+  'train-P',
+  'train-A',
+  'train-I',
+  'train-E',
+  'train-C',
+  'train-L',
+  'preg-idle',
+  'preg-walk',
+  'preg-work',
+  'child-idle',
+  'child-walk',
+  'evade',
+] as const
+
+export type AnimClipName =
+  | 'idle'
+  | 'walk'
+  | 'work'
+  | 'firefight'
+  | 'pair'
+  | 'train-S'
+  | 'train-P'
+  | 'train-A'
+  | 'train-I'
+  | 'train-E'
+  | 'train-C'
+  | 'train-L'
+  | 'preg-idle'
+  | 'preg-walk'
+  | 'preg-work'
+  | 'preg-evade'
+  | 'child-idle'
+  | 'child-walk'
+  | 'child-evade'
+
+const ANIM_SPECS: ReadonlyArray<{
+  clip: AnimClipName
+  row: (typeof ANIM_SHEET_ROWS)[number]
+  cols: readonly number[]
+  frameRate: number
+}> = [
+  { clip: 'idle', row: 'idle', cols: [0, 1, 0, 2, 0, 3, 1, 0], frameRate: 3.4 },
+  { clip: 'walk', row: 'walk', cols: [0, 1, 2, 3], frameRate: 8.5 },
+  { clip: 'work', row: 'work', cols: [0, 1, 2, 3, 1, 2], frameRate: 4.6 },
+  { clip: 'firefight', row: 'work', cols: [0, 1, 2, 1, 2, 3], frameRate: 7.2 },
+  { clip: 'pair', row: 'pair', cols: [0, 1, 2, 3], frameRate: 3.6 },
+  { clip: 'train-S', row: 'train-S', cols: [0, 1, 2, 3, 2, 0], frameRate: 3.8 },
+  { clip: 'train-P', row: 'train-P', cols: [0, 1, 2, 1, 3, 0], frameRate: 3.5 },
+  { clip: 'train-A', row: 'train-A', cols: [0, 1, 2, 3], frameRate: 5.2 },
+  { clip: 'train-I', row: 'train-I', cols: [0, 1, 2, 3, 1, 0], frameRate: 3.6 },
+  { clip: 'train-E', row: 'train-E', cols: [0, 1, 2, 3], frameRate: 7.4 },
+  { clip: 'train-C', row: 'train-C', cols: [0, 1, 2, 3], frameRate: 3.8 },
+  { clip: 'train-L', row: 'train-L', cols: [0, 1, 2, 3], frameRate: 4.2 },
+  { clip: 'preg-idle', row: 'preg-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 3.0 },
+  { clip: 'preg-walk', row: 'preg-walk', cols: [0, 1, 2, 3], frameRate: 6.8 },
+  { clip: 'preg-work', row: 'preg-work', cols: [0, 1, 2, 3], frameRate: 4.0 },
+  { clip: 'preg-evade', row: 'evade', cols: [2, 3], frameRate: 2.6 },
+  { clip: 'child-idle', row: 'child-idle', cols: [0, 1, 0, 2, 0, 3], frameRate: 3.8 },
+  { clip: 'child-walk', row: 'child-walk', cols: [0, 1, 2, 3], frameRate: 8.8 },
+  { clip: 'child-evade', row: 'evade', cols: [0, 1], frameRate: 2.8 },
+]
+
+export function registerResidentAnims(scene: Phaser.Scene) {
+  for (let i = 0; i < 6; i++) {
+    const textureKey = 'person' + i + '-anim'
+    if (!scene.textures.exists(textureKey)) continue
+    for (const spec of ANIM_SPECS) {
+      const key = `person${i}:${spec.clip}`
+      if (scene.anims.exists(key)) continue
+      scene.anims.create({
+        key,
+        frames: spec.cols.map((col) => ({ key: textureKey, frame: `${spec.row}:${col}` })),
+        frameRate: spec.frameRate,
+        repeat: -1,
+      })
+    }
   }
 }
