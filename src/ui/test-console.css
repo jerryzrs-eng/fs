@@ -1,0 +1,323 @@
+.fs-tc-pill {
+  position: absolute;
+  z-index: 5;
+  left: max(12px, var(--safe-left, env(safe-area-inset-left)));
+  bottom: calc(var(--dock-h, 76px) + 10px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #b89f67;
+  background: #1d352eed;
+  color: #f4e8c6;
+  box-shadow: 0 4px 12px #091d1966;
+  font:
+    700 12.5px/1 system-ui,
+    -apple-system,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fs-tc-pill svg {
+  color: #e6bd72;
+  flex: none;
+}
+.fs-tc-pill:hover {
+  background: #27463ced;
+}
+.fs-tc-pill[hidden],
+.fs-test-console[hidden],
+.fs-test-console [hidden] {
+  display: none !important;
+}
+
+body[data-console-open='true'] #guide {
+  display: none;
+}
+
+.fs-test-console {
+  --tc-ink: #1f3931;
+  --tc-soft: #51665a;
+  --tc-paper: #f1edde;
+  --tc-card: #e5e8d8;
+  --tc-line: #c4c9b6;
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--hud-h, 70px) + 8px);
+  bottom: calc(var(--dock-h, 76px) + 8px);
+  left: max(10px, var(--safe-left, env(safe-area-inset-left)));
+  width: min(304px, 36cqw);
+  max-height: 720px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid #8a9984;
+  background: var(--tc-paper);
+  color: var(--tc-ink);
+  box-shadow:
+    0 8px 24px #07221866,
+    0 2px 4px #142b20a8;
+  font:
+    13px/1.4 system-ui,
+    -apple-system,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.fs-test-console * {
+  box-sizing: border-box;
+}
+.fs-test-console button,
+.fs-test-console select,
+.fs-test-console input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+.fs-test-console button:focus-visible,
+.fs-test-console select:focus-visible,
+.fs-test-console input:focus-visible {
+  outline: 2px solid #cd872f;
+  outline-offset: -2px;
+}
+
+.tc-head {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 12px;
+  background: #1d3b32;
+  color: #f6f0db;
+  border-bottom: 2px solid #ceb478;
+  flex: none;
+}
+.tc-head svg {
+  color: #e2bc75;
+  flex: none;
+}
+.tc-head-title {
+  flex: 1;
+  min-width: 0;
+}
+.tc-head-title strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+.tc-head-title small {
+  display: block;
+  font-size: 10px;
+  color: #c8d3c1;
+  letter-spacing: 0.04em;
+}
+.tc-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #e6ead9;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.tc-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #8e9c88 transparent;
+  padding: 9px 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tc-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #b5c3ae;
+  background: #dce6d6;
+  color: #264836;
+}
+.tc-status.is-error {
+  border-color: #cf997d;
+  background: #eed6c2;
+  color: #8b3e28;
+}
+
+.tc-card {
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--tc-card);
+  border: 1px solid var(--tc-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tc-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tc-card-head h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.tc-card-head span {
+  font:
+    700 11px/1.2 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--tc-soft);
+}
+
+.tc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tc-row > .tc-grow {
+  flex: 1;
+  min-width: 0;
+}
+.tc-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.tc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tc-input,
+.tc-select {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid #9eab95;
+  background: #f8f6ec;
+  color: var(--tc-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.tc-input {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.tc-select {
+  width: 100%;
+}
+
+.tc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid #a8b49d;
+  background: #eff1e4;
+  color: var(--tc-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tc-btn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.tc-btn.is-primary {
+  background: #355847;
+  border-color: #29493a;
+  color: #fbf5df;
+}
+.tc-btn.is-active {
+  background: #e6cf98;
+  border-color: #b79248;
+  color: #4d350f;
+}
+.tc-btn.is-danger {
+  background: #8b4938;
+  border-color: #7c3f30;
+  color: #fff6e0;
+}
+.tc-btn.is-muted {
+  background: transparent;
+  color: #7d473a;
+}
+
+.tc-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--tc-soft);
+}
+
+@container shelter (max-height: 559px) and (orientation: landscape) {
+  .fs-tc-pill {
+    left: max(8px, var(--safe-left, env(safe-area-inset-left)));
+    bottom: calc(var(--dock-h, 56px) + 6px);
+    padding: 0 10px;
+  }
+  .fs-test-console {
+    top: calc(var(--hud-h, 54px) + 4px);
+    bottom: calc(var(--dock-h, 56px) + 4px);
+    left: max(6px, var(--safe-left, env(safe-area-inset-left)));
+    width: min(274px, 37cqw);
+    border-radius: 8px;
+  }
+  .tc-head {
+    min-height: 44px;
+    padding: 0 4px 0 10px;
+  }
+  .tc-scroll {
+    padding: 7px 8px 10px;
+    gap: 6px;
+  }
+  .tc-card {
+    padding: 6px 7px;
+    gap: 5px;
+  }
+}
+
+@container shelter (orientation: portrait), (max-width: 560px) {
+  .fs-test-console {
+    top: auto;
+    left: max(8px, var(--safe-left, env(safe-area-inset-left)));
+    right: max(8px, var(--safe-right, env(safe-area-inset-right)));
+    bottom: calc(var(--dock-h, 56px) + 8px);
+    width: auto;
+    max-height: min(46cqh, 390px);
+  }
+}

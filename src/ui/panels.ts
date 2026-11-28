@@ -19,6 +19,7 @@ import {
   dispatchAction,
   effectiveStatLimit,
   gearSpec,
+  getTestCommand,
   hasModelRoomKind,
   isPopulationV03Enabled,
   isStrengthBuildEnabled,
@@ -32,7 +33,9 @@ import {
   queryIsPowered,
   queryLifeStatus,
   queryPairReason,
+  queryPortraitIndex,
   queryPopulationStatus,
+  queryResidentRadar,
   queryReserves,
   queryRoomStatus,
   queryStatBreakdown,
@@ -49,6 +52,7 @@ import {
   type PresentationResident,
   type PresentationRoom,
   type PresentationState,
+  type ResidentRadarView,
   type TrainingView,
 } from './growth-view'
 import { icon } from './icons'
@@ -64,7 +68,6 @@ const catalogOrder: PresentationKind[] = [
 ]
 const v02CatalogOrder: PresentationKind[] = ['power', 'diner', 'water', 'quarters', 'strengthRoom', 'lift']
 const resources: Resource[] = ['power', 'food', 'water', 'credits']
-const stats: Stat[] = ['S', 'P', 'E', 'C', 'I', 'A', 'L']
 const descriptions: Record<PresentationKind, string> = {
   power: '为设施供电',
   diner: '烹饪食物',
@@ -137,10 +140,14 @@ function placeName(room: PresentationRoom): string {
 function asset(name: string): string {
   return `${import.meta.env.BASE_URL}assets/art/${name}.svg`
 }
-function portrait(resident: PresentationResident, isChild = false): string {
-  const idx = Math.abs(resident.look) % 6
+function portrait(
+  resident: PresentationResident,
+  isChild = false,
+  adapter?: GrowthViewAdapter
+): string {
+  const idx = queryPortraitIndex(resident, adapter)
   const file = isChild ? `person-${idx}-child` : `person-${idx}`
-  return `<span class="fp-portrait tone-${idx}"><img alt="" src="${asset(file)}"></span>`
+  return `<span class="fp-portrait tone-${idx}" data-portrait="${idx}" data-portrait-file="${file}"><img alt="" src="${asset(file)}"></span>`
 }
 function location(s: PresentationState, resident: PresentationResident, isChild = false): string {
   const room = s.rooms.find((r) => r.id === resident.roomId)
@@ -213,7 +220,7 @@ function residentRow(
   const isChild = life?.phase === 'child'
   const sex = sexLabel(r.sex)
   const sub = sex ? `${sex} · ${location(s, r, isChild)}` : location(s, r, isChild)
-  return `<button class="fp-row fp-person ${extraClass}" type="button" ${attrs}>${portrait(r, isChild)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${sub}</small></span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
+  return `<button class="fp-row fp-person ${extraClass}" type="button" ${attrs}>${portrait(r, isChild, adapter)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${sub}</small></span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
 }
 function roomRow(
   s: PresentationState,
@@ -302,6 +309,92 @@ function patchChildren(current: Element, next: Element) {
   while (current.childNodes.length > next.childNodes.length) current.lastChild!.remove()
 }
 
+function renderRadarChart(radar: ResidentRadarView): string {
+  const cx = 154
+  const cy = 107
+  const R = 62
+  const maxVal = Math.max(1, radar.max)
+  const count = Math.max(1, radar.axes.length)
+  const stepAngle = (Math.PI * 2) / count
+  const angleAt = (i: number) => -Math.PI / 2 + i * stepAngle
+  const pt = (i: number, ratio: number) => {
+    const a = angleAt(i)
+    const r = R * Math.min(1, Math.max(0, ratio))
+    return { x: +(cx + Math.cos(a) * r).toFixed(2), y: +(cy + Math.sin(a) * r).toFixed(2) }
+  }
+  const ringRatios = [4 / maxVal, 8 / maxVal, baseStatLimit() / maxVal, 1]
+  const rings = ringRatios
+    .map((ratio, idx) => {
+      const poly = radar.axes
+        .map((_, i) => {
+          const p = pt(i, ratio)
+          return `${p.x},${p.y}`
+        })
+        .join(' ')
+      const mod = idx === 3 ? 'is-outer' : idx === 2 ? 'is-cap' : ''
+      return `<polygon class="fp-radar-ring ${mod}" points="${poly}"/>`
+    })
+    .join('')
+  const spokes = radar.axes
+    .map((_, i) => {
+      const outer = pt(i, 1)
+      return `<line class="fp-radar-spoke" x1="${cx}" y1="${cy}" x2="${outer.x}" y2="${outer.y}"/>`
+    })
+    .join('')
+  const hasBonus = radar.axes.some((ax) => ax.bonus > 0)
+  const basePoly = hasBonus
+    ? `<polygon class="fp-radar-base" points="${radar.axes
+        .map((ax, i) => {
+          const p = pt(i, ax.base / maxVal)
+          return `${p.x},${p.y}`
+        })
+        .join(' ')}"/>`
+    : ''
+  const effPoints = radar.axes.map((ax, i) => {
+    const ratio = Math.min(1, Math.max(0, ax.effective / maxVal))
+    return { ax, ratio, p: pt(i, ratio) }
+  })
+  const effPoly = `<polygon class="fp-radar-area" data-radar-polygon points="${effPoints
+    .map(({ p }) => `${p.x},${p.y}`)
+    .join(' ')}"/>`
+  const dots = effPoints
+    .map(
+      ({ ax, ratio, p }) =>
+        `<circle class="fp-radar-dot ${ax.bonus > 0 ? 'is-boosted' : ''}" data-radar-vertex="${ax.stat}" data-ratio="${ratio.toFixed(4)}" cx="${p.x}" cy="${p.y}" r="${ax.bonus > 0 ? 3.8 : 3.1}"/>`
+    )
+    .join('')
+  const labels = effPoints
+    .map(({ ax }, i) => {
+      const a = angleAt(i)
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+      const labelR = i === 0 ? R + 20 : sin > 0.7 ? R + 16 : R + 10
+      const lx = +(cx + cos * labelR).toFixed(1)
+      const ly = +(cy + sin * labelR + (i === 0 ? 2 : sin > 0.7 ? 4 : 3.5)).toFixed(1)
+      const anchor = Math.abs(cos) < 0.18 ? 'middle' : cos > 0 ? 'start' : 'end'
+      const valText = ax.bonus > 0 ? `${ax.effective}(+${ax.bonus})` : String(ax.effective)
+      return `<g class="fp-radar-label ${ax.bonus > 0 ? 'is-boosted' : ''}" data-radar-axis="${ax.stat}" data-radar-value="${ax.effective}">
+        <text x="${lx}" y="${ly}" text-anchor="${anchor}">
+          <tspan class="fp-radar-code">${ax.stat}</tspan>
+          <tspan class="fp-radar-name" dx="2">${esc(ax.label)}</tspan>
+          <tspan class="fp-radar-val" dx="3">${valText}</tspan>
+        </text>
+      </g>`
+    })
+    .join('')
+
+  return `<div class="fp-radar-card" data-radar-chart data-radar-max="${maxVal}">
+    <svg class="fp-radar-svg" viewBox="0 0 308 204" role="img" aria-label="居民七维属性正七边形雷达图">
+      ${rings}
+      ${spokes}
+      ${basePoly}
+      ${effPoly}
+      ${dots}
+      ${labels}
+    </svg>
+  </div>`
+}
+
 export function createPanels(
   root: HTMLElement,
   c: Controller | PresentationController,
@@ -318,6 +411,9 @@ export function createPanels(
   let previousMarkup = ''
   let pairMotherId = ''
   let pairFatherId = ''
+  let statsListOpen = false
+  let testConsole: import('./test-console').TestConsoleHandle | null = null
+  let pendingConsoleOpen = false
   const doc = root.ownerDocument ?? document
   let returnFocus: HTMLElement | null = null
   let prePressFocus: HTMLElement | null = null
@@ -327,6 +423,17 @@ export function createPanels(
   root.hidden = true
   root.setAttribute('role', 'region')
   root.tabIndex = -1
+
+  if ((import.meta.env.MODE === 'test-console' || import.meta.env.MODE === 'test') && getTestCommand(c)) {
+    void import('./test-console').then(({ mountTestConsole }) => {
+      const hostContainer = root.parentElement ?? doc.body
+      testConsole = mountTestConsole(hostContainer, c, adapter)
+      if (pendingConsoleOpen && testConsole) {
+        pendingConsoleOpen = false
+        testConsole.open(id)
+      }
+    })
+  }
 
   function isExternalFocusable(el: Element | null | undefined): el is HTMLElement {
     return (
@@ -415,7 +522,7 @@ export function createPanels(
           ? `<button type="button" class="fp-btn fp-small" ${attr('give-birth', mother.id)} disabled>火情暂缓</button>`
           : `<button type="button" class="fp-btn fp-small fp-primary" ${attr('give-birth', mother.id)} ${pendingAct ? 'disabled' : ''}>${icon('baby', 15)}<span>${birthing ? '接生中…' : '接生'}</span></button>`
     return `<div class="fp-birth-card is-${block ?? 'ready'}" ${attr('birth-card', mother.id)} ${attr('birth-block', block ?? 'none')}>
-      ${portrait(mother)}
+      ${portrait(mother, false, adapter)}
       <div class="fp-row-text"><strong>${esc(mother.name)} · 待接生</strong><small>${detail}</small></div>
       <div class="fp-birth-actions">${actions}</div>
     </div>`
@@ -609,7 +716,7 @@ export function createPanels(
                 : ''
             return `<article class="fp-trainee is-${tv.status}" ${attr('trainee', r.id)} ${attr('training-status', tv.status)}>
               <button type="button" class="fp-trainee-person" ${attr('resident', r.id)}>
-                ${portrait(r)}
+                ${portrait(r, false, adapter)}
                 <span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${statSummary}</small></span>
                 <span class="fp-status-pill is-${tv.status}">${meta.badge}</span>
                 ${icon('chevron', 14)}
@@ -1049,17 +1156,21 @@ export function createPanels(
     const gear = readGear(s, adapter)
     const gInfo = gear ? gearSpec(gear.kind) : gearSpec('workGloves')
     const formulaStat = trainingTargetStat()
-    const statBreakdowns = Object.fromEntries(
-      stats.map((st) => [
-        st,
-        queryStatBreakdown(s, r.id, st, adapter) ?? {
-          base: r.stats[st],
-          bonus: 0,
-          effective: r.stats[st],
-        },
-      ])
-    ) as Record<Stat, { base: number; bonus: number; effective: number }>
-    const strength = statBreakdowns[formulaStat]
+    const radar = queryResidentRadar(s, r.id, adapter) ?? {
+      max: effectiveStatLimit(),
+      axes: (['S', 'P', 'E', 'C', 'I', 'A', 'L'] as const).map((st) => ({
+        stat: st,
+        label: STAT_NAMES[st],
+        base: r.stats[st],
+        bonus: 0,
+        effective: r.stats[st],
+      })),
+    }
+    const strength = radar.axes.find((ax) => ax.stat === formulaStat) ?? {
+      base: r.stats[formulaStat],
+      bonus: 0,
+      effective: r.stats[formulaStat],
+    }
     const capped = strength.base + strength.bonus > strength.effective
     const wearingGloves = gear?.holderId === r.id
 
@@ -1186,7 +1297,7 @@ export function createPanels(
           )
       const holderJump =
         !isAvailable && !wearingGloves && holder
-          ? `<button type="button" class="fp-row fp-holder-link" ${attr('resident', holder.id)}>${portrait(holder)}<span class="fp-row-text"><strong>前往 ${esc(holder.name)} 的档案卸下</strong><small>${location(s, holder)}</small></span>${icon('chevron', 14)}</button>`
+          ? `<button type="button" class="fp-row fp-holder-link" ${attr('resident', holder.id)}>${portrait(holder, false, adapter)}<span class="fp-row-text"><strong>前往 ${esc(holder.name)} 的档案卸下</strong><small>${location(s, holder)}</small></span>${icon('chevron', 14)}</button>`
           : ''
       gearSection =
         heading(
@@ -1251,22 +1362,27 @@ export function createPanels(
         ? '调动或解除分配'
         : '分配工作'
 
-      const hpMax = maxHP(r as unknown as Resident)
-      const xpMax = xpNeeded(r as unknown as Resident)
-      return (
-      `<div class="fp-bio">${portrait(r, isChild)}<div><div class="fp-bio-tags">${bioChips}</div><h3>${esc(r.name)}</h3><small>${location(s, r, isChild)}</small></div>${button('all-people', 'people', '名册', 'fp-focus')}</div>` +
+    const hpMax = maxHP(r as unknown as Resident)
+    const xpMax = xpNeeded(r as unknown as Resident)
+    const statsListToggle = `<button type="button" class="fp-btn fp-wide fp-stats-toggle" data-action="toggle-stats-list" aria-expanded="${String(statsListOpen)}">${icon('log', 15)}<span>${statsListOpen ? '收起列表明细' : '展开列表明细'}</span></button>`
+    const statsListBlock = `<div class="fp-stats-collapse" data-stats-list ${statsListOpen ? '' : 'hidden'}><div class="fp-stats">${radar.axes
+      .map(
+        (ax) =>
+          `<div class="${ax.bonus > 0 ? 'is-boosted' : ''}" ${attr('stat', ax.stat)}><b>${ax.stat}</b><small>${esc(ax.label)}</small><strong>${ax.effective}${ax.bonus > 0 ? `<em>+${ax.bonus}</em>` : ''}</strong></div>`
+      )
+      .join('')}</div></div>`
+
+    return (
+      `<div class="fp-bio">${portrait(r, isChild, adapter)}<div><div class="fp-bio-tags">${bioChips}</div><h3>${esc(r.name)}</h3><small>${location(s, r, isChild)}</small></div>${button('all-people', 'people', '名册', 'fp-focus')}</div>` +
       feedbackBanner() +
       `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
       ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
       familySection +
-      heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : '') +
-      `<div class="fp-stats">${stats
-        .map((st) => {
-          const sb = statBreakdowns[st]
-          return `<div class="${sb.bonus > 0 ? 'is-boosted' : ''}" ${attr('stat', st)}><b>${st}</b><small>${STAT_NAMES[st]}</small><strong>${sb.effective}${sb.bonus > 0 ? `<em>+${sb.bonus}</em>` : ''}</strong></div>`
-        })
-        .join('')}</div>` +
+      heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : `上限 ${radar.max}`) +
+      renderRadarChart(radar) +
+      statsListToggle +
+      statsListBlock +
       strengthFormula +
       gearSection +
       trainingSection +
@@ -1316,7 +1432,12 @@ export function createPanels(
           : offline === 'dev'
             ? '开发模式'
             : '离线缓存不可用'
+    const testConsoleSection = getTestCommand(c)
+      ? heading('开发测试', '隔离测试库') +
+        button('open-test-console', 'console', '打开测试控制台', 'fp-wide')
+      : ''
     return (
+      testConsoleSection +
       heading('本地存档', installStatus) +
       hint('进度自动保存在此设备。导出的 JSON 文件可用于备份或移到另一台设备。') +
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
@@ -1330,6 +1451,7 @@ export function createPanels(
   }
 
   function refresh(mergedFrom?: string, mergedInto?: string) {
+    testConsole?.refresh(view === 'resident' ? id : undefined)
     if (!view) return
     if (view === 'room' && id === mergedFrom && mergedInto) id = mergedInto
     const s = readState(c)
@@ -1392,6 +1514,9 @@ export function createPanels(
       pairMotherId = ''
       pairFatherId = ''
     }
+    if (next !== 'resident' || target !== id) {
+      statsListOpen = false
+    }
     sessionToken++
     pendingAct = ''
     feedback = null
@@ -1407,6 +1532,7 @@ export function createPanels(
     root.dataset.view = next
     root.setAttribute('aria-label', viewNames[next])
     root.hidden = false
+    testConsole?.onMainPanelOpen()
     refresh()
     resetScroll()
     root.focus({ preventScroll: true })
@@ -1544,6 +1670,17 @@ export function createPanels(
         pendingFile = undefined
         setPage('')
         return
+      case 'toggle-stats-list':
+        statsListOpen = !statsListOpen
+        refresh()
+        return
+      case 'open-test-console': {
+        const targetResident = view === 'resident' ? id : undefined
+        c.close()
+        if (testConsole) testConsole.open(targetResident)
+        else pendingConsoleOpen = true
+        return
+      }
       case 'all-people':
         c.open('people')
         return
