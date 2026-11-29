@@ -575,11 +575,9 @@ body[data-panel-open='true'] #camera {
     min-width: 60px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
+html[data-motion-off] * {
+  scroll-behavior: auto !important;
+  transition: none !important;
 }
 .resource {
   border: 0;

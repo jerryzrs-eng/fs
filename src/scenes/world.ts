@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { motionDisabled } from '../ui/motion'
 import type { Controller, Kind, Room } from '../core/types'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
@@ -144,7 +145,8 @@ class ShelterScene extends Phaser.Scene {
   private unbind?: () => void
   private unbindVisibility?: () => void
   private readonly qa = new URLSearchParams(location.search).get('qa') === '1'
-  private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  private readonly systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  private still = motionDisabled(this.systemMotion.matches)
 
   constructor(
     private host: HTMLElement,
@@ -235,6 +237,7 @@ class ShelterScene extends Phaser.Scene {
       )
     }
 
+    document.documentElement.toggleAttribute('data-motion-off', this.still)
     this.connected = true
     this.home()
     this.scale.on('resize', this.home, this)
@@ -1342,7 +1345,7 @@ class ShelterScene extends Phaser.Scene {
   }
 
   feedback(id: string, message: string) {
-    if (!this.connected) return false
+    if (!this.connected || this.still) return false
     const room = readState(this.control).rooms.find((r) => r.id === id)
     if (!room) return false
     const w = roomWidth(room) * TILE
@@ -1385,11 +1388,27 @@ class ShelterScene extends Phaser.Scene {
     const now = performance.now()
     const rawDelta = this.lastFrameNow > 0 ? now - this.lastFrameNow : delta
     this.lastFrameNow = now
+    const still = motionDisabled(this.systemMotion.matches)
+    if (still !== this.still) {
+      this.still = still
+      document.documentElement.toggleAttribute('data-motion-off', still)
+      if (still) {
+        for (const walker of this.people.values()) {
+          walker.routePlan = []
+          walker.activeLiftCol = null
+          walker.image.anims.stop()
+          walker.animKey = ''
+        }
+        for (const tween of this.tweens.getTweens()) tween.complete()
+      }
+      this.syncNext = 0
+      this.debugNext = 0
+    }
     const dt = this.still ? 0 : clamp(rawDelta, 0, 500)
     this.animClock += dt
-    if (this.animClock >= this.syncNext || this.syncNext === 0) {
+    if (now >= this.syncNext) {
       this.sync()
-      this.syncNext = this.animClock + 150
+      this.syncNext = now + 150
     }
     if (this.backdropDirty) {
       const { width, height } = this.scale
@@ -1403,9 +1422,9 @@ class ShelterScene extends Phaser.Scene {
       view.stepTimers(dt, this.still)
       if (view.root.visible) view.animate(this.still ? 0 : this.animClock, dt)
     }
-    if (this.qa && (this.animClock >= this.debugNext || this.debugNext === 0)) {
+    if (this.qa && now >= this.debugNext) {
       this.publishLayout()
-      this.debugNext = this.animClock + 75
+      this.debugNext = now + 75
     }
   }
 
@@ -1453,7 +1472,7 @@ class ShelterScene extends Phaser.Scene {
       if (walker.image.visible) {
         residents[id] = this.screen({ x: walker.image.x, y: walker.image.y - 23 })
         anims[id] = {
-          key: walker.image.anims.currentAnim?.key ?? walker.animKey,
+          key: this.still ? walker.animKey : walker.image.anims.currentAnim?.key ?? walker.animKey,
           frame: String(walker.image.frame.name),
           playing: walker.image.anims.isPlaying,
           skin: walker.skinIndex,
