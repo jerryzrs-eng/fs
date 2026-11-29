@@ -71,7 +71,7 @@ interface Workstation {
 
 interface Walker {
   image: Phaser.GameObjects.Sprite
-  shadow: Phaser.GameObjects.Ellipse
+  shadow: Phaser.GameObjects.Image
   readyTag?: Phaser.GameObjects.Container
   readyBg?: Phaser.GameObjects.Graphics
   readyLabel?: Phaser.GameObjects.Text
@@ -94,6 +94,8 @@ interface Walker {
 }
 
 const clamp = Phaser.Math.Clamp
+const BASE_SPRITE_SCALE = 2 / 3
+const CAB_SPRITE_SCALE = BASE_SPRITE_SCALE * 0.93
 const art = import.meta.env.BASE_URL + 'assets/art/'
 
 class ShelterScene extends Phaser.Scene {
@@ -110,7 +112,7 @@ class ShelterScene extends Phaser.Scene {
   private residents!: Phaser.GameObjects.Container
   private outlines!: Phaser.GameObjects.Graphics
   private dragLayer!: Phaser.GameObjects.Container
-  private dragGhostShadow!: Phaser.GameObjects.Ellipse
+  private dragGhostShadow!: Phaser.GameObjects.Image
   private dragGhost!: Phaser.GameObjects.Sprite
   private dragBadge!: Phaser.GameObjects.Container
   private dragBadgeBg!: Phaser.GameObjects.Graphics
@@ -135,6 +137,7 @@ class ShelterScene extends Phaser.Scene {
   private syncNext = 0
   private debugNext = 0
   private animClock = 0
+  private lastFrameNow = 0
   private hiddenAt: number | null = null
   private bootSynced = false
   private connected = false
@@ -161,8 +164,8 @@ class ShelterScene extends Phaser.Scene {
     }
     for (let i = 0; i < 6; i++) {
       this.load.svg('vector:person' + i + '-anim', art + 'person-' + i + '-anim.svg', {
-        width: 256,
-        height: 108 * ANIM_SHEET_ROWS.length,
+        width: 192,
+        height: 81 * ANIM_SHEET_ROWS.length,
       })
     }
   }
@@ -206,8 +209,12 @@ class ShelterScene extends Phaser.Scene {
     this.outlines = this.add.graphics()
 
     this.dragLayer = this.add.container(0, 0).setVisible(false)
-    this.dragGhostShadow = this.add.ellipse(0, 0, 28, 8, 0x06130f, 0.34)
-    this.dragGhost = this.add.sprite(0, 0, 'person0-anim', 'idle:0').setOrigin(0.5, 1).setScale(0.55).setAlpha(0.86)
+    this.dragGhostShadow = this.add.image(0, 0, 'fx', 'shadow').setDisplaySize(28, 8).setAlpha(0.75)
+    this.dragGhost = this.add
+      .sprite(0, 0, 'person0-anim', 'idle:0')
+      .setOrigin(0.5, 1)
+      .setScale(BASE_SPRITE_SCALE * 1.1)
+      .setAlpha(0.86)
     this.dragBadge = this.add.container(0, 0)
     this.dragBadgeBg = this.add.graphics()
     this.dragBadgeText = lettering(this, 0, -2, '', 10.5, '#1c2c25').setOrigin(0.5)
@@ -235,26 +242,28 @@ class ShelterScene extends Phaser.Scene {
 
     const onHide = () => {
       if (this.hiddenAt === null) this.hiddenAt = performance.now()
+      this.lastFrameNow = 0
       this.clearCarry()
-      for (const walker of this.people.values()) {
-        if (walker.image.anims.isPlaying) walker.image.anims.pause()
-      }
     }
     const onShow = () => {
       if (document.hidden) return
+      this.lastFrameNow = performance.now()
       if (this.hiddenAt !== null) {
-        const away = Math.max(0, performance.now() - this.hiddenAt)
+        const away = Math.max(0, this.lastFrameNow - this.hiddenAt)
         this.hiddenAt = null
         if (away > 3_500 && !this.still) {
           this.animClock += Math.min(away, 60_000)
         }
       }
+      if (this.game.loop && !this.game.loop.running) this.game.loop.wake()
+      if (this.scene.isPaused()) this.scene.resume()
       this.syncNext = 0
       this.backdropDirty = true
       this.debugNext = 0
       for (const walker of this.people.values()) {
-        if (walker.image.visible && walker.image.anims.isPaused && !this.still) {
-          walker.image.anims.resume()
+        if (walker.image.visible && !this.still) {
+          if (walker.image.anims.isPaused) walker.image.anims.resume()
+          else if (!walker.image.anims.isPlaying && walker.animKey) walker.image.play(walker.animKey, true)
         }
       }
     }
@@ -346,6 +355,7 @@ class ShelterScene extends Phaser.Scene {
 
   home() {
     if (!this.connected) return
+    if (this.bootSynced) this.sync()
     const { width: w, height: h } = this.scale
     const rooms = readState(this.control).rooms
     const left = Math.min(...rooms.map((r) => r.x)) * TILE
@@ -357,6 +367,7 @@ class ShelterScene extends Phaser.Scene {
     const spare = h - depth * this.z
     this.initialGround = Math.max(spare * 0.79, Math.min(spare - 5, ((w * 1.12) / 8) * 0.85))
     this.offset = { x: (w - (right + left) * this.z) / 2, y: this.initialGround }
+    this.syncNext = 0
     this.project()
   }
 
@@ -422,6 +433,7 @@ class ShelterScene extends Phaser.Scene {
 
   focus(id: string) {
     if (!this.connected) return
+    if (this.bootSynced) this.sync()
     const st = readState(this.control)
     const person = st.residents.find((r) => r.id === id)
     const room =
@@ -433,6 +445,7 @@ class ShelterScene extends Phaser.Scene {
       x: this.scale.width * 0.5 - (room.x + roomWidth(room) / 2) * TILE * this.z,
       y: this.scale.height * 0.5 - (room.y + 0.5) * FLOOR * this.z,
     }
+    this.syncNext = 0
     this.project()
   }
 
@@ -949,8 +962,8 @@ class ShelterScene extends Phaser.Scene {
           const image = this.add
             .sprite(startPos.x, startPos.y, animTexture, 'idle:0')
             .setOrigin(0.5, 1)
-            .setScale(0.5)
-          const shadow = this.add.ellipse(startPos.x, startPos.y + 1, 24, 6, 0x06130f, 0.36)
+            .setScale(BASE_SPRITE_SCALE)
+          const shadow = this.add.image(startPos.x, startPos.y + 1, 'fx', 'shadow').setDisplaySize(24, 7).setAlpha(0.72)
           this.residents.add([shadow, image])
           let hash = 0
           for (const char of p.id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0
@@ -1118,7 +1131,7 @@ class ShelterScene extends Phaser.Scene {
         let y = station.y
         let flip = station.flip
         let inTransit = false
-        let depthScale = 0.5
+        let depthScale = BASE_SPRITE_SCALE
         let speedScale = 1
         let visualState: ResidentVisualState = 'idle'
         let clip: AnimClipName = 'idle'
@@ -1138,7 +1151,7 @@ class ShelterScene extends Phaser.Scene {
             } else if (sample.kind === 'lift-enter') {
               walker.activeLiftCol = sample.liftCol ?? null
               markLift(sample.liftRoomId, true, true, 0)
-              depthScale = 0.5 - 0.035 * sample.progress
+              depthScale = BASE_SPRITE_SCALE - (BASE_SPRITE_SCALE - CAB_SPRITE_SCALE) * sample.progress
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             } else if (sample.kind === 'lift-ride') {
@@ -1146,13 +1159,13 @@ class ShelterScene extends Phaser.Scene {
               const dir: -1 | 0 | 1 = sample.dy < 0 ? -1 : sample.dy > 0 ? 1 : 0
               for (const shaftId of sample.shaftRoomIds ?? []) markLift(shaftId, false, true, dir)
               if (sample.progress > 0.82) markLift(sample.liftRoomId, true, true, dir)
-              depthScale = 0.465
+              depthScale = CAB_SPRITE_SCALE
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             } else {
               walker.activeLiftCol = sample.liftCol ?? null
               markLift(sample.liftRoomId, true, true, 0)
-              depthScale = 0.465 + 0.035 * sample.progress
+              depthScale = CAB_SPRITE_SCALE + (BASE_SPRITE_SCALE - CAB_SPRITE_SCALE) * sample.progress
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             }
@@ -1369,7 +1382,10 @@ class ShelterScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (!this.connected || document.hidden) return
-    const dt = this.still ? 0 : clamp(delta, 0, 100)
+    const now = performance.now()
+    const rawDelta = this.lastFrameNow > 0 ? now - this.lastFrameNow : delta
+    this.lastFrameNow = now
+    const dt = this.still ? 0 : clamp(rawDelta, 0, 500)
     this.animClock += dt
     if (this.animClock >= this.syncNext || this.syncNext === 0) {
       this.sync()
@@ -1493,15 +1509,19 @@ export function createWorld(
       game.scale.resize(w, h)
   })
   observer.observe(parent)
+  let destroyed = false
+  const destroy = () => {
+    if (destroyed) return
+    destroyed = true
+    observer.disconnect()
+    game.destroy(true)
+  }
   return {
     zoom: (factor: number) => scene.zoom(factor),
     home: () => scene.home(),
     focus: (id: string) => scene.focus(id),
     place: (kind: PresentationKind | null) => scene.place(kind),
     feedback: (id: string, msg: string) => scene.feedback(id, msg),
-    destroy: () => {
-      observer.disconnect()
-      game.destroy(true)
-    },
+    destroy,
   }
 }

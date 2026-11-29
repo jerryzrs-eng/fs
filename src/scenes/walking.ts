@@ -3,10 +3,10 @@ import type { Point } from '../input/gestures'
 import { connected, roomWidth } from '../systems/layout'
 import { FLOOR, TILE } from './chamber'
 
-export const WALK_SPEED_PX_PER_MS = 0.088
-export const LIFT_RIDE_SPEED_PX_PER_MS = 0.118
-export const LIFT_ENTER_MS = 260
-export const LIFT_EXIT_MS = 230
+export const WALK_SPEED_PX_PER_MS = 0.135
+export const LIFT_RIDE_SPEED_PX_PER_MS = 0.165
+export const LIFT_ENTER_MS = 220
+export const LIFT_EXIT_MS = 200
 
 export type RouteSegmentKind = 'walk' | 'lift-enter' | 'lift-ride' | 'lift-exit'
 

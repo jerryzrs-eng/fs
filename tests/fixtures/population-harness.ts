@@ -39,6 +39,7 @@ interface PopulationHarnessControl {
   advanceSeconds: (seconds: number) => void
   setPowerCut: (roomIds: string[]) => void
   setFire: (roomId: string | null) => void
+  setFireStrength: (roomId: string | null, strength?: number, spread?: boolean) => void
   tickFireDamage: (seconds: number) => void
   rejectNext: (message: string) => void
   setPeakPopulation: (peak: number) => void
@@ -765,6 +766,13 @@ window.__populationHarness = {
     state = {
       ...state,
       incidents: roomId ? [{ type: 'fire', roomId, strength: 20, age: 4, spread: false }] : [],
+    }
+    refreshAll()
+  },
+  setFireStrength(roomId, strength = 38, spread = false) {
+    state = {
+      ...state,
+      incidents: roomId ? [{ type: 'fire', roomId, strength, age: spread ? 24 : 4, spread }] : [],
     }
     refreshAll()
   },

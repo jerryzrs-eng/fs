@@ -928,6 +928,52 @@ def cell_art(i, row_key, step):
     return evade_row_frame(i, step)
 
 
+def compact_svg_defs(raw_svg: str) -> str:
+    import xml.etree.ElementTree as ET
+    from collections import Counter
+
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    root = ET.fromstring(raw_svg)
+    counts: Counter[str] = Counter()
+
+    def canonical(elem: ET.Element) -> str:
+        return ET.tostring(elem, encoding="unicode")
+
+    # Count leaf <path>/<rect>/<circle>/<ellipse> elements across all cells
+    for cell in list(root):
+        for parent in cell.iter():
+            for child in list(parent):
+                if len(child) == 0:
+                    s = canonical(child)
+                    if len(s) >= 72:
+                        counts[s] += 1
+
+    shared_ids: dict[str, str] = {}
+    defs = ET.Element("{http://www.w3.org/2000/svg}defs")
+    for s, cnt in counts.items():
+        if cnt >= 3:
+            def_id = f"p{len(shared_ids)}"
+            shared_ids[s] = def_id
+            el = ET.fromstring(s)
+            el.set("id", def_id)
+            defs.append(el)
+
+    if shared_ids:
+        for cell in list(root):
+            for parent in cell.iter():
+                children = list(parent)
+                for idx, child in enumerate(children):
+                    if len(child) == 0:
+                        s = canonical(child)
+                        def_id = shared_ids.get(s)
+                        if def_id:
+                            use_el = ET.Element("{http://www.w3.org/2000/svg}use", {"href": f"#{def_id}"})
+                            parent[idx] = use_el
+        root.insert(0, defs)
+
+    return ET.tostring(root, encoding="unicode") + "\n"
+
+
 def generate_anim_sheets():
     width = 32 * 4
     height = 54 * len(ANIM_ROWS)
@@ -938,12 +984,12 @@ def generate_anim_sheets():
             for step in range(4):
                 x = step * 32
                 cells.append(f'<g transform="translate({x} {y})">{cell_art(i, key, step)}</g>')
-        svg = (
+        raw_svg = (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">\n'
             + "\n".join(cells)
             + "\n</svg>\n"
         )
-        (OUT / f"person-{i}-anim.svg").write_text(svg, encoding="utf-8")
+        (OUT / f"person-{i}-anim.svg").write_text(compact_svg_defs(raw_svg), encoding="utf-8")
 
 
 if __name__ == "__main__":

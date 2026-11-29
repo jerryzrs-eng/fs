@@ -52,7 +52,7 @@ export function lettering(
 
 interface FlameSlot {
   flame: Phaser.GameObjects.Image
-  glow: Phaser.GameObjects.Ellipse
+  glow: Phaser.GameObjects.Image
   baseX: number
   baseY: number
   baseW: number
@@ -61,12 +61,12 @@ interface FlameSlot {
 }
 
 interface SmokeSlot {
-  arc: Phaser.GameObjects.Arc
+  puff: Phaser.GameObjects.Image
   baseX: number
 }
 
 interface EmberSlot {
-  arc: Phaser.GameObjects.Arc
+  spark: Phaser.GameObjects.Image
   baseX: number
 }
 
@@ -84,8 +84,8 @@ export class Chamber {
   private embers: EmberSlot[] = []
   private hazardLayer?: Phaser.GameObjects.Container
   private heatGlow?: Phaser.GameObjects.Rectangle
-  private heatWisps: Phaser.GameObjects.Arc[] = []
-  private outageBeacon?: Phaser.GameObjects.Arc
+  private heatWisps: Phaser.GameObjects.Image[] = []
+  private outageBeacon?: Phaser.GameObjects.Image
   private paceLights: Phaser.GameObjects.Arc[] = []
   private liftOverlay?: Phaser.GameObjects.Container
   private liftLeftDoor?: Phaser.GameObjects.Rectangle
@@ -236,25 +236,25 @@ export class Chamber {
     this.fireRoomGlow = scene.add.rectangle(4, 5, this.width - 8, FLOOR - 11, 0xff7426, 0).setOrigin(0)
     this.fire.add(this.fireRoomGlow)
 
-    const smokeCount = Math.min(14, Math.max(6, Math.round(this.width / 34)))
+    const smokeCount = Math.min(9, Math.max(5, Math.round(this.width / 52)))
     for (let i = 0; i < smokeCount; i++) {
       const baseX = 24 + ((this.width - 48) * (i + 0.5)) / smokeCount
-      const arc = scene.add.circle(baseX, 74, 5.5 + (i % 3) * 1.8, 0x525957, 0)
-      this.fire.add(arc)
-      this.smokePuffs.push({ arc, baseX })
+      const puff = scene.add.image(baseX, 74, 'fx', 'smoke').setAlpha(0)
+      this.fire.add(puff)
+      this.smokePuffs.push({ puff, baseX })
     }
 
-    const flameCount = Math.min(9, Math.max(3, Math.round(this.width / 54)))
+    const flameCount = Math.min(7, Math.max(3, Math.round(this.width / 64)))
     const centerIdx = Math.floor(flameCount / 2)
     for (let i = 0; i < flameCount; i++) {
       const jitter = ((i * 19) % 9) - 4
       const baseX = 26 + ((this.width - 52) * (i + 0.5)) / flameCount + jitter
       const baseY = 99 + (i % 2) * 2
-      const baseW = 28 + (i % 3) * 5
-      const baseH = 38 + ((i * 7) % 16)
+      const baseW = 29 + (i % 3) * 5
+      const baseH = 39 + ((i * 7) % 16)
       const distFromCore = Math.abs(i - centerIdx) / Math.max(1, flameCount - 1)
       const threshold = i === centerIdx || i === 0 ? 0.02 : 0.1 + distFromCore * 0.42
-      const glow = scene.add.ellipse(baseX, baseY - 2, 54, 11, 0xff8f2b, 0)
+      const glow = scene.add.image(baseX, baseY - 2, 'fx', 'glow').setDisplaySize(54, 14).setAlpha(0)
       const flame = scene.add
         .image(baseX, baseY, 'fire', String(i % 3))
         .setOrigin(0.5, 1)
@@ -263,12 +263,12 @@ export class Chamber {
       this.flames.push({ flame, glow, baseX, baseY, baseW, baseH, threshold })
     }
 
-    const emberCount = Math.min(10, Math.max(4, Math.round(this.width / 48)))
+    const emberCount = Math.min(7, Math.max(3, Math.round(this.width / 68)))
     for (let i = 0; i < emberCount; i++) {
       const baseX = 28 + ((this.width - 56) * (i + 0.45)) / emberCount
-      const arc = scene.add.circle(baseX, 88, 1.55, i % 2 === 0 ? 0xffe07d : 0xff9838, 0)
-      this.fire.add(arc)
-      this.embers.push({ arc, baseX })
+      const spark = scene.add.image(baseX, 88, 'fx', 'ember').setAlpha(0)
+      this.fire.add(spark)
+      this.embers.push({ spark, baseX })
     }
   }
 
@@ -278,14 +278,14 @@ export class Chamber {
     const layer = scene.add.container(0, 0).setVisible(false)
     const heatGlow = scene.add.rectangle(4, 6, this.width - 8, FLOOR - 12, 0xff9b3d, 0).setOrigin(0)
     layer.add(heatGlow)
-    const wispCount = Math.min(6, Math.max(3, Math.round(this.width / 80)))
+    const wispCount = Math.min(5, Math.max(2, Math.round(this.width / 96)))
     for (let i = 0; i < wispCount; i++) {
       const x = 36 + ((this.width - 72) * (i + 0.5)) / wispCount
-      const wisp = scene.add.circle(x, 68, 3.2, 0xffcf87, 0)
+      const wisp = scene.add.image(x, 68, 'fx', 'steam').setAlpha(0)
       layer.add(wisp)
       this.heatWisps.push(wisp)
     }
-    const beacon = scene.add.circle(this.width - 14, 15, 3.2, 0xffaa4c, 0)
+    const beacon = scene.add.image(this.width - 14, 15, 'fx', 'ember').setAlpha(0)
     layer.add(beacon)
     this.root.addAt(layer, 1)
     this.hazardLayer = layer
@@ -454,12 +454,15 @@ export class Chamber {
           wisp
             .setVisible(true)
             .setPosition(baseX + Math.sin(t / 340 + i) * 3.5, 76 - rise * 42)
-            .setScale(0.7 + rise * 0.8)
-            .setAlpha(this.heatRatio * 0.26 * (1 - rise))
+            .setScale(0.32 + rise * 0.42)
+            .setAlpha(this.heatRatio * 0.3 * (1 - rise))
         })
         if (this.outageBeacon) {
           const blink = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t / 320), 2)
-          this.outageBeacon.setVisible(this.outageAlert).setAlpha(this.outageAlert ? 0.55 * blink : 0)
+          this.outageBeacon
+            .setVisible(this.outageAlert)
+            .setScale(0.5)
+            .setAlpha(this.outageAlert ? 0.65 * blink : 0)
         }
       }
     }
@@ -503,42 +506,42 @@ export class Chamber {
       slot.glow
         .setVisible(true)
         .setPosition(slot.baseX + swayX * 0.5, slot.baseY - 2)
-        .setScale(0.45 + 0.65 * Math.min(1, local), 0.7 + 0.35 * Math.min(1, local))
-        .setAlpha(0.36 * Math.min(1, local))
+        .setDisplaySize(54 * (0.5 + 0.6 * Math.min(1, local)), 14 * (0.7 + 0.35 * Math.min(1, local)))
+        .setAlpha(0.45 * Math.min(1, local))
     })
     this.activeFlameCount = visibleFlames
 
-    const smokeTint = !this.burning ? 0x939e9b : 0x505755
-    const smokeAltTint = !this.burning ? 0xaab4b1 : 0x69716e
+    const smokeFrame = !this.burning ? 'steam' : 'smoke'
     this.smokePuffs.forEach((slot, i) => {
       if (this.smokeLife <= 0.01) {
-        slot.arc.setVisible(false)
+        slot.puff.setVisible(false)
         return
       }
+      if (slot.puff.frame.name !== smokeFrame) slot.puff.setFrame(smokeFrame)
       const cycle = t === 0 ? (i % 4) * 0.22 : ((t * (0.017 + (i % 4) * 0.0024) + i * 19) % 66) / 66
       const env = cycle < 0.18 ? cycle / 0.18 : 1 - (cycle - 0.18) / 0.82
       const driftX = t === 0 ? 0 : Math.sin(t / 450 + i * 1.4 + cycle * 2.4) * (3.5 + cycle * 8.5)
-      const puffScale = (0.62 + cycle * 1.45) * (0.65 + 0.45 * this.smokeLife)
-      slot.arc
+      const puffSize = (13 + cycle * 24) * (0.7 + 0.42 * this.smokeLife)
+      slot.puff
         .setVisible(true)
-        .setFillStyle(i % 2 === 0 ? smokeTint : smokeAltTint)
         .setPosition(slot.baseX + driftX, 78 - cycle * 63)
-        .setScale(puffScale)
-        .setAlpha(Math.min(0.54, 0.48 * env * this.smokeLife))
+        .setDisplaySize(puffSize, puffSize)
+        .setAlpha(Math.min(0.62, 0.56 * env * this.smokeLife))
     })
 
     this.embers.forEach((slot, i) => {
       if (this.flameLife <= 0.08 || t === 0) {
-        slot.arc.setVisible(false)
+        slot.spark.setVisible(false)
         return
       }
       const eCycle = ((t * (0.036 + (i % 3) * 0.008) + i * 29) % 54) / 54
       const ex = slot.baseX + Math.sin(t / 210 + i * 2.3) * 6.5
       const ey = 92 - eCycle * 66
-      slot.arc
+      const sparkSize = 6.5 * (1.15 - eCycle * 0.6)
+      slot.spark
         .setVisible(true)
         .setPosition(ex, ey)
-        .setScale(1.15 - eCycle * 0.65)
+        .setDisplaySize(sparkSize, sparkSize)
         .setAlpha((1 - eCycle) * Math.min(0.95, this.flameLife * 1.1))
     })
   }
@@ -550,6 +553,31 @@ export class Chamber {
 }
 
 export function prepareRoomFrames(scene: Phaser.Scene) {
+  if (!scene.textures.exists('fx')) {
+    const fx = scene.textures.createCanvas('fx', 160, 32)!
+    const ctx = fx.context
+    const drawRadial = (cx: number, cy: number, r: number, inner: string, mid: string, outer: string) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+      g.addColorStop(0, inner)
+      g.addColorStop(0.55, mid)
+      g.addColorStop(1, outer)
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    drawRadial(16, 16, 15, 'rgba(78,86,83,0.92)', 'rgba(92,100,97,0.48)', 'rgba(92,100,97,0)')
+    drawRadial(48, 16, 15, 'rgba(156,168,164,0.9)', 'rgba(156,168,164,0.44)', 'rgba(156,168,164,0)')
+    drawRadial(80, 16, 15, 'rgba(255,152,48,0.92)', 'rgba(255,120,34,0.42)', 'rgba(255,120,34,0)')
+    drawRadial(112, 16, 12, 'rgba(255,244,168,1)', 'rgba(255,166,58,0.65)', 'rgba(255,140,40,0)')
+    drawRadial(144, 16, 15, 'rgba(6,19,15,0.56)', 'rgba(6,19,15,0.28)', 'rgba(6,19,15,0)')
+    fx.refresh()
+    fx.add('smoke', 0, 0, 0, 32, 32)
+    fx.add('steam', 0, 32, 0, 32, 32)
+    fx.add('glow', 0, 64, 0, 32, 32)
+    fx.add('ember', 0, 96, 0, 32, 32)
+    fx.add('shadow', 0, 128, 0, 32, 32)
+  }
   const fire = scene.textures.get('fire')
   const { width, height } = fire.getSourceImage()
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
