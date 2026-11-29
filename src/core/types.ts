@@ -107,6 +107,7 @@ export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident'
 export type TestCommand =
   | { type: 'setCredits'; amount: number }
   | { type: 'generateResident' }
+  | { type: 'adjustStat'; residentId: string; stat: Stat; delta: 1 | -1 }
   | { type: 'setStat'; residentId: string; stat: Stat; value: number }
   | { type: 'advanceTime'; seconds: number; mode: 'foreground' | 'offline' }
   | { type: 'triggerFire'; roomId: string }

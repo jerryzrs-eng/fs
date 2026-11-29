@@ -60,6 +60,7 @@ export function mountTestConsole(
   const doc = container.ownerDocument ?? document
   let opened = false
   let busy = false
+  let pendingSteps = 0
   let resetArmed = false
   let timeMode: 'foreground' | 'offline' = 'foreground'
   let statusText = ''
@@ -89,13 +90,11 @@ export function mountTestConsole(
       ${icon('console', 19)}
       <div class="tc-head-title">
         <strong>测试控制台</strong>
-        <small>测试库隔离 · 不改正式存档</small>
+        <small data-tc-status role="status" aria-live="polite">测试库隔离 · 不改正式存档</small>
       </div>
       <button type="button" class="tc-close" data-tc-action="close" aria-label="收起测试控制台" title="收起测试控制台">${icon('close', 17)}</button>
     </div>
     <div class="tc-scroll">
-      <div class="tc-status" data-tc-status hidden role="status" aria-live="polite"></div>
-
       <section class="tc-card" data-tc-section="credits">
         <div class="tc-card-head"><h3>建设券设定</h3><span data-tc-credits-meta></span></div>
         <div class="tc-row">
@@ -223,7 +222,7 @@ export function mountTestConsole(
 
     popMeta.textContent = `${pop.count}/${pop.capacity}床 · 峰${pop.peak}`
 
-    if (preferredResidentId && s.residents.some((r) => r.id === preferredResidentId)) {
+    if (!opened && preferredResidentId && s.residents.some((r) => r.id === preferredResidentId)) {
       selectedResidentId = preferredResidentId
     } else if (!s.residents.some((r) => r.id === selectedResidentId)) {
       selectedResidentId = s.residents[0]?.id ?? ''
@@ -271,19 +270,16 @@ export function mountTestConsole(
     armResetBtn.hidden = resetArmed
     resetConfirmBox.hidden = !resetArmed
 
-    if (statusText) {
-      statusEl.hidden = false
-      statusEl.className = `tc-status ${statusError ? 'is-error' : ''}`
-      statusEl.textContent = statusText
-    } else {
-      statusEl.hidden = true
-    }
+    const message = statusText || '测试库隔离 · 不改正式存档'
+    if (statusEl.textContent !== message) statusEl.textContent = message
+    statusEl.classList.toggle('is-error', Boolean(statusText) && statusError)
 
     panel.querySelectorAll<HTMLButtonElement>('button.tc-btn').forEach((btn) => {
-      btn.disabled = busy
+      const step = btn.dataset.tcAction === 'stat-inc' || btn.dataset.tcAction === 'stat-dec'
+      btn.disabled = busy || (pendingSteps > 0 && !step)
     })
-    residentSelect.disabled = busy || s.residents.length === 0
-    statSelect.disabled = busy || s.residents.length === 0
+    residentSelect.disabled = busy || pendingSteps > 0 || s.residents.length === 0
+    statSelect.disabled = busy || pendingSteps > 0 || s.residents.length === 0
     roomSelect.disabled = busy || s.rooms.length === 0
   }
 
@@ -303,13 +299,14 @@ export function mountTestConsole(
   }
 
   async function dispatchTest(cmd: TestCommand, okDetail: string) {
-    if (busy) return
-    busy = true
+    const step = cmd.type === 'adjustStat'
+    if (busy || (!step && pendingSteps > 0)) return
+    if (step) pendingSteps++
+    else busy = true
     statusText = ''
     refresh()
     try {
       const result = await runCommand!(cmd)
-      busy = false
       if (!result.ok) {
         statusError = true
         statusText = result.message || '测试命令未生效'
@@ -324,11 +321,12 @@ export function mountTestConsole(
           creditsInput.value = String(Math.floor(readState(c).resources.credits))
         }
       }
-      refresh()
     } catch (error) {
-      busy = false
       statusError = true
       statusText = error instanceof Error ? error.message : '测试命令失败'
+    } finally {
+      if (step) pendingSteps--
+      else busy = false
       refresh()
     }
   }
@@ -399,14 +397,13 @@ export function mountTestConsole(
       case 'generate-resident':
         await dispatchTest({ type: 'generateResident' }, '已生成新居民')
         return
-      case 'stat-dec': {
-        const cur = Math.trunc(Number(statValueInput.value) || 1)
-        statValueInput.value = String(Math.max(1, cur - 1))
-        return
-      }
+      case 'stat-dec':
       case 'stat-inc': {
-        const cur = Math.trunc(Number(statValueInput.value) || 1)
-        statValueInput.value = String(Math.min(10, cur + 1))
+        const delta = btn.dataset.tcAction === 'stat-inc' ? 1 : -1
+        await dispatchTest(
+          { type: 'adjustStat', residentId: selectedResidentId, stat: selectedStat, delta },
+          `基础${STAT_NAMES[selectedStat]} ${delta > 0 ? '+1' : '−1'}`
+        )
         return
       }
       case 'set-stat': {

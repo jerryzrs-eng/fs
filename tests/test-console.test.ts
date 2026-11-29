@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { decodeSave, encodeSave } from '../src/storage/codec'
-import { advance, createGame, portraitIndex, residentRadar, statBreakdown } from '../src/systems/game'
+import { advance, createGame, perform, trainingStatus, portraitIndex, residentRadar, statBreakdown } from '../src/systems/game'
 import { applyTestCommand } from '../src/systems/test-console'
 
 const now = 1_800_000_000_000
@@ -65,4 +65,46 @@ it('雷达七轴与列表查询一致，反复读取不改变存档或离线结�
   expect(s).toEqual(control)
   for (const game of [s, control]) advance(game, now + 86_400_000, true)
   expect(s).toEqual(control)
+})
+
+it('七项步进以最新基础值为准，越界和无效步长保持存档不变', () => {
+  const s = createGame(now)
+  const p = s.residents[0]
+  s.gear.holderId = p.id
+  for (const stat of ['S', 'P', 'E', 'C', 'I', 'A', 'L'] as const) {
+    for (const [start, delta] of [[1, -1], [10, 1]] as const) {
+      p.stats[stat] = start
+      const previous = structuredClone(s)
+      const step = { type: 'adjustStat', residentId: p.id, stat, delta } as const
+      expect(applyTestCommand(s, step).ok).toBe(false)
+      expect(s).toEqual(previous)
+      expect(applyTestCommand(s, { ...step, delta: delta === 1 ? -1 : 1 }).ok).toBe(true)
+      expect(p.stats[stat]).toBe(start - delta)
+      expect(statBreakdown(s, p.id, stat)?.effective).toBe(p.stats[stat] + (stat === 'S' ? 2 : 0))
+    }
+  }
+  const saved = structuredClone(s)
+  const invalid = { type: 'adjustStat', residentId: p.id, stat: 'S', delta: 2 } as const
+  // Untyped browser callers also pass through model validation.
+  // @ts-expect-error Only +1 and -1 are valid.
+  expect(applyTestCommand(s, invalid).ok).toBe(false)
+  expect(s).toEqual(saved)
+  expect(decodeSave(encodeSave(s))).toEqual(s)
+})
+
+it('步进后按新基础力量限制训练进度，领奖与手套加成分别结算', () => {
+  const s = createGame(now)
+  const p = s.residents[0]
+  const room = perform(s, { type: 'build', kind: 'strengthRoom', x: 3, y: 0 })
+  expect(room.ok).toBe(true)
+  expect(perform(s, { type: 'assign', residentId: p.id, roomId: room.roomId! }).ok).toBe(true)
+  expect(perform(s, { type: 'equip', residentId: p.id }).ok).toBe(true)
+  p.stats.S = 5
+  p.trainingSeconds = trainingStatus(s, p.id)!.requiredSeconds
+  expect(applyTestCommand(s, { type: 'adjustStat', residentId: p.id, stat: 'S', delta: -1 }).ok).toBe(true)
+  expect(trainingStatus(s, p.id)).toMatchObject({ status: 'ready', elapsedSeconds: 300, requiredSeconds: 300 })
+  expect(perform(s, { type: 'claimTraining', residentId: p.id }).ok).toBe(true)
+  expect(statBreakdown(s, p.id, 'S')).toEqual({ base: 5, bonus: 2, effective: 7 })
+  expect(p.trainingSeconds).toBe(0)
+  expect(decodeSave(encodeSave(s))).toEqual(s)
 })

@@ -28,3 +28,8 @@ UI 仅在 `controller.testCommand` 存在时提供入口；专属面板用同一
 ## 自动复验
 
 `npm test` 覆盖六类命令、满床拒绝、前后台时钟、schema 3 往返、头像映射与雷达数据。运行 `npm run build` 和 `npm run build:test-console` 后，执行 `npx playwright test --config playwright.console.config.ts`，验证真实控制器提交、刷新、测试档重置以及同源正式版隔离。需已安装 Python 和 Playwright Chromium。正式版全量浏览器回归沿用 `npm run test:e2e -- --workers=1`。
+
+## 招募及属性步进修复接口（基线 #16）
+
+- QA 的 +/− 调用 `controller.testCommand({type:'adjustStat', residentId, stat, delta:1})` 或 `delta:-1`。每次点击携带当时的居民与属性，在现有串行队列内按最新已提交基础值运算。绝对设值继续使用 setStat。允许范围 1–10，越界拒绝；成功后从已提交状态刷新，包括装备加成、训练进度与雷达列表。
+- 首页与居民面板共用 `{type:'recruit'}`。沿用 recruitWait(state) 的秒数、populationCap(state) 和在册人数：等待为零时入口有一位候选，满床提示扩建，冷却时隐藏快捷入口。成功反馈等 IndexedDB 提交完成，连续点击同一候选只招募一次。无新增存档字段。

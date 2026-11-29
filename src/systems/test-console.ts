@@ -39,11 +39,17 @@ export function applyTestCommand(state: State, command: TestCommand): Result {
       state.residents.push(makeResident(state))
       updatePopulationPeak(state)
       break
+    case 'adjustStat':
     case 'setStat': {
       const p = state.residents.find(person => person.id === command.residentId)
-      if (!p || !Object.hasOwn(STAT_NAMES, command.stat) || !integer(command.value, 1, RULES.people.statLimit))
+      if (!p || !Object.hasOwn(STAT_NAMES, command.stat))
         return reject('居民或属性值无效')
-      p.stats[command.stat] = command.value
+      if (command.type === 'adjustStat' && command.delta !== 1 && command.delta !== -1)
+        return reject('属性步长必须是 +1 或 −1')
+      const value = command.type === 'setStat' ? command.value : p.stats[command.stat] + command.delta
+      if (!integer(value, 1, RULES.people.statLimit))
+        return reject(`基础属性范围为 1–${RULES.people.statLimit}`)
+      p.stats[command.stat] = value
       p.hp = Math.min(p.hp, maxHP(p))
       const training = trainingStatus(state, p.id)
       if (training?.stat === command.stat)
