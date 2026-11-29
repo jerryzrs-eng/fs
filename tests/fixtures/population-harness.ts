@@ -690,13 +690,15 @@ if (new URLSearchParams(location.search).get('console') === '1') {
         refreshAll()
         return { ok: true, message: '测试命令已执行' }
       }
+      case 'adjustStat':
       case 'setStat': {
         const next = structuredClone(state)
         const p = next.residents.find((r) => r.id === cmd.residentId)
-        if (!p || !Number.isSafeInteger(cmd.value) || cmd.value < 1 || cmd.value > 10) {
+        const value = cmd.type === 'setStat' ? cmd.value : (p?.stats[cmd.stat] ?? 0) + cmd.delta
+        if (!p || !Number.isSafeInteger(value) || value < 1 || value > 10) {
           return { ok: false, message: '居民或属性值无效' }
         }
-        p.stats[cmd.stat] = cmd.value
+        p.stats[cmd.stat] = value
         state = next
         refreshAll()
         return { ok: true, message: '测试命令已执行' }

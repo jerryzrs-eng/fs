@@ -1,4 +1,5 @@
-import type { Controller, Resource, View } from '../core/types'
+import type { Controller, Resource, State, View } from '../core/types'
+import { recruitWait } from '../systems/metrics'
 import { RESOURCE_NAMES } from '../config/balance'
 import {
   dispatchAction,
@@ -26,6 +27,30 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
   let selected: View | 'home' = 'home'
   let timer = 0
   let alarm: string | undefined
+  let recruiting = false
+  const recruit = document.createElement('button')
+  recruit.type = 'button'
+  recruit.id = 'home-recruit'
+  $('#station').append(recruit)
+  function refreshRecruit() {
+    const s = readState(c)
+    recruit.hidden = selected !== 'home' || !!kind || recruitWait(s as State) > 0
+    const pop = queryPopulationStatus(s, adapter)
+    const full = pop.count >= pop.capacity
+    recruit.textContent = full ? '1 人待招募 · 床位已满' : '招募 1 人'
+    recruit.disabled = recruiting || full
+  }
+  recruit.onclick = async () => {
+    if (recruiting || recruit.disabled || recruit.hidden) return
+    recruiting = true
+    recruit.disabled = true
+    try {
+      await dispatchAction(c, { type: 'recruit' })
+    } finally {
+      recruiting = false
+      refreshRecruit()
+    }
+  }
   $('.gear').innerHTML = icon('settings')
   $('#camera').innerHTML = [
     ['minus', '缩小'],
@@ -96,6 +121,7 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
 
   function markView(view: View | 'home') {
     selected = view
+    refreshRecruit()
     document.body.dataset.panelOpen = String(view !== 'home')
     document.querySelectorAll<HTMLButtonElement>('#actions button').forEach((b) => {
       const current = b.dataset.view === view || (b.dataset.view === 'people' && view === 'resident')
@@ -122,6 +148,7 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
       '第 ' + String(1 + Math.floor((s.lastTick - s.started) / 86400000)).padStart(2, '0') + ' 天'
     const pop = queryPopulationStatus(s, adapter)
     $('.crew-count').textContent = pop.count + '/' + pop.capacity
+    refreshRecruit()
     const fire = s.rooms.find((r) => r.id === s.incidents[0]?.roomId)
     alarm = fire?.id
     guide.dataset.alarm = String(!!fire)

@@ -639,3 +639,20 @@ body[data-panel-open='true'] #camera {
 .resource[data-low='true'] .res-value {
   color: #ffb297;
 }
+
+#home-recruit {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid #e5c376;
+  border-radius: 6px;
+  background: #e5c376;
+  color: #203429;
+  font-weight: 700;
+}
+#home-recruit:disabled {
+  background: #394738;
+  color: #e5d9b8;
+}
+#station:has(#home-recruit:not([hidden])) > :is(i, div) {
+  display: none;
+}
