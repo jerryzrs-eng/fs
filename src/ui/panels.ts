@@ -1,3 +1,4 @@
+import { isMotionMode, motionMode, motionModes, setMotionMode } from './motion'
 import { esc } from './html'
 import type { Controller, Resident, Resource, Room, Stat, State, View } from '../core/types'
 import { RESOURCE_NAMES, STAT_NAMES } from '../config/balance'
@@ -1439,6 +1440,10 @@ export function createPanels(
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
       `<div class="fp-btns">${button('export', 'download', '导出 JSON')}${button('import', 'upload', '导入 JSON', '', busy)}</div>
           <input type="file" data-import hidden accept=".json,application/json">` +
+      heading('动画效果') +
+      `<div class="fp-tabs" role="group" aria-label="动画效果">${Object.entries(motionModes)
+        .map(([mode, label]) => `<button type="button" data-motion="${mode}" aria-pressed="${motionMode === mode}">${label}</button>`)
+        .join('')}</div>` +
       heading('操作与引导') +
       button('guide', 'log', '查看操作手册', 'fp-wide') +
       heading('进度管理') +
@@ -1613,6 +1618,11 @@ export function createPanels(
     const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
+    if (view === 'settings' && isMotionMode(d.motion)) {
+      setMotionMode(d.motion)
+      refresh()
+      return
+    }
     if (d.build) {
       placeRoomKind(c, d.build as PresentationKind)
       return

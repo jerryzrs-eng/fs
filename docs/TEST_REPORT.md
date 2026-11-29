@@ -1,3 +1,22 @@
+# v0.3.0 冻结版 · 动画兼容性与最终包
+
+维护者已完成人工 RC 验收，#19 合并至集成分支。以下两个包均从干净的 `git archive e43d1e9c9406a1dc61586b7a279f1d8bed3f3716` 按锁文件、生产及 QA 各自的构建模式生成。
+
+|下载|文件数 / 字节数|SHA-256|
+|---|---:|---|
+|[QA（含测试控制台）](../delivery/ridgepost-v0.3.0-final-qa.zip)|67 / 691938|`f5b9ca0aa96b1519cfd9add4dae227f24b9e10d1125132e45ea4b84e3092d2a2`|
+|[Production](../delivery/ridgepost-v0.3.0-final-production.zip)|64 / 683397|`7360972088af6d8a2f69545670b45e02d65318684fd9dbaaf661a4bed75feef9`|
+
+**Windows 启动**　分别解压，在含 index.html 的目录打开 PowerShell。QA 运行 `py -3 -m http.server 8300 --bind 127.0.0.1`，打开 <http://127.0.0.1:8300/>。Production 使用端口 8310。保持同一地址可在下次启动时继续使用存档和本机动画设置。
+
+**复现与修复**　在上一轮 RC 的 Chromium 中模拟减少动画，首页招募后等待 900 ms，模型人数为 7，场景快照仍为 6。原逻辑用停止推进的动画时间安排下一次场景同步。冻结版使用单调时钟安排场景及可观测布局同步，动画时间只控制视觉进度。静态模式从已提交的岗位、训练和事故重绘，关闭途中移动会将居民显示在当前目标岗位。设置支持“开启 / 关闭 / 跟随系统”，首次默认开启；本机偏好独立于经营存档。
+
+**专项验证**　桌面 Chromium、移动 Chromium 与 Linux WebKit 各在 reduce 和 no-preference 环境运行，6 项全部通过。验证真实 Phaser 精灵帧在开启时推进、关闭时保持静止，实际点击招募和派岗后人数及岗位坐标更新，重新载入保留设置，切换系统偏好即时生效。QA 专项通过页面导入旧训练档、点击建造电梯、触发训练室火灾并推进到扑灭和训练完成，全程静态，核对场景房间、居民状态和火焰显示。
+
+**全量及交付核对**　133 项单元与组件测试、TypeScript 检查和独立双构建通过。两个 ZIP 已逐文件与各自构建目录比对，Production 已逐项检查测试台入口、QA 库名和命令标识。Linux 全量浏览器和 Windows Chromium 计数在冻结修复 PR 的验收记录及 Checks 中。WorkBuddy 接续 Windows 11 和 iPhone 独立试玩与预发布准备。[交接步骤](tasks/WORKBUDDY_V030_FINAL.md)
+
+---
+
 # v0.3.0 发布候选版验收
 
 [PR #17](https://github.com/jerryzrs-eng/fs/pull/17) 与 [PR #18](https://github.com/jerryzrs-eng/fs/pull/18) 依次合入 `integration/v0.3.0-population`。两个包的构建源码均为 **`56626a15dd1343c303c9e18a0bb5d5327e8db4aa`**，包含最终交付 `3ec26050f18987b237032bd99f2dd1fcb947f890` 和 `a29798dfdfd955cb94b740f2ff14b440d5e44dc4`。以下是本轮数据。
