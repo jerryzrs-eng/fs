@@ -1,5 +1,11 @@
 # WorkBuddy · v0.3.0 冻结版独立验收与预发布交接
 
+## 功能冻结签收 · 2026-11-30
+
+维护者已完成人工游玩验收，确认动画设置和场景同步正常，未发现其他问题。v0.3.0 功能范围正式冻结。[PR #20](https://github.com/jerryzrs-eng/fs/pull/20) 以双亲合并提交 `37582bbd12815c0d52051d537dedfb6dfed8bde2` 进入人口集成分支，合并内容与通过 Linux、Windows CI 的 PR 最终提交逐文件一致。[CI 记录](https://github.com/jerryzrs-eng/fs/actions/runs/46277832579)
+
+Production 构建源码为 `e43d1e9c9406a1dc61586b7a279f1d8bed3f3716`，交付文件 SHA-256 为 `7360972088af6d8a2f69545670b45e02d65318684fd9dbaaf661a4bed75feef9`。WorkBuddy 接续独立验收；预发布部署另待授权。线上版本为 v0.2.0。[冻结包下载](https://github.com/jerryzrs-eng/fs/raw/37582bbd12815c0d52051d537dedfb6dfed8bde2/delivery/ridgepost-v0.3.0-final-production.zip)
+
 人工已验收上轮 RC。最终源码为 `e43d1e9c9406a1dc61586b7a279f1d8bed3f3716`，本次只调整场景刷新和本机动画偏好。取用名称带 `-final-` 的包，文件摘要与 Windows 本地启动命令见[最终验收报告](../TEST_REPORT.md)。
 
 ## 独立试玩
