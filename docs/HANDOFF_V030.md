@@ -1,5 +1,9 @@
 # 岚谷前哨 v0.3.0 跨账户开发交接
 
+## 本轮 RC 交接
+
+从共同基线 `4544080` 依次保留历史合入 #17（合并点 `cbeded05beb85baf7de80dce0aa0814d518cd4ab`）和 #18（合并点及两包源码 `56626a15dd1343c303c9e18a0bb5d5327e8db4aa`）。当前交付以带 `-rc-` 的两个 ZIP 为准。维护者接手本地游玩与 iPhone 真机验收，WorkBuddy 可从同一源码和锁文件独立复验。[包摘要、启动命令、短片及性能原始样本](TEST_REPORT.md)
+
 ## 体验优化最终交接
 
 #15 已保留历史合入集成分支（`768f0f8`）。Antigravity 交付 `c6109c15e67ea1c676e119609fc7a7adbe337822` 后，Codex 在同一份 [PR #16](https://github.com/jerryzrs-eng/fs/pull/16) 完成双包集成。两包源码均为 `ad3e40156026cca70f7b260427998cadd1275175`。维护者可用下列记录核对 SHA-256，在独立目录通过 localhost 试玩；WorkBuddy 接续 iPhone Safari 与主屏幕模式的真机检验。[双包、性能和验收记录](TEST_REPORT.md)

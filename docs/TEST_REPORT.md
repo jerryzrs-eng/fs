@@ -1,3 +1,41 @@
+# v0.3.0 发布候选版验收
+
+[PR #17](https://github.com/jerryzrs-eng/fs/pull/17) 与 [PR #18](https://github.com/jerryzrs-eng/fs/pull/18) 依次合入 `integration/v0.3.0-population`。两个包的构建源码均为 **`56626a15dd1343c303c9e18a0bb5d5327e8db4aa`**，包含最终交付 `3ec26050f18987b237032bd99f2dd1fcb947f890` 和 `a29798dfdfd955cb94b740f2ff14b440d5e44dc4`。以下是本轮数据。
+
+|本地运行包|文件数 / 字节数|SHA-256|
+|---|---:|---|
+|[QA（含控制台）](../delivery/ridgepost-v0.3.0-rc-qa.zip)|67 / 691584|`c84e46892074ba287b3e22f5e5084ac9599afda94e26b9044642373c50e69f89`|
+|[Production](../delivery/ridgepost-v0.3.0-rc-production.zip)|64 / 683051|`9d7e3b4a790c47532c0489c8f83ebafc6176c5c9217b597c365e9b153f1d59a8`|
+
+**Windows 启动。** 将两个包分别解压。在 QA 的 `index.html` 所在文件夹打开 PowerShell，运行 `py -3 -m http.server 8300 --bind 127.0.0.1`，访问 <http://127.0.0.1:8300/>。Production 同样操作，端口使用 8310。首次启动等待离线资源缓存完成。按 Ctrl+C 关闭服务，下次使用相同地址继续游玩。macOS 和 Linux 可用 `python3` 替代 `py -3`。
+
+## 核验路径
+
+- QA 的七个基础属性均通过真实按钮双击增加、单击减少，核对档案雷达、折叠列表、装备加成和刷新、导出、重置、导入后的值。首页双击只增加一人，床位达到 8/8 后按钮禁用，冷却期结束仍满床时显示原因。原招募面板及另五类 QA 命令随全量回归复验。
+- 两个独立打包目录与 ZIP 逐文件比对相同。Production 的 HTML、CSS、JS 和文件名中检查了控制台入口、七个命令标识、调试命令全局对象与 QA 库名。两个解压包放在同一 origin 的两个子目录内，将 QA 建设券改为 708。Chromium 和 WebKit 均在关闭页面、实际停止 HTTP 服务后新开页面，分别恢复了正确的完整存档、场景和控制台可见性。
+- 场景验收覆盖同层长按拖放、跨层乘梯及途中改派、生产室及七种训练室动作、头像与性别、火势、灭火器和渐隐。另对两种引擎的真实 Production 包逐次采样精灵帧和乘梯阶段，工作、待机、行走、训练和灭火均检测到同一人物同一片段的多帧变化。短片于 Chromium 956×440 录得，共 14.53 秒，约 0–8 秒可看派岗和乘梯，约 10 秒起可看火焰与烟雾消散。[生产包画布录制 MP4](evidence/v030-rc/residents.mp4) · [逐片段帧名、阶段与原始 RAF 样本](evidence/v030-rc/samples.json)
+- 在渲染继续推进时固定经营时钟，派岗后即与纯模型执行同一命令所得的完整 State 深等。前进 60 秒后再次深等，覆盖训练、生产及扑灭事故。返程乘梯时触发生命周期挂起与恢复，模型结算剩余 59 分钟，再刷新。两种引擎均恢复相同的完整模型、八个唯一居民和正确目的房间。上述后台时序为浏览器生命周期模拟，离线冷启动另以实际停服验证。
+- 13 个测试文件共 133 项单元及组件测试通过，含存档迁移、损坏回退和 IndexedDB 提交。TypeScript 和双构建通过。Linux 全套桌面、移动 Chromium / WebKit、QA 回归与 Windows 桌面 Chromium 的最终计数记录在联调 PR 的 Checks 和正文。
+
+## 同机性能对照
+
+同一台 Linux 云机使用 Chromium 156.0.8078.79 和 WebKit 26.0，DPR 3、触摸模式。基准为上轮实际交付的 Production ZIP（源码 `ad3e40156026cca70f7b260427998cadd1275175`，SHA-256 `67910c35c982c4afa7308a85b91fcee7616064284b2799ea00edc7aae881cda8`）。每次使用新浏览器上下文，在两个解压包中通过同一存档导入入口载入八名居民、两个楼层、发电和净水工位、两位力量训练者及餐厅火情。随后将同一居民由发电站调往净水站。每组在不带调试查询的生产页面采集连续 90 个原生 RAF 间隔，以最近秩计算 P50 和 P95，时间单位毫秒。逐帧跟踪和视频另行录制。
+
+|环境及 CSS 视口|上一版 P50 / P95|RC P50 / P95|
+|---|---:|---:|
+|Chromium 956×440|16.7 / 16.7|16.7 / 16.7|
+|Chromium 740×360|16.7 / 16.8|16.7 / 16.8|
+|Chromium 440×956 旋转锁定|16.7 / 16.8|16.7 / 16.8|
+|WebKit 956×440|49 / 67|49 / 72|
+|WebKit 740×360|30 / 46|34 / 57|
+|WebKit 440×956 旋转锁定|68 / 94|71 / 98|
+
+Chromium 保持约 60 Hz。Linux 软件渲染 WebKit 在三个视口的 P95 分别增加 5、11、4 ms，紧凑横屏差异最大，竖窗旋转时绝对耗时最高。每组为一次短采样。iPhone Safari / 主屏幕模式的持续帧率、温升、内存回收恢复及系统手势仍需人工试玩。
+
+**复验。** 使用锁文件安装依赖，执行 `npm test`、`npm run build` 和 `npm run build:test-console`。执行 `npx playwright test --config playwright.console.config.ts` 和 `npm run test:e2e -- --workers=1`。用 `python scripts/package.py --rc --variant qa`、`python scripts/package.py --rc --variant production` 打包。将上一版和 RC 的 Production ZIP 解压至 HTTP 服务下的不同目录，运行 `node scripts/rc-acceptance.mjs <上一版目录URL/> <RC目录URL/> <证据输出目录>`。可通过 CHROMIUM_BIN、WEBKIT_BIN 指定已安装的可执行文件。
+
+---
+
 # v0.3.0 体验优化 · 双包验收
 
 [PR #16](https://github.com/jerryzrs-eng/fs/pull/16) 的目标是 `integration/v0.3.0-population`。#15 的 `ebc5871` 与表现交付 `c6109c1` 都是打包源码 **`ad3e40156026cca70f7b260427998cadd1275175`** 的祖先。两包使用该源码和同一锁文件。
