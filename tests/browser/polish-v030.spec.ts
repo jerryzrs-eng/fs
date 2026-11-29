@@ -81,8 +81,24 @@ test('Phaser 动画播放核查：待机/行走/工作/七维训练/孕妇/儿�
   await page.waitForTimeout(260)
 
   const registered = JSON.parse((await page.locator('#world').getAttribute('data-animation-frames'))!)
-  const clips = ['idle', 'walk', 'work', 'firefight', 'pair', ...'SPECIAL'.split('').map(s => 'train-' + s),
-    'preg-idle', 'preg-walk', 'preg-work', 'preg-evade', 'child-idle', 'child-walk', 'child-evade']
+  const clips = [
+    'idle',
+    'walk',
+    'work',
+    'work-diner',
+    'work-water',
+    'guard',
+    'firefight',
+    'pair',
+    ...'SPECIAL'.split('').map((s) => 'train-' + s),
+    'preg-idle',
+    'preg-walk',
+    'preg-work',
+    'preg-evade',
+    'child-idle',
+    'child-walk',
+    'child-evade',
+  ]
   expect(Object.keys(registered)).toHaveLength(6 * clips.length)
   for (let skin = 0; skin < 6; skin++)
     for (const clip of clips) expect(registered[`person${skin}:${clip}`]).toBeGreaterThanOrEqual(2)
@@ -106,8 +122,8 @@ test('Phaser 动画播放核查：待机/行走/工作/七维训练/孕妇/儿�
   expect(snap1.anims.p42!.skin).toBe(3) // female child, look=2 -> 3
   expect(snap1.anims.p43!.skin).toBe(4) // male, look=5 -> 4
 
-  // 2) 核查待机、工作、孕妇专属工作、儿童专属待机及七种训练动画剪辑键名
-  expect(snap1.anims.p40!.key).toMatch(/^person0:(idle|walk)$/)
+  // 2) 核查待机/门岗、工作、孕妇专属工作、儿童专属待机及七种训练动画剪辑键名
+  expect(snap1.anims.p40!.key).toMatch(/^person0:(idle|walk|guard)$/)
   expect(snap1.anims.p43!.key).toBe('person4:work')
   expect(snap1.anims.p41!.key).toBe('person5:preg-work')
   expect(snap1.anims.p42!.key).toMatch(/^person3:child-(idle|walk)$/)
