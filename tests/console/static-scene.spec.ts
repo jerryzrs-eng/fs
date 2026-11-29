@@ -20,10 +20,13 @@ test('静态场景随建造、训练和火情提交更新', async ({ page }) => 
 
   await openPanel(page, 'build')
   await page.locator('[data-build=lift]').click()
+  // The Phaser layout is published after the DOM switches to placement mode.
+  await expect.poll(async () => (await layout(page)).placing).toBe('lift')
   const sites = Object.values((await layout(page)).sites)
   const visible = await Promise.all(sites.map(point => visiblePoint(page, point)))
   expect(visible).toContain(true)
   await hit(page, sites[visible.indexOf(true)], false)
+  await expect.poll(async () => (await snapshot(page)).rooms.length).toBe(start.rooms.length + 1)
   await expect.poll(async () => Object.keys((await scene(page)).rooms).length).toBe(start.rooms.length + 1)
   await closePanel(page)
 
