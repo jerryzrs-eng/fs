@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { boot, openPanel, snapshot } from './helpers'
 import { decodeSave } from '../../src/storage/codec'
 for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3']) {
-  test(`从设置导入 ${name}，导出规范 v3，刷新与重新导入均保留原进度`, async ({ page }) => {
+  test(`从设置导入 ${name}，导出规范 v4，刷新与重新导入均保留原进度`, async ({ page }) => {
     const buffer = await readFile(new URL(`../fixtures/saves/${name}.json`, import.meta.url))
     const expected = decodeSave(buffer.toString('utf8'))
     await page.clock.setFixedTime(new Date(expected.lastTick))
@@ -23,7 +23,7 @@ for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'fa
     await page.locator('[data-action="export"]').click()
     const path = await (await download).path()
     const exported = await readFile(path!)
-    expect(JSON.parse(exported.toString('utf8'))).toMatchObject({ format: 'ridgepost.shelter', schema: 3 })
+    expect(JSON.parse(exported.toString('utf8'))).toMatchObject({ format: 'ridgepost.shelter', schema: 4 })
     await boot(page)
     expect(await snapshot(page)).toEqual(expected)
     await importFile(exported)
@@ -49,7 +49,7 @@ test('v2 成长档三天离线只准备一轮，装备持有人与进度在刷�
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
   await expect.poll(async () => (await snapshot(page)).residents.find((p) => p.id === trainee.id)!.trainingSeconds).toBe(240)
   const after = await snapshot(page)
-  expect(after.gear.holderId).toBe(trainee.id)
+  expect(after.items.find(item => item.kind === 'workGloves')!.holderId).toBe(trainee.id)
   expect(after.residents.find((p) => p.id === trainee.id)!.trainingSeconds).toBe(240)
   // Repeated wake at the same cursor must not prepare a second round.
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))

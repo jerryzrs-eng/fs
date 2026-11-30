@@ -88,10 +88,10 @@ describe('v0.3.0 体验优化：性别一致头像、Phaser 动画图集、正�
   })
 
   it('居民档案默认展开正七边形雷达图并折叠原列表，复用单次 residentRadar 查询且几何半径精确', () => {
-    const state = createGame(1_700_000_000_000) as unknown as PresentationState
+    const state = createGame(1_700_000_000_000)
     const resident = state.residents[0]!
     resident.stats = { S: 9, P: 6, E: 8, C: 4, I: 7, A: 5, L: 3 }
-    state.gear = { kind: 'workGloves', holderId: resident.id }
+    state.items.find(item => item.kind === 'workGloves')!.holderId = resident.id
 
     const radarSpy = vi.fn((s: PresentationState, residentId: string) => queryResidentRadar(s, residentId))
     const adapter: GrowthViewAdapter = {
