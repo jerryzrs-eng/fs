@@ -61,7 +61,8 @@ button:disabled {
 #world canvas {
   display: block;
   touch-action: none;
-  transform: translateZ(0);
+  width: 100%;
+  height: 100%;
 }
 #hud,
 #dock {

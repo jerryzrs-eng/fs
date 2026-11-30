@@ -1,0 +1,189 @@
+{
+  "backing": [
+    956,
+    330
+  ],
+  "css": [
+    956,
+    330
+  ],
+  "rect": [
+    330,
+    956
+  ],
+  "matrix": "matrix(0, 1, -1, 0, 0, 0)",
+  "deviceDpr": 3,
+  "renderer": "Canvas2D",
+  "blits": [
+    "cache/6/1/4/1",
+    "cache/288/128/288/128",
+    "cache/512/384/512/384",
+    "cache/480/232/480/232",
+    "cache/240/232/240/232",
+    "cache/192/1701/192/1701",
+    "cache/2048/256/2048/256",
+    "cache/956/330/2048/256",
+    "cache/956/330/956/216",
+    "cache/956/330/480/232",
+    "cache/956/330/92/32",
+    "cache/956/330/240/232",
+    "cache/956/330/46/32",
+    "cache/956/330/70/32",
+    "display/956/330/956/330",
+    "display/956/330/48/34",
+    "display/956/330/160/32",
+    "display/956/330/192/1701",
+    "display/956/330/58/40",
+    "cache/956/330/956/206",
+    "cache/956/330/956/199",
+    "cache/956/330/956/227",
+    "cache/956/330/956/241"
+  ],
+  "layout": {
+    "rooms": {
+      "r1": {
+        "x": 401.78365517241383,
+        "y": 125.5782376
+      },
+      "r2": {
+        "x": 630.4326896551725,
+        "y": 125.5782376
+      },
+      "r3": {
+        "x": 630.4326896551725,
+        "y": 272.9298376
+      },
+      "r4": {
+        "x": 96.91827586206898,
+        "y": 125.5782376
+      },
+      "r5": {
+        "x": 859.081724137931,
+        "y": 125.5782376
+      },
+      "r6": {
+        "x": 401.78365517241383,
+        "y": 272.9298376
+      },
+      "r7": {
+        "x": 859.081724137931,
+        "y": 272.9298376
+      }
+    },
+    "ready": {
+      "r4": {
+        "x": 198.54006896551726,
+        "y": 110.33496863448275
+      }
+    },
+    "residents": {
+      "p8": {
+        "x": 28.323565517241377,
+        "y": 194.17294794482757
+      },
+      "p9": {
+        "x": 165.51298620689658,
+        "y": 196.71349277241376
+      },
+      "p10": {
+        "x": 790.4870137931034,
+        "y": 194.17294794482757
+      },
+      "p11": {
+        "x": 790.4870137931034,
+        "y": 341.5245479448276
+      },
+      "p12": {
+        "x": 401.78365517241383,
+        "y": 341.5245479448276
+      },
+      "p13": {
+        "x": 333.1889448275862,
+        "y": 194.17294794482757
+      }
+    },
+    "anims": {
+      "p8": {
+        "key": "person1:work",
+        "frame": "work:0",
+        "playing": false,
+        "skin": 1,
+        "state": "work",
+        "worldX": -414,
+        "worldY": 106,
+        "targetRoomId": "r4"
+      },
+      "p9": {
+        "key": "person0:work",
+        "frame": "work:0",
+        "playing": false,
+        "skin": 0,
+        "state": "work",
+        "worldX": -306,
+        "worldY": 108,
+        "targetRoomId": "r4"
+      },
+      "p10": {
+        "key": "person3:work-diner",
+        "frame": "work-diner:0",
+        "playing": false,
+        "skin": 3,
+        "state": "work",
+        "worldX": 186,
+        "worldY": 106,
+        "targetRoomId": "r5"
+      },
+      "p11": {
+        "key": "person2:work-water",
+        "frame": "work-water:0",
+        "playing": false,
+        "skin": 2,
+        "state": "work",
+        "worldX": 186,
+        "worldY": 222,
+        "targetRoomId": "r7"
+      },
+      "p12": {
+        "key": "person5:idle",
+        "frame": "idle:0",
+        "playing": false,
+        "skin": 5,
+        "state": "idle",
+        "worldX": -120,
+        "worldY": 222,
+        "targetRoomId": "r6"
+      },
+      "p13": {
+        "key": "person4:guard",
+        "frame": "guard:0",
+        "playing": false,
+        "skin": 4,
+        "state": "work",
+        "worldX": -174,
+        "worldY": 106,
+        "targetRoomId": "r1"
+      }
+    },
+    "lifts": {
+      "r2": {
+        "doorOpen": 0,
+        "active": false,
+        "direction": 0
+      },
+      "r3": {
+        "doorOpen": 0,
+        "active": false,
+        "direction": 0
+      }
+    },
+    "fires": {},
+    "sites": {
+      "-4,1": {
+        "x": 96.91827586206898,
+        "y": 309.7677376
+      }
+    },
+    "placing": null,
+    "zoom": 1.2702724137931034
+  }
+}

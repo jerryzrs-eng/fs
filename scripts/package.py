@@ -8,7 +8,10 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--variant', choices=['qa', 'production'])
 parser.add_argument('--rc', action='store_true', help='Name a QA or production release candidate')
+parser.add_argument('--label', help='Additional lowercase filename label for an isolated test delivery')
 args = parser.parse_args()
+if args.label and not all(c in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in args.label):
+    parser.error('--label accepts only lowercase letters, digits and hyphens')
 variant = args.variant
 if args.rc and not variant:
     parser.error('--rc requires --variant')
@@ -18,7 +21,7 @@ for required in ['index.html', 'sw.js', 'manifest.webmanifest']:
     if not (dist / required).is_file():
         raise SystemExit('Run npm run build before packaging')
 
-suffix = ('-rc' if args.rc else '') + (f'-{variant}' if variant else '')
+suffix = (f'-{args.label}' if args.label else '') + ('-rc' if args.rc else '') + (f'-{variant}' if variant else '')
 archive = root / 'delivery' / f'ridgepost-v{version}{suffix}.zip'
 archive.parent.mkdir(exist_ok=True)
 with ZipFile(archive, 'w') as bundle:

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { effectiveDpr, qualityChanges, renderQuality } from '../ui/render-quality'
 import { motionDisabled } from '../ui/motion'
 import type { Controller, Kind, Room } from '../core/types'
 import { ROOM_TYPES, RULES } from '../config/balance'
@@ -95,11 +96,16 @@ interface Walker {
 }
 
 const clamp = Phaser.Math.Clamp
-const BASE_SPRITE_SCALE = 2 / 3
-const CAB_SPRITE_SCALE = BASE_SPRITE_SCALE * 0.93
 const art = import.meta.env.BASE_URL + 'assets/art/'
 
 class ShelterScene extends Phaser.Scene {
+  // Logical viewport and all gesture/culling coordinates are in unrotated CSS pixels.
+  private viewport: { width: number; height: number }
+  private foreground!: Phaser.GameObjects.Container
+  // Bake one atlas set, shared by every resident and every quality level.
+  private readonly artDensity = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)))
+  private readonly spriteScale = 1 / this.artDensity
+  private readonly cabScale = this.spriteScale * 0.93
   private sky!: Phaser.GameObjects.Image
   private soil!: Phaser.GameObjects.TileSprite
   private backdrop!: Phaser.GameObjects.RenderTexture
@@ -154,6 +160,7 @@ class ShelterScene extends Phaser.Scene {
     private adapter?: GrowthViewAdapter
   ) {
     super({ key: 'shelter' })
+    this.viewport = { width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight) }
   }
 
   preload() {
@@ -162,12 +169,15 @@ class ShelterScene extends Phaser.Scene {
     this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
     const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), ...TRAINING_ROOM_KINDS])
     for (const kind of roomKinds) {
-      this.load.svg('vector:' + kind, art + kind + '.svg', { width: kind === 'lift' ? 240 : 480, height: 232 })
+      this.load.svg('vector:' + kind, art + kind + '.svg', {
+        width: (kind === 'lift' ? TILE : TILE * 2) * this.artDensity,
+        height: FLOOR * this.artDensity,
+      })
     }
     for (let i = 0; i < 6; i++) {
       this.load.svg('vector:person' + i + '-anim', art + 'person-' + i + '-anim.svg', {
-        width: 192,
-        height: 81 * ANIM_SHEET_ROWS.length,
+        width: 128 * this.artDensity,
+        height: 54 * this.artDensity * ANIM_SHEET_ROWS.length,
       })
     }
   }
@@ -177,9 +187,13 @@ class ShelterScene extends Phaser.Scene {
     for (const key of this.textures.getTextureKeys()) {
       if (!key.startsWith('vector:')) continue
       const source = this.textures.get(key).getSourceImage() as HTMLImageElement
-      const bitmap = this.textures.createCanvas(key.slice(7), source.width, source.height)!
-      bitmap.context.drawImage(source, 0, 0)
-      bitmap.refresh()
+      // These bitmaps are immutable. CanvasTexture would also retain a full ImageData copy.
+      const bitmap = document.createElement('canvas')
+      bitmap.width = source.width
+      bitmap.height = source.height
+      bitmap.getContext('2d')!.drawImage(source, 0, 0)
+      const texture = this.textures.create(key.slice(7), bitmap)!
+      texture.add('__BASE', 0, 0, 0, bitmap.width, bitmap.height)
       this.textures.remove(key)
     }
     prepareRoomFrames(this)
@@ -215,7 +229,7 @@ class ShelterScene extends Phaser.Scene {
     this.dragGhost = this.add
       .sprite(0, 0, 'person0-anim', 'idle:0')
       .setOrigin(0.5, 1)
-      .setScale(BASE_SPRITE_SCALE * 1.1)
+      .setScale(this.spriteScale * 1.1)
       .setAlpha(0.86)
     this.dragBadge = this.add.container(0, 0)
     this.dragBadgeBg = this.add.graphics()
@@ -238,9 +252,10 @@ class ShelterScene extends Phaser.Scene {
     }
 
     document.documentElement.toggleAttribute('data-motion-off', this.still)
+    this.foreground = this.add.container(0, 0, [this.world, ...this.depthMarkers])
     this.connected = true
+    this.resizeViewport(this.host.clientWidth, this.host.clientHeight)
     this.home()
-    this.scale.on('resize', this.home, this)
     this.sync()
 
     const onHide = () => {
@@ -320,7 +335,6 @@ class ShelterScene extends Phaser.Scene {
       this.connected = false
       this.unbind?.()
       this.unbindVisibility?.()
-      this.scale.off('resize', this.home, this)
     })
     this.host.dataset.ready = 'true'
   }
@@ -356,10 +370,23 @@ class ShelterScene extends Phaser.Scene {
     return { x: p.x * this.z + this.offset.x, y: p.y * this.z + this.offset.y }
   }
 
+  resizeViewport(width: number, height: number) {
+    if (!width || !height) return
+    const changed = width !== this.viewport.width || height !== this.viewport.height
+    this.viewport = { width, height }
+    if (!this.connected) return
+    const sx = this.scale.width / width
+    const sy = this.scale.height / height
+    this.foreground.setScale(sx, sy)
+    this.backdropSource.setScale(sx, sy)
+    this.backdropDirty = true
+    if (changed) this.home()
+  }
+
   home() {
     if (!this.connected) return
     if (this.bootSynced) this.sync()
-    const { width: w, height: h } = this.scale
+    const { width: w, height: h } = this.viewport
     const rooms = readState(this.control).rooms
     const left = Math.min(...rooms.map((r) => r.x)) * TILE
     const right = Math.max(...rooms.map((r) => r.x + roomWidth(r))) * TILE
@@ -375,7 +402,7 @@ class ShelterScene extends Phaser.Scene {
   }
 
   private project() {
-    const { width: w, height: h } = this.scale
+    const { width: w, height: h } = this.viewport
     this.offset.x = clamp(
       this.offset.x,
       w * 0.23 - RULES.grid.endX * TILE * this.z,
@@ -430,7 +457,7 @@ class ShelterScene extends Phaser.Scene {
   }
 
   zoom(factor: number) {
-    const center = { x: this.scale.width / 2, y: this.scale.height / 2 }
+    const center = { x: this.viewport.width / 2, y: this.viewport.height / 2 }
     this.scaleAround(factor, center, center)
   }
 
@@ -443,10 +470,10 @@ class ShelterScene extends Phaser.Scene {
       st.rooms.find((r) => r.id === (person?.roomId ?? id)) ??
       (person ? st.rooms.find((r) => r.kind === 'entrance') : undefined)
     if (!room) return
-    this.z = Math.max(this.z, Math.min((this.scale.width * 0.55) / (roomWidth(room) * TILE), 1))
+    this.z = Math.max(this.z, Math.min((this.viewport.width * 0.55) / (roomWidth(room) * TILE), 1))
     this.offset = {
-      x: this.scale.width * 0.5 - (room.x + roomWidth(room) / 2) * TILE * this.z,
-      y: this.scale.height * 0.5 - (room.y + 0.5) * FLOOR * this.z,
+      x: this.viewport.width * 0.5 - (room.x + roomWidth(room) / 2) * TILE * this.z,
+      y: this.viewport.height * 0.5 - (room.y + 0.5) * FLOOR * this.z,
     }
     this.syncNext = 0
     this.project()
@@ -460,13 +487,13 @@ class ShelterScene extends Phaser.Scene {
     if (kind && this.sites.length) {
       const visible = this.sites.some((site) => {
         const p = this.screen({ x: (site.x + site.width / 2) * TILE, y: (site.y + 0.5) * FLOOR })
-        return p.x > 30 && p.x < this.scale.width - 30 && p.y > 24 && p.y < this.scale.height - 24
+        return p.x > 30 && p.x < this.viewport.width - 30 && p.y > 24 && p.y < this.viewport.height - 24
       })
       if (!visible) {
         const site = this.sites[0]!
         this.offset = {
-          x: this.scale.width * 0.5 - (site.x + site.width / 2) * TILE * this.z,
-          y: this.scale.height * 0.55 - (site.y + 0.5) * FLOOR * this.z,
+          x: this.viewport.width * 0.5 - (site.x + site.width / 2) * TILE * this.z,
+          y: this.viewport.height * 0.55 - (site.y + 0.5) * FLOOR * this.z,
         }
         this.project()
       }
@@ -965,7 +992,7 @@ class ShelterScene extends Phaser.Scene {
           const image = this.add
             .sprite(startPos.x, startPos.y, animTexture, 'idle:0')
             .setOrigin(0.5, 1)
-            .setScale(BASE_SPRITE_SCALE)
+            .setScale(this.spriteScale)
           const shadow = this.add.image(startPos.x, startPos.y + 1, 'fx', 'shadow').setDisplaySize(24, 7).setAlpha(0.72)
           this.residents.add([shadow, image])
           let hash = 0
@@ -1094,7 +1121,7 @@ class ShelterScene extends Phaser.Scene {
   private animatePeople(t: number) {
     const st = readState(this.control)
     const v03 = isPopulationV03Enabled(st, this.adapter)
-    const { width: viewW, height: viewH } = this.scale
+    const { width: viewW, height: viewH } = this.viewport
 
     this.liftCabs.clear()
     const liftStates = new Map<string, { open: boolean; active: boolean; dir: -1 | 0 | 1 }>()
@@ -1134,7 +1161,7 @@ class ShelterScene extends Phaser.Scene {
         let y = station.y
         let flip = station.flip
         let inTransit = false
-        let depthScale = BASE_SPRITE_SCALE
+        let depthScale = this.spriteScale
         let speedScale = 1
         let visualState: ResidentVisualState = 'idle'
         let clip: AnimClipName = 'idle'
@@ -1154,7 +1181,7 @@ class ShelterScene extends Phaser.Scene {
             } else if (sample.kind === 'lift-enter') {
               walker.activeLiftCol = sample.liftCol ?? null
               markLift(sample.liftRoomId, true, true, 0)
-              depthScale = BASE_SPRITE_SCALE - (BASE_SPRITE_SCALE - CAB_SPRITE_SCALE) * sample.progress
+              depthScale = this.spriteScale - (this.spriteScale - this.cabScale) * sample.progress
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             } else if (sample.kind === 'lift-ride') {
@@ -1162,13 +1189,13 @@ class ShelterScene extends Phaser.Scene {
               const dir: -1 | 0 | 1 = sample.dy < 0 ? -1 : sample.dy > 0 ? 1 : 0
               for (const shaftId of sample.shaftRoomIds ?? []) markLift(shaftId, false, true, dir)
               if (sample.progress > 0.82) markLift(sample.liftRoomId, true, true, dir)
-              depthScale = CAB_SPRITE_SCALE
+              depthScale = this.cabScale
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             } else {
               walker.activeLiftCol = sample.liftCol ?? null
               markLift(sample.liftRoomId, true, true, 0)
-              depthScale = CAB_SPRITE_SCALE + (BASE_SPRITE_SCALE - CAB_SPRITE_SCALE) * sample.progress
+              depthScale = this.cabScale + (this.spriteScale - this.cabScale) * sample.progress
               flip = false
               clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
             }
@@ -1350,7 +1377,7 @@ class ShelterScene extends Phaser.Scene {
     if (!room) return false
     const w = roomWidth(room) * TILE
     const center = this.screen({ x: room.x * TILE + w / 2, y: room.y * FLOOR + FLOOR / 2 })
-    if (center.x < 0 || center.x > this.scale.width || center.y < 0 || center.y > this.scale.height)
+    if (center.x < 0 || center.x > this.viewport.width || center.y < 0 || center.y > this.viewport.height)
       return false
     const stroke = this.add
       .graphics()
@@ -1505,6 +1532,7 @@ export function createWorld(
   adapter?: GrowthViewAdapter
 ) {
   const scene = new ShelterScene(parent, c, adapter)
+  const density = () => effectiveDpr(renderQuality, window.devicePixelRatio)
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent,
@@ -1514,25 +1542,39 @@ export function createWorld(
     audio: { noAudio: true },
     scale: {
       mode: Phaser.Scale.NONE,
-      width: Math.max(1, parent.clientWidth),
-      height: Math.max(1, parent.clientHeight),
+      width: Math.max(1, Math.floor(parent.clientWidth * density())),
+      height: Math.max(1, Math.floor(parent.clientHeight * density())),
     },
     render: { antialias: true, roundPixels: false, clearBeforeRender: false },
     fps: { target: 60 },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
   })
-  const observer = new ResizeObserver(() => {
-    const w = parent.clientWidth,
-      h = parent.clientHeight
-    if (game.isBooted && w && h && (game.scale.width !== w || game.scale.height !== h))
-      game.scale.resize(w, h)
-  })
+  const resize = () => {
+    const w = parent.clientWidth, h = parent.clientHeight
+    if (!game.isBooted || !w || !h) return
+    const width = Math.max(1, Math.floor(w * density()))
+    const height = Math.max(1, Math.floor(h * density()))
+    if (game.scale.width !== width || game.scale.height !== height) game.scale.resize(width, height)
+    scene.resizeViewport(w, h)
+  }
+  const observer = new ResizeObserver(resize)
   observer.observe(parent)
+  qualityChanges.addEventListener('change', resize)
+  // A window can move to another display without changing its CSS size.
+  let display = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+  const onDisplayChange = () => {
+    display = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+    display.addEventListener('change', onDisplayChange, { once: true })
+    resize()
+  }
+  display.addEventListener('change', onDisplayChange, { once: true })
   let destroyed = false
   const destroy = () => {
     if (destroyed) return
     destroyed = true
     observer.disconnect()
+    qualityChanges.removeEventListener('change', resize)
+    display.removeEventListener('change', onDisplayChange)
     game.destroy(true)
   }
   return {
