@@ -23,7 +23,11 @@ test('横截面、资源与居民面板在目标视口可用', async ({ page }, 
   const roomColors = await page.locator('#world canvas').evaluate((element, point) => {
     const canvas = element as HTMLCanvasElement
     const ctx = canvas.getContext('2d')!
-    const patch = ctx.getImageData(Math.floor(point.x) - 20, Math.floor(point.y) - 8, 40, 16).data
+    const sx = canvas.width / canvas.clientWidth, sy = canvas.height / canvas.clientHeight
+    const patch = ctx.getImageData(
+      Math.floor((point.x - 20) * sx), Math.floor((point.y - 8) * sy),
+      Math.ceil(40 * sx), Math.ceil(16 * sy)
+    ).data
     const colors = new Set<number>()
     for (let i = 0; i < patch.length; i += 4) colors.add((patch[i] << 16) | (patch[i + 1] << 8) | patch[i + 2])
     return colors.size

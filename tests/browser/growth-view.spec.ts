@@ -66,7 +66,11 @@ test('居民档案穿脱手套、有效属性排序、训练室领奖与取消/�
   const roomColors = await page.locator('#world canvas').evaluate((element, point) => {
     const canvas = element as HTMLCanvasElement
     const ctx = canvas.getContext('2d')!
-    const patch = ctx.getImageData(Math.floor(point.x) - 24, Math.floor(point.y) - 6, 48, 22).data
+    const sx = canvas.width / canvas.clientWidth, sy = canvas.height / canvas.clientHeight
+    const patch = ctx.getImageData(
+      Math.floor((point.x - 24) * sx), Math.floor((point.y - 6) * sy),
+      Math.ceil(48 * sx), Math.ceil(22 * sy)
+    ).data
     const colors = new Set<number>()
     for (let i = 0; i < patch.length; i += 4) colors.add((patch[i]! << 16) | (patch[i + 1]! << 8) | patch[i + 2]!)
     return colors.size
