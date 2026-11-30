@@ -1,0 +1,46 @@
+[
+  {
+    "engine": "chromium",
+    "version": "141.0.7390.37",
+    "variant": "qa",
+    "pixels": [
+      2220,
+      750
+    ],
+    "credits": 4789,
+    "offline": true
+  },
+  {
+    "engine": "chromium",
+    "version": "141.0.7390.37",
+    "variant": "production",
+    "pixels": [
+      2220,
+      750
+    ],
+    "credits": 460,
+    "offline": true
+  },
+  {
+    "engine": "webkit",
+    "version": "26.0",
+    "variant": "qa",
+    "pixels": [
+      2220,
+      750
+    ],
+    "credits": 4789,
+    "offline": true
+  },
+  {
+    "engine": "webkit",
+    "version": "26.0",
+    "variant": "production",
+    "pixels": [
+      2220,
+      750
+    ],
+    "credits": 460,
+    "offline": true
+  }
+]
