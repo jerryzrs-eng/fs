@@ -1,0 +1,45 @@
+.eq-store {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 1fr;
+  overflow: hidden;
+  align-items: stretch;
+  border: 1px solid #657567;
+  border-radius: 6px;
+  color: #f1ecd9;
+  background: #374d43;
+}
+.eq-store > img { width: 100%; height: 76px; object-fit: cover; }
+.eq-store > div { align-self: center; padding: 6px 12px; }
+.eq-store small,.eq-slot small,.eq-detail small { display: block; font-size: 11px; }
+.eq-store strong { display: block; font-size: 22px; line-height: 1.25; }
+.eq-store strong span { color: #c4cbbc; font-size: 14px; }
+.eq-store progress { display: block; width: 100%; height: 5px; margin-top: 3px; accent-color: #e9bc77; }
+.eq-tabs { margin-top: 8px; }
+.eq-thumb,.eq-empty {
+  display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px;
+  border-radius: 5px; background: #e5e3d1; border: 1px solid #bac0a9;
+}
+.eq-thumb.is-rare,.eq-rarity.is-rare { background: #d1e1e0; border-color: #80a3a5; }
+.eq-thumb.is-legendary,.eq-rarity.is-legendary { background: #eddbab; border-color: #b59557; }
+.eq-thumb img { width: 92%; height: 92%; object-fit: contain; }
+.eq-row { padding-block: 5px !important; }
+.eq-tail { max-width: 32%; overflow-wrap: anywhere; color: #53664f; font-size: 12px; }
+.eq-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.fs-panel-host .eq-slot { display: flex; align-items: center; padding: 5px; gap: 5px; min-height: 56px; border-radius: 6px; border: 1px solid #abb6a0; background: #e9e8d9; text-align: left; }
+.eq-slot .eq-thumb,.eq-empty { width: 32px; height: 38px; }
+.eq-slot-body { min-width: 0; flex: 1; }
+.eq-slot strong { font-size: 12px; }
+.eq-slot small,.eq-detail small,.eq-facts dt { color: #53675c; }
+.eq-empty { background: transparent; border-style: dashed; color: #778875; }
+.eq-detail { display: flex; gap: 14px; align-items: center; margin: 3px 0 10px; }
+.eq-detail .eq-thumb { width: 80px; height: 76px; }
+.eq-detail h3 { font-size: 20px; }
+.eq-detail > div > span { font: 12px ui-monospace, monospace; color: #596b60; }
+.eq-rarity { border-radius: 3px; padding: 1px 4px; color: #314637; }
+.eq-facts { margin: 0; }
+.eq-facts > div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--fp-line); padding: 6px 0; }
+.eq-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.eq-instances { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 0; }
+.eq-instances button { min-width: 50px; }
+.eq-instances [aria-pressed=true] { box-shadow: inset 0 0 0 2px #66816a; }
+.eq-target small { white-space: normal; }

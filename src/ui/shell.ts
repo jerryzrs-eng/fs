@@ -4,6 +4,7 @@ import { RESOURCE_NAMES } from '../config/balance'
 import {
   dispatchAction,
   placeRoomKind,
+  queryBuildingUnlock,
   queryCapacity,
   queryPopulationStatus,
   queryReserves,
@@ -66,6 +67,7 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
     ['home', 'overview', '总览'],
     ['build', 'build', '建造'],
     ['people', 'people', '居民'],
+    ['storage', 'storageRoom', '仓库'],
     ['log', 'log', '日志'],
   ]
     .map(
@@ -148,6 +150,7 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
       '第 ' + String(1 + Math.floor((s.lastTick - s.started) / 86400000)).padStart(2, '0') + ' 天'
     const pop = queryPopulationStatus(s, adapter)
     $('.crew-count').textContent = pop.count + '/' + pop.capacity
+    $('#actions [data-view=storage]').hidden = s.version < 4 || !!adapter?.gear || !queryBuildingUnlock(s, 'storageRoom', adapter)?.unlocked
     refreshRecruit()
     const fire = s.rooms.find((r) => r.id === s.incidents[0]?.roomId)
     alarm = fire?.id

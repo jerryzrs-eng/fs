@@ -104,10 +104,11 @@ export type PresentationResident = Omit<
   pregnancy?: { fatherId: string; dueAt: number } | null
 }
 
-export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents'> & {
+export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents' | 'items'> & {
   version: number
   rooms: PresentationRoom[]
   residents: PresentationResident[]
+  items?: State['items']
   gear?: GearView
   peakPopulation?: number
   pairs?: PairView[]
@@ -246,6 +247,7 @@ const TRAINING_SPECS_FALLBACK: Record<TrainingRoomKind, RoomSpecView> = {
 }
 
 const DEFAULT_UNLOCK_POPULATION: Record<PresentationKind, number> = {
+  storageRoom: 8,
   entrance: 0,
   lift: 0,
   power: 0,
@@ -351,7 +353,11 @@ export function isPopulationV03Enabled(
 }
 
 export function readState(c: Controller | PresentationController): PresentationState {
-  return c.state() as PresentationState
+  const state = c.state() as PresentationState
+  if (Array.isArray(state.items)) return state
+  // Legacy preview harnesses keep gear in their original snapshots. Supply a read-only model input.
+  const items: State['items'] = state.gear ? [{ ...state.gear, id: 'preview-gloves' }] : []
+  return { ...state, version: Math.min(3, state.version), items }
 }
 
 export function getTestCommand(

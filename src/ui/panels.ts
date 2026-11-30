@@ -1,8 +1,10 @@
+import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
+import { equipmentPage, equipmentRoster, hasEquipment, inventory, isItemKind, residentSlots, type EquipmentPage } from './equipment'
 import { isRenderQuality, qualityLabels, renderQuality, setRenderQuality } from './render-quality'
 import { isMotionMode, motionMode, motionModes, setMotionMode } from './motion'
 import { esc } from './html'
 import type { Controller, Resident, Resource, Room, Stat, State, View } from '../core/types'
-import { RESOURCE_NAMES, STAT_NAMES } from '../config/balance'
+import { ITEM_TYPES, RESOURCE_NAMES, STAT_NAMES } from '../config/balance'
 import {
   maxHP,
   output,
@@ -66,12 +68,14 @@ const catalogOrder: PresentationKind[] = [
   'diner',
   'water',
   'quarters',
+  'storageRoom',
   'lift',
   ...TRAINING_ROOM_KINDS,
 ]
 const v02CatalogOrder: PresentationKind[] = ['power', 'diner', 'water', 'quarters', 'strengthRoom', 'lift']
 const resources: Resource[] = ['power', 'food', 'water', 'credits']
 const descriptions: Record<PresentationKind, string> = {
+  storageRoom: '扩充装备仓位，订领武器与服装',
   power: '为设施供电',
   diner: '烹饪食物',
   water: '过滤饮用水',
@@ -87,6 +91,7 @@ const descriptions: Record<PresentationKind, string> = {
   luckRoom: '锻炼居民基础幸运',
 }
 const accents: Record<PresentationKind, string> = {
+  storageRoom: 'moss',
   power: 'ochre',
   diner: 'rust',
   water: 'aqua',
@@ -102,6 +107,7 @@ const accents: Record<PresentationKind, string> = {
   luckRoom: 'jade',
 }
 const viewNames: Record<View, string> = {
+  storage: '装备仓库',
   build: '建造目录',
   people: '居民名册',
   log: '值守记录',
@@ -110,6 +116,7 @@ const viewNames: Record<View, string> = {
   resident: '居民档案',
 }
 const viewIcons: Record<View, string> = {
+  storage: 'storageRoom',
   build: 'build',
   people: 'people',
   log: 'log',
@@ -211,13 +218,14 @@ function residentRow(
   attrs: string,
   tail = '',
   adapter?: GrowthViewAdapter,
-  extraClass = ''
+  extraClass = '',
+  equipment = ''
 ): string {
   const life = queryLifeStatus(s, r.id, adapter)
   const isChild = life?.phase === 'child'
   const sex = sexLabel(r.sex)
   const sub = sex ? `${sex} · ${location(s, r, isChild)}` : location(s, r, isChild)
-  return `<button class="fp-row fp-person ${extraClass}" type="button" ${attrs}>${portrait(r, isChild, adapter)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${sub}</small></span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
+  return `<button class="fp-row fp-person ${extraClass}" type="button" ${attrs}>${portrait(r, isChild, adapter)}<span class="fp-row-text"><strong>${esc(r.name)}</strong><small>${sub}</small>${equipment ? `<small>${esc(equipment)}</small>` : ''}</span><span class="fp-tag">${tail || level(r.level)}</span>${icon('chevron', 14)}</button>`
 }
 function roomRow(
   s: PresentationState,
@@ -400,6 +408,7 @@ export function createPanels(
   let view: View | null = null
   let id: string | undefined
   let page = ''
+  let equipmentPages: EquipmentPage[] = []
   let pendingFile: File | undefined
   let busy = false
   let pendingAct = ''
@@ -531,6 +540,7 @@ export function createPanels(
     const pop = queryPopulationStatus(s, adapter)
     const order = v03 ? catalogOrder : v02CatalogOrder
     const buildable = order.filter((kind) => {
+      if (kind === 'storageRoom') return hasEquipment(s, adapter)
       if (v03) return true
       if (kind === 'strengthRoom') return isStrengthBuildEnabled(adapter)
       return hasModelRoomKind(kind)
@@ -604,7 +614,8 @@ export function createPanels(
           else if (life.phase === 'pairing') tail = `配对 · ${life.remainingSeconds}秒`
           else if (life.phase === 'child') tail = `未成年 · ${shortDuration(life.remainingSeconds)}`
         }
-        return residentRow(s, r, attr('resident', r.id), tail, adapter)
+        const equipment = hasEquipment(s, adapter) ? equipmentRoster(s, r.id) : ''
+        return residentRow(s, r, attr('resident', r.id), tail, adapter, '', equipment)
       })
       .join('')
 
@@ -924,7 +935,9 @@ export function createPanels(
     const powered = queryIsPowered(s, room, adapter)
 
     if (page === 'demolish') {
-      const detail = isTrainingRoomKind(room.kind)
+      const detail = room.kind === 'storageRoom'
+        ? '拆除后剩余仓位必须容纳所有在库装备。'
+        : isTrainingRoomKind(room.kind)
         ? '将拆除整间训练设施，原有人员返回待分配状态，未领取的个人训练进度将清零。'
         : room.kind === 'quarters' && v03
           ? '将拆除整间居住区，驻留人员返回待分配并取消房内未完成的配对；总床位不得低于在册人口。'
@@ -1063,7 +1076,8 @@ export function createPanels(
               const lf = v03 ? queryLifeStatus(s, r.id, adapter) : null
               const badge = phaseBadgeLabel(lf)
               const tail = badge || (v03 && r.sex ? `${sexLabel(r.sex)} · ${level(r.level)}` : level(r.level))
-              return residentRow(s, r, attr('resident', r.id), tail, adapter)
+              const equipment = hasEquipment(s, adapter) ? equipmentRoster(s, r.id) : ''
+        return residentRow(s, r, attr('resident', r.id), tail, adapter, '', equipment)
             })
             .join('') +
           button(
@@ -1075,7 +1089,9 @@ export function createPanels(
           )
         : ''
     const nextRoom = { ...room, level: room.level + 1 }
-    const upgradeGain = info.resource
+    const upgradeGain = room.kind === 'storageRoom' && hasEquipment(s, adapter)
+      ? `升级后总仓位 ${itemStorage(s).capacity + storageContribution(nextRoom) - storageContribution(room)} 格`
+      : info.resource
       ? `升级后每批 ${output(nextRoom as Room)} ${RESOURCE_NAMES[info.resource]}`
       : `升级后总床位 ${populationCap({ ...(s as unknown as State), rooms: s.rooms.map((r) => (r === room ? nextRoom : r)) as Room[] })}`
     const upgrade =
@@ -1093,7 +1109,10 @@ export function createPanels(
       <div class="fp-room-title"><strong>${info.name}</strong><span class="fp-tag">${level(room.level)}</span>${button('focus', 'target', '定位', 'fp-focus')}</div>` +
       feedbackBanner() +
       (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，可调入成年居民支援。</div>` : '') +
-      production +
+      (room.kind === 'storageRoom' && hasEquipment(s, adapter)
+        ? heading('装备库存', `${itemStorage(s).used} / ${itemStorage(s).capacity} 格`) +
+          button('storage', 'storageRoom', '打开装备仓库', 'fp-primary fp-wide')
+        : production) +
       familyBlock +
       assignments +
       (room.kind !== 'entrance'
@@ -1170,12 +1189,14 @@ export function createPanels(
       effective: r.stats[formulaStat],
     }
     const capped = strength.base + strength.bonus > strength.effective
-    const wearingGloves = gear?.holderId === r.id
+    const outfit = hasEquipment(s, adapter) ? equipmentOf(s, r.id)?.outfit : null
+    const wearingGloves = outfit?.kind === 'workGloves' || gear?.holderId === r.id
+    const sourceName = outfit ? ITEM_TYPES[outfit.kind].name : gInfo.name
 
     const strengthFormula = `<div class="fp-stat-breakdown" aria-label="力量属性构成">
       <div class="fp-bd-cell" data-breakdown="base"><span>基础${STAT_NAMES[formulaStat]}</span><strong>${strength.base}</strong></div>
       <i class="fp-bd-op" aria-hidden="true">+</i>
-      <div class="fp-bd-cell ${strength.bonus > 0 ? 'is-active' : ''}" data-breakdown="bonus"><span>${strength.bonus > 0 ? esc(gInfo.name) : '装备加成'}</span><strong>+${strength.bonus}</strong></div>
+      <div class="fp-bd-cell ${strength.bonus > 0 ? 'is-active' : ''}" data-breakdown="bonus"><span>${strength.bonus > 0 ? esc(sourceName) : '装备加成'}</span><strong>+${strength.bonus}</strong></div>
       <i class="fp-bd-op" aria-hidden="true">=</i>
       <div class="fp-bd-cell is-total ${strength.bonus > 0 ? 'is-boosted' : ''}" data-breakdown="effective"><span>有效${STAT_NAMES[formulaStat]}${capped ? ` · 上限${effectiveStatLimit()}` : ''}</span><strong>${strength.effective}</strong></div>
     </div>`
@@ -1267,7 +1288,8 @@ export function createPanels(
     }
 
     let gearSection = ''
-    if (gear) {
+    if (hasEquipment(s, adapter)) gearSection = residentSlots(s, r.id, Boolean(pendingAct))
+    else if (gear) {
       const isAvailable = gear.holderId === null
       const holder = gear.holderId ? s.residents.find((p) => p.id === gear.holderId) : undefined
       const holderState = wearingGloves ? 'equipped' : isAvailable ? 'available' : 'held'
@@ -1376,13 +1398,14 @@ export function createPanels(
       `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
       ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
+      (hasEquipment(s, adapter) ? gearSection : '') +
       familySection +
       heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : `上限 ${radar.max}`) +
       renderRadarChart(radar) +
       statsListToggle +
       statsListBlock +
       strengthFormula +
-      gearSection +
+      (hasEquipment(s, adapter) ? '' : gearSection) +
       trainingSection +
       heading('工作分配') +
       (assigned
@@ -1462,11 +1485,16 @@ export function createPanels(
     if (view === 'room' && id === mergedFrom && mergedInto) id = mergedInto
     const s = readState(c)
     let body = ''
-    if (view === 'build') body = buildPanel(s)
-    if (view === 'people') body = peoplePanel(s)
-    if (view === 'log') body = logPanel(s)
-    if (view === 'settings') body = settingsPanel()
-    if (view === 'room') {
+    const equipmentRoute = equipmentPages.at(-1)
+    if (equipmentRoute && hasEquipment(s, adapter)) {
+      body = feedbackBanner() + equipmentPage(s, equipmentRoute, view === 'resident' ? id : undefined, Boolean(pendingAct))
+    } else if (view === 'storage' && hasEquipment(s, adapter)) {
+      body = feedbackBanner() + inventory(s, 'stock', Boolean(pendingAct))
+    } else if (view === 'build') body = buildPanel(s)
+    else if (view === 'people') body = peoplePanel(s)
+    else if (view === 'log') body = logPanel(s)
+    else if (view === 'settings') body = settingsPanel()
+    else if (view === 'room') {
       const r = s.rooms.find((room) => room.id === id)
       if (!r) {
         c.close()
@@ -1474,7 +1502,7 @@ export function createPanels(
       }
       body = roomPanel(s, r)
     }
-    if (view === 'resident') {
+    else if (view === 'resident') {
       const r = s.residents.find((person) => person.id === id)
       if (!r) {
         c.close()
@@ -1482,7 +1510,8 @@ export function createPanels(
       }
       body = residentPanel(s, r)
     }
-    const markup = `<div class="fp-head"><span class="fp-symbol">${icon(viewIcons[view], 22)}</span><h2>${viewNames[view]}</h2>${button('close', 'close', '关闭', 'fp-close')}</div><div class="fp-scroll">${body}</div>`
+    const title = equipmentRoute?.type === 'detail' ? '装备详情' : viewNames[view]
+    const markup = `<div class="fp-head"><span class="fp-symbol">${icon(viewIcons[view], 22)}</span><h2>${title}</h2>${button('close', 'close', '关闭', 'fp-close')}</div><div class="fp-scroll">${body}</div>`
     if (markup === previousMarkup) return
     const hadFocusWithin = !root.hidden && root.contains(doc.activeElement)
     previousMarkup = markup
@@ -1491,6 +1520,17 @@ export function createPanels(
     if (hadFocusWithin && !root.hidden && !root.contains(doc.activeElement)) {
       root.focus({ preventScroll: true })
     }
+  }
+
+  function navigateEquipment(pages: EquipmentPage[]) {
+    equipmentPages = pages
+    setPage('')
+  }
+  function equipmentUpdated(pages: EquipmentPage[]) {
+    navigateEquipment(pages)
+    const label = root.querySelector('.eq-detail, .eq-store, .eq-slots')
+    if (label instanceof HTMLElement && !doc.documentElement.hasAttribute('data-motion-off'))
+      label.animate?.([{ opacity: 0.55 }, { opacity: 1 }], { duration: 220 })
   }
 
   function resetScroll() {
@@ -1526,6 +1566,7 @@ export function createPanels(
     sessionToken++
     pendingAct = ''
     feedback = null
+    equipmentPages = []
     view = next
     id = target
     pendingFile = undefined
@@ -1623,6 +1664,54 @@ export function createPanels(
     const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
+    const s = readState(c)
+    if (hasEquipment(s, adapter)) {
+      const route = equipmentPages.at(-1)
+      if (d.slot === 'weapon' || d.slot === 'outfit') {
+        if (view !== 'resident' || !id) return
+        const worn = equipmentOf(s, id)?.[d.slot]
+        navigateEquipment([worn ? { type: 'detail', itemId: worn.id } : { type: 'slot', residentId: id, slot: d.slot }])
+        return
+      }
+      if (d.itemId !== undefined) {
+        const history = route?.type === 'detail' ? equipmentPages.slice(0, -1) : equipmentPages
+        navigateEquipment([...history, { type: 'detail', itemId: d.itemId }])
+        return
+      }
+      if (d.itemTarget && route?.type === 'targets') {
+        const action = route.fromId === null
+          ? { type: 'equipItem' as const, itemId: route.itemId, residentId: d.itemTarget }
+          : { type: 'transferItem' as const, itemId: route.itemId, fromId: route.fromId, toId: d.itemTarget }
+        await runAct('give-item', action, () => equipmentUpdated(equipmentPages.slice(0, -1)))
+        return
+      }
+      if (d.orderItem && isItemKind(d.orderItem)) {
+        await runAct('order-item', { type: 'orderItem', kind: d.orderItem }, () => equipmentUpdated([]))
+        return
+      }
+      if (d.action === 'storage') { c.open('storage'); return }
+      if (d.action === 'build-storage') { c.open('build'); return }
+      if (d.action === 'back' && route) { navigateEquipment(equipmentPages.slice(0, -1)); return }
+      if (d.action === 'stock') { navigateEquipment([]); return }
+      if (d.action === 'supply' || d.action === 'issued') { navigateEquipment([{type: d.action}]); return }
+      if (route?.type === 'detail') {
+        const item = s.items.find(i => i.id === route.itemId)
+        if (!item) return
+        if (d.action === 'choose-holder') {
+          navigateEquipment([...equipmentPages, {type: 'targets', itemId: item.id, fromId: d.owner || null}])
+          return
+        }
+        if (d.action === 'return-item' && d.owner) {
+          await runAct('return-item', {type: 'unequipItem', residentId: d.owner, slot: ITEM_TYPES[item.kind].slot, itemId: item.id},
+            () => equipmentUpdated(equipmentPages))
+          return
+        }
+        if (d.action === 'equip-here' && view === 'resident' && id) {
+          await runAct('equip-here', {type: 'equipItem', itemId: item.id, residentId: id}, () => equipmentUpdated([]))
+          return
+        }
+      }
+    }
     if (view === 'settings' && isRenderQuality(d.quality)) {
       setRenderQuality(d.quality)
       refresh()
