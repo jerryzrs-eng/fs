@@ -290,7 +290,8 @@ test('窄横屏按钮可以触达，竖屏锁定仍可操作', async ({ page, is
   test.skip(!isMobile, '横竖屏测试在移动设备配置执行')
   await page.setViewportSize({ width: 740, height: 360 })
   await boot(page)
-  const actions = page.locator('#hud button[data-view], #actions button[data-view]')
+  await expect(page.locator('#actions [data-view=storage]')).toBeHidden()
+  const actions = page.locator('#hud button[data-view]:visible, #actions button[data-view]:visible')
   expect(await actions.count()).toBeGreaterThanOrEqual(4)
   for (const button of await actions.all()) {
     const box = await button.boundingBox()
