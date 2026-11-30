@@ -1,7 +1,7 @@
 import { FAMILY_NAMES, GIVEN_NAMES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Sex, Stat, State } from '../core/types'
 import { maxHP, xpNeeded } from './metrics'
-import { note, random } from './shared'
+import { allocateId, note, random } from './shared'
 
 function pick<T>(state: State, items: T[]) {
   return items[Math.floor(random(state) * items.length)]!
@@ -16,7 +16,7 @@ export function makeResident(state: State, sex?: Sex): Resident {
   const talent = pick(state, Object.keys(STAT_NAMES) as Stat[])
   attributes[talent] = talentMin + Math.floor(random(state) * (talentMax - talentMin + 1))
   return {
-    id: 'p' + state.nextId++,
+    id: allocateId(state, 'p'),
     name: pick(state, FAMILY_NAMES) + pick(state, GIVEN_NAMES),
     stats: attributes,
     trainingSeconds: 0,

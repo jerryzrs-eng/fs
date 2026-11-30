@@ -1,9 +1,12 @@
-import { GEAR_TYPES, RULES, STAT_NAMES } from '../config/balance'
+import { ITEM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Stat, StatBreakdown, State } from '../core/types'
 
 function gearBonus(state: State, person: Resident, stat: Stat) {
-  const item = GEAR_TYPES[state.gear.kind]
-  return state.gear.holderId === person.id && item.stat === stat ? item.bonus : 0
+  let bonus = 0
+  for (const item of state.items) {
+    if (item.holderId === person.id) bonus += ITEM_TYPES[item.kind].bonus[stat] ?? 0
+  }
+  return bonus
 }
 
 export function effectiveStat(state: State, person: Resident, stat: Stat) {
@@ -11,7 +14,9 @@ export function effectiveStat(state: State, person: Resident, stat: Stat) {
 }
 
 function breakdown(state: State, person: Resident, stat: Stat): StatBreakdown {
-  return { base: person.stats[stat], bonus: gearBonus(state, person, stat), effective: effectiveStat(state, person, stat) }
+  const base = person.stats[stat]
+  const bonus = gearBonus(state, person, stat)
+  return { base, bonus, effective: Math.min(RULES.growth.effectiveLimit, base + bonus) }
 }
 
 export function statBreakdown(state: State, residentId: string, stat: Stat): StatBreakdown | null {

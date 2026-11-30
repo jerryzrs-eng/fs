@@ -35,11 +35,11 @@ function trainingGame(x = 3) {
   return { state, gym, person }
 }
 
-describe('single equipment slot and effective SPECIAL', () => {
+describe('work gloves and effective SPECIAL', () => {
   it('starts and recruits with legal growth state, and queries have no side effects', () => {
     const state = createGame(start)
-    expect(state.version).toBe(3)
-    expect(state.gear).toEqual({ kind: 'workGloves', holderId: null })
+    expect(state.version).toBe(4)
+    expect(state.items).toEqual([{ id: expect.any(String), kind: 'workGloves', holderId: null }])
     expect(state.residents.every(person => person.trainingSeconds === 0)).toBe(true)
     const wearer = state.residents[0]
     act(state, { type: 'equip', residentId: wearer.id })
@@ -48,7 +48,7 @@ describe('single equipment slot and effective SPECIAL', () => {
     expect(state.residents).toHaveLength(count + 1)
     const newcomer = state.residents[count]
     expect(newcomer).toMatchObject({ trainingSeconds: 0, roomId: null })
-    expect(state.gear.holderId).toBe(wearer.id)
+    expect(state.items.find(item => item.kind === 'workGloves')!.holderId).toBe(wearer.id)
     const before = structuredClone(state)
     expect(trainingStatus(state, newcomer.id)).toEqual({ stat: null, status: 'unassigned', elapsedSeconds: 0, requiredSeconds: 0 })
     expect(statBreakdown(state, newcomer.id, 'S')).toEqual({ base: newcomer.stats.S, bonus: 0, effective: newcomer.stats.S })
@@ -346,7 +346,7 @@ describe('controlled growth settlement', () => {
       expect(state).toEqual(before)
       act(state, { type: 'claimTraining', residentId: person.id })
       expect(person.trainingSeconds).toBe(0)
-      expect(state.gear.holderId).toBe(person.id)
+      expect(state.items.find(item => item.kind === 'workGloves')!.holderId).toBe(person.id)
       expect(statBreakdown(state, person.id, 'S')).toEqual({ base: 5, bonus: 2, effective: 7 })
       rejectsWithoutChanges(state, { type: 'claimTraining', residentId: person.id })
       advance(state, end, true)

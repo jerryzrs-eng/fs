@@ -1,4 +1,4 @@
-import type { Kind, Resource, Stat } from '../core/types'
+import type { DamageRange, ItemKind, Kind, Rarity, Resource, Stat } from '../core/types'
 
 interface RoomSpec {
   unlockPopulation: number
@@ -87,6 +87,10 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
   enduranceRoom: trainingRoom('耐力训练室', 'E', 14),
   charismaRoom: trainingRoom('魅力训练室', 'C', 16),
   luckRoom: trainingRoom('幸运训练室', 'L', 18),
+  storageRoom: {
+    unlockPopulation: 8, name: '装备仓库', resource: null, stat: null, maxLevel: 3,
+    cost: 95, baseYield: 0, baseSeconds: 0, storage: 0, draw: 0.014,
+  },
   quarters: {
     unlockPopulation: 0,
     name: '居住区',
@@ -120,7 +124,31 @@ export const GEAR_TYPES = {
   workGloves: { name: '工作手套', icon: 'workGloves', stat: 'S', bonus: 2 },
 } as const
 
+type ItemSpec = {
+  name: string
+  icon: ItemKind
+  rarity: Rarity
+  bonus: Partial<Record<Stat, number>>
+  price: number
+} & ({ slot: 'weapon'; damage: DamageRange } | { slot: 'outfit'; damage?: never })
+
+export const ITEM_TYPES: Record<ItemKind, ItemSpec> = {
+  workGloves: { name: GEAR_TYPES.workGloves.name, icon: 'workGloves', slot: 'outfit',
+    rarity: 'common', bonus: { S: GEAR_TYPES.workGloves.bonus }, price: 25 },
+  surveyCoat: { name: '勘探夹克', icon: 'surveyCoat', slot: 'outfit',
+    rarity: 'rare', bonus: { P: 2, A: 1 }, price: 70 },
+  valleyMantle: { name: '岚谷巡守披风', icon: 'valleyMantle', slot: 'outfit',
+    rarity: 'legendary', bonus: { E: 3, C: 2, I: 1, L: 1 }, price: 160 },
+  signalPistol: { name: '信标短铳', icon: 'signalPistol', slot: 'weapon',
+    rarity: 'common', bonus: {}, damage: { min: 2, max: 4 }, price: 35 },
+  arcCarbine: { name: '弧光巡守铳', icon: 'arcCarbine', slot: 'weapon',
+    rarity: 'rare', bonus: {}, damage: { min: 4, max: 7 }, price: 85 },
+  beaconCaster: { name: '长明辉光器', icon: 'beaconCaster', slot: 'weapon',
+    rarity: 'legendary', bonus: {}, damage: { min: 7, max: 11 }, price: 180 },
+}
+
 export const RULES = {
+  equipment: { baseCapacity: 1, slotsPerLevel: 4, unarmedDamage: { min: 0, max: 1 } },
   population: { pairSeconds: 60, pregnancyMs: 3 * 3600_000, childMs: 3 * 3600_000 },
   growth: { effectiveLimit: 12, trainingStat: 'S', secondsPerRank: 60 },
   grid: { minX: -24, endX: 25, floors: 12, maxSize: 3, standardWidth: 2, staffPerUnit: 2 },

@@ -1,5 +1,6 @@
-import { GEAR_TYPES, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import { RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
+import { itemStorage, manageEquipment, storageContribution } from './equipment'
 import { effectiveStat } from './attributes'
 import { ignite } from './incidents'
 import { buildCost, buildReason, isConnected, merge, touchesSide, upgradeCost } from './layout'
@@ -16,9 +17,10 @@ import {
 } from './metrics'
 import { cancelPair, lifeStatus, pairReason, updatePopulationPeak } from './population'
 import { earnXP, makeResident } from './people'
-import { clamp, note, random } from './shared'
+import { allocateId, clamp, note, random } from './shared'
 
 export * from './metrics'
+export { equipmentOf, weaponDamage, itemStorage, receiveItem, orderItemReason, equipItemReason, unequipItemReason, transferItemReason, storageContribution } from './equipment'
 export { statBreakdown, portraitIndex, residentRadar } from './attributes'
 export { lifeStatus, pairReason, populationStatus } from './population'
 export { buildingUnlock, roomWidth, canBuild, buildReason, buildCost, upgradeCost, isConnected } from './layout'
@@ -30,15 +32,15 @@ function success(state: State, message: string, roomId?: string): Result {
   return { ok: true, message, roomId }
 }
 function newRoom(state: State, kind: Kind, x: number, y: number): Room {
-  return { id: 'r' + state.nextId++, kind, x, y, size: 1, level: 1, progress: 0, heat: 0 }
+  return { id: allocateId(state, 'r'), kind, x, y, size: 1, level: 1, progress: 0, heat: 0 }
 }
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 3,
+    version: 4,
     peakPopulation: STARTING_PEOPLE.length,
     pairs: [],
-    gear: { kind: 'workGloves', holderId: null },
+    items: [],
     name: '岚谷前哨',
     started: now,
     lastTick: now,
@@ -65,6 +67,7 @@ export function createGame(now = Date.now()): State {
     person.roomId = state.rooms.find((r) => r.kind === job)!.id
     state.residents.push(person)
   }
+  state.items.push({ id: allocateId(state, 'i'), kind: 'workGloves', holderId: null })
   note(state, '前哨启用。首批电力已就绪，请收取。')
   return state
 }
@@ -120,6 +123,10 @@ function demolish(state: State, room: Room) {
     return fail('请保留至少一间基础生产设施')
   if (!isConnected(remaining)) return fail('拆除会切断其他房间的通道')
   if (populationCap({ ...state, rooms: remaining }) < state.residents.length) return fail('拆除后床位不足')
+  if (room.kind === 'storageRoom') {
+    const { used, capacity } = itemStorage(state)
+    if (used > capacity - storageContribution(room)) return fail('拆除后装备库容不足，请先穿戴库存装备')
+  }
   state.rooms = remaining
   for (const p of state.residents) {
     if (p.roomId !== room.id) continue
@@ -165,17 +172,13 @@ function grow(state: State, action: GrowthAction): Result {
   const person = state.residents.find(p => p.id === action.residentId)
   if (!person) return fail('未找到该居民')
   if (person.adultAt !== null) return fail('儿童成年后可使用装备或训练')
-  const gear = state.gear
-  const label = GEAR_TYPES[gear.kind].name
-  if (action.type === 'equip') {
-    if (gear.holderId !== null) return fail('请先由当前持有人卸下' + label)
-    gear.holderId = person.id
-    return success(state, person.name + ' 已佩戴' + label)
-  }
-  if (action.type === 'unequip') {
-    if (gear.holderId !== person.id) return fail('该居民没有佩戴' + label)
-    gear.holderId = null
-    return success(state, person.name + ' 已卸下' + label)
+  if (action.type === 'equip' || action.type === 'unequip') {
+    const holder = action.type === 'equip' ? null : person.id
+    const glove = state.items.find(item => item.kind === 'workGloves' && item.holderId === holder)
+    if (!glove) return fail(action.type === 'equip' ? '工作手套正由其他居民佩戴' : '该居民没有佩戴工作手套')
+    return manageEquipment(state, action.type === 'equip'
+      ? { type: 'equipItem', itemId: glove.id, residentId: person.id }
+      : { type: 'unequipItem', slot: 'outfit', itemId: glove.id, residentId: person.id })
   }
   const training = trainingStatus(state, person.id)
   if (training?.status === 'fire') return fail('请先处理训练室的火情')
@@ -195,6 +198,8 @@ const pairMessages: Record<PairReason, string> = {
 export function perform(state: State, action: Action): Result {
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
     return grow(state, action)
+  if (action.type === 'equipItem' || action.type === 'unequipItem' || action.type === 'transferItem' || action.type === 'orderItem')
+    return manageEquipment(state, action)
   if (action.type === 'startPair') {
     const reason = pairReason(state, action.motherId, action.fatherId)
     if (reason) return fail(pairMessages[reason])
