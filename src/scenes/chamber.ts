@@ -20,6 +20,7 @@ export const PAINT: Record<PresentationKind, number> = {
   diner: 0xff9c76,
   water: 0x78e0df,
   quarters: 0xe3b0ce,
+  storageRoom: 0xc7b58c,
   strengthRoom: 0x8ec5ea,
   perceptionRoom: 0x86dfd2,
   agilityRoom: 0xf2a96b,
@@ -581,7 +582,7 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
   const fire = scene.textures.get('fire')
   const { width, height } = fire.getSourceImage()
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
-  for (const kind of ['power', 'diner', 'quarters', 'water', ...TRAINING_ROOM_KINDS]) {
+  for (const kind of ['power', 'diner', 'quarters', 'water', 'storageRoom', ...TRAINING_ROOM_KINDS]) {
     if (!scene.textures.exists(kind)) continue
     const tex = scene.textures.get(kind)
     const { width: w, height: h } = tex.getSourceImage()
