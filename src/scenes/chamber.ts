@@ -46,7 +46,7 @@ export function lettering(
     fontSize: size + 'px',
     fontStyle: bold ? 'bold' : 'normal',
     color,
-    resolution: 2,
+    resolution: Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1))),
   })
 }
 

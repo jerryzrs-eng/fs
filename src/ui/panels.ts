@@ -1,3 +1,4 @@
+import { isRenderQuality, qualityLabels, renderQuality, setRenderQuality } from './render-quality'
 import { isMotionMode, motionMode, motionModes, setMotionMode } from './motion'
 import { esc } from './html'
 import type { Controller, Resident, Resource, Room, Stat, State, View } from '../core/types'
@@ -1440,6 +1441,10 @@ export function createPanels(
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
       `<div class="fp-btns">${button('export', 'download', '导出 JSON')}${button('import', 'upload', '导入 JSON', '', busy)}</div>
           <input type="file" data-import hidden accept=".json,application/json">` +
+      heading('渲染画质') +
+      `<div class="fp-tabs" role="group" aria-label="渲染画质">${Object.entries(qualityLabels)
+        .map(([mode, label]) => `<button type="button" data-quality="${mode}" aria-pressed="${renderQuality === mode}">${label}</button>`)
+        .join('')}</div>` +
       heading('动画效果') +
       `<div class="fp-tabs" role="group" aria-label="动画效果">${Object.entries(motionModes)
         .map(([mode, label]) => `<button type="button" data-motion="${mode}" aria-pressed="${motionMode === mode}">${label}</button>`)
@@ -1618,6 +1623,11 @@ export function createPanels(
     const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
+    if (view === 'settings' && isRenderQuality(d.quality)) {
+      setRenderQuality(d.quality)
+      refresh()
+      return
+    }
     if (view === 'settings' && isMotionMode(d.motion)) {
       setMotionMode(d.motion)
       refresh()
