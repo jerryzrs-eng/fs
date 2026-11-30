@@ -50,6 +50,7 @@ async function resident(page: Page, id: string) {
 }
 
 async function openStock(page: Page, kind: ItemKind) {
+  await closePanel(page)
   await openPanel(page, 'storage')
   await page.locator('[data-stock-kind="' + kind + '"]').click()
 }
@@ -274,6 +275,7 @@ test('移动布局呈现已穿戴装备、仓库分组及详情，锁竖屏可�
   const first = state.residents[0]
   await importFixture(page, state)
   await expect.poll(() => weaponInScene(page, first.id)).toBe('signalPistol')
+  if (gather) await expect(page.locator('#toast')).not.toHaveClass(/show/)
   await capture('scene-956x440')
   if (gather) {
     const sample = await frameSample(page)
