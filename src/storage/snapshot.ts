@@ -1,6 +1,6 @@
 // Historical wire formats share the same grid, economy bounds, and field order.
 // Keep this module independent of the mutable simulation and balance tables.
-import type { Gear, Incident, Kind, Resource, Room, Stat } from '../core/types'
+import type { Incident, Kind, Resource, Room, Stat } from '../core/types'
 import { SaveVersionError, id, integer, invalid, list, number, object, record, string } from './fields'
 
 const MAX_ROOMS = 49 * 12
@@ -64,7 +64,12 @@ export function personV2(value: unknown) {
   return { ...base, trainingSeconds: integer(p.trainingSeconds, '训练进度'), stats }
 }
 
-export function gear(value: unknown): Gear {
+interface LegacyGear {
+  kind: 'workGloves'
+  holderId: string | null
+}
+
+export function gear(value: unknown): LegacyGear {
   const g = object(value, '装备')
   if (g.kind !== 'workGloves') invalid('装备类型')
   return { kind: g.kind, holderId: g.holderId === null ? null : id(g.holderId) }
@@ -163,12 +168,15 @@ function validateReferences(state: Base) {
   for (const key of RESOURCES) if (state.resources[key] > caps[key] + 1e-6) invalid('库存上限')
 }
 
-export function validateGrowth(
-  state: ReturnType<typeof baseFields<PersonV2>> & { gear: Gear },
-  targetOf: (kind: Kind) => Stat | undefined,
-) {
+export function validateLegacyHolder(state: { gear: LegacyGear; residents: PersonV2[] }) {
   if (state.gear.holderId !== null && !state.residents.some(p => p.id === state.gear.holderId))
     invalid('装备持有人')
+}
+
+export function validateGrowth(
+  state: ReturnType<typeof baseFields<PersonV2>>,
+  targetOf: (kind: Kind) => Stat | undefined,
+) {
   const targets = new Map<string, Stat>()
   for (const r of state.rooms) {
     const target = targetOf(r.kind)
@@ -202,6 +210,7 @@ export function readV2(value: unknown) {
   const s = object(value, '基地')
   if (s.version !== 2) throw new SaveVersionError('此存档需要其他版本的游戏')
   const result = { version: 2 as const, gear: gear(s.gear), ...baseFields(s, V2_LEVELS, personV2) }
+  validateLegacyHolder(result)
   validateGrowth(result, kind => kind === 'strengthRoom' ? 'S' : undefined)
   return result
 }
