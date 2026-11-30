@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { boot, openPanel, snapshot } from './helpers'
 import { decodeSave } from '../../src/storage/codec'
-for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3']) {
+for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4']) {
   test(`从设置导入 ${name}，导出规范 v4，刷新与重新导入均保留原进度`, async ({ page }) => {
     const buffer = await readFile(new URL(`../fixtures/saves/${name}.json`, import.meta.url))
     const expected = decodeSave(buffer.toString('utf8'))

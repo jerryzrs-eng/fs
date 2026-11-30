@@ -155,7 +155,7 @@ export function equipmentPage(s: State, route: EquipmentPage, residentId: string
       `<div><dt>${stat} · ${STAT_NAMES[stat as keyof typeof STAT_NAMES]}</dt><dd>+${value}</dd></div>`).join('') + '</dl>' +
     (local ? command('equip-here', equipBlocked ?? '穿给' + local.name, pending || !!equipBlocked, true) : '') +
     command('choose-holder', holder ? '移交给居民' : '选择穿戴居民', pending, !local, item.holderId) +
-    (holder ? command('return-item', returnBlocked ?? '卸下并入库', pending || !!returnBlocked, holder.id) : '') +
+    (holder ? command('return-item', returnBlocked ?? '卸下并入库', pending || !!returnBlocked, false, holder.id) : '') +
     (siblings.length > 1 ? heading('同款在库', `${siblings.length} 件`) +
       `<div class="eq-instances">${siblings.map(i => `<button type="button" class="fp-btn" data-item-id="${esc(i.id)}" aria-pressed="${i.id === item.id}">${esc(i.id)}</button>`).join('')}</div>` : '')
 }
