@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>岚谷前哨 · 经营实验室</title>
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <b>岚谷前哨</b><span>经营研究</span><a href="#settings">实验配置</a
+      ><a href="#details">数据明细</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">v0.3.1　/　经营模型</p>
+          <h1>长期经营实验室</h1>
+        </div>
+        <p>在相同种子下比较登录节奏、人口成长与库存收支。</p>
+      </div>
+      <section id="settings">
+        <form id="setup">
+          <div class="fields">
+            <label>发展策略<select id="goal"></select></label
+            ><label>登录节奏<select id="rhythm"></select></label
+            ><label
+              >经营天数<select id="days">
+                <option>1</option>
+                <option selected>7</option>
+                <option>14</option>
+                <option>30</option>
+                <option>90</option>
+              </select></label
+            ><label
+              >随机种子<input id="seed" type="number" min="0" max="4294967295" value="731" required
+            /></label>
+            <label
+              >数值方案<select id="scheme">
+                <option value="base">原版基线</option>
+                <option value="candidate">建议配置</option>
+                <option value="custom">自定义倍率</option>
+                <option value="future">未来外勤及入侵插件</option>
+              </select></label
+            >
+          </div>
+          <details id="advanced">
+            <summary>登录时间与参数倍率</summary>
+            <label
+              >从已导出 JSON 复跑首组配置<input id="restoreConfig" type="file" accept=".json,.gz"
+            /></label>
+            <div class="fields" id="knobs">
+              <label
+                >收取优先级<select id="fullPolicy">
+                  <option value="all">收取全部完成批次</option>
+                  <option value="skip">库满九成暂缓</option>
+                </select></label
+              ><label
+                >额外批量种子<input id="moreSeeds" placeholder="例如 7331,41819" /><small
+                  >最多两个，用逗号分隔</small
+                ></label
+              ><label
+                >每日固定登录次数<input
+                  type="number"
+                  id="logins"
+                  min="0"
+                  max="16"
+                  value="0"
+                  required
+                /><small>0 使用节奏预设</small></label
+              ><label
+                >每次在线分钟<input
+                  type="number"
+                  id="minutes"
+                  min="1"
+                  max="20"
+                  value="2"
+                  required /></label
+              ><label
+                >每 30 秒操作预算<input
+                  type="number"
+                  id="clicks"
+                  min="1"
+                  max="64"
+                  value="10"
+                  required
+              /></label>
+            </div>
+          </details>
+          <div class="runbar">
+            <button class="run" id="run">运行实验</button
+            ><button id="batch" type="button">批量对照</button
+            ><button id="cancel" type="button" disabled>取消</button
+            ><progress max="1" value="0" id="progress"></progress
+            ><output id="status" aria-live="polite"></output>
+          </div>
+        </form>
+      </section>
+      <section>
+        <div class="headrow">
+          <h2>经营轨迹</h2>
+          <label>指标<select id="metric"></select></label>
+        </div>
+        <canvas id="chart" aria-label="所选指标的逐日折线图"></canvas>
+        <div id="legend"></div>
+        <div class="scroll"><table id="compare"></table></div>
+      </section>
+      <section id="details">
+        <div class="headrow">
+          <h2>实验明细</h2>
+          <label>运行记录<select id="selected"></select></label
+          ><label>检查点<select id="checkpoint"></select></label>
+        </div>
+        <div id="detail"></div>
+        <details>
+          <summary>建筑与解锁</summary>
+          <div class="scroll" id="buildings"></div>
+        </details>
+        <details>
+          <summary>岗位与七维属性分布</summary>
+          <div class="scroll" id="stats"></div>
+        </details>
+        <details>
+          <summary>装备与收支明细</summary>
+          <div class="scroll" id="economy"></div>
+        </details>
+        <details>
+          <summary>事件、决策与失败原因</summary>
+          <div id="events"></div>
+        </details>
+        <div class="runbar">
+          <button id="csv">导出 CSV</button><button id="json">导出 JSON</button
+          ><button id="report">导出实验报告</button><button id="replay">复跑选中配置</button
+          ><button id="clear">清空对照</button>
+        </div>
+      </section>
+    </main>
+    <script src="worker-source.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
