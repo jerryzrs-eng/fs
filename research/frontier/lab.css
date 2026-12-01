@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101c1b;
+  color: #f1f1dc;
+  font:
+    16px/1.5 'Source Sans 3',
+    system-ui,
+    sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px max(4vw, env(safe-area-inset-left));
+  border-bottom: 1px solid #496059;
+  background: #182a27;
+}
+header b {
+  letter-spacing: 0.14em;
+  color: #e9c996;
+}
+header span,
+footer,
+p {
+  color: #b7c9bb;
+}
+nav {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+a {
+  color: #cdd8ce;
+  text-decoration: none;
+  padding: 8px;
+}
+a[aria-current] {
+  color: #ffcf80;
+  border-bottom: 2px solid;
+}
+main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 14px max(3vw, env(safe-area-inset-right)) 32px max(3vw, env(safe-area-inset-left));
+}
+h1 {
+  font:
+    600 clamp(28px, 4vw, 48px) / 1.2 Georgia,
+    serif;
+  margin: 18px 0 6px;
+}
+h2 {
+  font-size: 22px;
+  margin: 0 0 16px;
+}
+h3,
+summary {
+  font-size: 15px;
+  color: #e6ca9d;
+}
+section {
+  background: #192b27;
+  border: 1px solid #3d534b;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(310px, 1.25fr);
+  gap: 16px;
+}
+.fields,
+.stats,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: #b6cbc0;
+}
+.fields label {
+  flex: 1 1 108px;
+}
+.stats label {
+  width: calc(25% - 10px);
+}
+input,
+select,
+button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  color: #f1f1dc;
+  background: #11221e;
+  border: 1px solid #63786c;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font: inherit;
+}
+input {
+  width: 100%;
+}
+.controls input {
+  width: 96px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover {
+  border-color: #efc27e;
+}
+.primary {
+  background: #eaca91;
+  color: #1b2821;
+  font-weight: bold;
+  margin-top: 14px;
+}
+details {
+  margin: 14px 0;
+}
+.card {
+  border-top: 1px solid #506158;
+  padding: 12px 0;
+}
+.card button {
+  margin: 4px;
+}
+#log {
+  max-height: 280px;
+  overflow: auto;
+  padding-left: 28px;
+  color: #c8d5c9;
+  font: 14px/1.8 monospace;
+}
+footer {
+  margin: 14px 0;
+  font-size: 13px;
+}
+svg {
+  width: 100%;
+  background: #10211e;
+  border-radius: 6px;
+}
+svg text {
+  font: 16px system-ui;
+  fill: #f7f3df;
+}
+@media (max-width: 700px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  header span {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  header {
+    padding-block: 4px;
+  }
+  main {
+    padding-top: 4px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  section {
+    padding: 12px;
+  }
+  .split {
+    gap: 10px;
+  }
+}

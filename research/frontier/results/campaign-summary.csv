@@ -1,0 +1,4 @@
+policy,vaults,trips,losses,used,netExpeditionCash,equipValue,missedWorkHours,raids,escapes,unableMinutes,minFitAcrossAll
+new,512,112.0,0.0,70.379,15.273,311.982,336.0,27.998,0.002,0.0,7
+risky,512,45.002,44.963,225.0,-179.695,0.85,311.34,27.67,0.332,0.0,8
+trained,512,112.0,0.0,55.387,439.982,1233.398,672.0,24.244,4.68,0.0,55

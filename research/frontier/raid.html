@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>岚谷前哨 · 入口防御</title
+  ><link rel="stylesheet" href="lab.css" />
+  <header>
+    <b>岚谷前哨</b><span>玩法研究站</span>
+    <nav><a href="index.html">废土探索</a><a href="raid.html" aria-current="page">入口防御</a></nav>
+  </header>
+  <main>
+    <h1>入口防御</h1>
+    <p>利用破门前的 30 秒调动预备员。每段通路耗时 3 秒，守卫只在同一房间交战。</p>
+    <section>
+      <form id="raidform">
+        <div class="controls" id="settings"></div>
+        <button class="primary">生成入侵</button>
+      </form>
+    </section>
+    <div class="split">
+      <section>
+        <h2>房间通路</h2>
+        <svg viewBox="0 0 630 190" id="map" role="img" aria-label="两层房间和电梯通路"></svg>
+        <p id="status"></p>
+        <div class="controls">
+          <button id="tick">推进 1 秒</button><button id="jump">推进 10 秒</button
+          ><button id="auto">自动推进</button>
+        </div>
+      </section>
+      <section>
+        <h2>预备员</h2>
+        <div class="controls">
+          <label>目标房间<select id="dest"></select></label><button id="send">派出增援</button
+          ><button id="withdraw">撤退</button>
+        </div>
+        <h3>现场记录</h3>
+        <ol id="log"></ol>
+      </section>
+    </div>
+    <footer>临时原型契约 · 战斗模型待 v0.3.2 正式接口校准</footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="raid-ui.js"></script>
+</html>
