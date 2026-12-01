@@ -1,0 +1,98 @@
+{
+  "chromium": {
+    "version": "141.0.7390.37",
+    "decode": {
+      "files": 82,
+      "maxDurationError": 3.33333333379926e-7,
+      "decodeMsTotal": 278,
+      "decodeMsMax": 78
+    },
+    "concurrency": {
+      "max": 12,
+      "alarm": true,
+      "admitted": 1,
+      "state": "running",
+      "voices": 12,
+      "nodes": 30,
+      "decodedBytes": 1344908,
+      "reservedBytes": 0,
+      "buffers": 3,
+      "loading": 0,
+      "pending": 0,
+      "played": 16,
+      "throttled": 23,
+      "dropped": 2,
+      "stolen": 2,
+      "failed": 0
+    },
+    "races": {
+      "latest": 1,
+      "stopped": 0,
+      "invalid": false,
+      "far": false,
+      "fault": false
+    },
+    "life": {
+      "stable": true,
+      "hidden": "suspended",
+      "hiddenAttack": false,
+      "restored": "running",
+      "intentional": "suspended"
+    },
+    "burst": {
+      "played": 110,
+      "peakBytes": 25465904,
+      "peakVoices": 12,
+      "finalNodes": 6
+    },
+    "offline": true
+  },
+  "webkit": {
+    "version": "26.0",
+    "decode": {
+      "files": 82,
+      "maxDurationError": 3.33333333379926e-7,
+      "decodeMsTotal": 507,
+      "decodeMsMax": 64
+    },
+    "concurrency": {
+      "max": 12,
+      "alarm": true,
+      "admitted": 1,
+      "state": "running",
+      "voices": 12,
+      "nodes": 30,
+      "decodedBytes": 1344896,
+      "reservedBytes": 0,
+      "buffers": 3,
+      "loading": 0,
+      "pending": 0,
+      "played": 16,
+      "throttled": 23,
+      "dropped": 2,
+      "stolen": 2,
+      "failed": 0
+    },
+    "races": {
+      "latest": 1,
+      "stopped": 0,
+      "invalid": false,
+      "far": false,
+      "fault": false
+    },
+    "life": {
+      "stable": true,
+      "hidden": "suspended",
+      "hiddenAttack": false,
+      "restored": "running",
+      "intentional": "suspended"
+    },
+    "burst": {
+      "played": 119,
+      "peakBytes": 32828628,
+      "peakVoices": 12,
+      "finalNodes": 6
+    },
+    "offline": true
+  }
+}
