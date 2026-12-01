@@ -727,6 +727,11 @@ if (new URLSearchParams(location.search).get('console') === '1') {
         refreshAll()
         return { ok: true, message: '测试命令已执行' }
       }
+      case 'triggerInfestation':
+      case 'generateItem':
+      case 'adjustKits':
+      case 'setHP':
+        return { ok: false, message: '此人口预览仅提供旧版测试命令' }
       case 'resetTestSave': {
         if (cmd.confirm !== true) return { ok: false, message: '请确认重置测试存档' }
         state = buildPreviewState()

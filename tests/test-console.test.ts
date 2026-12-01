@@ -108,3 +108,20 @@ it('步进后按新基础力量限制训练进度，领奖与手套加成分别�
   expect(p.trainingSeconds).toBe(0)
   expect(decodeSave(encodeSave(s))).toEqual(s)
 })
+
+it('生存控制台遵守房间冲突、库容和死亡约束，命令可往返存储', () => {
+  const s = createGame(now)
+  const room = s.rooms.find(r => r.kind === 'diner')!
+  const worker = s.residents.find(p => p.roomId === room.id)!
+  const incident = { type: 'triggerInfestation', roomId: room.id, kind: 'glowMoth', count: 2 } as const
+  expect(applyTestCommand(s, incident).ok).toBe(true)
+  const before = structuredClone(s)
+  expect(applyTestCommand(s, incident).ok).toBe(false)
+  expect(applyTestCommand(s, { type: 'adjustKits', delta: 1 }).ok).toBe(false)
+  expect(applyTestCommand(s, { type: 'generateItem', kind: 'arcCarbine' }).ok).toBe(false)
+  expect(s).toEqual(before)
+  expect(applyTestCommand(s, { type: 'setHP', residentId: worker.id, value: 0 }).ok).toBe(true)
+  expect(worker.roomId).toBeNull()
+  expect(applyTestCommand(s, { type: 'setHP', residentId: worker.id, value: 10 }).ok).toBe(false)
+  expect(decodeSave(encodeSave(s))).toEqual(s)
+})
