@@ -1,0 +1,21 @@
+--- a/src/systems/game.ts
++++ b/src/systems/game.ts
+@@ -168,7 +168,8 @@
+   const pay = Math.floor(
+     room.size * (RULES.work.pay + RULES.work.luckPay * luck) + (rushed ? RULES.rush.bonusPay : 0)
+   )
+-  const earned = Math.min(caps.credits - state.resources.credits, pay)
++  const reward = resource && amount === 0 ? 0 : pay
++  const earned = Math.min(caps.credits - state.resources.credits, reward)
+   state.resources.credits += earned
+   room.progress = 0
+   for (const p of team) {
+@@ -177,7 +178,7 @@
+   }
+   const label = resource ? RESOURCE_NAMES[resource] : '医疗包'
+   const yieldText =
+-    amount < 1 ? label + '仓库已满' : label + ' +' + Math.floor(amount)
++    amount === 0 ? label + '仓库已满' : label + ' +' + (amount < 1 ? '不足 1' : Math.floor(amount))
+   return success(
+     state,
+     (rushed ? '加速成功 · ' : '') + yieldText + ' · 建设券 +' + Math.floor(earned),
