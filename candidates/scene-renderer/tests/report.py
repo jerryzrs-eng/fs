@@ -74,7 +74,8 @@ for e in engines:
     for c in get('dense-'+e+'.json')['runs']:
         rows.append([e,'A′' if c['mode']=='A' else c['mode'],join(summarize(c['rows'])[:3]),avg(c['rows'],3),c['pssMiB']])
 out.append(table(['极密场景','方案','P50 / P95 / P99','屏幕绘制均值','PSS MiB'],rows))
-out.append('该子实验中 WebKit 的 D 出现更高的长尾。576 个房间的语义标签及动态前景仍逐一绘制，生成配额也留下直接补画成本。D 的优势随镜头和工作集而变，极密静止总览不宜强制切到 D。')
+dense_wk = {run['mode']: pct([r[0] for r in run['rows']], .95) for run in get('dense-webkit.json')['runs']}
+out.append(f"固定极密总览下，WebKit 的视口底图与 D 的 P95 分别为 {fmt(dense_wk['A'])} 和 {fmt(dense_wk['D'])} ms。" + '576 个房间的语义标签及动态前景仍逐一绘制，生成配额也留下直接补画成本。D 的优势随镜头和工作集而变，极密静止总览不宜强制切到 D。')
 section('视口、缩放和减动', '每个数为 D 在快速镜头及 96 人混合负载下的一组实际帧间隔。440×956 的 CSS 剖面旋转为 956×440，测试程式逐次断言后备尺寸。')
 rows=[]
 for e in engines:
@@ -110,7 +111,7 @@ for phase,title in [('mixed','高速混合'),('parked','固定正常生产'),('r
     ss=[v for v in probe['samples'] if v['stage']==phase];last=ss[-1]
     rows.append([title,join([v['pssMiB'] for v in ss]),join([last['pools']['scene'],last['pools']['poses']]),fmt(last['elapsed'])])
 out.append(table(['阶段','PSS 顺序 MiB','末次静态 / 人物缓存像素','累计秒'],rows))
-out.append('原混合长跑 WebKit 的 PSS 首末增加 '+str(data['webkit']['soak'][-1]['pssMiB']-data['webkit']['soak'][0]['pssMiB'])+' MiB。释放表面后仍可能驻留在浏览器进程中。尚不能从这些样本归因到特定分配器，也不能将页内上限作为 Safari 的安全总内存预算。正式接入需在目标设备上采集更长时间的内存曲线。')
+out.append('混合长跑 WebKit 的 PSS 末次与首次样本相差 '+str(data['webkit']['soak'][-1]['pssMiB']-data['webkit']['soak'][0]['pssMiB'])+' MiB。释放表面后仍可能驻留在浏览器进程中。尚不能从这些样本归因到特定分配器，也不能将页内上限作为 Safari 的安全总内存预算。正式接入需在目标设备上采集更长时间的内存曲线。')
 section('异常记录与验证边界', '''初轮路由实现按帧扫描目标楼层，随后改为预计算路径和路径包围盒。中断初轮时，测试驱动继续启动了第二个引擎，曾与重测重叠。已保留三份试跑帧列及中断日志于 results/pilots/。主表使用最终画面修订后的双引擎串行复测。初次完整跑次另存于 results/pilots/before-overview-fix/，当时全景仍有重复天际线，总览标记也更小。''')
 for e in engines:
     d=data[e]

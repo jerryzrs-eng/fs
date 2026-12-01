@@ -1,18 +1,151 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#182721"><title>岚谷前哨 · 场景观测站</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="shell">
-<header><div class="brandmark" aria-hidden="true">岚</div><div class="brand"><b>岚谷前哨</b><small>RIDGEPOST SHELTER</small></div><i></i><h1>场景观测站</h1><nav><button id="viewLab" aria-pressed="true">实验台</button><button id="viewResults">测量记录</button></nav><span class="lamp"></span><span class="local">本地实验室</span></header>
-<main><section class="work"><div class="sectionhead"><div><small>SECTION VIEW</small><h2>避难所剖面</h2></div><div class="modebadge" id="summary">正在载入图集</div><button id="drawer">设置</button></div>
-<div id="viewport"><div id="mount"></div><div class="viewtools"><button id="minus" aria-label="缩小">−</button><output id="zoomval">68%</output><button id="plus" aria-label="放大">＋</button><button id="fit">全景</button></div><div id="caption">拖动平移 · 滚轮或双指缩放 · 点击房间</div></div>
-<div class="telehead"><h3>实时遥测</h3><span id="band">—</span><button id="export">导出原始数据 ↓</button></div>
-<div id="cards"></div><details id="details"><summary>绘制、长帧及内存明细</summary><dl id="metrics"></dl></details>
-</section><aside id="side"><div class="sidehead"><small>CONFIGURATION</small><h2>场景配置</h2><button id="close">关闭</button></div>
-<fieldset><legend>场景规模</legend><label>布局 <select id="layout"><option value="small">小型 · 3 层</option><option value="medium" selected>中型 · 6 层</option><option value="large">大型 · 9 层</option><option value="max">满格 · 混合设施</option><option value="dense">满格 · 最高房间密度</option></select></label>
-<div class="pair"><label>居民 <select id="n"><option>8</option><option>16</option><option selected>32</option><option>64</option><option>96</option></select></label><label>楼层 <select id="floors"></select></label></div>
-<label>模拟负载 <select id="load"><option value="mixed">混合运行</option><option value="normal">正常生产</option><option value="training">七维训练</option><option value="travel">连续跨层移动</option><option value="fire">多处火灾</option><option value="combat">多房间交战</option><option value="construction">施工与合并</option><option value="wardrobe">高频换装</option></select></label></fieldset>
-<fieldset><legend>绘制策略</legend><label>静态架构 <select id="mode"><option value="A">A′ · 视口底图</option><option value="B">B · 独立房间纹理</option><option value="C">C · 楼层分块</option><option value="D" selected>D · 分块与细节预算</option></select></label>
-<div class="pair"><label>画布 DPR <select id="dpr"><option>1</option><option selected>2</option><option>3</option></select></label><label>动画 <select id="motion"><option value="system">跟随系统</option><option value="on">开启</option><option value="off">关闭</option></select></label></div>
-<label>镜头 <select id="camera"><option value="manual">手动</option><option value="sweep">连续巡视</option><option value="fast">高速推拉</option></select></label><label class="toggle"><input type="checkbox" id="adaptive" checked> 自适应特效预算</label></fieldset>
-<div class="actions"><button id="edit">单步施工</button><button id="clear">回收缓存</button></div><p id="status" role="status"></p></aside></main>
-<dialog id="records"><div class="telehead"><h2>测量记录</h2><button id="dismiss">关闭</button></div><p>96 人 · 快速镜头 · 2× 画布</p><div id="comparison"></div><div id="reportLinks"></div></dialog>
-</div><script src="vendor/phaser.min.js"></script><script type="module" src="lab.js"></script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <meta name="theme-color" content="#182721" />
+    <title>岚谷前哨 · 场景观测站</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <header>
+        <div class="brandmark" aria-hidden="true">岚</div>
+        <div class="brand"><b>岚谷前哨</b><small>RIDGEPOST SHELTER</small></div>
+        <i></i>
+        <h1>场景观测站</h1>
+        <nav>
+          <button id="viewLab" aria-pressed="true">实验台</button><button id="viewResults">测量记录</button>
+        </nav>
+        <span class="lamp"></span><span class="local">本地实验室</span>
+      </header>
+      <main>
+        <section class="work">
+          <div class="sectionhead">
+            <div>
+              <small>SECTION VIEW</small>
+              <h2>避难所剖面</h2>
+            </div>
+            <div class="modebadge" id="summary">正在载入图集</div>
+            <button id="drawer">设置</button>
+          </div>
+          <div id="viewport">
+            <div id="mount"></div>
+            <div class="viewtools">
+              <button id="minus" aria-label="缩小">−</button><output id="zoomval">68%</output
+              ><button id="plus" aria-label="放大">＋</button><button id="fit">全景</button>
+            </div>
+            <div id="caption">拖动平移 · 滚轮或双指缩放 · 点击房间</div>
+          </div>
+          <div class="telehead">
+            <h3>实时遥测</h3>
+            <span id="band">—</span><button id="export">导出原始数据 ↓</button>
+          </div>
+          <div id="cards"></div>
+          <details id="details">
+            <summary>绘制、长帧及内存明细</summary>
+            <dl id="metrics"></dl>
+          </details>
+        </section>
+        <aside id="side">
+          <div class="sidehead">
+            <small>CONFIGURATION</small>
+            <h2>场景配置</h2>
+            <button id="close">关闭</button>
+          </div>
+          <fieldset>
+            <legend>场景规模</legend>
+            <label
+              >布局
+              <select id="layout">
+                <option value="small">小型 · 3 层</option>
+                <option value="medium" selected>中型 · 6 层</option>
+                <option value="large">大型 · 9 层</option>
+                <option value="max">满格 · 混合设施</option>
+                <option value="dense">满格 · 最高房间密度</option>
+              </select></label
+            >
+            <div class="pair">
+              <label
+                >居民
+                <select id="n">
+                  <option>8</option>
+                  <option>16</option>
+                  <option selected>32</option>
+                  <option>64</option>
+                  <option>96</option>
+                </select></label
+              ><label
+                >楼层
+                <select id="floors"></select
+              ></label>
+            </div>
+            <label
+              >模拟负载
+              <select id="load">
+                <option value="mixed">混合运行</option>
+                <option value="normal">正常生产</option>
+                <option value="training">七维训练</option>
+                <option value="travel">连续跨层移动</option>
+                <option value="fire">多处火灾</option>
+                <option value="combat">多房间交战</option>
+                <option value="construction">施工与合并</option>
+                <option value="wardrobe">高频换装</option>
+              </select></label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>绘制策略</legend>
+            <label
+              >静态架构
+              <select id="mode">
+                <option value="A">A′ · 视口底图</option>
+                <option value="B">B · 独立房间纹理</option>
+                <option value="C">C · 楼层分块</option>
+                <option value="D" selected>D · 分块与细节预算</option>
+              </select></label
+            >
+            <div class="pair">
+              <label
+                >画布 DPR
+                <select id="dpr">
+                  <option>1</option>
+                  <option selected>2</option>
+                  <option>3</option>
+                </select></label
+              ><label
+                >动画
+                <select id="motion">
+                  <option value="system">跟随系统</option>
+                  <option value="on">开启</option>
+                  <option value="off">关闭</option>
+                </select></label
+              >
+            </div>
+            <label
+              >镜头
+              <select id="camera">
+                <option value="manual">手动</option>
+                <option value="sweep">连续巡视</option>
+                <option value="fast">高速推拉</option>
+              </select></label
+            ><label class="toggle"><input type="checkbox" id="adaptive" checked /> 自适应特效预算</label>
+          </fieldset>
+          <div class="actions"><button id="edit">单步施工</button><button id="clear">回收缓存</button></div>
+          <p id="status" role="status"></p>
+        </aside>
+      </main>
+      <dialog id="records">
+        <div class="telehead">
+          <h2>测量记录</h2>
+          <button id="dismiss">关闭</button>
+        </div>
+        <p>96 人 · 快速镜头 · 2× 画布</p>
+        <div id="comparison"></div>
+        <div id="reportLinks"></div>
+      </dialog>
+    </div>
+    <script src="vendor/phaser.min.js"></script>
+    <script type="module" src="lab.js"></script>
+  </body>
+</html>
