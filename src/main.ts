@@ -1,3 +1,4 @@
+import { presentationDiagnostics } from './presentation/resources'
 import type { Action, Controller, State } from './core/types'
 import { advance, createGame, perform } from './systems/game'
 import {
@@ -237,6 +238,7 @@ async function start() {
   if (new URLSearchParams(location.search).get('qa') === '1') {
     Object.defineProperty(window, '__shelterSnapshot', { value: () => structuredClone(state) })
   }
+  Object.defineProperty(window, '__presentationDiagnostics', { value: presentationDiagnostics })
   startup.hidden = true
   if (loaded.recovered) shell.toast('已从上一次有效备份恢复前哨')
   else if (awaySeconds >= 60) shell.toast('欢迎回来，离线期间的库存和生产已结算')
