@@ -8,24 +8,38 @@
 
 | 环境 | 线上版本 | 源码 Commit SHA | 存档 schema | 访问地址 |
 |---|---|---|---|---|
-| production（正式） | v0.3.0 · render-quality | `2df11648bd2fa4186822535387b75fc8f222d4fb` | 3 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| production（正式） | v0.3.1 · equipment | `14b3462044bc1dd1da7fd0c73089ed4c8097af96` | 4 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 
-> 说明：v0.3.0 移动端高清渲染优化版（PR #22，`feat/v0.3.0-render-quality`）已上线正式链接，基于已验收 `33f3071`。原 v0.3.0（`33f3071`）被覆盖下线。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
+> 说明：v0.3.1 装备系统（PR #23，`feat/v0.3.1-equipment-codex`）已上线正式链接，基于 #22 高清渲染 `2df1164`。原 v0.3.0 render-quality（`2df1164`）被覆盖下线。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
 
 ## 部署历史（倒序）
 
-### v0.3.0 · render-quality（当前线上）
+### v0.3.1 · equipment（当前线上）
+
+| 字段 | 值 |
+|---|---|
+| 游戏版本号 | v0.3.1 · 装备仓库与居民双槽调配（package.json `0.3.1`，State.version=4，信封 schema=4） |
+| 部署环境 | production（预发布版上线正式链接；正式发布待实机验收 + 合并 main） |
+| 源码 Commit SHA | `14b3462044bc1dd1da7fd0c73089ed4c8097af96`（`feat/v0.3.1-equipment-codex`，基于 #22 `2df1164`） |
+| 构建产物 SHA-256 | Production ZIP `b9528b0519672f792ac3cf58dd4853453584358a563ff30cd10f47f9a9a1c9fe`（73 文件） |
+| 云端访问地址 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| 部署时间 | 2026-12-01 09:05（GMT+8） |
+| 部署状态 | live（当前线上；原 v0.3.0 render-quality 被覆盖下线） |
+| 验收结果 | 独立核验通过：CI（run `46540274047`）verify + windows-chromium 均 success；Production 包无 QA 控制台；冒烟通过 version=4、含 items 装备数组、居民含 sex/parents、canvas 渲染、无 console/pageerror |
+| 上一个可回滚版本 | v0.3.0 render-quality `2df1164`（schema 3；schema 4 档无法被其读取） |
+
+### v0.3.0 · render-quality（已下线，被 v0.3.1 覆盖）
 
 | 字段 | 值 |
 |---|---|
 | 游戏版本号 | v0.3.0 · 移动端高清渲染（package.json `0.3.0`，State.version=3，信封 schema=3） |
-| 部署环境 | production（预发布版上线正式链接；正式发布待实机验收 + 合并 main） |
+| 部署环境 | production（预发布版上线正式链接） |
 | 源码 Commit SHA | `2df11648bd2fa4186822535387b75fc8f222d4fb`（`feat/v0.3.0-render-quality`，基于 `33f3071`） |
 | 构建产物 SHA-256 | Production ZIP `dd4e047b439e4d97892b88a0d7ac0f67d2904e7ec1dba9da1fbeeb933b53aab1`（64 文件） |
 | 云端访问地址 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 | 部署时间 | 2026-11-30 11:55（GMT+8） |
-| 部署状态 | live（当前线上；原 v0.3.0 `33f3071` 被覆盖下线） |
-| 验收结果 | 独立核验通过：CI（run `46345597864`）verify + windows-chromium 均 success；Production 包无 QA 控制台；冒烟通过 version=3、居民含 sex/parents、画质设置入口存在、canvas 渲染、无 console/pageerror |
+| 部署状态 | superseded（2026-12-01 已被 v0.3.1 覆盖下线） |
+| 验收结果 | 独立核验通过：CI（run `46345597864`）绿；无 QA 控制台；冒烟通过 |
 | 上一个可回滚版本 | v0.3.0 `33f3071`（同 schema 3，可回滚） |
 
 ### v0.3.0 · production（已下线，被 render-quality 覆盖）
