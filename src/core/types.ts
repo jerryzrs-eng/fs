@@ -66,6 +66,7 @@ export interface LifeStatus {
   birthBlock: 'infestation' | 'fire' | 'full' | null
 }
 export interface Resident {
+  awaitingAssignment: boolean
   sex: Sex
   parents: [string, string] | null
   adultAt: number | null
@@ -101,8 +102,35 @@ export interface InfestationIncident {
   elapsedSeconds: number
 }
 export type Incident = FireIncident | InfestationIncident
+export interface Raider {
+  id: string
+  kind: 'raider'
+  hp: number
+}
+export interface Raid {
+  id: string
+  phase: 'warning' | 'breaching' | 'combat' | 'moving' | 'resolved'
+  remaining: number
+  gateHp: number
+  gateMaxHp: number
+  roomId: string
+  targetId: string | null
+  visited: string[]
+  enemies: Raider[]
+  deadIds: string[]
+  moves: number
+  outcome: 'repelled' | 'escaped' | null
+}
+export interface RaidReward {
+  raidId: string
+  credits: number
+  item: ItemKind | null
+}
 export interface State {
-  version: 5
+  version: 6
+  raid: Raid | null
+  raidRewards: RaidReward[]
+  raidCooldown: number
   medical: { kits: number }
   peakPopulation: number
   pairs: Pair[]
@@ -129,7 +157,8 @@ export type Action =
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }
   | { type: 'build'; kind: Kind; x: number; y: number }
-  | { type: 'upgrade' | 'demolish' | 'collect' | 'rush'; roomId: string }
+  | { type: 'upgrade'; roomId: string; expectedLevel?: number }
+  | { type: 'demolish' | 'collect' | 'rush'; roomId: string }
   | { type: 'assign'; residentId: string; roomId: string | null }
   | { type: 'recruit' }
   | { type: 'guide'; step: number }

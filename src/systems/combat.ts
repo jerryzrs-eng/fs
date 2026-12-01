@@ -11,6 +11,7 @@ function rollDamage(state: State, range: DamageRange) {
 
 export function defeatResident(state: State, person: Resident) {
   if (person.hp <= 0) return
+  person.awaitingAssignment = false
   person.hp = 0
   person.roomId = null
   person.trainingSeconds = 0

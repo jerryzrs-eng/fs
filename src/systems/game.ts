@@ -1,4 +1,4 @@
-import { RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import { RAID, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
 import { itemStorage, manageEquipment, storageContribution } from './equipment'
 import { effectiveStat } from './attributes'
@@ -21,6 +21,8 @@ import { cancelPair, lifeStatus, pairReason, updatePopulationPeak } from './popu
 import { earnXP, makeResident } from './people'
 import { allocateId, clamp, note, random } from './shared'
 
+import { entranceUpgradeQuote } from './entrance'
+export { entranceStatus, entranceUpgradeQuote } from './entrance'
 export * from './metrics'
 export { incidentStatus } from './combat'
 export { medicalStorage, medicalCollectReason, careStatus } from './medical'
@@ -41,7 +43,10 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 5,
+    version: 6,
+    raid: null,
+    raidRewards: [],
+    raidCooldown: RAID.cooldownSeconds,
     medical: { kits: 0 },
     peakPopulation: STARTING_PEOPLE.length,
     pairs: [],
@@ -93,7 +98,12 @@ function build(state: State, action: Extract<Action, { type: 'build' }>) {
   )
 }
 
-function upgrade(state: State, room: Room) {
+function upgrade(state: State, room: Room, expectedLevel?: number) {
+  if (room.kind === 'entrance') {
+    const quote = entranceUpgradeQuote(state)
+    if (quote.reason) return fail(quote.reason)
+    if (expectedLevel !== room.level) return fail('入口等级已变化，请重新确认报价')
+  }
   const spec = ROOM_TYPES[room.kind]
   if (room.level >= spec.maxLevel) return fail('该设施已达最高等级')
   if (
@@ -255,6 +265,7 @@ export function perform(state: State, action: Action): Result {
     const wait = recruitWait(state)
     if (wait) return fail('下一位居民将在 ' + wait + ' 秒后抵达')
     const person = makeResident(state)
+    person.awaitingAssignment = true
     state.residents.push(person)
     updatePopulationPeak(state)
     state.recruitedAt = Math.max(1, state.lastTick)
@@ -275,6 +286,7 @@ export function perform(state: State, action: Action): Result {
       p.trainingSeconds = 0
       cancelPair(state, p.id)
     }
+    if (dest) p.awaitingAssignment = false
     p.roomId = action.roomId
     return success(
       state,
@@ -286,7 +298,7 @@ export function perform(state: State, action: Action): Result {
   if (!room) return fail('房间已不存在')
   const incident = state.incidents.find(i => i.roomId === room.id)
   if (incident) return fail(incident.type === 'fire' ? '房间正在灭火' : '房间正在交战')
-  if (action.type === 'upgrade') return upgrade(state, room)
+  if (action.type === 'upgrade') return upgrade(state, room, action.expectedLevel)
   if (action.type === 'demolish') return demolish(state, room)
   if (!isProductionRoom(room)) return fail('这里没有生产设备')
   if (room.kind === 'medbay') {

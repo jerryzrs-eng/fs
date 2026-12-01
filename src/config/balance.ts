@@ -19,13 +19,27 @@ function trainingRoom(name: string, trainingStat: Stat, unlockPopulation: number
     cost: 150, baseYield: 0, baseSeconds: 0, storage: 0, draw: 0.04 }
 }
 
+export const ENTRANCE_LEVELS = [
+  { capacity: 2, hp: 100, cost: 0 },
+  { capacity: 4, hp: 200, cost: 300 },
+  { capacity: 6, hp: 350, cost: 900 },
+] as const
+
+export const RAID = {
+  minPopulation: 10, checkSeconds: 60, chance: 0.12, cooldownSeconds: 600,
+  warningSeconds: 30, gateDamage: 5, moveSeconds: 4, roomSeconds: 4,
+  maxRooms: 12, maxMoves: 32, maxEnemies: 3, maxPendingRewards: 8,
+  enemy: { name: '山隘掠夺者', maxHP: 16, damage: { min: 2, max: 4 } },
+  credits: 35, itemChance: 0.3, itemKind: 'signalPistol',
+} as const
+
 export const ROOM_TYPES: Record<Kind, RoomSpec> = {
   entrance: {
     unlockPopulation: 0,
     name: '前哨入口',
     resource: null,
     stat: null,
-    maxLevel: 1,
+    maxLevel: ENTRANCE_LEVELS.length,
     cost: 0,
     baseYield: 0,
     baseSeconds: 0,

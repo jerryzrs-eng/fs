@@ -1,4 +1,4 @@
-import { ROOM_TYPES, RULES } from '../config/balance'
+import { ENTRANCE_LEVELS, ROOM_TYPES, RULES } from '../config/balance'
 import type { Kind, Room, State } from '../core/types'
 
 export function roomWidth(room: Pick<Room, 'kind' | 'size'>) {
@@ -41,6 +41,7 @@ export function buildCost(state: State, kind: Kind) {
 }
 
 export function upgradeCost(room: Room) {
+  if (room.kind === 'entrance') return ENTRANCE_LEVELS[room.level]?.cost ?? 0
   const { upgradeFactor, sharedUpgradeDiscount } = RULES.economy
   return Math.ceil(
     ROOM_TYPES[room.kind].cost *
