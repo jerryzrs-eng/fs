@@ -211,13 +211,14 @@ describe('P4 岗位占用与救援资格', () => {
     const { hp, xp } = mother
     const progress = diner.progress
     advance(state, start + 1000)
-    expect(state.incidents[0].strength).toBeCloseTo(2 - RULES.fire.fuelLoss)
+    expect(state.incidents.find(i => i.type === 'fire')!.strength).toBeCloseTo(2 - RULES.fire.fuelLoss)
     const unguarded = structuredClone(state)
-    unguarded.incidents[0].strength = 20
-    unguarded.incidents[0].age = RULES.fire.spreadAge - 1
+    const fire = unguarded.incidents.find(i => i.type === 'fire')!
+    fire.strength = 20
+    fire.age = RULES.fire.spreadAge - 1
     unguarded.seed = 1
     advance(unguarded, unguarded.lastTick + 1000)
-    expect(unguarded.incidents[0].spread).toBe(true)
+    expect(fire.spread).toBe(true)
     expect(unguarded.incidents.some(i => i.roomId !== diner.id)).toBe(true)
     expect(mother).toMatchObject({ hp, xp, roomId: diner.id })
     expect(diner.progress).toBe(progress)

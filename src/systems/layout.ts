@@ -81,7 +81,7 @@ export function buildReason(state: State, kind: Kind, x: number, y: number): str
       return r && touchesSide(site, r)
     })
   )
-    return '相邻房间正在救火，请稍后施工'
+    return '相邻房间有事故，请稍后施工'
   if (state.resources.credits < buildCost(state, kind)) return '建设券不足'
   return null
 }

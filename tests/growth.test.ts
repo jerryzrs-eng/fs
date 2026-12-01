@@ -38,7 +38,7 @@ function trainingGame(x = 3) {
 describe('work gloves and effective SPECIAL', () => {
   it('starts and recruits with legal growth state, and queries have no side effects', () => {
     const state = createGame(start)
-    expect(state.version).toBe(4)
+    expect(state.version).toBe(5)
     expect(state.items).toEqual([{ id: expect.any(String), kind: 'workGloves', holderId: null }])
     expect(state.residents.every(person => person.trainingSeconds === 0)).toBe(true)
     const wearer = state.residents[0]
@@ -127,14 +127,14 @@ describe('work gloves and effective SPECIAL', () => {
       act(state, { type: 'assign', residentId: person.id, roomId: entry.id })
       act(state, { type: 'recruit' })
       const wait = recruitWait(state)
-      person.hp = 50
+      person.hp = 85
       advance(state, start + 1_000)
-      const recovered = person.hp - 50
+      const recovered = person.hp - 85
       const gym = buildGym(state)
       act(state, { type: 'assign', residentId: person.id, roomId: gym.id })
       state.incidents.push({ type: 'fire', roomId: gym.id, strength: 38, age: 0, spread: false })
       advance(state, start + 2_000)
-      return { pay, wait, recovered, fireRemaining: state.incidents[0].strength }
+      return { pay, wait, recovered, fireRemaining: state.incidents.find(i => i.type === 'fire')!.strength }
     }
     const low = outcomes(1, false)
     const high = outcomes(9, false)

@@ -3,7 +3,7 @@ import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
 import { progressPairs, settleLifeDeadlines } from './population'
 import { stepIncidents } from './incidents'
-import { consumption, reserves, maxHP, roomSeconds, staff, unpoweredRooms } from './metrics'
+import { consumption, isProductionRoom, reserves, maxHP, roomSeconds, staff, unpoweredRooms } from './metrics'
 
 function progressWork(state: State, seconds: number, cut: Set<string>) {
   const burning = new Set(state.incidents.map((fire) => fire.roomId))
@@ -16,7 +16,7 @@ function progressWork(state: State, seconds: number, cut: Set<string>) {
         if (person.stats[stat] < RULES.people.statLimit)
           person.trainingSeconds = Math.min(trainingDuration(person, stat), person.trainingSeconds + seconds)
       }
-    } else if (ROOM_TYPES[room.kind].resource && room.progress < 1) {
+    } else if (isProductionRoom(room) && room.progress < 1) {
       room.progress = Math.min(1, room.progress + seconds / roomSeconds(state, room))
     }
   }
@@ -33,13 +33,15 @@ function step(state: State, offline: boolean) {
   const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } =
     RULES.people
   const burning = new Set(state.incidents.map((event) => event.roomId))
+  const quarters = new Set(state.rooms.filter(r => r.kind === 'quarters').map(r => r.id))
   for (const p of state.residents) {
+    if (p.hp <= 0) continue
     if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
-    if (state.resources.water < reserve.water) p.hp = Math.max(minHP, p.hp - dehydrationLoss)
-    else if (!p.roomId || !burning.has(p.roomId)) {
+    if (state.resources.water < reserve.water) p.hp = Math.max(Math.min(minHP, p.hp), p.hp - dehydrationLoss)
+    else if (p.hp >= Math.floor(maxHP(p) * RULES.medical.recoveryThreshold) && (!p.roomId || !burning.has(p.roomId))) {
       const recovery = hpRecovery * (1 + effectiveStat(state, p, 'I') * RULES.people.carePerIntelligence)
-      p.hp = Math.min(maxHP(p), p.hp + recovery)
+      p.hp = Math.min(maxHP(p), p.hp + recovery * (p.roomId && quarters.has(p.roomId) ? RULES.medical.quartersRecoveryMultiplier : 1))
     }
   }
   stepIncidents(state, offline)

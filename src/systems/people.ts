@@ -34,7 +34,7 @@ export function makeResident(state: State, sex?: Sex): Resident {
 }
 
 export function earnXP(state: State, p: Resident, amount: number) {
-  if (p.level >= RULES.work.maxLevel) return
+  if (p.hp <= 0 || p.level >= RULES.work.maxLevel) return
   p.xp += amount
   while (p.xp >= xpNeeded(p) && p.level < RULES.work.maxLevel) {
     const oldMax = maxHP(p)

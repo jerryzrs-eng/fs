@@ -1,6 +1,7 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
-import type { Incident, Room, State } from '../core/types'
+import type { FireIncident, Room, State } from '../core/types'
 import { effectiveStat } from './attributes'
+import { startInfestation, stepCombat } from './combat'
 import { touchesFloor, touchesSide } from './layout'
 import { staff } from './metrics'
 import { canRescue } from './population'
@@ -21,7 +22,7 @@ export function ignite(state: State, room: Room) {
   note(state, ROOM_TYPES[room.kind].name + ' 出现火情')
 }
 
-function fightFire(state: State, fire: Incident, offline: boolean) {
+function fightFire(state: State, fire: FireIncident, offline: boolean) {
   const room = state.rooms.find((r) => r.id === fire.roomId)
   if (!room) return
   const rules = RULES.fire
@@ -29,7 +30,7 @@ function fightFire(state: State, fire: Incident, offline: boolean) {
   fire.age++
   fire.strength -= rules.fuelLoss
   for (const person of team) {
-    person.hp = Math.max(RULES.people.minHP, person.hp - rules.damage)
+    person.hp = Math.max(Math.min(person.hp, RULES.people.minHP), person.hp - rules.damage)
     fire.strength -= rules.crewStrength + effectiveStat(state, person, 'E') * rules.enduranceStrength
   }
   if (fire.strength <= 0) {
@@ -43,7 +44,7 @@ function fightFire(state: State, fire: Incident, offline: boolean) {
     offline ||
     fire.spread ||
     fire.age < rules.spreadAge ||
-    state.incidents.length >= rules.simultaneousLimit
+    state.incidents.filter(i => i.type === 'fire').length >= rules.simultaneousLimit
   )
     return
   fire.spread = true
@@ -54,16 +55,35 @@ function fightFire(state: State, fire: Incident, offline: boolean) {
     ignite(state, targets[Math.floor(random(state) * targets.length)]!)
 }
 
-const handlers: Record<Incident['type'], (state: State, event: Incident, offline: boolean) => void> = {
-  fire: fightFire,
+function scheduleFire(state: State, age: number) {
+  const { grace, checkSeconds, chance, maxChance, extraRoomChance } = RULES.fire
+  if (age < grace || age % checkSeconds !== 0 || state.incidents.some(i => i.type === 'fire')) return
+  if (random(state) >= Math.min(maxChance, chance + state.rooms.length * extraRoomChance)) return
+  const rooms = state.rooms.filter(r => susceptible(state, r))
+  if (rooms.length) ignite(state, rooms[Math.floor(random(state) * rooms.length)]!)
+}
+
+function scheduleInfestation(state: State, age: number) {
+  const rules = RULES.combat
+  if (age < rules.grace || age % rules.checkSeconds !== 0 || state.peakPopulation < rules.minPopulation) return
+  if (state.incidents.filter(i => i.type === 'infestation').length >= rules.simultaneousLimit) return
+  const rooms = state.rooms.filter(r => susceptible(state, r))
+  if (!rooms.length || random(state) >= rules.chance) return
+  const room = rooms[Math.floor(random(state) * rooms.length)]!
+  const advanced = state.peakPopulation >= rules.advancedPopulation
+  const kind = advanced && random(state) < rules.advancedChance ? 'glowMoth' : 'shaleMite'
+  const limit = advanced ? Math.min(rules.maxEnemies, room.level + room.size) : 1
+  const count = limit > 1 ? 1 + Math.floor(random(state) * limit) : 1
+  startInfestation(state, room, kind, count)
 }
 
 export function stepIncidents(state: State, offline: boolean) {
-  for (const event of [...state.incidents]) handlers[event.type](state, event, offline)
-  const { grace, checkSeconds, chance, maxChance, extraRoomChance } = RULES.fire
+  for (const event of [...state.incidents]) {
+    if (event.type === 'fire') fightFire(state, event, offline)
+    else stepCombat(state, event)
+  }
+  if (offline) return
   const age = Math.floor((state.lastTick - state.started) / 1000)
-  if (offline || state.incidents.length || age < grace || age % checkSeconds !== 0) return
-  if (random(state) >= Math.min(maxChance, chance + state.rooms.length * extraRoomChance)) return
-  const rooms = state.rooms.filter((r) => susceptible(state, r))
-  if (rooms.length) ignite(state, rooms[Math.floor(random(state) * rooms.length)]!)
+  scheduleFire(state, age)
+  scheduleInfestation(state, age)
 }
