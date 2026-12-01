@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
 import { effectiveDpr, qualityChanges, renderQuality } from '../ui/render-quality'
 import { motionDisabled } from '../ui/motion'
-import type { Controller, ItemKind, Kind, Room } from '../core/types'
-import { ITEM_TYPES, ROOM_TYPES, RULES } from '../config/balance'
+import type { Controller, ItemKind, Kind, Resident, Room } from '../core/types'
+import { ENEMY_TYPES, ITEM_TYPES, ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
-import { workerCap } from '../systems/game'
+import { workerCap, maxHP, medicalStorage } from '../systems/game'
+import { prepareBattleFrames } from './battle'
 import {
   TRAINING_ROOM_KINDS,
   dispatchAction,
@@ -55,6 +56,9 @@ export type ResidentVisualState =
   | 'work'
   | 'train'
   | 'pair'
+  | 'combat'
+  | 'hit'
+  | 'dead'
   | 'firefight'
   | 'evade'
 
@@ -92,6 +96,10 @@ interface Walker {
   activeLiftCol: number | null
   state: ResidentVisualState
   animKey: string
+  hp: number
+  lastHit: number
+  recoveredUntil: number
+  revived: boolean
   lastX: number
   lastFlip: boolean
 }
@@ -104,9 +112,14 @@ const weaponSpecs = Object.values(ITEM_TYPES).filter(item => item.slot === 'weap
 // while training and while fighting a fire the prop rides at the belt.
 function followWeapon(weapon: Phaser.GameObjects.Image, body: Phaser.GameObjects.Sprite) {
   const frame = String(body.frame.name)
-  const pose = weapon.texture.has(frame) ? frame : 'stowed'
+  const aiming = frame.startsWith('aim:')
+  const pose = aiming ? 'idle:0' : weapon.texture.has(frame) ? frame : 'stowed'
   if (weapon.frame.name !== pose) weapon.setFrame(pose)
-  weapon.setPosition(body.x, body.y).setFlipX(body.flipX)
+  // Move the canonical idle grip onto the foremost hand of the aimed pose.
+  const col = aiming ? Number(frame.at(-1)) : 0
+  const offsetX = aiming ? [13,14,10,15][col] : 0
+  const offsetY = aiming ? [-5,-7,-10,-5][col] : 0
+  weapon.setPosition(body.x + (body.flipX ? -1 : 1) * offsetX, body.y + offsetY).setFlipX(body.flipX)
     .setScale(body.scaleX, body.scaleY).setAlpha(body.alpha)
 }
 
@@ -129,6 +142,7 @@ class ShelterScene extends Phaser.Scene {
   private rooms!: Phaser.GameObjects.Container
   private liftCabs!: Phaser.GameObjects.Graphics
   private residents!: Phaser.GameObjects.Container
+  private combatMarks!: Phaser.GameObjects.Graphics
   private outlines!: Phaser.GameObjects.Graphics
   private dragLayer!: Phaser.GameObjects.Container
   private dragGhostShadow!: Phaser.GameObjects.Image
@@ -151,7 +165,8 @@ class ShelterScene extends Phaser.Scene {
   private initialGround = 0
   private homeScale = 1
   private cut = new Set<string>()
-  private burningIds = new Set<string>()
+  private hazardIds = new Set<string>()
+  private infestedIds = new Set<string>()
   private placing: PresentationKind | null = null
   private carrying: { id: string; position: Point } | null = null
   private syncNext = 0
@@ -183,6 +198,11 @@ class ShelterScene extends Phaser.Scene {
         width: 192 * this.artDensity, height: 162 * this.artDensity,
       })
     }
+    for (const kind of Object.keys(ENEMY_TYPES)) {
+      this.load.svg('vector:' + kind + '-anim', art + kind + '-anim.svg', {
+        width: 256 * this.artDensity, height: 176 * this.artDensity,
+      })
+    }
     this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
     this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
     const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), ...TRAINING_ROOM_KINDS])
@@ -193,6 +213,9 @@ class ShelterScene extends Phaser.Scene {
       })
     }
     for (let i = 0; i < 6; i++) {
+      this.load.svg('vector:person' + i + '-combat', art + 'person-' + i + '-combat.svg', {
+        width: 256 * this.artDensity, height: 216 * this.artDensity,
+      })
       this.load.svg('vector:person' + i + '-anim', art + 'person-' + i + '-anim.svg', {
         width: 128 * this.artDensity,
         height: 54 * this.artDensity * ANIM_SHEET_ROWS.length,
@@ -224,6 +247,7 @@ class ShelterScene extends Phaser.Scene {
       }
       sheet.add('stowed', 0, 0, 2 * h, w, h)
     }
+    prepareBattleFrames(this)
     prepareRoomFrames(this)
     registerResidentAnims(this)
     if (this.qa) {
@@ -250,6 +274,7 @@ class ShelterScene extends Phaser.Scene {
     this.rooms = this.add.container()
     this.liftCabs = this.add.graphics()
     this.residents = this.add.container()
+    this.combatMarks = this.add.graphics()
     this.outlines = this.add.graphics()
 
     this.dragLayer = this.add.container(0, 0).setVisible(false)
@@ -268,7 +293,7 @@ class ShelterScene extends Phaser.Scene {
 
     this.staticWorld.add([this.sitesLayer, this.interiors])
     this.backdropSource.add([this.sky, this.soil, this.staticWorld])
-    this.world.add([this.rooms, this.liftCabs, this.residents, this.outlines, this.dragLayer])
+    this.world.add([this.rooms, this.liftCabs, this.residents, this.combatMarks, this.outlines, this.dragLayer])
 
     for (let i = 0; i < RULES.grid.floors; i++) {
       this.depthMarkers.push(
@@ -310,7 +335,7 @@ class ShelterScene extends Phaser.Scene {
       for (const walker of this.people.values()) {
         if (walker.image.visible && !this.still) {
           if (walker.image.anims.isPaused) walker.image.anims.resume()
-          else if (!walker.image.anims.isPlaying && walker.animKey) walker.image.play(walker.animKey, true)
+          else if (!walker.image.anims.isPlaying && walker.animKey && walker.state !== 'dead') walker.image.play(walker.animKey, true)
         }
       }
     }
@@ -496,7 +521,7 @@ class ShelterScene extends Phaser.Scene {
     const st = readState(this.control)
     const person = st.residents.find((r) => r.id === id)
     const room =
-      st.rooms.find((r) => r.id === (person?.roomId ?? id)) ??
+      st.rooms.find((r) => r.id === (person?.roomId ?? (person?.hp === 0 ? this.people.get(id)?.home : id))) ??
       (person ? st.rooms.find((r) => r.kind === 'entrance') : undefined)
     if (!room) return
     this.z = Math.max(this.z, Math.min((this.viewport.width * 0.55) / (roomWidth(room) * TILE), 1))
@@ -652,7 +677,7 @@ class ShelterScene extends Phaser.Scene {
     if (v03 && life && !life.canAssign) {
       tone = 'warn'
       color = 0xe57a64
-      label = '成长期 · 无需派岗'
+      label = resident.hp <= 0 ? '待复活 · 无法派岗' : '成长期 · 无需派岗'
     } else if (room) {
       const cap = Object.hasOwn(ROOM_TYPES, room.kind)
         ? workerCap(room as Room)
@@ -660,7 +685,7 @@ class ShelterScene extends Phaser.Scene {
           ? 0
           : 2 * room.size
       const staffed = st.residents.filter((person) => person.roomId === room.id).length
-      const burning = this.burningIds.has(room.id)
+      const burning = this.hazardIds.has(room.id)
       const spec = roomSpec(room.kind)
       if (room.kind === 'lift' || cap <= 0) {
         tone = 'warn'
@@ -669,7 +694,7 @@ class ShelterScene extends Phaser.Scene {
       } else if (v03 && life && burning && !life.canRescue) {
         tone = 'warn'
         color = 0xe57a64
-        label = spec.name + ' · 火情禁入'
+        label = spec.name + (this.infestedIds.has(room.id) ? ' · 虫群禁入' : ' · 火情禁入')
       } else if (resident.roomId === room.id || (!resident.roomId && room.kind === 'entrance')) {
         tone = 'neutral'
         color = 0xe8db9e
@@ -683,10 +708,10 @@ class ShelterScene extends Phaser.Scene {
         color = 0xaef0b2
         const tStat = roomTrainingStat(room.kind)
         const actionText = burning
-          ? '紧急灭火'
+          ? (this.infestedIds.has(room.id) ? '增援战斗' : '紧急灭火')
           : tStat
             ? `训练 ${tStat}`
-            : spec.resource
+            : spec.resource || room.kind === 'medbay'
               ? '派驻生产'
               : room.kind === 'quarters'
                 ? '入住休息'
@@ -696,7 +721,7 @@ class ShelterScene extends Phaser.Scene {
         const unit = Math.min(room.size - 1, Math.floor(previewSlot / 2))
         const slotInUnit = previewSlot % 2
         const stationX =
-          isTrainingRoomKind(room.kind) || spec.resource || room.kind === 'entrance'
+          isTrainingRoomKind(room.kind) || spec.resource || room.kind === 'medbay' || room.kind === 'entrance'
             ? room.x * TILE + unit * 2 * TILE + (slotInUnit === 0 ? 64 : 176)
             : room.x * TILE + 36 + ((roomWidth(room) * TILE - 72) * (previewSlot + 0.5)) / Math.max(1, staffed + 1)
         targetSpot = { x: stationX, y: floorFootY(room.y) }
@@ -806,7 +831,7 @@ class ShelterScene extends Phaser.Scene {
     const w = roomWidth(room) * TILE
     const y = floorFootY(room.y) + (index % 2) * 2
     const powered = !this.cut.has(room.id)
-    const burning = this.burningIds.has(room.id)
+    const burning = this.hazardIds.has(room.id)
     const life = v03 ? queryLifeStatus(st, person.id, this.adapter) : null
     const isChild = life?.phase === 'child'
     const isMaternity = life?.phase === 'pregnant' || life?.phase === 'birthReady'
@@ -824,6 +849,10 @@ class ShelterScene extends Phaser.Scene {
         flip: !isChild,
         slot: index % 2,
       }
+    }
+    if (this.infestedIds.has(room.id)) {
+      const x = left + 24 + ((w * .48 - 28) * (index + .5)) / people.length
+      return { x, y, flip: false, slot: index % 2 }
     }
     if (burning) {
       const x = left + 38 + ((w - 76) * (index + 0.5)) / Math.max(1, people.length)
@@ -853,7 +882,7 @@ class ShelterScene extends Phaser.Scene {
         slot,
       }
     }
-    if (spec.resource !== null || room.kind === 'entrance') {
+    if (spec.resource !== null || room.kind === 'medbay' || room.kind === 'entrance') {
       const unit = Math.min(room.size - 1, Math.floor(index / 2))
       const slot = index % 2
       return {
@@ -884,7 +913,10 @@ class ShelterScene extends Phaser.Scene {
     this.floorById = new Map(st.rooms.map((room) => [room.id, room]))
     this.cut = queryUnpoweredRooms(st, this.adapter)
     const incidentByRoom = new Map(st.incidents.map((inc) => [inc.roomId, inc]))
-    this.burningIds = new Set(incidentByRoom.keys())
+    this.hazardIds = new Set(incidentByRoom.keys())
+    const medical = st.medical ? medicalStorage({ rooms: st.rooms as Room[], medical: st.medical }) : null
+    const medicalSpace = medical ? medical.capacity - medical.kits : 0
+    this.infestedIds = new Set(st.incidents.filter(i => i.type === 'infestation').map(i => i.roomId))
     for (const room of st.rooms) {
       const key = [room.kind, room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
@@ -902,7 +934,10 @@ class ShelterScene extends Phaser.Scene {
         st.residents.some(
           (p) => p.roomId === room.id && queryTrainingStatus(st, p.id, this.adapter)?.status === 'active'
         )
-      const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive)
+      const fighting = incident?.type === 'infestation' && st.residents.some(p =>
+        p.roomId === room.id && p.hp > 0 && p.adultAt == null && !p.pregnancy)
+      const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive,
+        fighting, this.animClock, this.still, medicalSpace)
       if (lightingChanged) this.backdropDirty = true
     }
     this.syncPeople(st)
@@ -995,7 +1030,11 @@ class ShelterScene extends Phaser.Scene {
     this.roster.clear()
     const entrance = st.rooms.find((r) => r.kind === 'entrance')
     for (const p of st.residents) {
-      const roomId = p.roomId ?? entrance?.id
+      // A casualty stays where the committed loss was observed. On a fresh load the
+      // unassigned resident appears at the entrance, where the profile still opens.
+      const previous = this.people.get(p.id)
+      const casualtyRoom = p.hp === 0 && previous && this.floorById.has(previous.home) ? previous.home : null
+      const roomId = p.roomId ?? casualtyRoom ?? entrance?.id
       if (!roomId) continue
       const roster = this.roster.get(roomId) ?? []
       roster.push(p)
@@ -1052,12 +1091,19 @@ class ShelterScene extends Phaser.Scene {
             activeLiftCol: null,
             state: initialRoute.length ? 'walk' : 'idle',
             animKey: '',
+            hp: p.hp, lastHit: -Infinity, recoveredUntil: 0, revived: false,
             lastX: startPos.x,
             lastFlip: station.flip,
           }
           this.people.set(p.id, walker)
         }
 
+        if (p.hp < walker.hp && this.infestedIds.has(roomId)) walker.lastHit = this.animClock
+        if (p.hp > walker.hp && (walker.hp === 0 || p.hp - walker.hp > 1)) {
+          walker.revived = walker.hp === 0
+          walker.recoveredUntil = performance.now() + 1200
+        }
+        walker.hp = p.hp
         const weapon = weapons.get(p.id)
         if (weapon && !walker.weapon) {
           walker.weapon = this.add.image(walker.image.x, walker.image.y, weapon, 'stowed').setOrigin(0.5, 1)
@@ -1069,6 +1115,11 @@ class ShelterScene extends Phaser.Scene {
           walker.weapon.setTexture(weapon, 'stowed')
         }
 
+        if (p.hp === 0) {
+          walker.routePlan = []
+          walker.activeLiftCol = null
+          return
+        }
         if (walker.home !== roomId) {
           const origin =
             this.roomAt({ x: walker.groundPos.x, y: walker.groundPos.y - 8 }) ??
@@ -1117,7 +1168,7 @@ class ShelterScene extends Phaser.Scene {
     if (this.still) {
       if (walker.animKey !== nextAnimKey) {
         const anim = this.anims.get(nextAnimKey)
-        const first = anim?.frames[0]
+        const first = clip === 'down' ? anim?.frames.at(-1) : anim?.frames[0]
         if (first) walker.image.setTexture(first.textureKey, first.textureFrame)
         walker.image.anims.stop()
         walker.animKey = nextAnimKey
@@ -1127,12 +1178,12 @@ class ShelterScene extends Phaser.Scene {
     walker.image.anims.timeScale = walker.timeScale * speedScale
     if (walker.animKey !== nextAnimKey) {
       const anim = this.anims.get(nextAnimKey)
-      const startFrame = anim && anim.frames.length > 0 ? walker.stagger % anim.frames.length : 0
+      const startFrame = clip !== 'down' && clip !== 'hit' && anim && anim.frames.length > 0 ? walker.stagger % anim.frames.length : 0
       walker.image.play({ key: nextAnimKey, startFrame })
       walker.animKey = nextAnimKey
     } else if (walker.image.anims.isPaused) {
       walker.image.anims.resume()
-    } else if (!walker.image.anims.isPlaying) {
+    } else if (!walker.image.anims.isPlaying && clip !== 'down') {
       walker.image.play(nextAnimKey, true)
     }
   }
@@ -1144,6 +1195,7 @@ class ShelterScene extends Phaser.Scene {
       }
       return 'preg-idle'
     }
+    if (room.kind === 'medbay') return fullBatch ? 'idle' : 'work'
     if (room.kind === 'power') return fullBatch && subPhase > 0.65 ? 'idle' : 'work'
     if (room.kind === 'diner') return fullBatch && subPhase > 0.65 ? 'idle' : 'work-diner'
     if (room.kind === 'water') return fullBatch && subPhase > 0.65 ? 'idle' : 'work-water'
@@ -1173,6 +1225,7 @@ class ShelterScene extends Phaser.Scene {
     const { width: viewW, height: viewH } = this.viewport
 
     this.liftCabs.clear()
+    this.combatMarks.clear()
     const liftStates = new Map<string, { open: boolean; active: boolean; dir: -1 | 0 | 1 }>()
     const markLift = (roomId: string | undefined, open: boolean, active: boolean, dir: -1 | 0 | 1) => {
       if (!roomId) return
@@ -1188,7 +1241,7 @@ class ShelterScene extends Phaser.Scene {
       if (!room) continue
       const spec = roomSpec(room.kind)
       const powered = !this.cut.has(id)
-      const burning = this.burningIds.has(id)
+      const burning = this.hazardIds.has(id)
       const inTrainingRoom = isTrainingRoomKind(room.kind)
       const roomStat = roomTrainingStat(room.kind)
 
@@ -1260,7 +1313,7 @@ class ShelterScene extends Phaser.Scene {
         if (!inTransit) {
           const stationedMs = Math.max(0, t - walker.stationedAt)
           const allowMicroPatrol =
-            !this.still &&
+            !this.still && person.hp > 0 &&
             stationedMs > 4_500 &&
             !burning &&
             !trainingActive &&
@@ -1272,7 +1325,7 @@ class ShelterScene extends Phaser.Scene {
           const subCycle = ((stationedMs - 4_500) * 0.000056 * walker.timeScale + walker.phase / (Math.PI * 2)) % 1
 
           if (allowMicroPatrol) {
-            const isDutyRoom = powered && (spec.resource !== null || room.kind === 'entrance')
+            const isDutyRoom = powered && (spec.resource !== null || room.kind === 'medbay' || room.kind === 'entrance')
             const span = isDutyRoom ? (station.slot === 0 ? 24 : -24) : station.slot === 0 ? 20 : -20
             if (isDutyRoom) {
               if (subCycle >= 0.42 && subCycle < 0.50) {
@@ -1311,13 +1364,23 @@ class ShelterScene extends Phaser.Scene {
             }
           }
 
-          if (burning) {
+          if (person.hp === 0) {
+            visualState = 'dead'
+            clip = 'down'
+            x = walker.groundPos.x
+            y = walker.groundPos.y
+            flip = walker.lastFlip
+          } else if (burning) {
             if (isChild) {
               visualState = 'evade'
               clip = 'child-evade'
             } else if (isMaternity) {
               visualState = 'evade'
               clip = 'preg-evade'
+            } else if (this.infestedIds.has(id)) {
+              const hit = !this.still && t - walker.lastHit < 340
+              visualState = hit ? 'hit' : 'combat'
+              clip = hit ? 'hit' : walker.weapon ? 'aim' : 'strike'
             } else {
               visualState = 'firefight'
               clip = 'firefight'
@@ -1337,7 +1400,7 @@ class ShelterScene extends Phaser.Scene {
           } else if (patrolling) {
             visualState = 'walk'
             clip = isMaternity ? 'preg-walk' : 'walk'
-          } else if (powered && (spec.resource !== null || room.kind === 'entrance')) {
+          } else if (powered && (spec.resource !== null || room.kind === 'medbay' || room.kind === 'entrance')) {
             const dutyClip = this.resolveStationDutyClip(
               room,
               isMaternity,
@@ -1363,7 +1426,7 @@ class ShelterScene extends Phaser.Scene {
             screenPos.y <= viewH + 84) ||
           this.carrying?.id === person.id
 
-        walker.weapon?.setVisible(onScreen)
+        walker.weapon?.setVisible(onScreen && visualState !== 'dead')
         walker.image.setVisible(onScreen)
         walker.shadow.setVisible(onScreen && visualState !== 'lift-ride')
         if (!onScreen) {
@@ -1378,7 +1441,7 @@ class ShelterScene extends Phaser.Scene {
 
         this.applyWalkerClip(walker, skinIndex, clip, speedScale)
         const breath =
-          this.still || visualState === 'walk' || visualState === 'lift-ride'
+          this.still || visualState === 'walk' || visualState === 'lift-ride' || visualState === 'dead'
             ? 0
             : Math.sin(t * 0.0026 * walker.timeScale + walker.phase) * 0.016
         walker.image
@@ -1386,12 +1449,26 @@ class ShelterScene extends Phaser.Scene {
           .setFlipX(flip)
           .setScale(depthScale * (1 - breath * 0.45), depthScale * (1 + breath))
           .setAlpha(this.carrying?.id === person.id ? 0.56 : 1)
-        if (walker.weapon) followWeapon(walker.weapon, walker.image)
+        if (walker.weapon?.visible) followWeapon(walker.weapon, walker.image)
+        if (visualState === 'combat' || visualState === 'hit') {
+          const bar = this.combatMarks
+          bar.fillStyle(0x22332c, .94).fillRect(x-13, y-56, 26, 4)
+          bar.fillStyle(0x9dd9b0).fillRect(x-12, y-55, 24 * person.hp / maxHP(person as Resident), 2)
+          if (!this.still && clip === 'aim' && walker.image.frame.name === 'aim:2') {
+            const muzzle = x + (walker.weapon?.texture.key === 'signalPistol' ? 20 : 24)
+            const tint = walker.weapon?.texture.key === 'arcCarbine' ? 0xb8e9da : 0xffdb98
+            bar.fillStyle(tint, .96).fillTriangle(muzzle, y-32, muzzle+10, y-35, muzzle+2, y-29)
+            bar.lineStyle(1.1, tint, .76).lineBetween(muzzle+12, y-33, muzzle+22, y-34)
+          }
+        }
         walker.shadow.setDisplaySize(isChild ? 18 : 24, isChild ? 5 : 6).setPosition(x, y + 1)
         walker.lastX = x
         walker.lastFlip = flip
 
-        if (!inTransit && life?.phase === 'birthReady') {
+        if (visualState === 'dead' || performance.now() < walker.recoveredUntil) {
+          this.showWalkerTag(walker, visualState === 'dead' ? '待复活' : walker.revived ? '已复活' : '已治疗',
+            visualState === 'dead' ? 'muted' : 'birth', x, y - (visualState === 'dead' ? 29 : 59))
+        } else if (!inTransit && life?.phase === 'birthReady') {
           const tagFloat = this.still ? 0 : Math.sin(t / 320 + walker.phase) * 1.5
           const text =
             life.birthBlock === 'full' ? '满床' : life.birthBlock === 'fire' ? '暂缓' : '待产'
@@ -1525,6 +1602,7 @@ class ShelterScene extends Phaser.Scene {
           weapon: string | null
         }
       > = {},
+      battles: Record<string, NonNullable<Chamber['battleSnapshot']>> = {},
       lifts: Record<string, { doorOpen: number; active: boolean; direction: -1 | 0 | 1 }> = {},
       fires: Record<
         string,
@@ -1544,6 +1622,8 @@ class ShelterScene extends Phaser.Scene {
       if (view.badge.visible)
         ready[id] = this.screen({ x: r.x * TILE + view.width - 40, y: r.y * FLOOR + view.badge.y })
       if (r.kind === 'lift') lifts[id] = view.liftSnapshot
+      const battle = view.battleSnapshot
+      if (battle && battle.enemies.length) battles[id] = battle
       const fireSnap = view.fireSnapshot
       if (fireSnap.burning || fireSnap.extinguishing) fires[id] = fireSnap
     }
@@ -1572,6 +1652,7 @@ class ShelterScene extends Phaser.Scene {
       anims,
       lifts,
       fires,
+      battles,
       sites,
       placing: this.placing,
       zoom: this.z,

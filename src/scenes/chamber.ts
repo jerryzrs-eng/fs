@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { BattleView, guardPoses } from './battle'
 import { RULES } from '../config/balance'
 import type { Incident, Room } from '../core/types'
 import { output } from '../systems/game'
@@ -21,6 +22,7 @@ export const PAINT: Record<PresentationKind, number> = {
   water: 0x78e0df,
   quarters: 0xe3b0ce,
   storageRoom: 0xc7b58c,
+  medbay: 0xb1dbb6,
   strengthRoom: 0x8ec5ea,
   perceptionRoom: 0x86dfd2,
   agilityRoom: 0xf2a96b,
@@ -100,6 +102,9 @@ export class Chamber {
   private liftDirection: -1 | 0 | 1 = 0
   private readonly readyText: Phaser.GameObjects.Text
   private notice?: Phaser.GameObjects.Text
+  private battle?: BattleView
+  private infested = false
+  private clearUntil = 0
   private burning = false
   private fireSpread = false
   private targetIntensity = 0
@@ -134,7 +139,7 @@ export class Chamber {
     plaque.fillStyle(0x122323, 0.9).fillRoundedRect(7, 5, plateWidth, 20, 4)
     plaque.fillStyle(PAINT[room.kind], 1).fillRoundedRect(11, 10, 2, 10, 1)
     this.interior.add([plaque, text])
-    const production = spec.resource !== null
+    const production = spec.resource !== null || room.kind === 'medbay'
     const track = scene.add
       .rectangle(9, FLOOR - 6, w - 18, 2.5, 0x0d2021, 0.85)
       .setOrigin(0, 0.5)
@@ -217,6 +222,9 @@ export class Chamber {
         ],
         true
       )
+    } else if (room.kind === 'medbay') {
+      badgeInk.fillRoundedRect(-22,-5,13,11,2).fillRect(-19,-8,6,3)
+      badgeInk.fillStyle(PAINT.medbay,1).fillRect(-17,-3,3,7).fillRect(-19,-1,7,3)
     } else if (room.kind === 'water') {
       badgeInk.fillTriangle(-16, -9, -22, 0, -10, 0).fillEllipse(-16, 0, 12, 9)
     } else {
@@ -308,6 +316,8 @@ export class Chamber {
     }
   }
 
+  get battleSnapshot() { return this.battle?.snapshot }
+
   get fireSnapshot() {
     return {
       burning: this.burning,
@@ -323,7 +333,8 @@ export class Chamber {
     room: PresentationRoom,
     powered: boolean,
     incidentOrBurning: Incident | boolean | undefined,
-    trainingActive = false
+    trainingActive = false,
+    guards = false, t = 0, still = false, medicalSpace = 0
   ) {
     const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
@@ -331,10 +342,16 @@ export class Chamber {
     const lightingChanged = this.shade.visible !== shaded
     this.shade.setVisible(shaded)
 
-    const incident = typeof incidentOrBurning === 'object' ? incidentOrBurning : undefined
-    const burning = Boolean(incidentOrBurning)
+    const incident = typeof incidentOrBurning === 'object' && incidentOrBurning.type === 'fire' ? incidentOrBurning : undefined
+    const fight = typeof incidentOrBurning === 'object' && incidentOrBurning.type === 'infestation' ? incidentOrBurning : undefined
+    const burning = incidentOrBurning === true || !!incident
+    if (fight && !this.battle) this.battle = new BattleView(this.root, this.width)
+    this.battle?.sync(fight, guards, t, still)
+    if (this.infested && !fight) this.clearUntil = performance.now() + 1700
+    this.infested = !!fight
+    const hazard = burning || !!fight
     this.burning = burning
-    this.trainingActive = trainingActive && powered && !burning
+    this.trainingActive = trainingActive && powered && !hazard
     for (const light of this.paceLights) light.setVisible(this.trainingActive)
 
     if (burning) {
@@ -363,7 +380,8 @@ export class Chamber {
     this.outageAlert = !burning && !powered && room.kind !== 'lift' && room.kind !== 'entrance'
     if (this.heatRatio > 0 || this.outageAlert) this.ensureHazardLayer()
 
-    const notice = burning ? '火情' : !powered && room.progress < 1 ? '待供电' : ''
+    const medbayFull = room.kind === 'medbay' && medicalSpace <= 0 && room.progress >= 1
+    const notice = burning ? '火情' : fight ? '虫警 · ' + fight.enemies.length : performance.now() < this.clearUntil ? '虫群已清除' : medbayFull ? '药柜已满' : !powered && room.progress < 1 ? '待供电' : ''
     if (notice && !this.notice) {
       this.notice = lettering(this.root.scene, this.width - 8, 7, notice, 11, '#ffddb1')
         .setOrigin(1, 0)
@@ -372,8 +390,8 @@ export class Chamber {
       this.root.add(this.notice)
     }
     this.notice?.setText(notice).setVisible(!!notice)
-    this.badge.setVisible(!burning && room.progress >= 1 && !!spec.resource)
-    if (this.badge.visible) this.readyText.setText('+' + output(room as Room))
+    this.badge.setVisible(!hazard && !medbayFull && room.progress >= 1 && (!!spec.resource || room.kind === 'medbay'))
+    if (this.badge.visible) this.readyText.setText('+' + Math.min(output(room as Room), room.kind === 'medbay' ? medicalSpace : Infinity))
     return lightingChanged
   }
 
@@ -407,6 +425,7 @@ export class Chamber {
   }
 
   animate(t: number, dt = 16) {
+    this.battle?.paint(t, dt === 0)
     if (this.liftOverlay) {
       const target = this.liftWantOpen ? 1 : 0
       if (t === 0 && dt === 0) {
@@ -582,7 +601,7 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
   const fire = scene.textures.get('fire')
   const { width, height } = fire.getSourceImage()
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
-  for (const kind of ['power', 'diner', 'quarters', 'water', 'storageRoom', ...TRAINING_ROOM_KINDS]) {
+  for (const kind of ['power', 'diner', 'quarters', 'water', 'storageRoom', 'medbay', ...TRAINING_ROOM_KINDS]) {
     if (!scene.textures.exists(kind)) continue
     const tex = scene.textures.get(kind)
     const { width: w, height: h } = tex.getSourceImage()
@@ -651,6 +670,7 @@ export const ANIM_SHEET_ROWS = [
 ] as const
 
 export type AnimClipName =
+  | (typeof guardPoses)[number]
   | 'idle'
   | 'walk'
   | 'work'

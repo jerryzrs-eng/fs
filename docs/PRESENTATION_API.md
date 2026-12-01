@@ -1,5 +1,12 @@
 # 表现层对接与边界审查
 
+## v0.3.2 事故与医疗
+
+- `incidentStatus(s, roomId)` 为无事故的房间返回 null。火灾可读取火势、蔓延状态；入侵可读取敌人实例、生命和 elapsedSeconds。defenderIds 是房内有资格的居民，supportIds 是当前能调入的居民。
+- `careStatus(s, residentId)` 返回当前生命、最大值、医疗包数量、此次可恢复生命、复活生命及费用，同时给出相应操作的拒绝原因。档案提交 `heal` 或 `revive`；治疗可传入显示时的 expectedHp 防止快速重复使用同一份报价。
+- `medicalStorage(s)` 返回 kits 与 capacity。医疗室共用 collect，支援和撤离共用 assign。界面将火灾与入侵分别展示。敌人帧、受击和倒地特效取自已经提交的战斗状态，切换动画和画质不推进时钟。
+- QA 构建在独立存档中接受 triggerInfestation、setHP、adjustKits、generateItem。正式包由编译模式移除控制台和命令分派器。[QA 规则](../src/systems/test-console.ts)
+
 ## v0.3.1 装备查询与命令
 
 | 模型入口 | 返回内容与使用方 |

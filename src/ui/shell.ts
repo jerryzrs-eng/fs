@@ -152,14 +152,16 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
     $('.crew-count').textContent = pop.count + '/' + pop.capacity
     $('#actions [data-view=storage]').hidden = s.version < 4 || !!adapter?.gear || !queryBuildingUnlock(s, 'storageRoom', adapter)?.unlocked
     refreshRecruit()
-    const fire = s.rooms.find((r) => r.id === s.incidents[0]?.roomId)
-    alarm = fire?.id
-    guide.dataset.alarm = String(!!fire)
-    $('.guide-skip').hidden = !!fire
-    guide.hidden = !!kind || (!fire && !guideSteps[s.tutorial])
-    if (fire) {
-      guide.querySelector('small')!.textContent = '火情警报　B' + String(fire.y + 1).padStart(2, '0')
-      guide.querySelector('strong')!.textContent = roomSpec(fire.kind).name + '失火 · 前往支援'
+    const event = s.incidents[0]
+    const room = s.rooms.find(r => r.id === event?.roomId)
+    alarm = room?.id
+    guide.dataset.alarm = String(!!room)
+    $('.guide-skip').hidden = !!room
+    guide.hidden = !!kind || (!room && !guideSteps[s.tutorial])
+    if (room) {
+      const infestation = event?.type === 'infestation'
+      guide.querySelector('small')!.textContent = (infestation ? '入侵警报　B' : '火情警报　B') + String(room.y + 1).padStart(2, '0')
+      guide.querySelector('strong')!.textContent = roomSpec(room.kind).name + (infestation ? '交战中 · 前往增援' : '失火 · 前往支援')
     } else if (!guide.hidden) {
       guide.querySelector('small')!.textContent =
         '值班指引　' + String(s.tutorial + 1).padStart(2, '0') + ' / 03'

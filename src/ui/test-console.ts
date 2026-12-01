@@ -1,6 +1,6 @@
 import { esc } from './html'
-import type { Controller, Stat } from '../core/types'
-import { STAT_NAMES } from '../config/balance'
+import type { Controller, EnemyKind, ItemKind, Stat } from '../core/types'
+import { ENEMY_TYPES, ITEM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import {
   getTestCommand,
   queryCapacity,
@@ -115,7 +115,7 @@ export function mountTestConsole(
       </section>
 
       <section class="tc-card" data-tc-section="stat">
-        <div class="tc-card-head"><h3>基础属性调整</h3><span>1 – 10</span></div>
+        <div class="tc-card-head"><h3>居民属性与生命</h3><span>1 – 10</span></div>
         <select class="tc-select" data-tc-resident aria-label="选择居民"></select>
         <div class="tc-row">
           <select class="tc-select tc-grow" data-tc-stat aria-label="选择属性">
@@ -126,6 +126,10 @@ export function mountTestConsole(
           <button type="button" class="tc-btn" data-tc-action="stat-inc" aria-label="属性加一">${icon('plus', 15)}</button>
         </div>
         <button type="button" class="tc-btn is-primary" data-tc-action="set-stat">应用基础属性</button>
+        <div class="tc-row" data-tc-survival>
+          <input type="number" class="tc-input tc-grow" min="0" step="1" data-tc-hp aria-label="目标生命值">
+          <button type="button" class="tc-btn" data-tc-action="set-hp">设定生命</button>
+        </div>
       </section>
 
       <section class="tc-card" data-tc-section="time">
@@ -142,10 +146,26 @@ export function mountTestConsole(
       </section>
 
       <section class="tc-card" data-tc-section="fire">
-        <div class="tc-card-head"><h3>触发房间火灾</h3><span data-tc-fire-meta></span></div>
+        <div class="tc-card-head"><h3>房间事故</h3><span data-tc-fire-meta></span></div>
         <div class="tc-row">
-          <select class="tc-select tc-grow" data-tc-room aria-label="选择起火房间"></select>
+          <select class="tc-select tc-grow" data-tc-room aria-label="选择事故房间"></select>
           <button type="button" class="tc-btn is-danger" data-tc-action="trigger-fire">点火</button>
+        </div>
+        <div class="tc-row" data-tc-survival>
+          <select class="tc-select tc-grow" data-tc-enemy aria-label="生物类型">${Object.entries(ENEMY_TYPES).map(([key, def]) => `<option value="${key}">${def.name}</option>`).join('')}</select>
+          <input type="number" class="tc-input" data-tc-count min="1" max="${RULES.combat.maxEnemies}" step="1" value="1" aria-label="生物数量" style="width:50px">
+          <button type="button" class="tc-btn is-danger" data-tc-action="trigger-infestation">触发入侵</button>
+        </div>
+      </section>
+      <section class="tc-card" data-tc-survival>
+        <div class="tc-card-head"><h3>医疗与装备库存</h3></div>
+        <div class="tc-row">
+          <input type="number" class="tc-input tc-grow" data-tc-kits step="1" value="1" aria-label="医疗包增减数量">
+          <button type="button" class="tc-btn" data-tc-action="adjust-kits">增减医疗包</button>
+        </div>
+        <div class="tc-row">
+          <select class="tc-select tc-grow" data-tc-item aria-label="装备种类">${Object.entries(ITEM_TYPES).map(([key, def]) => `<option value="${key}">${def.name}</option>`).join('')}</select>
+          <button type="button" class="tc-btn" data-tc-action="generate-item">装备入库</button>
         </div>
       </section>
 
@@ -263,7 +283,8 @@ export function mountTestConsole(
       }
       roomSelect.value = selectedRoomId
     }
-    fireMeta.textContent = s.incidents.length > 0 ? `火情中 (${s.incidents.length})` : '无火情'
+    fireMeta.textContent = s.incidents.length ? `事故中 (${s.incidents.length})` : '无事故'
+    for (const el of panel.querySelectorAll<HTMLElement>('[data-tc-survival]')) el.hidden = s.version !== 5
 
     syncTimePresets()
 
@@ -422,6 +443,20 @@ export function mountTestConsole(
         )
         return
       }
+      case 'set-hp':
+        await dispatchTest({ type: 'setHP', residentId: selectedResidentId, value: panel.querySelector<HTMLInputElement>('[data-tc-hp]')!.valueAsNumber }, '生命值已设定')
+        return
+      case 'trigger-infestation':
+        await dispatchTest({ type: 'triggerInfestation', roomId: selectedRoomId,
+          kind: panel.querySelector<HTMLSelectElement>('[data-tc-enemy]')!.value as EnemyKind,
+          count: panel.querySelector<HTMLInputElement>('[data-tc-count]')!.valueAsNumber }, '已在目标房间触发生物入侵')
+        return
+      case 'adjust-kits':
+        await dispatchTest({ type: 'adjustKits', delta: panel.querySelector<HTMLInputElement>('[data-tc-kits]')!.valueAsNumber }, '医疗库存已更新')
+        return
+      case 'generate-item':
+        await dispatchTest({ type: 'generateItem', kind: panel.querySelector<HTMLSelectElement>('[data-tc-item]')!.value as ItemKind }, '装备已入库')
+        return
       case 'trigger-fire':
         await dispatchTest({ type: 'triggerFire', roomId: selectedRoomId }, '已在目标房间触发火灾')
         return

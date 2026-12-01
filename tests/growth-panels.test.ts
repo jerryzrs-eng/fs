@@ -140,6 +140,7 @@ describe('v0.2 居民档案、装备与力量训练室面板组件测试', () =>
       active: '训练中',
       noPower: '停电暂停',
       fire: '火情暂停',
+      infestation: '交战暂停',
       ready: '可领取',
       max: '力量已满',
       unassigned: '未派驻',

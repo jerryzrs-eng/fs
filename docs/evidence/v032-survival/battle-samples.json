@@ -1,0 +1,435 @@
+{
+  "entry": "./assets/index-OwsaN-Dn.js",
+  "bundleSHA256": "db15993926efc2b2d1054e6ed001b6ee4766358102c10d8d75f156d01022b20c",
+  "viewport": {
+    "width": 956,
+    "height": 440
+  },
+  "production": true,
+  "elapsedSeconds": 16,
+  "roomId": "r5",
+  "samples": [
+    {
+      "elapsed": 8,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "fall/fall:1",
+        "hit/hit:1",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 8,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "fall/fall:3",
+        "attack/attack:0",
+        "attack/attack:0"
+      ]
+    },
+    {
+      "elapsed": 8,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "attack/attack:3",
+        "attack/attack:3"
+      ]
+    },
+    {
+      "elapsed": 9,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "idle/idle:0",
+        "idle/idle:1"
+      ]
+    },
+    {
+      "elapsed": 9,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "idle/idle:2",
+        "idle/idle:3"
+      ]
+    },
+    {
+      "elapsed": 9,
+      "guards": [
+        40,
+        89
+      ],
+      "enemies": [
+        11,
+        5
+      ],
+      "poses": [
+        "idle/idle:3",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 10,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "idle/idle:0",
+        "idle/idle:1"
+      ]
+    },
+    {
+      "elapsed": 10,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "hit/hit:2",
+        "idle/idle:3"
+      ]
+    },
+    {
+      "elapsed": 10,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "attack/attack:1",
+        "attack/attack:1"
+      ]
+    },
+    {
+      "elapsed": 10,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "attack/attack:3",
+        "attack/attack:3"
+      ]
+    },
+    {
+      "elapsed": 11,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "idle/idle:2",
+        "idle/idle:3"
+      ]
+    },
+    {
+      "elapsed": 11,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "idle/idle:0",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 11,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "idle/idle:1",
+        "idle/idle:2"
+      ]
+    },
+    {
+      "elapsed": 11,
+      "guards": [
+        36,
+        89
+      ],
+      "enemies": [
+        7,
+        5
+      ],
+      "poses": [
+        "idle/idle:3",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 12,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "hit/hit:1",
+        "idle/idle:1"
+      ]
+    },
+    {
+      "elapsed": 12,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "attack/attack:1",
+        "attack/attack:1"
+      ]
+    },
+    {
+      "elapsed": 12,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "attack/attack:3",
+        "attack/attack:3"
+      ]
+    },
+    {
+      "elapsed": 13,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "idle/idle:1",
+        "idle/idle:2"
+      ]
+    },
+    {
+      "elapsed": 13,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "idle/idle:2",
+        "idle/idle:3"
+      ]
+    },
+    {
+      "elapsed": 13,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "idle/idle:3",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 13,
+      "guards": [
+        31,
+        89
+      ],
+      "enemies": [
+        1,
+        5
+      ],
+      "poses": [
+        "idle/idle:1",
+        "idle/idle:2"
+      ]
+    },
+    {
+      "elapsed": 14,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "idle/idle:2",
+        "idle/idle:3"
+      ]
+    },
+    {
+      "elapsed": 14,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "fall/fall:1",
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 14,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "fall/fall:0",
+        "attack/attack:1"
+      ]
+    },
+    {
+      "elapsed": 14,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 15,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "idle/idle:1"
+      ]
+    },
+    {
+      "elapsed": 15,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "idle/idle:2"
+      ]
+    },
+    {
+      "elapsed": 15,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [
+        5
+      ],
+      "poses": [
+        "idle/idle:0"
+      ]
+    },
+    {
+      "elapsed": 16,
+      "guards": [
+        30,
+        89
+      ],
+      "enemies": [],
+      "poses": [
+        "fall/fall:0"
+      ]
+    }
+  ]
+}

@@ -31,10 +31,11 @@ export function consumption(state: State): Record<Resource, number> {
     (sum, r) => sum + ROOM_TYPES[r.kind].draw * r.size * (1 + drawPerLevel * (r.level - 1)),
     0
   )
+  const living = state.residents.filter(p => p.hp > 0).length
   return {
     power,
-    food: state.residents.length * foodPerPerson,
-    water: state.residents.length * waterPerPerson,
+    food: living * foodPerPerson,
+    water: living * waterPerPerson,
     credits: 0,
   }
 }
@@ -53,7 +54,7 @@ export function workerCap(room: Room) {
 }
 
 export function staff(state: State, room: Room) {
-  return state.residents.filter((p) => p.roomId === room.id)
+  return state.residents.filter((p) => p.roomId === room.id && p.hp > 0)
 }
 
 export function roomSeconds(state: State, room: Room) {
@@ -136,8 +137,13 @@ export function recruitWait(state: State) {
   return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + interval))
 }
 
+export function isProductionRoom(room: Pick<Room, 'kind'>) {
+  return room.kind === 'medbay' || Boolean(ROOM_TYPES[room.kind].resource)
+}
+
 export function roomStatus(state: State, room: Room) {
-  if (state.incidents.some((i) => i.roomId === room.id)) return '火灾中'
+  const incident = state.incidents.find(i => i.roomId === room.id)
+  if (incident) return incident.type === 'fire' ? '火灾中' : '交战中'
   const stat = ROOM_TYPES[room.kind].trainingStat
   if (stat) {
     const people = staff(state, room)
@@ -147,9 +153,9 @@ export function roomStatus(state: State, room: Room) {
     if (trainees.some(p => p.trainingSeconds >= trainingDuration(p, stat))) return '待领取'
     return isPowered(state, room) ? '训练中' : '停电'
   }
-  if (ROOM_TYPES[room.kind].resource && room.progress >= 1) return '待收取'
+  if (isProductionRoom(room) && room.progress >= 1) return '待收取'
   if (!isPowered(state, room)) return '停电'
-  if (!ROOM_TYPES[room.kind].resource)
+  if (!isProductionRoom(room))
     return { entrance: '守望中', lift: '运行中', quarters: '居住中', storageRoom: '保管中' }[
       room.kind as 'entrance' | 'lift' | 'quarters' | 'storageRoom'
     ]
@@ -167,7 +173,8 @@ export function trainingStatus(state: State, residentId: string): TrainingView |
   const elapsedSeconds = person.trainingSeconds
   const requiredSeconds = trainingDuration(person, stat)
   let status: TrainingView['status'] = 'active'
-  if (state.incidents.some(i => i.roomId === room.id)) status = 'fire'
+  const incident = state.incidents.find(i => i.roomId === room.id)
+  if (incident) status = incident.type
   else if (elapsedSeconds >= requiredSeconds) status = 'ready'
   else if (!isPowered(state, room)) status = 'noPower'
   return { stat, status, elapsedSeconds, requiredSeconds }

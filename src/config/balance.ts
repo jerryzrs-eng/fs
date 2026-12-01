@@ -1,4 +1,4 @@
-import type { DamageRange, ItemKind, Kind, Rarity, Resource, Stat } from '../core/types'
+import type { DamageRange, EnemyKind, ItemKind, Kind, Rarity, Resource, Stat } from '../core/types'
 
 interface RoomSpec {
   unlockPopulation: number
@@ -87,6 +87,10 @@ export const ROOM_TYPES: Record<Kind, RoomSpec> = {
   enduranceRoom: trainingRoom('耐力训练室', 'E', 14),
   charismaRoom: trainingRoom('魅力训练室', 'C', 16),
   luckRoom: trainingRoom('幸运训练室', 'L', 18),
+  medbay: {
+    unlockPopulation: 10, name: '医疗室', resource: null, stat: 'I', maxLevel: 3,
+    cost: 140, baseYield: 1, baseSeconds: 90, storage: 0, draw: 0.04,
+  },
   storageRoom: {
     unlockPopulation: 8, name: '装备仓库', resource: null, stat: null, maxLevel: 3,
     cost: 95, baseYield: 0, baseSeconds: 0, storage: 0, draw: 0.014,
@@ -147,7 +151,20 @@ export const ITEM_TYPES: Record<ItemKind, ItemSpec> = {
     rarity: 'legendary', bonus: {}, damage: { min: 7, max: 11 }, price: 180 },
 }
 
+export const ENEMY_TYPES: Record<EnemyKind, { name: string; maxHP: number; damage: DamageRange }> = {
+  shaleMite: { name: '页岩螨', maxHP: 5, damage: { min: 1, max: 2 } },
+  glowMoth: { name: '辉尘蛾', maxHP: 12, damage: { min: 2, max: 4 } },
+}
+
 export const RULES = {
+  combat: {
+    grace: 300, checkSeconds: 60, chance: 0.12, minPopulation: 6, advancedPopulation: 10,
+    advancedChance: 0.35, simultaneousLimit: 2, roundSeconds: 2, maxEnemies: 4,
+  },
+  medical: {
+    kitsPerLevel: 4, healHP: 40, reviveCost: 90, reviveFraction: 0.5,
+    recoveryThreshold: 0.8, quartersRecoveryMultiplier: 2,
+  },
   equipment: { baseCapacity: 1, slotsPerLevel: 4, unarmedDamage: { min: 0, max: 1 } },
   population: { pairSeconds: 60, pregnancyMs: 3 * 3600_000, childMs: 3 * 3600_000 },
   growth: { effectiveLimit: 12, trainingStat: 'S', secondsPerRank: 60 },

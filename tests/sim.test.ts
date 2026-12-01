@@ -323,7 +323,9 @@ describe('time settlement and sustained play', () => {
       expect(amount).toBeGreaterThanOrEqual(0)
       expect(amount).toBeLessThanOrEqual(caps[resource as keyof typeof caps])
     }
-    expect(s.residents.every((p) => p.hp >= RULES.people.minHP && p.hp <= maxHP(p))).toBe(true)
+    expect(s.residents.every((p) => p.hp >= 0 && p.hp <= maxHP(p))).toBe(true)
+    expect(s.residents.some((p) => p.hp > 0)).toBe(true)
+    expect(s.residents.filter((p) => p.hp === 0).every((p) => p.roomId === null)).toBe(true)
     expect(s.residents.some((p) => p.level > 1)).toBe(true)
     expect(isConnected(s.rooms)).toBe(true)
     expect(s.resources.credits).toBeGreaterThan(before)

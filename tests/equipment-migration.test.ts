@@ -19,7 +19,7 @@ it('preserves independent item ids, the double-equipped adult and all existing v
   expect(JSON.parse(equipment).checksum).toBe('e7edc6b7')
   expect(s.items.filter(i => i.holderId === 'p8').map(i => i.id)).toEqual(['i15', 'i17'])
   expect(itemStorage(s)).toEqual({ used: 3, capacity: 5 })
-  expect(JSON.parse(encodeSave(s))).toEqual(JSON.parse(equipment))
+  expect(s).toEqual({ ...JSON.parse(equipment).state, version: 5, medical: { kits: 0 } })
   expect(decodeSave(encodeSave(s))).toEqual(s)
 })
 

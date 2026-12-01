@@ -1,6 +1,9 @@
 import { RULES, STAT_NAMES } from '../config/balance'
 import type { Result, State, TestCommand } from '../core/types'
 import { advance, createGame, capacity, populationCap, trainingStatus } from './game'
+import { startInfestation, defeatResident } from './combat'
+import { medicalStorage } from './medical'
+import { receiveItem } from './equipment'
 import { ignite } from './incidents'
 import { maxHP } from './metrics'
 import { makeResident } from './people'
@@ -66,11 +69,32 @@ export function applyTestCommand(state: State, command: TestCommand): Result {
       simulate(state, command.seconds, offline)
       break
     }
+    case 'triggerInfestation': {
+      const room = state.rooms.find(r => r.id === command.roomId)
+      return room ? startInfestation(state, room, command.kind, command.count) : reject('未找到目标房间')
+    }
+    case 'setHP': {
+      const person = state.residents.find(p => p.id === command.residentId)
+      if (!person || !integer(command.value, 0, maxHP(person))) return reject('生命值超出范围')
+      if (person.hp === 0 && command.value > 0) return reject('请在居民档案复活')
+      if (command.value === 0 && person.hp > 0) defeatResident(state, person)
+      else person.hp = command.value
+      break
+    }
+    case 'adjustKits': {
+      const { kits, capacity } = medicalStorage(state)
+      const after = kits + command.delta
+      if (!Number.isSafeInteger(command.delta) || !integer(after, 0, capacity))
+        return reject('医疗包数量超出库容')
+      state.medical.kits = after
+      break
+    }
+    case 'generateItem': return receiveItem(state, command.kind)
     case 'triggerFire': {
       const room = state.rooms.find(r => r.id === command.roomId)
-      if (!room || state.incidents.length) return reject('请选择可起火的房间并先处理现有火情')
+      if (!room || state.incidents.some(i => i.roomId === room.id)) return reject('请选择没有事故的房间')
       ignite(state, room)
-      if (!state.incidents.length) return reject('该房间无法起火')
+      if (!state.incidents.some(i => i.type === 'fire' && i.roomId === room.id)) return reject('该房间无法起火')
       break
     }
     case 'resetTestSave':

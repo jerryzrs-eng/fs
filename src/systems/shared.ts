@@ -16,9 +16,13 @@ export function note(state: State, text: string, time = state.lastTick) {
   if (state.log.length > RULES.logLimit) state.log.pop()
 }
 
-/** One save cursor for rooms, people and items, including imported custom IDs. */
-export function allocateId(state: Pick<State, 'rooms' | 'residents' | 'items' | 'nextId'>, prefix: 'r' | 'p' | 'i') {
+/** One save cursor for rooms, people, items and active enemies, including imported custom IDs. */
+export function allocateId(state: Pick<State, 'rooms' | 'residents' | 'items' | 'incidents' | 'nextId'>, prefix: 'r' | 'p' | 'i' | 'e') {
   const occupied = new Set([...state.rooms, ...state.residents, ...state.items].map(entry => entry.id))
+  for (const incident of state.incidents) {
+    if (incident.type === 'infestation')
+      for (const enemy of incident.enemies) occupied.add(enemy.id)
+  }
   let n = state.nextId
   while (n < Number.MAX_SAFE_INTEGER && occupied.has(prefix + n)) n++
   if (n === Number.MAX_SAFE_INTEGER) {

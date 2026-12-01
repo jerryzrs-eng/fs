@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 
 const name = process.argv[2]
-if (!['starter-v1', 'incident-v1', 'legacy-v0', 'training-v2', 'family-v3', 'equipment-v4'].includes(name)) {
-  throw new Error('Choose starter-v1, incident-v1, legacy-v0, training-v2, family-v3 or equipment-v4')
+if (!['starter-v1', 'incident-v1', 'legacy-v0', 'training-v2', 'family-v3', 'equipment-v4', 'survival-v5'].includes(name)) {
+  throw new Error('Choose starter-v1, incident-v1, legacy-v0, training-v2, family-v3, equipment-v4 or survival-v5')
 }
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
 try {

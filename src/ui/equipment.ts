@@ -14,7 +14,7 @@ export type EquipmentPage =
   | { type: 'targets'; itemId: string; fromId: string | null }
 
 export function hasEquipment(s: PresentationState, adapter?: GrowthViewAdapter): s is State {
-  return !adapter?.gear && s.version === 4 && Array.isArray(s.items)
+  return !adapter?.gear && s.version >= 4 && Array.isArray(s.items)
 }
 export function isItemKind(kind: string | undefined): kind is ItemKind {
   return !!kind && Object.hasOwn(ITEM_TYPES, kind)
@@ -93,23 +93,24 @@ export function residentSlots(s: State, residentId: string, pending: boolean) {
   const damage = weaponDamage(s, residentId)
   if (!person || !equipment || !damage) return ''
   const child = person.adultAt !== null
+  const dead = person.hp === 0
   const cards = slotOrder.map(slot => {
     const item = equipment[slot]
     const title = item ? ITEM_TYPES[item.kind].name : '空槽'
-    return `<button type="button" class="eq-slot" data-slot="${slot}" aria-label="${slots[slot]}槽 · ${title}" ${child || pending ? 'disabled' : ''}>
+    return `<button type="button" class="eq-slot" data-slot="${slot}" aria-label="${slots[slot]}槽 · ${title}" ${child || dead || pending ? 'disabled' : ''}>
       ${item ? picture(item.kind) : `<span class="eq-empty">${icon(slot === 'weapon' ? 'shield' : 'outfit', 23)}</span>`}
       <span class="eq-slot-body"><small>${slots[slot]}</small><strong>${title}</strong></span>${icon('chevron', 12)}</button>`
   }).join('')
   const note = !equipment.weapon ? '徒手伤害' : '武器伤害'
   let quick = ''
   const gloves = s.items.find(item => item.kind === 'workGloves' && item.holderId === null)
-  if (!child && !equipment.outfit && gloves)
+  if (!child && !dead && !equipment.outfit && gloves)
     quick = command('equip', '穿戴工作手套 · S +2', pending)
-  else if (equipment.outfit?.kind === 'workGloves') {
+  else if (!dead && equipment.outfit?.kind === 'workGloves') {
     const reason = unequipItemReason(s, residentId, 'outfit', equipment.outfit.id)
     quick = command('unequip', reason ?? '卸下工作手套', pending || !!reason)
   }
-  return heading('随身装备', child ? '成年后可穿戴' : `${note} ${damage.min}–${damage.max}`) +
+  return heading('随身装备', dead ? '保留至复活' : child ? '成年后可穿戴' : `${note} ${damage.min}–${damage.max}`) +
     `<div class="eq-slots">${cards}</div>` + quick
 }
 
@@ -154,7 +155,7 @@ export function equipmentPage(s: State, route: EquipmentPage, residentId: string
     Object.entries(spec.bonus).map(([stat, value]) =>
       `<div><dt>${stat} · ${STAT_NAMES[stat as keyof typeof STAT_NAMES]}</dt><dd>+${value}</dd></div>`).join('') + '</dl>' +
     (local ? command('equip-here', equipBlocked ?? '穿给' + local.name, pending || !!equipBlocked, true) : '') +
-    command('choose-holder', holder ? '移交给居民' : '选择穿戴居民', pending, !local, item.holderId) +
+    command('choose-holder', holder?.hp === 0 ? '持有人复活后可移交' : holder ? '移交给居民' : '选择穿戴居民', pending || holder?.hp === 0, !local, item.holderId) +
     (holder ? command('return-item', returnBlocked ?? '卸下并入库', pending || !!returnBlocked, false, holder.id) : '') +
     (siblings.length > 1 ? heading('同款在库', `${siblings.length} 件`) +
       `<div class="eq-instances">${siblings.map(i => `<button type="button" class="fp-btn" data-item-id="${esc(i.id)}" aria-pressed="${i.id === item.id}">${esc(i.id)}</button>`).join('')}</div>` : '')

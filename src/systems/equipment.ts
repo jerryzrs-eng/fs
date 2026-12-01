@@ -44,6 +44,7 @@ export function orderItemReason(state: State, kind: ItemKind) {
 function placeReason(state: State, residentId: string, slot: EquipmentSlot) {
   const person = state.residents.find(p => p.id === residentId)
   if (!person) return '未找到该居民'
+  if (person.hp <= 0) return '请先复活该居民'
   if (person.adultAt !== null) return '儿童成年后可穿戴装备'
   const worn = state.items.find(item => item.holderId === residentId && ITEM_TYPES[item.kind].slot === slot)
   return worn ? person.name + ' 已穿戴' + ITEM_TYPES[worn.kind].name + '，请先腾出此槽位' : null
@@ -59,6 +60,7 @@ export function equipItemReason(state: State, residentId: string, itemId: string
 export function transferItemReason(state: State, itemId: string, fromId: string, toId: string) {
   const item = state.items.find(i => i.id === itemId)
   if (!item || item.holderId === null || item.holderId !== fromId) return '装备持有人已改变，请重新选择'
+  if (state.residents.find(p => p.id === fromId)?.hp === 0) return '请先复活持有人'
   if (fromId === toId) return '请选择另一名成年居民'
   return placeReason(state, toId, ITEM_TYPES[item.kind].slot)
 }
@@ -66,6 +68,7 @@ export function transferItemReason(state: State, itemId: string, fromId: string,
 export function unequipItemReason(state: State, residentId: string, slot: EquipmentSlot, itemId?: string) {
   const item = equipmentOf(state, residentId)?.[slot]
   if (!item || (itemId !== undefined && item.id !== itemId)) return '该槽位的装备已改变'
+  if (state.residents.find(p => p.id === residentId)?.hp === 0) return '请先复活持有人'
   return intakeReason(state, item.kind)
 }
 

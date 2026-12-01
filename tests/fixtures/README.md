@@ -47,3 +47,9 @@ c.act.mockResolvedValueOnce({ ok: false, message: '建设券不足' })
 [equipment-v4.json](saves/equipment-v4.json) 记录 schema 4 的规范字段顺序和 CRC-32（`e7edc6b7`）。此样本沿用 family-v3 的居民、家庭和火灾，人口峰值为 8，(3,0) 有一级仓库。p8 同时持有 i15 工作手套和 i17 武器；库内包括同一模板的两个独立实例 i18、i19 和服装 i20。执行 `node tests/fixtures/fresh-save.mjs equipment-v4 > equipment-now.json` 可生成当前时刻的导入文件。
 
 原 schema 0/1/2/3 的样本继续按原文校验。v3 迁移时按现有 nextId 分配一件手套并推进游标，跳过已占用的标识。training-v2 迁移后为 i15（持有人 p12），游标为 16。family-v3 迁移后为在库 i15。
+
+## v0.3.2 战斗与医疗样本
+
+[survival-v5.json](saves/survival-v5.json) 的 CRC-32 为 `abe56c8a`。r4 发电室中有一只页岩螨和一只辉尘蛾，p9 持有信号手枪并剩余 55 点生命；p8 怀孕且仍在同房。r6 的火情独立存在。p10 已阵亡，保留 i19 武器。r21 医疗室有一批已就绪的医疗包，独立库存现有 3 包。固定时钟至 lastTick 可从第一帧复现；人工试玩可执行 `node tests/fixtures/fresh-save.mjs survival-v5 > survival-now.json` 并从设置导入。
+
+4→5 保留原实例、亲属、火情、生命、种子和时间游标，初始医疗库存为零。v4 的设施、正生命值、装备及火情按冻结格式重建后校验原 CRC。v5 单独接受零生命、医疗室和敌群；校验跨表 ID、敌人数量及生命、死亡居民岗位、医疗仓位和同房事故互斥。v0–v4 各代原始档继续保存在本目录。

@@ -120,6 +120,12 @@ async function start() {
       throw error
     }
   }
+  // A failed wake write must still apply the offline limit on the next attempt.
+  let offlineThrough = 0
+  function advanceCandidate(next: State, at: number) {
+    if (next.lastTick < offlineThrough) advance(next, Math.min(at, offlineThrough), true)
+    advance(next, at)
+  }
   function persist() {
     return inOrder(() => write(state))
   }
@@ -133,6 +139,7 @@ async function start() {
       advance(next, Date.now(), true)
       await write(next)
       state = next
+      offlineThrough = 0
       c.place(null)
       world.home()
       refresh()
@@ -146,7 +153,7 @@ async function start() {
       return inOrder(async () => {
         if (blocked) return { ok: false, message: '请载入最新进度' }
         const next = structuredClone(state)
-        advance(next, at)
+        advanceCandidate(next, at)
         const result = perform(next, action)
         if (!result.ok) {
           shell.toast(result.message)
@@ -206,7 +213,7 @@ async function start() {
     c.testCommand = command => inOrder(async () => {
       if (blocked || suspended) return { ok: false, message: '请等待前哨恢复' }
       const next = structuredClone(state)
-      advance(next, Date.now())
+      advanceCandidate(next, Date.now())
       const result = applyTestCommand(next, command)
       if (!result.ok) return result
       try {
@@ -235,19 +242,31 @@ async function start() {
   else if (awaySeconds >= 60) shell.toast('欢迎回来，离线期间的库存和生产已结算')
   window.setInterval(() => {
     if (suspended || document.hidden || pending || blocked) return
-    advance(state, Date.now())
-    refresh()
-    if (performance.now() - lastAutosave >= autosaveInterval) {
-      lastAutosave = performance.now()
-      void persist().catch(() => {})
-    }
+    const at = Date.now()
+    void inOrder(async () => {
+      if (blocked || at - state.lastTick < 1000) return
+      const next = structuredClone(state)
+      advanceCandidate(next, at)
+      const mustSave = state.incidents.some(i => i.type === 'infestation')
+        || next.incidents.some(i => i.type === 'infestation') || next.nextId !== state.nextId
+        || state.lastTick < offlineThrough || performance.now() - lastAutosave >= autosaveInterval
+      if (mustSave) {
+        await write(next)
+        lastAutosave = performance.now()
+      }
+      state = next
+      if (!suspended) refresh()
+    }).catch(() => {})
   }, 1000)
   const saveTransition = (offline: boolean) => {
     const at = Date.now()
     void inOrder(async () => {
       if (blocked) return
-      advance(state, at, offline)
-      await write(state)
+      if (offline) offlineThrough = Math.max(at, offlineThrough)
+      const next = structuredClone(state)
+      advanceCandidate(next, at)
+      await write(next)
+      state = next
       if (!suspended) refresh()
     }).catch(() => {})
   }

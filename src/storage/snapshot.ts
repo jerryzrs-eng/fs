@@ -1,6 +1,6 @@
 // Historical wire formats share the same grid, economy bounds, and field order.
 // Keep this module independent of the mutable simulation and balance tables.
-import type { Incident, Kind, Resource, Room, Stat } from '../core/types'
+import type { FireIncident, Incident, Kind, Resource, Room, Stat } from '../core/types'
 import { SaveVersionError, id, integer, invalid, list, number, object, record, string } from './fields'
 
 const MAX_ROOMS = 49 * 12
@@ -28,7 +28,7 @@ function room(value: unknown, levels: LevelTable): Room {
   }
 }
 
-function incident(value: unknown): Incident {
+export function readFire(value: unknown): FireIncident {
   const e = object(value, '事件')
   if (e.type !== 'fire' || typeof e.spread !== 'boolean') invalid('火灾状态')
   return {
@@ -40,14 +40,14 @@ function incident(value: unknown): Incident {
   }
 }
 
-function personV1(value: unknown) {
+function personV1(value: unknown, minimumHP = 1) {
   const p = object(value, '居民')
   const result = {
     id: id(p.id),
     name: string(p.name, '姓名'),
     roomId: p.roomId === null ? null : id(p.roomId),
     look: integer(p.look, '外观', 0, 31),
-    hp: number(p.hp, '生命值', 1),
+    hp: number(p.hp, '生命值', minimumHP),
     happiness: number(p.happiness, '幸福度', 1, 100),
     level: integer(p.level, '居民等级', 1, 50),
     xp: number(p.xp, '经验值'),
@@ -58,9 +58,9 @@ function personV1(value: unknown) {
   return result
 }
 
-export function personV2(value: unknown) {
+export function personV2(value: unknown, minimumHP = 1) {
   const p = object(value, '居民')
-  const { stats, ...base } = personV1(p)
+  const { stats, ...base } = personV1(p, minimumHP)
   return { ...base, trainingSeconds: integer(p.trainingSeconds, '训练进度'), stats }
 }
 
@@ -77,6 +77,7 @@ export function gear(value: unknown): LegacyGear {
 
 export function baseFields<R extends PersonV1>(
   s: Record<string, unknown>, levels: LevelTable, person: (value: unknown) => R,
+  readIncident: (value: unknown) => Incident = readFire,
 ) {
   const result = {
     name: string(s.name, '基地名'),
@@ -87,7 +88,7 @@ export function baseFields<R extends PersonV1>(
     rooms: list(s.rooms, '房间列表', MAX_ROOMS, v => room(v, levels)),
     residents: list(s.residents, '居民列表', 96, person),
     resources: record(s.resources, RESOURCES, (v, key) => number(v, key)),
-    incidents: list(s.incidents, '事件列表', MAX_ROOMS, incident),
+    incidents: list(s.incidents, '事件列表', MAX_ROOMS, readIncident),
     log: list(s.log, '日志', 60, item => {
       const entry = object(item, '日志')
       return { time: integer(entry.time, '日志时间'), text: string(entry.text, '日志正文', 1024) }
@@ -162,7 +163,7 @@ function validateReferences(state: Base) {
   for (const e of state.incidents) {
     const r = rooms.get(e.roomId)
     if (!r || r.kind === 'entrance' || r.kind === 'lift' || burning.has(r.id)) invalid('着火房间')
-    if (e.strength > 38 * (1 + 0.3 * (r.level - 1) + 0.4 * (r.size - 1)) + 1e-6) invalid('火势上限')
+    if (e.type === 'fire' && e.strength > 38 * (1 + 0.3 * (r.level - 1) + 0.4 * (r.size - 1)) + 1e-6) invalid('火势上限')
     burning.add(r.id)
   }
   for (const key of RESOURCES) if (state.resources[key] > caps[key] + 1e-6) invalid('库存上限')
@@ -196,7 +197,7 @@ export function validateGrowth(
 export function readV1(value: unknown) {
   const s = object(value, '基地')
   if (s.version !== 1) throw new SaveVersionError('此存档需要其他版本的游戏')
-  return { version: 1 as const, ...baseFields(s, V1_LEVELS, personV1) }
+  return { version: 1 as const, ...baseFields(s, V1_LEVELS, value => personV1(value)) }
 }
 
 export function normalizeV0(s: Record<string, unknown>) {
@@ -209,7 +210,7 @@ export function normalizeV0(s: Record<string, unknown>) {
 export function readV2(value: unknown) {
   const s = object(value, '基地')
   if (s.version !== 2) throw new SaveVersionError('此存档需要其他版本的游戏')
-  const result = { version: 2 as const, gear: gear(s.gear), ...baseFields(s, V2_LEVELS, personV2) }
+  const result = { version: 2 as const, gear: gear(s.gear), ...baseFields(s, V2_LEVELS, value => personV2(value)) }
   validateLegacyHolder(result)
   validateGrowth(result, kind => kind === 'strengthRoom' ? 'S' : undefined)
   return result

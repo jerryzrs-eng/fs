@@ -1,3 +1,7 @@
+# v0.3.2 战斗与医疗候选版
+
+[生产实录、截图、存档迁移验收和双包](evidence/v032-survival/README.md) · [Linux / Windows CI](https://github.com/jerryzrs-eng/fs/pull/28/checks)
+
 # v0.3.1 装备候选版
 
 双槽穿戴、移交、库存守恒、schema 4 迁移和两份离线测试包已有专项记录。移动端记录来自浏览器触摸模拟，实机验收由维护者完成。[测试结果、原始截图、帧间隔及下载](evidence/v031-equipment/README.md)

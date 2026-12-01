@@ -12,7 +12,7 @@ function involves(pair: Pair, id: string) {
 }
 
 export function canRescue(person: Resident) {
-  return person.adultAt === null && person.pregnancy === null
+  return person.hp > 0 && person.adultAt === null && person.pregnancy === null
 }
 
 export function lifeStatus(state: State, residentId: string): LifeStatus | null {
@@ -22,6 +22,7 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
     phase: 'adult', partnerId: null, remainingSeconds: 0, canAssign: person.adultAt === null,
     canRescue: canRescue(person), birthBlock: null,
   }
+  if (person.hp <= 0) return { ...view, phase: 'dead', canAssign: false }
   if (person.adultAt !== null) {
     view.phase = 'child'
     view.remainingSeconds = Math.max(0, Math.ceil((person.adultAt - state.lastTick) / 1000))
@@ -30,7 +31,8 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
     view.remainingSeconds = Math.max(0, Math.ceil((person.pregnancy.dueAt - state.lastTick) / 1000))
     view.phase = view.remainingSeconds ? 'pregnant' : 'birthReady'
     if (view.phase === 'birthReady') {
-      if (state.incidents.some(i => i.roomId === person.roomId)) view.birthBlock = 'fire'
+      const incident = state.incidents.find(i => i.roomId === person.roomId)
+      if (incident) view.birthBlock = incident.type
       else if (state.residents.length >= populationCap(state)) view.birthBlock = 'full'
     }
   } else {
@@ -66,6 +68,7 @@ export function pairReason(state: State, motherId: string, fatherId: string): Pa
   const mother = state.residents.find(p => p.id === motherId)
   const father = state.residents.find(p => p.id === fatherId)
   if (!mother || !father) return 'missing'
+  if (mother.hp <= 0 || father.hp <= 0) return 'dead'
   if (mother === father) return 'sameResident'
   if (mother.adultAt !== null || father.adultAt !== null) return 'child'
   if (mother.sex !== 'female' || father.sex !== 'male') return 'sex'
@@ -73,7 +76,8 @@ export function pairReason(state: State, motherId: string, fatherId: string): Pa
   if (isCloseKin(state, mother, father)) return 'kin'
   const room = state.rooms.find(r => r.id === mother.roomId)
   if (room?.kind !== 'quarters' || room.id !== father.roomId) return 'quarters'
-  if (state.incidents.some(i => i.roomId === room.id)) return 'fire'
+  const incident = state.incidents.find(i => i.roomId === room.id)
+  if (incident) return incident.type
   return isPowered(state, room) ? null : 'noPower'
 }
 
@@ -111,6 +115,7 @@ export function progressPairs(state: State, cut: Set<string>) {
 export function settleLifeDeadlines(state: State, from: number, end: number) {
   const deadlines: { person: Resident; time: number }[] = []
   for (const person of state.residents) {
+    if (person.hp <= 0) continue
     const time = person.adultAt ?? person.pregnancy?.dueAt
     if (time !== undefined && from < time && time <= end) deadlines.push({ person, time })
   }
