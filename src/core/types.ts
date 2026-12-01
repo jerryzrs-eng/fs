@@ -31,7 +31,7 @@ export interface StatBreakdown {
 }
 export interface TrainingView {
   stat: Stat | null
-  status: 'unassigned' | 'max' | 'fire' | 'infestation' | 'ready' | 'noPower' | 'active'
+  status: 'unassigned' | 'max' | 'fire' | 'infestation' | 'raid' | 'ready' | 'noPower' | 'active'
   elapsedSeconds: number
   requiredSeconds: number
 }
@@ -56,14 +56,14 @@ export interface Pair {
   fatherId: string
   elapsedSeconds: number
 }
-export type PairReason = 'dead' | 'infestation' | 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
+export type PairReason = 'raid' | 'dead' | 'infestation' | 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
 export interface LifeStatus {
   phase: 'dead' | 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
   partnerId: string | null
   remainingSeconds: number
   canAssign: boolean
   canRescue: boolean
-  birthBlock: 'infestation' | 'fire' | 'full' | null
+  birthBlock: 'raid' | 'infestation' | 'fire' | 'full' | null
 }
 export interface Resident {
   awaitingAssignment: boolean

@@ -247,7 +247,7 @@ async function start() {
       if (blocked || at - state.lastTick < 1000) return
       const next = structuredClone(state)
       advanceCandidate(next, at)
-      const mustSave = state.incidents.some(i => i.type === 'infestation')
+      const mustSave = !!state.raid || !!next.raid || state.incidents.some(i => i.type === 'infestation')
         || next.incidents.some(i => i.type === 'infestation') || next.nextId !== state.nextId
         || state.lastTick < offlineThrough || performance.now() - lastAutosave >= autosaveInterval
       if (mustSave) {

@@ -1,3 +1,4 @@
+import { roomHazard } from './room-hazard'
 import { ENTRANCE_LEVELS, ROOM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
@@ -147,8 +148,8 @@ export function isProductionRoom(room: Pick<Room, 'kind'>) {
 }
 
 export function roomStatus(state: State, room: Room) {
-  const incident = state.incidents.find(i => i.roomId === room.id)
-  if (incident) return incident.type === 'fire' ? '火灾中' : '交战中'
+  const incident = roomHazard(state, room.id)
+  if (incident) return incident === 'fire' ? '火灾中' : '交战中'
   const stat = ROOM_TYPES[room.kind].trainingStat
   if (stat) {
     const people = staff(state, room)
@@ -178,8 +179,8 @@ export function trainingStatus(state: State, residentId: string): TrainingView |
   const elapsedSeconds = person.trainingSeconds
   const requiredSeconds = trainingDuration(person, stat)
   let status: TrainingView['status'] = 'active'
-  const incident = state.incidents.find(i => i.roomId === room.id)
-  if (incident) status = incident.type
+  const incident = roomHazard(state, room.id)
+  if (incident) status = incident
   else if (elapsedSeconds >= requiredSeconds) status = 'ready'
   else if (!isPowered(state, room)) status = 'noPower'
   return { stat, status, elapsedSeconds, requiredSeconds }

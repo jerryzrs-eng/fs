@@ -17,12 +17,22 @@ export function note(state: State, text: string, time = state.lastTick) {
 }
 
 /** One save cursor for rooms, people, items and active enemies, including imported custom IDs. */
-export function allocateId(state: Pick<State, 'rooms' | 'residents' | 'items' | 'incidents' | 'nextId'>, prefix: 'r' | 'p' | 'i' | 'e') {
+type IdSources = Pick<State, 'nextId' | 'incidents'> & Partial<Pick<State, 'raid' | 'raidRewards'>> & {
+  rooms: { id: string }[]
+  residents: { id: string }[]
+  items: { id: string }[]
+}
+export function allocateId(state: IdSources, prefix: 'r' | 'p' | 'i' | 'e' | 'a') {
   const occupied = new Set([...state.rooms, ...state.residents, ...state.items].map(entry => entry.id))
   for (const incident of state.incidents) {
     if (incident.type === 'infestation')
       for (const enemy of incident.enemies) occupied.add(enemy.id)
   }
+  if (state.raid) {
+    occupied.add(state.raid.id)
+    for (const enemy of state.raid.enemies) occupied.add(enemy.id)
+  }
+  for (const reward of state.raidRewards ?? []) occupied.add(reward.raidId)
   let n = state.nextId
   while (n < Number.MAX_SAFE_INTEGER && occupied.has(prefix + n)) n++
   if (n === Number.MAX_SAFE_INTEGER) {

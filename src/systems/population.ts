@@ -1,3 +1,4 @@
+import { roomHazard } from './room-hazard'
 import { note } from './shared'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { LifeStatus, Pair, PairReason, Resident, State } from '../core/types'
@@ -31,8 +32,8 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
     view.remainingSeconds = Math.max(0, Math.ceil((person.pregnancy.dueAt - state.lastTick) / 1000))
     view.phase = view.remainingSeconds ? 'pregnant' : 'birthReady'
     if (view.phase === 'birthReady') {
-      const incident = state.incidents.find(i => i.roomId === person.roomId)
-      if (incident) view.birthBlock = incident.type
+      const incident = roomHazard(state, person.roomId)
+      if (incident) view.birthBlock = incident
       else if (state.residents.length >= populationCap(state)) view.birthBlock = 'full'
     }
   } else {
@@ -76,8 +77,8 @@ export function pairReason(state: State, motherId: string, fatherId: string): Pa
   if (isCloseKin(state, mother, father)) return 'kin'
   const room = state.rooms.find(r => r.id === mother.roomId)
   if (room?.kind !== 'quarters' || room.id !== father.roomId) return 'quarters'
-  const incident = state.incidents.find(i => i.roomId === room.id)
-  if (incident) return incident.type
+  const incident = roomHazard(state, room.id)
+  if (incident) return incident
   return isPowered(state, room) ? null : 'noPower'
 }
 
@@ -103,7 +104,7 @@ export function progressPairs(state: State, cut: Set<string>) {
   state.pairs = state.pairs.filter(pair => {
     const mother = state.residents.find(p => p.id === pair.motherId)!
     const roomId = mother.roomId!
-    if (cut.has(roomId) || state.incidents.some(i => i.roomId === roomId)) return true
+    if (cut.has(roomId) || roomHazard(state, roomId)) return true
     pair.elapsedSeconds++
     if (pair.elapsedSeconds < RULES.population.pairSeconds) return true
     mother.pregnancy = { fatherId: pair.fatherId, dueAt: state.lastTick + RULES.population.pregnancyMs }
