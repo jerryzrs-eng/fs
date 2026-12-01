@@ -1,17 +1,17 @@
 // Population fields and canonical key order used by both schema 3 and 4.
-import type { Kind, Pair, Resident, Stat } from '../core/types'
+import type { Incident, Kind, Pair, Resident, Stat } from '../core/types'
 import { isCloseKin } from '../systems/population'
 import { SaveVersionError, id, integer, invalid, list, object } from './fields'
-import { baseFields, gear, personV2, readV2, validateGrowth, validateLegacyHolder } from './snapshot'
+import { baseFields, gear, personV2, readFire, readV2, validateGrowth, validateLegacyHolder } from './snapshot'
 
-function personV3(value: unknown): Resident {
+function personV3(value: unknown, minimumHP: number): Resident {
   const p = object(value, '居民')
   if (p.sex !== 'female' && p.sex !== 'male') invalid('性别')
   const parents = p.parents
   if (parents !== null && (!Array.isArray(parents) || parents.length !== 2)) invalid('父母')
   const pregnancy = p.pregnancy === null ? null : object(p.pregnancy, '孕期')
   return {
-    ...personV2(p), sex: p.sex,
+    ...personV2(p, minimumHP), sex: p.sex,
     parents: parents === null ? null : [id(parents[0]), id(parents[1])],
     adultAt: p.adultAt === null ? null : integer(p.adultAt, '成年时间'),
     pregnancy: pregnancy === null ? null : { fatherId: id(pregnancy.fatherId), dueAt: integer(pregnancy.dueAt, '预产期') },
@@ -51,7 +51,7 @@ export function validateFamily(state: ReturnType<typeof populationFields>) {
 
   for (const p of state.residents) {
     if (p.adultAt !== null) {
-      if (p.adultAt <= state.lastTick || p.adultAt - state.lastTick > 3 * 3600_000) invalid('成年时间')
+      if ((p.hp > 0 && p.adultAt <= state.lastTick) || p.adultAt - state.lastTick > 3 * 3600_000) invalid('成年时间')
       if (!p.parents || p.roomId !== null || p.trainingSeconds || p.pregnancy)
         invalid('儿童状态')
     }
@@ -75,12 +75,12 @@ export function validateFamily(state: ReturnType<typeof populationFields>) {
 }
 
 // Keep the historical catalog and validation independent of future room templates.
-const V3_LEVELS = {
+export const V3_LEVELS = {
   entrance: 1, lift: 1, quarters: 3, power: 3, water: 3, diner: 3,
   strengthRoom: 1, perceptionRoom: 1, agilityRoom: 1, intelligenceRoom: 1,
   enduranceRoom: 1, charismaRoom: 1, luckRoom: 1,
 }
-const V3_TRAINING: Partial<Record<Kind, Stat>> = {
+export const V3_TRAINING: Partial<Record<Kind, Stat>> = {
   strengthRoom: 'S', perceptionRoom: 'P', agilityRoom: 'A', intelligenceRoom: 'I',
   enduranceRoom: 'E', charismaRoom: 'C', luckRoom: 'L',
 }
@@ -88,8 +88,9 @@ const V3_TRAINING: Partial<Record<Kind, Stat>> = {
 export function populationFields(
   source: Record<string, unknown>, levels: Readonly<Record<string, number>>,
   trainingStat: (kind: Kind) => Stat | undefined,
+  minimumHP = 1, readIncident: (value: unknown) => Incident = readFire,
 ) {
-  const base = baseFields(source, levels, personV3)
+  const base = baseFields(source, levels, value => personV3(value, minimumHP), readIncident)
   const population = {
     ...base,
     peakPopulation: integer(source.peakPopulation, '人口峰值', base.residents.length, 96),

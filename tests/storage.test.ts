@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
-import { perform } from '../src/systems/game'
+import { advance, perform } from '../src/systems/game'
 import { describe, expect, it, vi } from 'vitest'
 import type { State } from '../src/core/types'
 import {
@@ -14,7 +14,7 @@ import {
 
 function fixture(): State {
   return {
-    version: 4,
+    version: 5, medical: { kits: 0 },
     peakPopulation: 6,
     pairs: [],
     items: [{ id: 'i6', kind: 'workGloves', holderId: null }],
@@ -107,7 +107,7 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v4 copy', () => {
+  it('migrates the pre-release raw v0 format and exports an independent v5 copy', () => {
     const source = fixture()
     const legacy = {
       version: 0,
@@ -354,7 +354,7 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 5 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 6 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
@@ -383,8 +383,8 @@ async function readSlots(name: string): Promise<Record<string, unknown>> {
   }
 }
 
-it('preserves the exact original legacy primary when checkpointing its migrated v4 state', async () => {
-  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3']) {
+it('preserves the exact original legacy primary when checkpointing its migrated v5 state', async () => {
+  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4']) {
     const store = newClient()
     await store.loadGame()
     const original = golden(name)
@@ -469,4 +469,40 @@ it('rolls back an equipment transaction on disk failure, then resolves two resid
   invalid.items[0].holderId = 'absent'
   await expect(b.saveGame(invalid)).rejects.toThrow(SaveCorruptionError)
   expect(await readSlots(a.name)).toEqual(slots)
+})
+
+it.each(['combat', 'heal', 'revive'] as const)('recovers all combat and care fields after failed %s commit', async operation => {
+  const store = newClient()
+  await store.loadGame()
+  const original = decodeSave(golden('survival-v5'))
+  await store.saveGame(original)
+  const slots = await readSlots(store.name)
+  const candidate = structuredClone(original)
+  if (operation === 'combat') {
+    candidate.residents.find(p => p.id === 'p9')!.hp = 1
+    advance(candidate, candidate.lastTick + 2000)
+    expect(candidate.residents.find(p => p.id === 'p9')?.hp).toBe(0)
+  } else {
+    expect(perform(candidate, { type: operation, residentId: operation === 'heal' ? 'p9' : 'p10' }).ok).toBe(true)
+  }
+  const put = IDBObjectStore.prototype.put
+  const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+    this: IDBObjectStore, value: unknown, key?: IDBValidKey,
+  ) {
+    if (key === 'revision') throw new DOMException('事务写入失败', 'QuotaExceededError')
+    return put.call(this, value, key)
+  })
+  try {
+    await expect(store.saveGame(candidate)).rejects.toThrow('事务写入失败')
+  } finally {
+    spy.mockRestore()
+  }
+  expect(await readSlots(store.name)).toEqual(slots)
+  expect((await store.loadGame()).state).toEqual(original)
+  const stale = createSaveStore(store.name)
+  const rival = (await stale.loadGame()).state!
+  expect(perform(rival, { type: 'revive', residentId: 'p10' }).ok).toBe(true)
+  await store.saveGame(candidate)
+  await expect(stale.saveGame(rival)).rejects.toThrow(SaveConflictError)
+  expect((await stale.loadGame()).state).toEqual(candidate)
 })
