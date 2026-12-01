@@ -17,7 +17,8 @@ python3 serve.py
 - [原版架构审查与失效契约](ARCHITECTURE.md)
 - [双引擎实测、异常和移动端预算](PERFORMANCE.md)
 - [分阶段正式接入任务书及 iPhone 验收](INTEGRATION.md)
-- [实拍画面与连续录像](evidence/) · [逐帧数据](results/) · [逐文件来源](sources.json)
+- [全景原图](evidence/overview.png) · [中景原图](evidence/middle.png) · [近景原图](evidence/near.png) · [96 人连续录像](evidence/mixed-96.webm)
+- [逐帧数据](results/) · [测试主机](results/environment.json) · [逐文件来源](sources.json)
 
 ## 如何选择对照
 

@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "A′",
+    "chromium": 55.7,
+    "webkit": 95
+  },
+  {
+    "mode": "B",
+    "chromium": 80.3,
+    "webkit": 102
+  },
+  {
+    "mode": "C",
+    "chromium": 55.1,
+    "webkit": 87
+  },
+  {
+    "mode": "D",
+    "chromium": 27.5,
+    "webkit": 49
+  }
+]

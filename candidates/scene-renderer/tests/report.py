@@ -76,6 +76,9 @@ for e in engines:
 out.append(table(['极密场景','方案','P50 / P95 / P99','屏幕绘制均值','PSS MiB'],rows))
 dense_wk = {run['mode']: pct([r[0] for r in run['rows']], .95) for run in get('dense-webkit.json')['runs']}
 out.append(f"固定极密总览下，WebKit 的视口底图与 D 的 P95 分别为 {fmt(dense_wk['A'])} 和 {fmt(dense_wk['D'])} ms。" + '576 个房间的语义标签及动态前景仍逐一绘制，生成配额也留下直接补画成本。D 的优势随镜头和工作集而变，极密静止总览不宜强制切到 D。')
+prior_dense = get('pilots/before-overview-fix/dense-webkit.json')
+prior = {run['mode']: pct([r[0] for r in run['rows']], .95) for run in prior_dense['runs']}
+out.append(f"在总览标记和天际线修订前的一轮，WebKit 极密同屏的 A′ / D P95 为 {fmt(prior['A'])} / {fmt(prior['D'])} ms。两轮的画面及调度条件有差异，策略排序只能按各自跑次解读。")
 section('视口、缩放和减动', '每个数为 D 在快速镜头及 96 人混合负载下的一组实际帧间隔。440×956 的 CSS 剖面旋转为 956×440，测试程式逐次断言后备尺寸。')
 rows=[]
 for e in engines:
