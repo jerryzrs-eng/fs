@@ -14,9 +14,11 @@ export type TrainingRoomKind =
 export type PresentationKind = Kind | TrainingRoomKind
 export type GearKind = 'workGloves'
 export type Sex = 'female' | 'male'
-export type LifePhase = 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
-export type BirthBlock = 'fire' | 'full' | null
+export type LifePhase = 'dead' | 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
+export type BirthBlock = 'infestation' | 'fire' | 'full' | null
 export type PairReasonKind =
+  | 'dead'
+  | 'infestation'
   | 'missing'
   | 'sameResident'
   | 'child'
@@ -38,7 +40,7 @@ export interface StatBreakdown {
   effective: number
 }
 
-export type TrainingStatusKind = 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
+export type TrainingStatusKind = 'infestation' | 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
 
 export interface TrainingView {
   stat?: Stat | null
@@ -104,11 +106,12 @@ export type PresentationResident = Omit<
   pregnancy?: { fatherId: string; dueAt: number } | null
 }
 
-export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents' | 'items'> & {
+export type PresentationState = Omit<State, 'version' | 'rooms' | 'residents' | 'items' | 'medical'> & {
   version: number
   rooms: PresentationRoom[]
   residents: PresentationResident[]
   items?: State['items']
+  medical?: State['medical']
   gear?: GearView
   peakPopulation?: number
   pairs?: PairView[]
@@ -247,6 +250,7 @@ const TRAINING_SPECS_FALLBACK: Record<TrainingRoomKind, RoomSpecView> = {
 }
 
 const DEFAULT_UNLOCK_POPULATION: Record<PresentationKind, number> = {
+  medbay: 10,
   storageRoom: 8,
   entrance: 0,
   lift: 0,
@@ -661,6 +665,10 @@ export function describePairReason(reason: PairReasonKind | null): string {
   switch (reason) {
     case null:
       return '可开始配对'
+    case 'dead':
+      return '已故居民不能配对'
+    case 'infestation':
+      return '居住区正在交战'
     case 'missing':
       return '居民不在册'
     case 'sameResident':

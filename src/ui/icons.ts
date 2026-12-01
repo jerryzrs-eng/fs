@@ -4,6 +4,7 @@ const paths: Record<string, string> = {
   food: '<path d="M4 15h16a8 8 0 0 1-16 0Zm3 6h10M3 13h18M9 10c-3-3 2-3 0-6m5 6c-3-3 2-3 0-6"/>',
   water:
     '<path d="M12 2S5 10 5 14a7 7 0 0 0 14 0c0-4-7-12-7-12Z" fill="currentColor" stroke="none"/><path d="M8.5 14a3.5 3.5 0 0 0 3 3.6" stroke="#294742"/>',
+  medbay: '<path d="M3 8h18v12H3zM8 8V5h8v3m-4 3v6m-3-3h6"/>',
   credits:
     '<path d="m12 2 8 4.5v10L12 22l-8-5.5v-10Z"/><path d="m12 7 4 2.5v5L12 17l-4-2.5v-5Z" fill="currentColor" stroke="none"/>',
   build: '<path d="m14 5 5 5M4 20l9-9M3 7l5-4 4 1 8 8-4 4-7-8-3 2Z"/>',

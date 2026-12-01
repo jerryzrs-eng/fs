@@ -1229,3 +1229,28 @@
     background: #e5e7d7;
   }
 }
+
+.sv-battle, .sv-care {
+  margin: 8px 0;
+  padding: 9px;
+  border: 1px solid #c7b798;
+  border-radius: 6px;
+  background: #f1ecdf;
+}
+.sv-battle { border-color: #b98469; background: #f6ebe0; }
+.sv-alarm, .sv-enemy, .sv-stock, .sv-care-action, .sv-defender {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sv-alarm { color: #813c26; }
+.sv-alarm span, .sv-stock b, .sv-enemy b { margin-inline-start: auto; }
+.sv-enemy { margin-top: 5px; font-size: 12px; }
+.sv-enemy img { width: 44px; height: 32px; object-fit: contain; }
+.sv-enemy > div { flex: 1; }
+.sv-enemy progress { display: block; width: 100%; height: 6px; accent-color: #9f563d; }
+.sv-defender { justify-content: space-between; margin-bottom: 4px; }
+.sv-stock { font-size: 13px; }
+.sv-stock img { width: 30px; height: 30px; }
+.sv-care-action { justify-content: space-between; margin-top: 4px; font-size: 12px; }
+.sv-care-action .fp-btn, .sv-defender .fp-btn, .sv-battle .fp-btn { min-height: 44px; }
