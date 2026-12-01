@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | production（正式） | v0.3.2 · survival | `cd093c6b48e720bcaaee424a11986732387b10c8` | 5 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 
-> 说明：v0.3.2 战斗与医疗系统（PR #28，`feat/v0.3.2-survival-codex`）已上线正式链接，游戏构建源码 `5e42f6f0`。原 v0.3.1 equipment（`14b3462`）被覆盖下线。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
+> 说明：v0.3.2 战斗与医疗系统（PR #28，`feat/v0.3.2-survival-codex`）已上线正式链接，游戏构建源码 `5e42f6f0`。**当前链接默认服务 QA 包（含测试台）**（用户约定：云端默认放 QA，除非特别说明）。原 v0.3.1 equipment（`14b3462`）被覆盖下线。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
 
 ## 部署历史（倒序）
 
