@@ -1,3 +1,4 @@
+import { claimRaidReward } from './raids'
 import { roomHazard } from './room-hazard'
 import { RAID, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
@@ -231,6 +232,7 @@ const pairMessages: Record<PairReason, string> = {
 }
 
 export function perform(state: State, action: Action): Result {
+  if (action.type === 'claimRaidReward') return claimRaidReward(state, action.raidId)
   if (action.type === 'heal' || action.type === 'revive') return care(state, action)
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
     return grow(state, action)

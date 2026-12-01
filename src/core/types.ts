@@ -151,6 +151,7 @@ export interface State {
 export type Action =
   | GrowthAction
   | EquipmentAction
+  | { type: 'claimRaidReward'; raidId: string }
   | { type: 'heal'; residentId: string; expectedHp?: number }
   | { type: 'revive'; residentId: string }
   | { type: 'startPair'; motherId: string; fatherId: string }
