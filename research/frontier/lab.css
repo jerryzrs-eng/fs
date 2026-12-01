@@ -181,3 +181,12 @@ svg text {
     gap: 10px;
   }
 }
+
+.raid-layout .split {
+  grid-template-columns: minmax(510px, 1.6fr) minmax(280px, 1fr);
+}
+@media (max-width: 1000px) {
+  .raid-layout .split {
+    grid-template-columns: 1fr;
+  }
+}

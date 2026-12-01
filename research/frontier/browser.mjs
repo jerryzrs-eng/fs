@@ -66,6 +66,8 @@ try {
     await p.getByRole('link', { name: '入口防御' }).click()
     await p.locator('#bridge').check()
     await click('生成入侵')
+    const mapWidth = (await p.locator('#map').boundingBox()).width
+    assert(mapWidth * 16 / 630 >= 12, 'Room labels should remain legible in landscape')
     await click('派出增援')
     for (let i = 0; i < 5; i++) await click('推进 10 秒')
     await click('撤退')
