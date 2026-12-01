@@ -3,6 +3,7 @@ import { featureEnabled, onPresentationChange } from '../presentation/mode'
 import { registerResources } from '../presentation/resources'
 import { RoomChunks, SceneDetail } from '../presentation/scene-cache'
 import { gameAudio } from '../presentation/audio/game-audio'
+import { EnvironmentArt } from '../presentation/environment-art'
 import { ActorRenderer, ResidentSprite } from '../presentation/actors/renderer'
 import { actorAction } from '../presentation/actors/appearance'
 import { featureEnabled as actorFeatureEnabled } from '../presentation/mode'
@@ -201,6 +202,7 @@ class ShelterScene extends Phaser.Scene {
   private connected = false
   private unbind?: () => void
   private unbindVisibility?: () => void
+  private environmentArt!: EnvironmentArt
   private readonly qa = new URLSearchParams(location.search).get('qa') === '1'
   private readonly systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
   private still = motionDisabled(this.systemMotion.matches)
@@ -332,6 +334,8 @@ class ShelterScene extends Phaser.Scene {
 
     document.documentElement.toggleAttribute('data-motion-off', this.still)
     this.foreground = this.add.container(0, 0, [this.world, ...this.depthMarkers])
+    this.environmentArt = new EnvironmentArt(this, () => { this.syncNext = 0 })
+    this.events.once('destroy', () => this.environmentArt.destroy())
     this.connected = true
     this.resizeViewport(this.host.clientWidth, this.host.clientHeight)
     this.home()
@@ -966,6 +970,7 @@ class ShelterScene extends Phaser.Scene {
 
   private sync() {
     const st = readState(this.control)
+    this.environmentArt.sync(st)
     let changedRooms = false
     const existing = new Set(st.rooms.map((r) => r.id))
     for (const [id, item] of this.chambers) {
@@ -985,14 +990,14 @@ class ShelterScene extends Phaser.Scene {
     const medicalSpace = medical ? medical.capacity - medical.kits : 0
     this.infestedIds = new Set(st.incidents.filter(i => i.type === 'infestation').map(i => i.roomId))
     for (const room of st.rooms) {
-      const key = [room.kind, room.x, room.y, room.level, room.size].join('.')
+      const key = [this.environmentArt.texture(room.kind), room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
       if (!entry || entry.key !== key) {
-        entry = { key, view: new Chamber(this, room) }
         if (entry) {
           this.chunks.detach(entry.view)
           entry.view.dispose()
         }
+        entry = { key, view: new Chamber(this, room, this.environmentArt) }
         changedRooms = true
         this.chunks.attach(entry.view)
         this.interiors.add(entry.view.interior)
@@ -1034,6 +1039,7 @@ class ShelterScene extends Phaser.Scene {
       this.drawSites(st)
       this.project()
     } else if (changedRooms) this.project()
+    this.environmentArt.trim()
     this.bootSynced = true
   }
 
