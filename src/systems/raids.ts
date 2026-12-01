@@ -1,8 +1,9 @@
 import { ENTRANCE_LEVELS, RAID, ROOM_TYPES, RULES } from '../config/balance'
 import type { Raid, Result, Room, State } from '../core/types'
 import { resolveCombatRound } from './combat'
+import { receiveItem } from './equipment'
 import { connected } from './layout'
-import { staff } from './metrics'
+import { capacity, staff } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
@@ -114,6 +115,12 @@ function finishRaid(state: State, raid: Raid, outcome: 'repelled' | 'escaped') {
   raid.roomId = state.rooms.find(room => room.kind === 'entrance')!.id
   raid.targetId = null
   raid.remaining = 0
+  if (outcome === 'repelled') {
+    state.raidRewards.push({
+      raidId: raid.id, credits: RAID.credits,
+      item: random(state) < RAID.itemChance ? RAID.itemKind : null,
+    })
+  }
   state.raidCooldown = RAID.cooldownSeconds
   note(state, outcome === 'repelled' ? '前哨守卫击退外袭，大门已修复' : '掠夺者撤出前哨，大门已修复')
 }
@@ -189,4 +196,26 @@ export function stepRaid(state: State) {
     case 'resolved':
       state.raid = null
   }
+}
+
+/** Settle only what fits. Unclaimed components remain attached to the same raid across retries. */
+export function claimRaidReward(state: State, raidId: string): Result {
+  const reward = state.raidRewards.find(entry => entry.raidId === raidId)
+  if (!reward) return { ok: false, message: '没有这笔待领战利品' }
+  const credits = Math.min(reward.credits, Math.floor(capacity(state).credits - state.resources.credits))
+  const item = reward.item ? receiveItem(state, reward.item) : null
+  if (credits <= 0 && !item?.ok)
+    return { ok: false, message: item?.message ?? '建设券已满' }
+  state.resources.credits += credits
+  reward.credits -= credits
+  if (item?.ok) reward.item = null
+  if (!reward.credits && !reward.item)
+    state.raidRewards = state.raidRewards.filter(entry => entry !== reward)
+  const message = [
+    credits > 0 ? '战果建设券 +' + credits : '',
+    item?.ok ? item.message : '',
+    reward.credits || reward.item ? '剩余战利品已保留' : '',
+  ].filter(Boolean).join(' · ')
+  note(state, message)
+  return { ok: true, message }
 }
