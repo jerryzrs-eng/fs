@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="64" viewBox="0 0 144 64">
+  <defs>
+    <linearGradient id="flame" x1="0" y1="1" x2=".1" y2="0"><stop stop-color="#ed612e"/><stop offset=".55" stop-color="#ff953a"/><stop offset="1" stop-color="#ffd35e"/></linearGradient>
+    <linearGradient id="core" x2="0" y2="1"><stop stop-color="#ffe476"/><stop offset="1" stop-color="#fff2aa"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round">
+    <path d="M25 62C7 62 3 51 9 39c2 5 4 6 6 6-3-14 14-20 12-38 12 12 2 21 5 26 3-2 5-7 5-13 9 15-2 20 1 25 3-1 5-5 6-8 4 14-4 25-19 25Z" fill="url(#flame)" stroke="#a34332" stroke-width="1.2"/>
+    <path d="M24 59c-8 0-13-7-8-15 0 3 2 5 4 5-2-8 8-12 8-20 6 10-2 13 1 17 3-2 4-5 5-7 3 13 0 20-10 20Z" fill="url(#core)"/>
+    <path d="M29 2q5 3 1 8-3-2-1-8Z" fill="#ffd76b"/>
+    <g transform="translate(48)">
+      <path d="M24 62C8 63 1 48 9 36c1 6 3 8 6 9-6-15 7-23 5-34 5 3 7 9 6 13 4-7 8-12 6-21 12 17-1 28 1 36 3-2 5-7 5-13 9 12 0 18 2 22 2-1 4-3 5-5 0 12-8 19-21 19Z" fill="url(#flame)" stroke="#a34332" stroke-width="1.2"/>
+      <path d="M24 60c-11-1-13-10-10-17 2 3 3 6 6 6-2-9 6-12 5-20 7 7 2 13 5 15 2-2 3-4 4-8 4 14 0 23-10 24Z" fill="url(#core)"/>
+    </g>
+    <g transform="translate(96)">
+      <path d="M24 62C9 62 4 53 6 41c2 3 3 5 6 5-4-11 6-18 5-29 4 4 6 9 5 13 3-7 9-14 6-23 13 10 4 24 7 29 3-4 4-7 4-12 7 14-2 19 1 23l4-6c2 13-7 21-20 21Z" fill="url(#flame)" stroke="#a34332" stroke-width="1.2"/>
+      <path d="M24 60c-8 0-12-7-10-13l5 4c-3-10 8-14 8-23 6 9 0 14 3 19l5-9c4 10 0 20-11 22Z" fill="url(#core)"/>
+      <path d="M14 4q6 5 1 11-5-4-1-11Z" fill="#ffc761"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+Initial orientation and render-quality suite. Playwright host discovery ran before the browser opened.
+The WPE launcher resolves the workspace libGLESv2.so.2 via LD_LIBRARY_PATH. ctypes.CDLL verified the library loads.
+
+  1) [landscape-webkit] › tests/browser/orientation.spec.ts:53:3 › 竖屏进入和系统转横保留会话 · missing ─────────
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  2) [landscape-webkit] › tests/browser/orientation.spec.ts:53:3 › 竖屏进入和系统转横保留会话 · fullscreen-only ─
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  3) [landscape-webkit] › tests/browser/orientation.spec.ts:53:3 › 竖屏进入和系统转横保留会话 · available ───────
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  4) [landscape-webkit] › tests/browser/orientation.spec.ts:83:1 › 桌面竖窗保留正常方向 ──────────────────────
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  5) [landscape-webkit] › tests/browser/render-quality.spec.ts:14:5 › 设备 DPR 1 › 切换画质保留画布、镜头、命中坐标及经营进度
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  6) [landscape-webkit] › tests/browser/render-quality.spec.ts:14:5 › 设备 DPR 2 › 切换画质保留画布、镜头、命中坐标及经营进度
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  7) [landscape-webkit] › tests/browser/render-quality.spec.ts:14:5 › 设备 DPR 3 › 切换画质保留画布、镜头、命中坐标及经营进度
+    Error: browserType.launch:
+    ║     libGLESv2.so.2                                   ║
+  7 failed
+  4 skipped
+  10 passed (32.5s)

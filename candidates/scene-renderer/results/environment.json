@@ -1,0 +1,12 @@
+{
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cgroupCpuMax": "400000 100000",
+  "cgroupMemoryMaxBytes": "17179869184",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "node": "v24.22.3",
+  "playwright": "1.56.1",
+  "phaser": "3.90.0",
+  "mode": "headless; serial engines; Linux WebKit WPE MiniBrowser"
+}

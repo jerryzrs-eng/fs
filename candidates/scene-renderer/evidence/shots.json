@@ -1,0 +1,53 @@
+{
+  "engine": "141.0.7390.37",
+  "notes": [
+    {
+      "name": "overview",
+      "zoom": 0.15000000000000002,
+      "elapsedNavigationMs": 2932.7000000029802,
+      "css": [
+        956,
+        440
+      ],
+      "backing": [
+        1912,
+        880
+      ],
+      "rooms": 182,
+      "people": 96,
+      "band": "overview"
+    },
+    {
+      "name": "middle",
+      "zoom": 0.54,
+      "elapsedNavigationMs": 6329.4000000059605,
+      "css": [
+        956,
+        440
+      ],
+      "backing": [
+        1912,
+        880
+      ],
+      "rooms": 42,
+      "people": 70,
+      "band": "middle"
+    },
+    {
+      "name": "near",
+      "zoom": 1.18,
+      "elapsedNavigationMs": 9559.70000000298,
+      "css": [
+        956,
+        440
+      ],
+      "backing": [
+        1912,
+        880
+      ],
+      "rooms": 15,
+      "people": 28,
+      "band": "near"
+    }
+  ]
+}

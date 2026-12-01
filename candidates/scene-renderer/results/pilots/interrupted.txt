@@ -1,0 +1,33 @@
+chromium shorts 17 failures [
+  {
+    view: 0,
+    options: {
+      n: 96,
+      layout: 'max',
+      load: 'mixed',
+      motion: 'on',
+      camera: 'fast',
+      dpr: 3,
+      mode: 'C',
+      adaptive: true
+    },
+    error: 'Error: page.evaluate: Target page, context or browser has been closed'
+  }
+]
+chromium complete [
+  {
+    view: 0,
+    options: {
+      n: 96,
+      layout: 'max',
+      load: 'mixed',
+      motion: 'on',
+      camera: 'fast',
+      dpr: 3,
+      mode: 'C',
+      adaptive: true
+    },
+    error: 'Error: page.evaluate: Target page, context or browser has been closed'
+  },
+  'Error: page.setViewportSize: Browser closed'
+]

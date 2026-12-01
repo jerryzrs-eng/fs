@@ -1,0 +1,117 @@
+[
+  {
+    "action": {
+      "type": "demolish",
+      "roomId": "r25"
+    },
+    "before": [
+      {
+        "id": "r25",
+        "x": -24,
+        "y": 0,
+        "size": 2,
+        "level": 1,
+        "kind": "diner"
+      }
+    ],
+    "after": []
+  },
+  {
+    "action": {
+      "type": "build",
+      "kind": "diner",
+      "x": -22,
+      "y": 0
+    },
+    "before": [],
+    "after": [
+      {
+        "id": "r428",
+        "x": -22,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "kind": "diner"
+      }
+    ]
+  },
+  {
+    "action": {
+      "type": "upgrade",
+      "roomId": "r428"
+    },
+    "before": [
+      {
+        "id": "r428",
+        "x": -22,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "kind": "diner"
+      }
+    ],
+    "after": [
+      {
+        "id": "r428",
+        "x": -22,
+        "y": 0,
+        "size": 1,
+        "level": 2,
+        "kind": "diner"
+      }
+    ]
+  },
+  {
+    "action": {
+      "type": "build",
+      "kind": "diner",
+      "x": -24,
+      "y": 0
+    },
+    "before": [],
+    "after": [
+      {
+        "id": "r429",
+        "x": -24,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "kind": "diner"
+      }
+    ]
+  },
+  {
+    "action": {
+      "type": "upgrade",
+      "roomId": "r429"
+    },
+    "before": [
+      {
+        "id": "r428",
+        "x": -22,
+        "y": 0,
+        "size": 1,
+        "level": 2,
+        "kind": "diner"
+      },
+      {
+        "id": "r429",
+        "x": -24,
+        "y": 0,
+        "size": 1,
+        "level": 1,
+        "kind": "diner"
+      }
+    ],
+    "after": [
+      {
+        "id": "r429",
+        "x": -24,
+        "y": 0,
+        "size": 2,
+        "level": 2,
+        "kind": "diner"
+      }
+    ]
+  }
+]
