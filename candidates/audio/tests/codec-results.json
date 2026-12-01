@@ -1,0 +1,37 @@
+{
+  "chromium": {
+    "wav": {
+      "medianMs": 24,
+      "frames": 1001739
+    },
+    "flac": {
+      "medianMs": 39,
+      "frames": 1001739
+    },
+    "m4a": {
+      "error": "EncodingError"
+    },
+    "ogg": {
+      "medianMs": 120,
+      "frames": 1001739
+    }
+  },
+  "webkit": {
+    "wav": {
+      "medianMs": 13,
+      "frames": 1001739
+    },
+    "flac": {
+      "medianMs": 25,
+      "frames": 1001739
+    },
+    "m4a": {
+      "medianMs": 45,
+      "frames": 1001737
+    },
+    "ogg": {
+      "medianMs": 515,
+      "frames": 1001739
+    }
+  }
+}

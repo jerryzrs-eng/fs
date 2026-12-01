@@ -1,0 +1,116 @@
+{
+  "groups": {
+    "事件": {
+      "events": 8,
+      "files": 9,
+      "bytes": 386824
+    },
+    "设施": {
+      "events": 6,
+      "files": 9,
+      "bytes": 248348
+    },
+    "战斗": {
+      "events": 15,
+      "files": 34,
+      "bytes": 897676
+    },
+    "环境": {
+      "events": 7,
+      "files": 7,
+      "bytes": 1081026
+    },
+    "UI": {
+      "events": 4,
+      "files": 4,
+      "bytes": 63296
+    },
+    "经营": {
+      "events": 15,
+      "files": 15,
+      "bytes": 452820
+    },
+    "音乐": {
+      "events": 4,
+      "files": 4,
+      "bytes": 2107966
+    }
+  },
+  "totalBytes": 5237956,
+  "maxPeakDb": -2.16,
+  "loops": {
+    "ambient.shelter": {
+      "seconds": 6.0,
+      "seamDelta": 0.006134,
+      "p99Delta": 0.016266
+    },
+    "ambient.power": {
+      "seconds": 6.0,
+      "seamDelta": 0.002655,
+      "p99Delta": 0.015717
+    },
+    "ambient.water": {
+      "seconds": 6.0,
+      "seamDelta": 0.008698,
+      "p99Delta": 0.018127
+    },
+    "ambient.kitchen": {
+      "seconds": 6.0,
+      "seamDelta": 0.004089,
+      "p99Delta": 0.020813
+    },
+    "ambient.lift": {
+      "seconds": 6.0,
+      "seamDelta": 0.003204,
+      "p99Delta": 0.015656
+    },
+    "ambient.machine": {
+      "seconds": 6.0,
+      "seamDelta": 0.005035,
+      "p99Delta": 0.016144
+    },
+    "ambient.medical": {
+      "seconds": 6.0,
+      "seamDelta": 0.004578,
+      "p99Delta": 0.017914
+    },
+    "music.daily": {
+      "seconds": 41.739125,
+      "seamDelta": 0.001434,
+      "p99Delta": 0.028931
+    },
+    "music.combat": {
+      "seconds": 33.103458,
+      "seamDelta": 3.1e-05,
+      "p99Delta": 0.023163
+    },
+    "music.explore": {
+      "seconds": 61.538458,
+      "seamDelta": 0.002289,
+      "p99Delta": 0.015442
+    },
+    "music.quiet": {
+      "seconds": 46.451625,
+      "seamDelta": 0.001312,
+      "p99Delta": 0.022369
+    }
+  },
+  "formats": {
+    "PCM": {
+      "bytes": 2003556,
+      "decodedSamples24k": 1001739
+    },
+    "FLAC": {
+      "bytes": 498845,
+      "decodedSamples24k": 1001739
+    },
+    "AAC-LC": {
+      "bytes": 336080,
+      "decodedSamples24k": 1002496
+    },
+    "Opus": {
+      "bytes": 327028,
+      "decodedSamples24k": 1001739
+    }
+  }
+}
