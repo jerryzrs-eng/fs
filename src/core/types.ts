@@ -1,5 +1,5 @@
 export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters'
-  | 'storageRoom' | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
+  | 'medbay' | 'storageRoom' | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
 export type Resource = 'power' | 'food' | 'water' | 'credits'
 export type Stat = 'S' | 'P' | 'E' | 'C' | 'I' | 'A' | 'L'
 export interface Gear {
@@ -31,7 +31,7 @@ export interface StatBreakdown {
 }
 export interface TrainingView {
   stat: Stat | null
-  status: 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
+  status: 'unassigned' | 'max' | 'fire' | 'infestation' | 'ready' | 'noPower' | 'active'
   elapsedSeconds: number
   requiredSeconds: number
 }
@@ -56,14 +56,14 @@ export interface Pair {
   fatherId: string
   elapsedSeconds: number
 }
-export type PairReason = 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
+export type PairReason = 'dead' | 'infestation' | 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
 export interface LifeStatus {
-  phase: 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
+  phase: 'dead' | 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
   partnerId: string | null
   remainingSeconds: number
   canAssign: boolean
   canRescue: boolean
-  birthBlock: 'fire' | 'full' | null
+  birthBlock: 'infestation' | 'fire' | 'full' | null
 }
 export interface Resident {
   sex: Sex
@@ -81,15 +81,29 @@ export interface Resident {
   stats: Record<Stat, number>
   roomId: string | null
 }
-export interface Incident {
+export interface FireIncident {
   type: 'fire'
   roomId: string
   strength: number
   age: number
   spread: boolean
 }
+export type EnemyKind = 'shaleMite' | 'glowMoth'
+export interface Enemy {
+  id: string
+  kind: EnemyKind
+  hp: number
+}
+export interface InfestationIncident {
+  type: 'infestation'
+  roomId: string
+  enemies: Enemy[]
+  elapsedSeconds: number
+}
+export type Incident = FireIncident | InfestationIncident
 export interface State {
-  version: 4
+  version: 5
+  medical: { kits: number }
   peakPopulation: number
   pairs: Pair[]
   items: Item[]
@@ -109,6 +123,8 @@ export interface State {
 export type Action =
   | GrowthAction
   | EquipmentAction
+  | { type: 'heal'; residentId: string; expectedHp?: number }
+  | { type: 'revive'; residentId: string }
   | { type: 'startPair'; motherId: string; fatherId: string }
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }
@@ -129,6 +145,10 @@ export type TestCommand =
   | { type: 'adjustStat'; residentId: string; stat: Stat; delta: 1 | -1 }
   | { type: 'setStat'; residentId: string; stat: Stat; value: number }
   | { type: 'advanceTime'; seconds: number; mode: 'foreground' | 'offline' }
+  | { type: 'triggerInfestation'; roomId: string; kind: EnemyKind; count: number }
+  | { type: 'setHP'; residentId: string; value: number }
+  | { type: 'adjustKits'; delta: number }
+  | { type: 'generateItem'; kind: ItemKind }
   | { type: 'triggerFire'; roomId: string }
   | { type: 'resetTestSave'; confirm: true }
 
