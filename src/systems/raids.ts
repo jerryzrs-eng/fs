@@ -1,5 +1,8 @@
-import { ENTRANCE_LEVELS, RAID } from '../config/balance'
-import type { Raid, Result, State } from '../core/types'
+import { ENTRANCE_LEVELS, RAID, ROOM_TYPES, RULES } from '../config/balance'
+import type { Raid, Result, Room, State } from '../core/types'
+import { resolveCombatRound } from './combat'
+import { connected } from './layout'
+import { staff } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
@@ -70,5 +73,120 @@ export function gateDefenseStatus(state: State) {
     visited: [...(raid?.visited ?? [])], moves: raid?.moves ?? 0, enemies: raid?.enemies.map(e => ({...e})) ?? [],
     deadIds: [...(raid?.deadIds ?? [])], defenderIds: defenders.map(p => p.id), outcome: raid?.outcome ?? null,
     rewards: state.raidRewards.map(reward => ({...reward})), cooldownSeconds: state.raidCooldown,
+  }
+}
+
+/** Shortest traversable route to an unexplored room. Re-evaluate adjacency at each hop. */
+export function raidRoute(state: State): string[] {
+  const raid = state.raid
+  if (!raid || raid.phase === 'resolved' || raid.moves >= RAID.maxMoves || raid.visited.length >= RAID.maxRooms)
+    return []
+  const start = state.rooms.find(r => r.id === raid.roomId)
+  if (!start) return []
+  const blocked = new Set(state.incidents.map(i => i.roomId))
+  const rooms = state.rooms.filter(room => !blocked.has(room.id)).sort((a,b) => a.y - b.y || a.x - b.x)
+  const visited = new Set(raid.visited)
+  const queue = [start]
+  const parent = new Map<string, string | null>([[start.id, null]])
+  for (let index = 0; index < queue.length; index++) {
+    const current = queue[index]
+    for (const room of rooms) {
+      if (parent.has(room.id) || !connected(current, room)) continue
+      parent.set(room.id, current.id)
+      if (room.kind !== 'lift' && !visited.has(room.id)) {
+        const path = [room.id]
+        let id = current.id
+        while (id !== start.id) {
+          path.push(id)
+          id = parent.get(id)!
+        }
+        return path.reverse()
+      }
+      queue.push(room)
+    }
+  }
+  return []
+}
+
+function finishRaid(state: State, raid: Raid, outcome: 'repelled' | 'escaped') {
+  raid.phase = 'resolved'
+  raid.outcome = outcome
+  raid.roomId = state.rooms.find(room => room.kind === 'entrance')!.id
+  raid.targetId = null
+  raid.remaining = 0
+  state.raidCooldown = RAID.cooldownSeconds
+  note(state, outcome === 'repelled' ? '前哨守卫击退外袭，大门已修复' : '掠夺者撤出前哨，大门已修复')
+}
+
+function planMovement(state: State, raid: Raid) {
+  const [next] = raidRoute(state)
+  if (!next) {
+    finishRaid(state, raid, 'escaped')
+    return
+  }
+  raid.phase = 'moving'
+  raid.targetId = next
+  raid.remaining = RAID.moveSeconds
+}
+
+function enterRoom(state: State, raid: Raid, room: Room) {
+  raid.roomId = room.id
+  raid.targetId = null
+  raid.moves++
+  if (room.kind === 'lift' || raid.visited.includes(room.id)) {
+    planMovement(state, raid)
+    return
+  }
+  raid.visited.push(room.id)
+  raid.phase = 'combat'
+  raid.remaining = RAID.roomSeconds
+  note(state, '掠夺者进入' + ROOM_TYPES[room.kind].name)
+}
+
+function stepMovement(state: State, raid: Raid) {
+  const target = state.rooms.find(room => room.id === raid.targetId)
+  const from = state.rooms.find(room => room.id === raid.roomId)
+  if (!target || !from || !connected(from, target) || state.incidents.some(i => i.roomId === target.id)) {
+    planMovement(state, raid)
+    return
+  }
+  if (--raid.remaining === 0) enterRoom(state, raid, target)
+}
+
+function stepRoom(state: State, raid: Raid) {
+  const room = state.rooms.find(r => r.id === raid.roomId)!
+  const guards = staff(state, room).filter(canRescue)
+  raid.remaining--
+  // First give reinforcements a full round to arrive. Read holders and positions anew each round.
+  if ((RAID.roomSeconds - raid.remaining) % RULES.combat.roundSeconds === 0) {
+    resolveCombatRound(state, guards, raid.enemies)
+    for (const guard of guards) {
+      if (guard.hp === 0 && !raid.deadIds.includes(guard.id)) raid.deadIds.push(guard.id)
+    }
+    if (!raid.enemies.length) {
+      finishRaid(state, raid, 'repelled')
+      return
+    }
+  }
+  if (raid.remaining === 0) {
+    if (!guards.some(person => person.hp > 0)) planMovement(state, raid)
+    else raid.remaining = RAID.roomSeconds
+  }
+}
+
+/** One foreground model second. The offline clock never calls this hook. */
+export function stepRaid(state: State) {
+  const raid = state.raid
+  if (!raid) return scheduleRaid(state)
+  switch (raid.phase) {
+    case 'warning':
+    case 'breaching':
+      return stepGate(state, raid)
+    case 'moving':
+      return stepMovement(state, raid)
+    case 'combat':
+      return stepRoom(state, raid)
+    case 'resolved':
+      state.raid = null
   }
 }
