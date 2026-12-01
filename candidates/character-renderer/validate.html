@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>人物资源校验</title><link rel="stylesheet" href="style.css"><header><b>岚</b><h1>人物资源校验</h1><a href="index.html">返回装配室</a></header><main><button id="check" class="primary">检查全部部件、帧与锚点</button><pre id="result" role="status"></pre></main><script type="module">
+import {validate} from './validate.js'
+const check=document.querySelector('#check'),result=document.querySelector('#result')
+check.onclick=async()=>{
+  check.disabled=true;result.textContent='正在检查…'
+  try{const r=await validate(await (await fetch('catalog.json')).json());result.textContent=(r.ok?'通过':'发现问题')+'\n'+JSON.stringify(r,null,2)}
+  catch(e){result.textContent='校验失败 · '+e.message}finally{check.disabled=false}
+}
+</script></html>

@@ -1,0 +1,173 @@
+{
+  "chromium": {
+    "cold": {
+      "A": {
+        "navigationToFirstObservedFrameMs": 905,
+        "visible": 96,
+        "mode": "A",
+        "sample": [
+          {
+            "key": "person-2-anim",
+            "load": 49.900000002235174,
+            "raster": 17.699999999254942
+          },
+          {
+            "key": "person-3-anim",
+            "load": 148.80000000074506,
+            "raster": 19.100000001490116
+          },
+          {
+            "key": "person-1-anim",
+            "load": 248.10000000149012,
+            "raster": 16.100000001490116
+          },
+          {
+            "key": "person-0-anim",
+            "load": 335.6000000014901,
+            "raster": 15.800000000745058
+          },
+          {
+            "key": "person-4-anim",
+            "load": 426.20000000298023,
+            "raster": 15.5
+          },
+          {
+            "key": "person-5-anim",
+            "load": 522.6000000014901,
+            "raster": 16
+          }
+        ]
+      },
+      "B": {
+        "navigationToFirstObservedFrameMs": 262,
+        "visible": 96,
+        "mode": "B",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 21.799999997019768,
+            "raster": 3.900000002235174
+          }
+        ]
+      },
+      "C": {
+        "navigationToFirstObservedFrameMs": 268,
+        "visible": 96,
+        "mode": "C",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 19.5,
+            "raster": 3.2000000029802322
+          }
+        ]
+      },
+      "D": {
+        "navigationToFirstObservedFrameMs": 270,
+        "visible": 96,
+        "mode": "D",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 17.5,
+            "raster": 3.5
+          }
+        ]
+      }
+    },
+    "errors": [],
+    "freezeThaw": true,
+    "historyReturn": {
+      "visible": 96,
+      "clock": 218.80000000074506
+    },
+    "roundTrip": true,
+    "protected": true,
+    "partialMotion": true
+  },
+  "webkit": {
+    "cold": {
+      "A": {
+        "navigationToFirstObservedFrameMs": 2446,
+        "visible": 96,
+        "mode": "A",
+        "sample": [
+          {
+            "key": "person-0-anim",
+            "load": 546,
+            "raster": 21
+          },
+          {
+            "key": "person-1-anim",
+            "load": 567,
+            "raster": 22
+          },
+          {
+            "key": "person-2-anim",
+            "load": 589,
+            "raster": 26
+          },
+          {
+            "key": "person-4-anim",
+            "load": 614,
+            "raster": 24.000000000000114
+          },
+          {
+            "key": "person-3-anim",
+            "load": 639.0000000000001,
+            "raster": 25.999999999999886
+          },
+          {
+            "key": "person-5-anim",
+            "load": 664,
+            "raster": 16
+          }
+        ]
+      },
+      "B": {
+        "navigationToFirstObservedFrameMs": 627,
+        "visible": 96,
+        "mode": "B",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 39,
+            "raster": 9
+          }
+        ]
+      },
+      "C": {
+        "navigationToFirstObservedFrameMs": 689,
+        "visible": 96,
+        "mode": "C",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 30.999999999999943,
+            "raster": 5
+          }
+        ]
+      },
+      "D": {
+        "navigationToFirstObservedFrameMs": 685,
+        "visible": 96,
+        "mode": "D",
+        "sample": [
+          {
+            "key": "parts",
+            "load": 32,
+            "raster": 9
+          }
+        ]
+      }
+    },
+    "errors": [],
+    "historyReturn": {
+      "visible": 96,
+      "clock": 0
+    },
+    "roundTrip": true,
+    "protected": true,
+    "partialMotion": true
+  }
+}

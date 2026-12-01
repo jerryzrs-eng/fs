@@ -1,0 +1,1568 @@
+{
+ "parts": {
+  "torso0": [
+   0,
+   0,
+   32,
+   24
+  ],
+  "hair0": [
+   34,
+   0,
+   32,
+   28
+  ],
+  "face0-0": [
+   68,
+   0,
+   32,
+   27
+  ],
+  "face0-1": [
+   102,
+   0,
+   32,
+   27
+  ],
+  "face0-2": [
+   136,
+   0,
+   32,
+   27
+  ],
+  "face0-3": [
+   170,
+   0,
+   32,
+   27
+  ],
+  "face0-4": [
+   204,
+   0,
+   32,
+   27
+  ],
+  "face0-5": [
+   238,
+   0,
+   32,
+   27
+  ],
+  "sleeve0": [
+   272,
+   0,
+   12,
+   10
+  ],
+  "arm0": [
+   286,
+   0,
+   12,
+   8
+  ],
+  "hand0": [
+   300,
+   0,
+   7,
+   7
+  ],
+  "torso1": [
+   309,
+   0,
+   32,
+   24
+  ],
+  "hair1": [
+   343,
+   0,
+   32,
+   28
+  ],
+  "back1": [
+   377,
+   0,
+   32,
+   28
+  ],
+  "face1-0": [
+   411,
+   0,
+   32,
+   27
+  ],
+  "face1-1": [
+   445,
+   0,
+   32,
+   27
+  ],
+  "face1-2": [
+   0,
+   30,
+   32,
+   27
+  ],
+  "face1-3": [
+   34,
+   30,
+   32,
+   27
+  ],
+  "face1-4": [
+   68,
+   30,
+   32,
+   27
+  ],
+  "face1-5": [
+   102,
+   30,
+   32,
+   27
+  ],
+  "sleeve1": [
+   136,
+   30,
+   12,
+   10
+  ],
+  "arm1": [
+   150,
+   30,
+   12,
+   8
+  ],
+  "hand1": [
+   164,
+   30,
+   7,
+   7
+  ],
+  "torso2": [
+   173,
+   30,
+   32,
+   24
+  ],
+  "hair2": [
+   207,
+   30,
+   32,
+   28
+  ],
+  "face2-0": [
+   241,
+   30,
+   32,
+   27
+  ],
+  "face2-1": [
+   275,
+   30,
+   32,
+   27
+  ],
+  "face2-2": [
+   309,
+   30,
+   32,
+   27
+  ],
+  "face2-3": [
+   343,
+   30,
+   32,
+   27
+  ],
+  "face2-4": [
+   377,
+   30,
+   32,
+   27
+  ],
+  "face2-5": [
+   411,
+   30,
+   32,
+   27
+  ],
+  "sleeve2": [
+   445,
+   30,
+   12,
+   10
+  ],
+  "arm2": [
+   459,
+   30,
+   12,
+   8
+  ],
+  "hand2": [
+   473,
+   30,
+   7,
+   7
+  ],
+  "torso3": [
+   0,
+   60,
+   32,
+   24
+  ],
+  "hair3": [
+   34,
+   60,
+   32,
+   28
+  ],
+  "back3": [
+   68,
+   60,
+   32,
+   28
+  ],
+  "face3-0": [
+   102,
+   60,
+   32,
+   27
+  ],
+  "face3-1": [
+   136,
+   60,
+   32,
+   27
+  ],
+  "face3-2": [
+   170,
+   60,
+   32,
+   27
+  ],
+  "face3-3": [
+   204,
+   60,
+   32,
+   27
+  ],
+  "face3-4": [
+   238,
+   60,
+   32,
+   27
+  ],
+  "face3-5": [
+   272,
+   60,
+   32,
+   27
+  ],
+  "sleeve3": [
+   306,
+   60,
+   12,
+   10
+  ],
+  "arm3": [
+   320,
+   60,
+   12,
+   8
+  ],
+  "hand3": [
+   334,
+   60,
+   7,
+   7
+  ],
+  "torso4": [
+   343,
+   60,
+   32,
+   24
+  ],
+  "hair4": [
+   377,
+   60,
+   32,
+   28
+  ],
+  "face4-0": [
+   411,
+   60,
+   32,
+   27
+  ],
+  "face4-1": [
+   445,
+   60,
+   32,
+   27
+  ],
+  "face4-2": [
+   0,
+   90,
+   32,
+   27
+  ],
+  "face4-3": [
+   34,
+   90,
+   32,
+   27
+  ],
+  "face4-4": [
+   68,
+   90,
+   32,
+   27
+  ],
+  "face4-5": [
+   102,
+   90,
+   32,
+   27
+  ],
+  "sleeve4": [
+   136,
+   90,
+   12,
+   10
+  ],
+  "arm4": [
+   150,
+   90,
+   12,
+   8
+  ],
+  "hand4": [
+   164,
+   90,
+   7,
+   7
+  ],
+  "torso5": [
+   173,
+   90,
+   32,
+   24
+  ],
+  "hair5": [
+   207,
+   90,
+   32,
+   28
+  ],
+  "back5": [
+   241,
+   90,
+   32,
+   28
+  ],
+  "face5-0": [
+   275,
+   90,
+   32,
+   27
+  ],
+  "face5-1": [
+   309,
+   90,
+   32,
+   27
+  ],
+  "face5-2": [
+   343,
+   90,
+   32,
+   27
+  ],
+  "face5-3": [
+   377,
+   90,
+   32,
+   27
+  ],
+  "face5-4": [
+   411,
+   90,
+   32,
+   27
+  ],
+  "face5-5": [
+   445,
+   90,
+   32,
+   27
+  ],
+  "sleeve5": [
+   479,
+   90,
+   12,
+   10
+  ],
+  "arm5": [
+   493,
+   90,
+   12,
+   8
+  ],
+  "hand5": [
+   0,
+   120,
+   7,
+   7
+  ],
+  "leg0": [
+   9,
+   120,
+   13,
+   10
+  ],
+  "leg1": [
+   24,
+   120,
+   13,
+   10
+  ],
+  "leg2": [
+   39,
+   120,
+   13,
+   10
+  ],
+  "boot0": [
+   54,
+   120,
+   13,
+   9
+  ],
+  "boot1": [
+   69,
+   120,
+   13,
+   9
+  ],
+  "boot2": [
+   84,
+   120,
+   13,
+   9
+  ],
+  "bib": [
+   99,
+   120,
+   16,
+   14
+  ],
+  "strap": [
+   117,
+   120,
+   16,
+   14
+  ],
+  "coat-mill": [
+   135,
+   120,
+   26,
+   34
+  ],
+  "coat-porter": [
+   163,
+   120,
+   26,
+   34
+  ],
+  "coat-cook": [
+   191,
+   120,
+   26,
+   34
+  ],
+  "coat-scribe": [
+   219,
+   120,
+   26,
+   34
+  ],
+  "coat-laundry": [
+   247,
+   120,
+   26,
+   34
+  ],
+  "coat-patch": [
+   275,
+   120,
+   26,
+   34
+  ],
+  "coat-greenhouse": [
+   303,
+   120,
+   26,
+   34
+  ],
+  "coat-lamplighter": [
+   331,
+   120,
+   26,
+   34
+  ],
+  "coat-binder": [
+   359,
+   120,
+   26,
+   34
+  ],
+  "coat-dock": [
+   387,
+   120,
+   26,
+   34
+  ],
+  "coat-welder": [
+   415,
+   120,
+   26,
+   34
+  ],
+  "coat-courier": [
+   443,
+   120,
+   26,
+   34
+  ],
+  "coat-diver": [
+   471,
+   120,
+   26,
+   34
+  ],
+  "coat-medic": [
+   0,
+   156,
+   26,
+   34
+  ],
+  "coat-radio": [
+   28,
+   156,
+   26,
+   34
+  ],
+  "coat-beekeeper": [
+   56,
+   156,
+   26,
+   34
+  ],
+  "coat-surveyor": [
+   84,
+   156,
+   26,
+   34
+  ],
+  "coat-chemist": [
+   112,
+   156,
+   26,
+   34
+  ],
+  "coat-turbine": [
+   140,
+   156,
+   26,
+   34
+  ],
+  "coat-climber": [
+   168,
+   156,
+   26,
+   34
+  ],
+  "coat-shale": [
+   196,
+   156,
+   26,
+   34
+  ],
+  "coat-warden": [
+   224,
+   156,
+   26,
+   34
+  ],
+  "coat-mirror": [
+   252,
+   156,
+   26,
+   34
+  ],
+  "coat-mantis": [
+   280,
+   156,
+   26,
+   34
+  ],
+  "coat-blast": [
+   308,
+   156,
+   26,
+   34
+  ],
+  "coat-shell": [
+   336,
+   156,
+   26,
+   34
+  ],
+  "coat-sled": [
+   364,
+   156,
+   26,
+   34
+  ],
+  "coat-mesh": [
+   392,
+   156,
+   26,
+   34
+  ],
+  "coat-bastion": [
+   420,
+   156,
+   26,
+   34
+  ],
+  "coat-night": [
+   448,
+   156,
+   26,
+   34
+  ],
+  "wp-reed-hook": [
+   0,
+   192,
+   62,
+   36
+  ],
+  "wp-kiln-maul": [
+   64,
+   192,
+   62,
+   36
+  ],
+  "wp-fan-cleaver": [
+   128,
+   192,
+   62,
+   36
+  ],
+  "wp-salt-pick": [
+   192,
+   192,
+   62,
+   36
+  ],
+  "wp-bell-staff": [
+   256,
+   192,
+   62,
+   36
+  ],
+  "wp-fork-tine": [
+   320,
+   192,
+   62,
+   36
+  ],
+  "wp-sluice-key": [
+   384,
+   192,
+   62,
+   36
+  ],
+  "wp-spool-flail": [
+   448,
+   192,
+   62,
+   36
+  ],
+  "wp-chalk-snub": [
+   0,
+   230,
+   62,
+   36
+  ],
+  "wp-gull-emitter": [
+   64,
+   230,
+   62,
+   36
+  ],
+  "wp-dial-pistol": [
+   128,
+   230,
+   62,
+   36
+  ],
+  "wp-shell-lamp": [
+   192,
+   230,
+   62,
+   36
+  ],
+  "wp-switchback": [
+   256,
+   230,
+   62,
+   36
+  ],
+  "wp-twin-bell": [
+   320,
+   230,
+   62,
+   36
+  ],
+  "wp-prism-flare": [
+   384,
+   230,
+   62,
+   36
+  ],
+  "wp-ribbon-carbine": [
+   448,
+   230,
+   62,
+   36
+  ],
+  "wp-ridge-spine": [
+   0,
+   268,
+   62,
+   36
+  ],
+  "wp-loom-rifle": [
+   64,
+   268,
+   62,
+   36
+  ],
+  "wp-reed-organ": [
+   128,
+   268,
+   62,
+   36
+  ],
+  "wp-survey-rail": [
+   192,
+   268,
+   62,
+   36
+  ],
+  "wp-coil-vine": [
+   256,
+   268,
+   62,
+   36
+  ],
+  "wp-kite-stock": [
+   320,
+   268,
+   62,
+   36
+  ],
+  "wp-gorge-lens": [
+   384,
+   268,
+   62,
+   36
+  ],
+  "wp-drum-caster": [
+   448,
+   268,
+   62,
+   36
+  ],
+  "wp-fog-horn": [
+   0,
+   306,
+   62,
+   36
+  ],
+  "wp-kiln-cradle": [
+   64,
+   306,
+   62,
+   36
+  ],
+  "wp-triplet": [
+   128,
+   306,
+   62,
+   36
+  ],
+  "wp-tide-wheel": [
+   192,
+   306,
+   62,
+   36
+  ],
+  "wp-reed-harp": [
+   256,
+   306,
+   62,
+   36
+  ],
+  "wp-slate-press": [
+   320,
+   306,
+   62,
+   36
+  ],
+  "crew-locks": [
+   384,
+   306,
+   32,
+   28
+  ],
+  "crew-badge": [
+   418,
+   306,
+   32,
+   28
+  ],
+  "crew-veil": [
+   452,
+   306,
+   32,
+   28
+  ],
+  "crew-clip": [
+   0,
+   344,
+   32,
+   28
+  ],
+  "crew-knots": [
+   34,
+   344,
+   32,
+   28
+  ],
+  "crew-pilot": [
+   68,
+   344,
+   32,
+   28
+  ],
+  "crew-wrap": [
+   102,
+   344,
+   32,
+   28
+  ],
+  "crew-ear": [
+   136,
+   344,
+   32,
+   28
+  ],
+  "crew-plait": [
+   170,
+   344,
+   32,
+   28
+  ],
+  "crew-brim": [
+   204,
+   344,
+   32,
+   28
+  ],
+  "crew-kerchief": [
+   238,
+   344,
+   32,
+   28
+  ],
+  "crew-hood": [
+   272,
+   344,
+   32,
+   28
+  ],
+  "tool-wrench": [
+   306,
+   344,
+   34,
+   25
+  ],
+  "tool-pan": [
+   342,
+   344,
+   34,
+   25
+  ],
+  "tool-valve": [
+   378,
+   344,
+   34,
+   25
+  ],
+  "tool-medical": [
+   414,
+   344,
+   34,
+   25
+  ],
+  "tool-extinguisher": [
+   450,
+   344,
+   34,
+   25
+  ],
+  "tool-barbell": [
+   0,
+   374,
+   34,
+   25
+  ],
+  "tool-scope": [
+   36,
+   374,
+   34,
+   25
+  ],
+  "tool-mic": [
+   72,
+   374,
+   34,
+   25
+  ],
+  "tool-probe": [
+   108,
+   374,
+   34,
+   25
+  ],
+  "tool-token": [
+   144,
+   374,
+   34,
+   25
+  ],
+  "tool-lamp": [
+   180,
+   374,
+   34,
+   25
+  ],
+  "flash": [
+   216,
+   374,
+   12,
+   12
+  ],
+  "spray": [
+   230,
+   374,
+   16,
+   12
+  ]
+ },
+ "looks": [
+  {
+   "id": "look-0",
+   "name": "居民 1",
+   "base": 0,
+   "coat": "none"
+  },
+  {
+   "id": "look-1",
+   "name": "居民 2",
+   "base": 1,
+   "coat": "none"
+  },
+  {
+   "id": "look-2",
+   "name": "居民 3",
+   "base": 2,
+   "coat": "none"
+  },
+  {
+   "id": "look-3",
+   "name": "居民 4",
+   "base": 3,
+   "coat": "none"
+  },
+  {
+   "id": "look-4",
+   "name": "居民 5",
+   "base": 4,
+   "coat": "none"
+  },
+  {
+   "id": "look-5",
+   "name": "居民 6",
+   "base": 5,
+   "coat": "none"
+  },
+  {
+   "id": "crew-locks",
+   "name": "阿绫",
+   "base": 1,
+   "coat": "coat-lamplighter"
+  },
+  {
+   "id": "crew-badge",
+   "name": "柏舟",
+   "base": 0,
+   "coat": "coat-courier"
+  },
+  {
+   "id": "crew-veil",
+   "name": "南乔",
+   "base": 3,
+   "coat": "coat-beekeeper"
+  },
+  {
+   "id": "crew-clip",
+   "name": "余弦",
+   "base": 2,
+   "coat": "coat-scribe"
+  },
+  {
+   "id": "crew-knots",
+   "name": "青禾",
+   "base": 5,
+   "coat": "coat-patch"
+  },
+  {
+   "id": "crew-pilot",
+   "name": "井川",
+   "base": 4,
+   "coat": "coat-dock"
+  },
+  {
+   "id": "crew-wrap",
+   "name": "远岑",
+   "base": 1,
+   "coat": "coat-surveyor"
+  },
+  {
+   "id": "crew-ear",
+   "name": "辛泉",
+   "base": 0,
+   "coat": "coat-diver"
+  },
+  {
+   "id": "crew-plait",
+   "name": "鹿宁",
+   "base": 3,
+   "coat": "coat-greenhouse"
+  },
+  {
+   "id": "crew-brim",
+   "name": "砚石",
+   "base": 2,
+   "coat": "coat-welder"
+  },
+  {
+   "id": "crew-kerchief",
+   "name": "迟荻",
+   "base": 5,
+   "coat": "coat-chemist"
+  },
+  {
+   "id": "crew-hood",
+   "name": "朔北",
+   "base": 4,
+   "coat": "coat-night"
+  }
+ ],
+ "coats": [
+  {
+   "id": "coat-mill",
+   "name": "面粉工围裙"
+  },
+  {
+   "id": "coat-porter",
+   "name": "索道搬运背心"
+  },
+  {
+   "id": "coat-cook",
+   "name": "炊事折襟"
+  },
+  {
+   "id": "coat-scribe",
+   "name": "誊图短衫"
+  },
+  {
+   "id": "coat-laundry",
+   "name": "漂洗罩衫"
+  },
+  {
+   "id": "coat-patch",
+   "name": "补缀马甲"
+  },
+  {
+   "id": "coat-greenhouse",
+   "name": "苗床褂"
+  },
+  {
+   "id": "coat-lamplighter",
+   "name": "点灯披肩"
+  },
+  {
+   "id": "coat-binder",
+   "name": "装订工背带"
+  },
+  {
+   "id": "coat-dock",
+   "name": "码头粗呢衣"
+  },
+  {
+   "id": "coat-welder",
+   "name": "烧釉隔热围裙"
+  },
+  {
+   "id": "coat-courier",
+   "name": "邮路风衣"
+  },
+  {
+   "id": "coat-diver",
+   "name": "潜井压力衣"
+  },
+  {
+   "id": "coat-medic",
+   "name": "随诊斜襟"
+  },
+  {
+   "id": "coat-radio",
+   "name": "调频技师衫"
+  },
+  {
+   "id": "coat-beekeeper",
+   "name": "孢粉采样罩"
+  },
+  {
+   "id": "coat-surveyor",
+   "name": "等高线披风"
+  },
+  {
+   "id": "coat-chemist",
+   "name": "蒸馏操作服"
+  },
+  {
+   "id": "coat-turbine",
+   "name": "透平检修服"
+  },
+  {
+   "id": "coat-climber",
+   "name": "攀岩索具衣"
+  },
+  {
+   "id": "coat-shale",
+   "name": "页岩片甲"
+  },
+  {
+   "id": "coat-warden",
+   "name": "闸门守卫甲"
+  },
+  {
+   "id": "coat-mirror",
+   "name": "镜面护胸"
+  },
+  {
+   "id": "coat-mantis",
+   "name": "螳肩防割服"
+  },
+  {
+   "id": "coat-blast",
+   "name": "避震褶甲"
+  },
+  {
+   "id": "coat-shell",
+   "name": "螺壳护卫服"
+  },
+  {
+   "id": "coat-sled",
+   "name": "雪橇护卫袄"
+  },
+  {
+   "id": "coat-mesh",
+   "name": "环网衬衣"
+  },
+  {
+   "id": "coat-bastion",
+   "name": "垛墙重甲"
+  },
+  {
+   "id": "coat-night",
+   "name": "夜巡暗纹袍"
+  }
+ ],
+ "weapons": [
+  {
+   "id": "wp-reed-hook",
+   "name": "芦湾弯钩",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-kiln-maul",
+   "name": "窑砖锤",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-fan-cleaver",
+   "name": "风叶斩刀",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-salt-pick",
+   "name": "盐壳镐",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-bell-staff",
+   "name": "钟铃短杖",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-fork-tine",
+   "name": "裂土双叉",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-sluice-key",
+   "name": "水闸扳杆",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-spool-flail",
+   "name": "绳盘链槌",
+   "family": "近战",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-chalk-snub",
+   "name": "白垩短铳",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-gull-emitter",
+   "name": "鸥翼脉冲器",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-dial-pistol",
+   "name": "潮表手枪",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-shell-lamp",
+   "name": "萤壳手铳",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-switchback",
+   "name": "折线信标枪",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-twin-bell",
+   "name": "双铃袖铳",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-prism-flare",
+   "name": "棱镜照明铳",
+   "family": "手枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": null
+  },
+  {
+   "id": "wp-ribbon-carbine",
+   "name": "缎带卡宾",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-ridge-spine",
+   "name": "脊鳍长枪",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-loom-rifle",
+   "name": "横梭步枪",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-reed-organ",
+   "name": "芦管列枪",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-survey-rail",
+   "name": "标尺磁轨",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-coil-vine",
+   "name": "藤环卡宾",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-kite-stock",
+   "name": "纸鸢折托枪",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-gorge-lens",
+   "name": "峡镜射线枪",
+   "family": "步枪",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    40,
+    13
+   ]
+  },
+  {
+   "id": "wp-drum-caster",
+   "name": "回鼓投射器",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-fog-horn",
+   "name": "雾号重铳",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-kiln-cradle",
+   "name": "余烬托架",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-triplet",
+   "name": "三筒鸣沙炮",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-tide-wheel",
+   "name": "潮轮载具铳",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-reed-harp",
+   "name": "鸣弦阵列",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  },
+  {
+   "id": "wp-slate-press",
+   "name": "层岩压波炮",
+   "family": "重型",
+   "grip": [
+    22,
+    23
+   ],
+   "support": [
+    39,
+    16
+   ]
+  }
+ ],
+ "schema": 1,
+ "frame": {
+  "width": 80,
+  "height": 72,
+  "origin": [
+   40,
+   66
+  ],
+  "legacyOrigin": [
+   16,
+   54
+  ]
+ }
+}
