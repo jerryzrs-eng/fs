@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { RULES } from '../../src/config/balance'
 import type { Action, InfestationIncident, State } from '../../src/core/types'
 import { decodeSave, encodeSave } from '../../src/storage/codec'
@@ -161,10 +162,11 @@ test('动画与画质三档中的战斗可推进；后台三天只推进已发�
   await load(page, s)
   let time = start
   for (const [motion, quality] of [['off','economy'], ['system','balanced'], ['on','high']]) {
+    if (quality === 'high') await page.setViewportSize({ width: 740, height: 360 })
     await closePanel(page)
     await openPanel(page, 'settings')
-    await page.locator('[data-motion="' + motion + '"]').click()
-    await page.locator('[data-quality="' + quality + '"]').click()
+    await page.locator('[data-motion="' + motion + '"]').tap()
+    await page.locator('[data-quality="' + quality + '"]').tap()
     await closePanel(page)
     time += RULES.combat.roundSeconds * 1000
     await page.clock.setFixedTime(new Date(time))
@@ -250,8 +252,12 @@ test.describe('生物入侵连续录像', () => {
     expect(state.log.some(l => l.text.includes('入侵已解除'))).toBe(true)
     await profile(page, cook.id)
     await page.screenshot({path:evidence + '/survivor-care.png', scale:'device'})
+    const entry = await page.locator('script[type=module][src]').getAttribute('src')
+    const response = await page.request.get(new URL(entry!, page.url()).href)
+    expect(response.ok()).toBe(true)
+    const bundleSHA256 = createHash('sha256').update(await response.body()).digest('hex')
     await writeFile(evidence + '/battle-samples.json', JSON.stringify({
-      viewport:page.viewportSize(), production:true, elapsedSeconds:(state.lastTick - s.lastTick)/1000,
+      entry, bundleSHA256, viewport:page.viewportSize(), production:true, elapsedSeconds:(state.lastTick - s.lastTick)/1000,
       roomId:kitchen.id, samples,
     },null,2) + '\n')
     const video = page.video()!

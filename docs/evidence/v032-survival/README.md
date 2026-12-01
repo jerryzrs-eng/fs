@@ -6,7 +6,7 @@
 
 [连续 Production 录像（WebM）](room-battle.webm) · [战斗片段（GIF）](battle-preview.gif) · [与画面同时采集的模型和场景记录](battle-samples.json)
 
-录像通过设置导入固定交战场景。玩家在警报中选定房间，调派居民，随后镜头保留在现场。录制期间模型使用正常前台时钟；画面可见持械与徒手守卫、受击、敌人退场、警报解除和伤员档案。要独立试玩，可在源码目录运行 `node tests/fixtures/fresh-save.mjs survival-v5 > survival-now.json`，再从设置导入。[可导入黄金档](../../../tests/fixtures/saves/survival-v5.json)
+录像时长 29.28 秒，956×440、25 fps。采集时记录的入口 JS SHA-256 与 Production ZIP 中的文件逐字节校验一致。录像通过设置导入固定交战场景。玩家在警报中选定房间，调派居民，随后镜头保留在现场。录制期间模型使用正常前台时钟；画面可见持械与徒手守卫、受击、敌人退场、警报解除和伤员档案。要独立试玩，可在源码目录运行 `node tests/fixtures/fresh-save.mjs survival-v5 > survival-now.json`，再从设置导入。[可导入黄金档](../../../tests/fixtures/saves/survival-v5.json)
 
 [房间警报与敌群](room-alert.png) · [交战近景](room-battle.png) · [伤员档案](survivor-care.png) · [锁竖屏调派](battle-portrait.png) · [原创医疗室、角色与敌人动作源稿预览](art-poses.png)
 
@@ -29,5 +29,7 @@
 - 完整单元和组件回归共 19 组、196 项通过。TypeScript 和两种构建通过。正式包的 JS 已检查 QA 命令标识和独立测试库名。新 QA 面板已从真实页面验证。
 - Production 浏览器从设置导入后实际操作增援、撤离、收取、治疗、复活和导出。用 IndexedDB 写入失败检验战斗死亡及复活回滚，再重新提交。测试覆盖横屏、锁竖屏、三种动画模式、三档画质与离线三天后的战斗游标。[浏览器用例](../../../tests/browser/survival.spec.ts)
 - 另在 740×360 触摸配置下从两个 ZIP 的解压目录分别启动、导入交战档并等候缓存就绪，关闭页面和 HTTP 源站，重新打开同一地址。Chromium 141 和 Linux WebKit 26 共四次冷启动均恢复了相同快照、敌人 ID 和医疗库存。两种构建的存款保持独立。[离线原始数据](offline.json)
+
+一次早期 Linux WebKit 测试在高清横屏转竖屏时关闭了页面。最终 Production 包已分别从 740×360 和 956×440 高清横屏切换到 440×956，并验证警报可操作、战斗和离线恢复继续推进。实机上仍需独立复验。
 
 Linux 和 Windows 各平台最终 CI 计数、工作流链接见 [独立验收 PR](https://github.com/jerryzrs-eng/fs/pull/28)。触摸验证使用浏览器设备模拟。WorkBuddy 的独立验收重点为 iPhone 真机横屏与锁竖屏、主屏幕 PWA 和长时间运行中的战斗可读性；后续外部入侵及多房间防御已列入 v0.3.3。
