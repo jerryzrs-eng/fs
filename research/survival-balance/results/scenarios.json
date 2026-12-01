@@ -1,0 +1,5981 @@
+{
+ "full31": [
+  {
+   "elapsed": 120,
+   "id": "r4",
+   "stock": 65.19999999999959,
+   "after": 87.19999999999959,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 120,
+   "id": "r15",
+   "stock": 87.19999999999959,
+   "after": 109.19999999999959,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 240,
+   "id": "r4",
+   "stock": 98.39999999999918,
+   "after": 120.39999999999918,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 240,
+   "id": "r15",
+   "stock": 120.39999999999918,
+   "after": 142.39999999999918,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 360,
+   "id": "r4",
+   "stock": 131.59999999999877,
+   "after": 153.59999999999877,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 360,
+   "id": "r15",
+   "stock": 153.59999999999877,
+   "after": 175.59999999999877,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 480,
+   "id": "r4",
+   "stock": 164.79999999999836,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +20 · 建设券 +10"
+  },
+  {
+   "elapsed": 480,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  },
+  {
+   "elapsed": 600,
+   "id": "r4",
+   "stock": 174.1999999999996,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +10 · 建设券 +10"
+  },
+  {
+   "elapsed": 600,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  },
+  {
+   "elapsed": 720,
+   "id": "r4",
+   "stock": 174.1999999999996,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +10 · 建设券 +10"
+  },
+  {
+   "elapsed": 720,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  }
+ ],
+ "full32": [
+  {
+   "elapsed": 120,
+   "id": "r4",
+   "stock": 65.19999999999959,
+   "after": 87.19999999999959,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 120,
+   "id": "r15",
+   "stock": 87.19999999999959,
+   "after": 109.19999999999959,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 240,
+   "id": "r4",
+   "stock": 98.39999999999918,
+   "after": 120.39999999999918,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 240,
+   "id": "r15",
+   "stock": 120.39999999999918,
+   "after": 142.39999999999918,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 360,
+   "id": "r4",
+   "stock": 131.59999999999877,
+   "after": 153.59999999999877,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +10"
+  },
+  {
+   "elapsed": 360,
+   "id": "r15",
+   "stock": 153.59999999999877,
+   "after": 175.59999999999877,
+   "cap": 185,
+   "credits": 8,
+   "zero": false,
+   "message": "电力 +22 · 建设券 +8"
+  },
+  {
+   "elapsed": 480,
+   "id": "r4",
+   "stock": 164.79999999999836,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +20 · 建设券 +10"
+  },
+  {
+   "elapsed": 480,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  },
+  {
+   "elapsed": 600,
+   "id": "r4",
+   "stock": 174.1999999999996,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +10 · 建设券 +10"
+  },
+  {
+   "elapsed": 600,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  },
+  {
+   "elapsed": 720,
+   "id": "r4",
+   "stock": 174.1999999999996,
+   "after": 185,
+   "cap": 185,
+   "credits": 10,
+   "zero": false,
+   "message": "电力 +10 · 建设券 +10"
+  },
+  {
+   "elapsed": 720,
+   "id": "r15",
+   "stock": 185,
+   "after": 185,
+   "cap": 185,
+   "credits": 8,
+   "zero": true,
+   "message": "电力仓库已满 · 建设券 +8"
+  }
+ ],
+ "lock": {
+  "{\"type\":\"recruit\"}": "床位不足，请扩建居住区",
+  "{\"type\":\"revive\",\"residentId\":\"p8\"}": "复活所需建设券不足",
+  "{\"type\":\"rush\",\"roomId\":\"r1\"}": "这里没有生产设备",
+  "{\"type\":\"collect\",\"roomId\":\"r1\"}": "这里没有生产设备",
+  "{\"type\":\"demolish\",\"roomId\":\"r1\"}": "入口是前哨的唯一通道",
+  "{\"type\":\"rush\",\"roomId\":\"r2\"}": "这里没有生产设备",
+  "{\"type\":\"collect\",\"roomId\":\"r2\"}": "这里没有生产设备",
+  "{\"type\":\"demolish\",\"roomId\":\"r2\"}": "拆除会切断其他房间的通道",
+  "{\"type\":\"rush\",\"roomId\":\"r3\"}": "这里没有生产设备",
+  "{\"type\":\"collect\",\"roomId\":\"r3\"}": "这里没有生产设备",
+  "{\"type\":\"demolish\",\"roomId\":\"r3\"}": "拆除会切断其他房间的通道",
+  "{\"type\":\"rush\",\"roomId\":\"r4\"}": "请先分配工作人员",
+  "{\"type\":\"collect\",\"roomId\":\"r4\"}": "这批资源尚未完成",
+  "{\"type\":\"demolish\",\"roomId\":\"r4\"}": "请保留至少一间基础生产设施",
+  "{\"type\":\"rush\",\"roomId\":\"r5\"}": "请先分配工作人员",
+  "{\"type\":\"collect\",\"roomId\":\"r5\"}": "这批资源尚未完成",
+  "{\"type\":\"demolish\",\"roomId\":\"r5\"}": "请保留至少一间基础生产设施",
+  "{\"type\":\"rush\",\"roomId\":\"r6\"}": "这里没有生产设备",
+  "{\"type\":\"collect\",\"roomId\":\"r6\"}": "这里没有生产设备",
+  "{\"type\":\"demolish\",\"roomId\":\"r6\"}": "拆除后床位不足",
+  "{\"type\":\"rush\",\"roomId\":\"r7\"}": "请先分配工作人员",
+  "{\"type\":\"collect\",\"roomId\":\"r7\"}": "这批资源尚未完成",
+  "{\"type\":\"demolish\",\"roomId\":\"r7\"}": "请保留至少一间基础生产设施"
+ },
+ "recovery": [
+  {
+   "n": 6,
+   "hp": 79,
+   "quarters": false,
+   "after": 79
+  },
+  {
+   "n": 6,
+   "hp": 79,
+   "quarters": true,
+   "after": 79
+  },
+  {
+   "n": 6,
+   "hp": 80,
+   "quarters": false,
+   "after": 86.44999999999925
+  },
+  {
+   "n": 6,
+   "hp": 80,
+   "quarters": true,
+   "after": 92.9000000000002
+  },
+  {
+   "n": 8,
+   "hp": 79,
+   "quarters": false,
+   "after": 79
+  },
+  {
+   "n": 8,
+   "hp": 79,
+   "quarters": true,
+   "after": 79
+  },
+  {
+   "n": 8,
+   "hp": 80,
+   "quarters": false,
+   "after": 86.44999999999925
+  },
+  {
+   "n": 8,
+   "hp": 80,
+   "quarters": true,
+   "after": 92.9000000000002
+  },
+  {
+   "n": 10,
+   "hp": 79,
+   "quarters": false,
+   "after": 79
+  },
+  {
+   "n": 10,
+   "hp": 79,
+   "quarters": true,
+   "after": 79
+  },
+  {
+   "n": 10,
+   "hp": 80,
+   "quarters": false,
+   "after": 86.44999999999925
+  },
+  {
+   "n": 10,
+   "hp": 80,
+   "quarters": true,
+   "after": 92.9000000000002
+  }
+ ],
+ "faults": [
+  {
+   "label": "control",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 472,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 567,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 662,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 757,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 852,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 5,
+    "collect": 71,
+    "heal": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 55,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 76,
+      "food": 69.4,
+      "water": 43.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 187,
+      "food": 69.4,
+      "water": 22.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 298,
+      "food": 69.4,
+      "water": 1.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 400,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 511,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 622,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 3,
+    "collect": 77,
+    "heal": 12,
+    "revive": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "dry",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 526,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 639,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 752,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 865,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 978,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 75,
+    "heal": 12
+   },
+   "deaths": 0
+  },
+  {
+   "label": "concurrent",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 543,
+      "food": 34.3,
+      "water": 41.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 647,
+      "food": 19.3,
+      "water": 38.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 742,
+      "food": 4.3,
+      "water": 35.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 837,
+      "food": 0,
+      "water": 32.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 932,
+      "food": 0,
+      "water": 29.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 70,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 731,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 2,
+      "credits": 371,
+      "food": 44.12,
+      "water": 62.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 527,
+      "food": 24.32,
+      "water": 68.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 665,
+      "food": 4.52,
+      "water": 73.64,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 803,
+      "food": 0,
+      "water": 79.04,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 941,
+      "food": 0,
+      "water": 84.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 1079,
+      "food": 0,
+      "water": 89.84,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 1207,
+      "food": 0,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 102,
+    "assign": 8
+   },
+   "deaths": 0
+  },
+  {
+   "label": "control",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 924,
+      "food": 0,
+      "water": 29.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 69
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 472,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 567,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 662,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 757,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 843,
+      "food": 0,
+      "water": 29.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 3,
+    "collect": 70,
+    "heal": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 55,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 76,
+      "food": 69.4,
+      "water": 43.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 187,
+      "food": 69.4,
+      "water": 22.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 289,
+      "food": 54.4,
+      "water": 1.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 399,
+      "food": 57.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 5
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 518,
+      "food": 60.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 8
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 637,
+      "food": 63.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 79,
+    "heal": 12,
+    "revive": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "dry",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 526,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 639,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 752,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 865,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 969,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 74,
+    "heal": 12
+   },
+   "deaths": 0
+  },
+  {
+   "label": "concurrent",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 924,
+      "food": 0,
+      "water": 29.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 69
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 647,
+      "food": 19.3,
+      "water": 38.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 4,
+      "credits": 751,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 4,
+      "credits": 864,
+      "food": 0,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 4,
+      "credits": 967,
+      "food": 0,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 5,
+    "collect": 74,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 7331,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 2,
+      "credits": 371,
+      "food": 44.12,
+      "water": 62.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 527,
+      "food": 24.32,
+      "water": 68.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 665,
+      "food": 4.52,
+      "water": 73.64,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 803,
+      "food": 0,
+      "water": 79.04,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 941,
+      "food": 0,
+      "water": 84.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 1079,
+      "food": 0,
+      "water": 89.84,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 11,
+      "kits": 4,
+      "credits": 1217,
+      "food": 0,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 103,
+    "assign": 10
+   },
+   "deaths": 0
+  },
+  {
+   "label": "control",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 543,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 638,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 714,
+      "food": 0,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 818,
+      "food": 3,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 922,
+      "food": 6,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 6,
+    "collect": 69
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 462,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 557,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 633,
+      "food": 0,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 737,
+      "food": 3,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 841,
+      "food": 6,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 7,
+    "collect": 70,
+    "heal": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 55,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 76,
+      "food": 69.4,
+      "water": 43.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 187,
+      "food": 69.4,
+      "water": 22.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 298,
+      "food": 69.4,
+      "water": 1.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 400,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 509,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 628,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 78,
+    "heal": 12,
+    "revive": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "dry",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 516,
+      "food": 0,
+      "water": 0,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 629,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 8,
+      "crew": 7,
+      "kits": 0,
+      "credits": 723,
+      "food": 0,
+      "water": 3.42,
+      "power": 93.36,
+      "infected": 1,
+      "fires": 0,
+      "weak": 7
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 0,
+      "credits": 655,
+      "food": 0,
+      "water": 0.42,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 0,
+      "credits": 786,
+      "food": 3,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 8,
+    "collect": 74,
+    "heal": 14,
+    "revive": 2
+   },
+   "deaths": 2
+  },
+  {
+   "label": "concurrent",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 543,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 638,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 714,
+      "food": 0,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 818,
+      "food": 3,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 9,
+      "kits": 4,
+      "credits": 922,
+      "food": 6,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 6,
+    "collect": 69
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 656,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 751,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 864,
+      "food": 0,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 967,
+      "food": 0,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 3,
+    "collect": 74,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 41819,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 2,
+      "credits": 369,
+      "food": 44.12,
+      "water": 62.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 538,
+      "food": 24.32,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 689,
+      "food": 4.52,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 830,
+      "food": 0,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 10,
+      "kits": 4,
+      "credits": 989,
+      "food": 0,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 10,
+      "kits": 4,
+      "credits": 1157,
+      "food": 16.2,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 10,
+      "kits": 4,
+      "credits": 1317,
+      "food": 32.4,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 118,
+    "assign": 9
+   },
+   "deaths": 0
+  },
+  {
+   "label": "control",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 472,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 567,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 662,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 757,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 852,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 5,
+    "collect": 71,
+    "heal": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 55,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 76,
+      "food": 69.4,
+      "water": 43.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 187,
+      "food": 69.4,
+      "water": 22.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 298,
+      "food": 69.4,
+      "water": 1.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 400,
+      "food": 69.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 502,
+      "food": 54.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 613,
+      "food": 57.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 76,
+    "heal": 12,
+    "revive": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "dry",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 517,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 630,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 743,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 856,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 969,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 74,
+    "heal": 11
+   },
+   "deaths": 0
+  },
+  {
+   "label": "concurrent",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 656,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 751,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 846,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 950,
+      "food": 3,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 3,
+    "collect": 72,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 6073,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 2,
+      "credits": 371,
+      "food": 44.12,
+      "water": 62.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 527,
+      "food": 24.32,
+      "water": 68.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 707,
+      "food": 58.52,
+      "water": 73.64,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 887,
+      "food": 92.72,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 1067,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 10,
+      "kits": 4,
+      "credits": 1256,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 10,
+      "kits": 4,
+      "credits": 1436,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 129,
+    "assign": 9,
+    "heal": 3
+   },
+   "deaths": 0
+  },
+  {
+   "label": "control",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 472,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 567,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 662,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 757,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 852,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 3,
+    "collect": 71,
+    "heal": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 55,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 76,
+      "food": 69.4,
+      "water": 43.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 2,
+      "credits": 187,
+      "food": 69.4,
+      "water": 22.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 289,
+      "food": 54.4,
+      "water": 1.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 0,
+      "credits": 391,
+      "food": 57.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 0,
+      "credits": 511,
+      "food": 60.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 0,
+      "credits": 631,
+      "food": 63.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 6,
+    "collect": 78,
+    "heal": 14,
+    "revive": 1
+   },
+   "deaths": 0
+  },
+  {
+   "label": "dry",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 526,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 639,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 752,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 865,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 978,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 75,
+    "heal": 12
+   },
+   "deaths": 0
+  },
+  {
+   "label": "concurrent",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 553,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 648,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 743,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 838,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 4,
+      "credits": 933,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 2,
+    "collect": 70
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 1,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 656,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 751,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 2,
+      "credits": 855,
+      "food": 0,
+      "water": 50.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 968,
+      "food": 0,
+      "water": 47.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 74,
+    "heal": 5
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 91909,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 2,
+      "credits": 371,
+      "food": 44.12,
+      "water": 62.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 527,
+      "food": 24.32,
+      "water": 68.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 665,
+      "food": 4.52,
+      "water": 73.64,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 803,
+      "food": 0,
+      "water": 79.04,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 941,
+      "food": 0,
+      "water": 84.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 1079,
+      "food": 0,
+      "water": 89.84,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 7,
+      "kits": 4,
+      "credits": 1217,
+      "food": 0,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 103,
+    "assign": 6
+   },
+   "deaths": 0
+  },
+  {
+   "label": "control",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 647,
+      "food": 19.3,
+      "water": 38.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 733,
+      "food": 4.3,
+      "water": 17.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 828,
+      "food": 0,
+      "water": 14.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 913,
+      "food": 0,
+      "water": 11.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 68,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "principalDead",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 246,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 2,
+      "credits": 359,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 2,
+      "credits": 462,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 566,
+      "food": 19.3,
+      "water": 38.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 652,
+      "food": 4.3,
+      "water": 17.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 747,
+      "food": 0,
+      "water": 14.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 832,
+      "food": 0,
+      "water": 11.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "revive": 1,
+    "assign": 5,
+    "collect": 69,
+    "heal": 3
+   },
+   "deaths": 0
+  },
+  {
+   "label": "insolvent",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 9,
+      "crew": 2,
+      "kits": 0,
+      "credits": 0,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 9,
+      "crew": 5,
+      "kits": 0,
+      "credits": 45,
+      "food": 72.46,
+      "water": 64.09,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 66,
+      "food": 69.4,
+      "water": 43.66,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 177,
+      "food": 69.4,
+      "water": 22.66,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 2,
+      "credits": 279,
+      "food": 54.4,
+      "water": 1.66,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 0,
+      "credits": 381,
+      "food": 39.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 493,
+      "food": 42.4,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 8,
+      "crew": 6,
+      "kits": 0,
+      "credits": 633,
+      "food": 51.28,
+      "water": 39.57,
+      "power": 93.36,
+      "infected": 1,
+      "fires": 0,
+      "weak": 6
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 6,
+    "collect": 78,
+    "heal": 13,
+    "revive": 1
+   },
+   "deaths": 2
+  },
+  {
+   "label": "dry",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 0,
+      "water": 0,
+      "power": 0,
+      "infected": 1,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 300,
+      "food": 0,
+      "water": 0,
+      "power": 30.48,
+      "infected": 0,
+      "fires": 0,
+      "weak": 10
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 8,
+      "crew": 5,
+      "kits": 0,
+      "credits": 413,
+      "food": 0,
+      "water": 3.04,
+      "power": 93.36,
+      "infected": 1,
+      "fires": 0,
+      "weak": 8
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 346,
+      "food": 0,
+      "water": 0.04,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 459,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 562,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 495,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 0,
+      "credits": 608,
+      "food": 0,
+      "water": 0,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 9
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 8,
+    "collect": 74,
+    "heal": 12,
+    "revive": 4
+   },
+   "deaths": 4
+  },
+  {
+   "label": "concurrent",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 2,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 336,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 449,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 3,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 647,
+      "food": 19.3,
+      "water": 38.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 733,
+      "food": 4.3,
+      "water": 17.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 828,
+      "food": 0,
+      "water": 14.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 913,
+      "food": 0,
+      "water": 11.8,
+      "power": 88.92,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 4,
+    "collect": 68,
+    "heal": 2
+   },
+   "deaths": 0
+  },
+  {
+   "label": "misplaced",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 10,
+      "crew": 3,
+      "kits": 0,
+      "credits": 270,
+      "food": 100,
+      "water": 100,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 326,
+      "food": 64.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 0,
+      "credits": 439,
+      "food": 49.3,
+      "water": 62.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 1,
+      "credits": 552,
+      "food": 34.3,
+      "water": 59.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 10,
+      "crew": 5,
+      "kits": 3,
+      "credits": 665,
+      "food": 19.3,
+      "water": 56.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 10,
+      "crew": 6,
+      "kits": 4,
+      "credits": 769,
+      "food": 4.3,
+      "water": 53.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 10,
+      "crew": 7,
+      "kits": 4,
+      "credits": 864,
+      "food": 7.3,
+      "water": 32.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 10,
+      "crew": 8,
+      "kits": 4,
+      "credits": 986,
+      "food": 10.3,
+      "water": 65.8,
+      "power": 93.36,
+      "infected": 0,
+      "fires": 0,
+      "weak": 2
+     }
+    ]
+   ],
+   "counts": {
+    "assign": 5,
+    "collect": 76,
+    "heal": 4
+   },
+   "deaths": 0
+  },
+  {
+   "label": "multiOffline",
+   "seed": 10657,
+   "points": [
+    [
+     "fault",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 155,
+      "water": 155,
+      "power": 120,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "return",
+     {
+      "alive": 18,
+      "crew": 1,
+      "kits": 0,
+      "credits": 270,
+      "food": 99.92,
+      "water": 93.44,
+      "power": 77.16,
+      "infected": 1,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day1",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 1,
+      "credits": 362,
+      "food": 44.12,
+      "water": 44.84,
+      "power": 71.76,
+      "infected": 0,
+      "fires": 0,
+      "weak": 1
+     }
+    ],
+    [
+     "day2",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 3,
+      "credits": 518,
+      "food": 24.32,
+      "water": 32.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day3",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 665,
+      "food": 4.52,
+      "water": 37.64,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day4",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 803,
+      "food": 0,
+      "water": 43.04,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day5",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 941,
+      "food": 0,
+      "water": 48.44,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day6",
+     {
+      "alive": 18,
+      "crew": 8,
+      "kits": 4,
+      "credits": 1079,
+      "food": 0,
+      "water": 53.84,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ],
+    [
+     "day7",
+     {
+      "alive": 18,
+      "crew": 9,
+      "kits": 4,
+      "credits": 1217,
+      "food": 0,
+      "water": 59.24,
+      "power": 77.16,
+      "infected": 0,
+      "fires": 0,
+      "weak": 0
+     }
+    ]
+   ],
+   "counts": {
+    "collect": 103,
+    "assign": 8,
+    "heal": 2
+   },
+   "deaths": 0
+  }
+ ]
+}
