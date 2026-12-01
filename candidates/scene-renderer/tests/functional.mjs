@@ -2,7 +2,7 @@ import {launch,dest} from './harness.mjs'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const url=process.env.LAB_URL??'http://127.0.0.1:3131'
-for(const engine of ['chromium','webkit']){
+for(const engine of process.argv.slice(2).length?process.argv.slice(2):['chromium','webkit']){
   const {browser,server}=await launch(engine),records={engine,errors:[],hits:[],pixels:[],quality:null}
   try{
     const ctx=await browser.newContext({viewport:{width:956,height:440},deviceScaleFactor:3,hasTouch:true,isMobile:true})
@@ -34,7 +34,10 @@ for(const engine of ['chromium','webkit']){
     await p.setViewportSize({width:956,height:440})
     await p.evaluate(()=>{const s=shelterLab;s.configure({layout:'max',n:96,mode:'D',load:'normal',dpr:3,zoom:.65});s.camera(300,340,.65)})
     const anchor=await p.evaluate(()=>shelterLab.point(350,180))
-    await p.mouse.move(350,180);await p.mouse.wheel(0,-85)
+    await p.mouse.move(350,180)
+    if(engine==='webkit')await p.locator('#mount canvas').dispatchEvent('wheel',{clientX:350,clientY:180,deltaY:-85})
+    else await p.mouse.wheel(0,-85)
+    records.wheelInput=engine==='webkit'?'DOM WheelEvent (mobile WebKit driver lacks mouse.wheel)':'browser mouse.wheel'
     await p.waitForFunction(()=>shelterLab.cam.z>.65)
     const afterWheel=await p.evaluate(()=>shelterLab.point(350,180))
     await p.mouse.down();await p.mouse.move(438,218,{steps:8});await p.mouse.up()

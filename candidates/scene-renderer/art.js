@@ -35,13 +35,14 @@ export function device(g,r,t,fine){
     g.fillStyle=tint;g.fillRect(x+14,y+37,3+Math.abs(phase)*12,1.5)}
   return fine?3:1
 }
-export function incident(g,art,r,type,t,amount){
+export function incident(g,art,r,type,t,amount,z){
   const x=r.x*TILE+width(r)*.65,y=r.y*FLOOR
   const frame=Math.floor(t/165)%3
   if(type==='combat'){
     g.drawImage(art.tileback,Math.floor(t/155)%4*128,192,128,96,x-30,y+61,57,43)
-    g.fillStyle='#382b26';g.fillRect(x-17,y+60,33,3)
-    g.fillStyle='#f59374';g.fillRect(x-17,y+60,12+8*(1+Math.sin(t*.002)),3)
+    const bw=Math.max(33,9/z),bh=Math.max(3,1/z)
+    g.fillStyle='#382b26';g.fillRect(x-bw/2,y+60,bw,bh)
+    g.fillStyle='#f59374';g.fillRect(x-bw/2,y+60,bw*(.60+.24*Math.sin(t*.002)),bh)
     if(amount&&frame===1){g.strokeStyle='#fce2a0';g.lineWidth=2;g.beginPath();g.moveTo(x-33,y+76);g.lineTo(x-16,y+79);g.stroke();return 1}
     return 0
   }
@@ -55,14 +56,14 @@ export function incident(g,art,r,type,t,amount){
 export function label(g,r,z,band,load,selected,t){
   const x=r.x*TILE,y=r.y*FLOOR,w=width(r),type=hazard(r,load)
   const [name,short,tint]=facilities[r.kind]
-  const fs=Math.min(30,Math.max(11,9/z)),brief=band==='overview'||w*z<66
+  const fs=Math.min(FLOOR*.75,Math.max(11,9/z)),brief=band==='overview'||w*z<66
   const text=brief?short:name+(r.size>1?' ×'+r.size:'')
   const tw=(brief?fs+10:text.length*fs+10)
   g.fillStyle='#152827';g.fillRect(x+5,y+4,tw,fs+5)
   g.fillStyle=tint;g.fillRect(x+5,y+4,2,fs+5)
   g.fillStyle='#fff0d6';g.font='600 '+fs+'px sans-serif';g.fillText(text,x+10,y+fs+4)
   if(ready(r)||type){
-    const size=Math.min(30,Math.max(16,11/z)),ax=x+w-size-5
+    const size=Math.min(FLOOR*.47,Math.max(16,11/z)),ax=x+w-size-5
     if(ready(r)){
       g.fillStyle='#c4db9f';g.fillRect(ax,y+FLOOR-size-8,size,size)
       g.fillStyle='#22362a';g.font='bold '+size*.85+'px sans-serif';g.fillText('+',ax+size*.22,y+FLOOR-10)

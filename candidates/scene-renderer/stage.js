@@ -143,7 +143,7 @@ export class Stage{
         const type=hazard(r,o.load)
         if(type){
           const amount=Math.max(0,Math.min(budget-m.fx,band==='near'?4:band==='middle'?2:0))
-          m.fx+=incident(g,this.art,r,type,anim,motion?amount:0)
+          m.fx+=incident(g,this.art,r,type,anim,motion?amount:0,z)
         }
         label(g,r,z,band,o.load,this.selected,t)
       }
@@ -161,9 +161,11 @@ export class Stage{
     const left=Math.floor(v.x/512)*512,ground=Math.max(0,Math.floor(v.y/384)*384)
     for(let x=left;x<v.x+v.w;x+=512)for(let y=ground;y<v.y+v.h;y+=384)g.drawImage(this.art.earth,x,y,512,384)
     if(v.y<0){
-      g.fillStyle='#99b6b6';g.fillRect(v.x,v.y,v.w,-v.y)
-      const h=410,sky=this.art.landscape,w=h*sky.width/sky.height
-      for(let x=Math.floor((v.x+w/2)/w)*w-w/2;x<v.x+v.w;x+=w)g.drawImage(sky,x,-h,w,h)
+      // The original panorama contains mirrored wings. Fit its central valley once to the horizon.
+      const sky=this.art.landscape,sw=1920,sh=440
+      const h=Math.max(300,-v.y+2,v.w*1.08*sh/sw),w=h*sw/sh
+      const slack=(w-v.w)/2,drift=Math.tanh(this.cam.x/2200)*slack*.6
+      g.drawImage(sky,800,0,sw,sh,v.x-slack-drift,-h,w,h)
     }
   }
   staticLayer(g,visible,v,band,tier,m){
@@ -227,7 +229,11 @@ export class Stage{
     g.save();g.translate(p.x,p.y);g.scale(p.face?-1:1,1)
     if(c)g.drawImage(c,-FOOT[0],-FOOT[1],W,H)
     else this.rig.draw(g,app,p.action,frame,false,'B')
-    if(p.action==='rifle'){g.fillStyle='#283933';g.fillRect(-11,-56,22,2);g.fillStyle='#c4df9e';g.fillRect(-11,-56,15+4*Math.sin(t/900+p.id),2)}
+    if(p.action==='rifle'){
+      const bw=Math.max(22,8/this.cam.z),bh=Math.max(2,1/this.cam.z)
+      g.fillStyle='#283933';g.fillRect(-bw/2,-56,bw,bh)
+      g.fillStyle='#c4df9e';g.fillRect(-bw/2,-56,bw*(.68+.18*Math.sin(t/900+p.id)),bh)
+    }
     g.restore()
   }
   measure(n=120){if(this.recording)throw Error('采样正在进行');return new Promise(done=>this.recording={rows:[],n,done})}

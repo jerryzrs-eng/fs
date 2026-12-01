@@ -81,4 +81,5 @@ for(const engine of engines.length?engines:['chromium','webkit']){
     await new Promise(r=>setTimeout(r,500));log.lifecycle.afterCloseMiB=await memory(pid)
   }catch(e){log.errors.push(String(e))}finally{await persist();await browser.close();await server.close()}
   console.log(engine,'complete',log.errors)
+  if(log.errors.length)process.exitCode=1
 }

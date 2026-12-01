@@ -39,4 +39,5 @@ for(const engine of process.argv.slice(3).length?process.argv.slice(3):['chromiu
     }
   }finally{await browser.close();await server.close()}
   console.log(engine,results.length,errors)
+  if(errors.length)process.exitCode=1
 }

@@ -33,7 +33,7 @@ python3 serve.py
 
 ## 复现
 
-在稳定仓库根目录安装锁定依赖。普通离线浏览无需 Node、Git 或外网。浏览器自动化依赖 Playwright 1.56.1 及对应的 Chromium / Linux WebKit；`WEBKIT_BINARY` 可指向兼容的 WebKit 启动器。生成脚本所用的三个 Git 对象见来源清单。
+在稳定仓库根目录安装锁定依赖。普通离线浏览无需 Node、Git 或外网。浏览器自动化依赖 Playwright 1.56.1 及对应的 Chromium / Linux WebKit。`WEBKIT_BINARY` 可指向兼容的 WebKit 启动器。生成脚本所用的三个 Git 对象见来源清单。
 
 ```sh
 npm ci
@@ -53,11 +53,14 @@ python3 serve.py --port 3131 --baseline-port 3130
 ```sh
 node tests/official.mjs http://127.0.0.1:3130
 node tests/bench.mjs
+node tests/density.mjs
+node tests/memory-probe.mjs
 node tests/functional.mjs
 node tests/evidence.mjs
 python3 tests/report.py
+node tests/offline.mjs
 python3 package.py /tmp/ridgepost-scene-renderer.zip
 cd /tmp && sha256sum -c ridgepost-scene-renderer.zip.sha256
 ```
 
-`tests/bench.mjs chromium` 可单测一个引擎。`results/*.json.gz` 为 UTF-8 JSON 的 gzip 压缩，`columns` 对应每条 `rows` 的下标。每次运行写回相应引擎的数据；保留交付样本时请在独立副本复现。实验室无远程字体、CDN、部署脚本或预缓存注册。独立原版包保留稳定发行的 73 个原始文件及其授权声明。
+`tests/bench.mjs chromium` 可单测一个引擎。`results/*.json.gz` 为 UTF-8 JSON 的 gzip 压缩，`columns` 对应每条 `rows` 的下标。每次运行写回相应引擎的数据。保留交付样本时请在独立副本复现。实验室无远程字体、CDN、部署脚本或预缓存注册。独立原版包保留稳定发行的 73 个原始文件及其授权声明。
