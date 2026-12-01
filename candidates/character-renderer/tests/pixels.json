@@ -1,0 +1,20 @@
+{
+  "chromium": {
+    "maxStrip": 0.00000766368486188685,
+    "maxGroups": 0.00511125997036161,
+    "maxMirror": 0.000021415181037316984,
+    "toolInvariant": true,
+    "childInvariant": true,
+    "armMotion": 0.07981031976306086,
+    "legMotion": 0.05257780791657816
+  },
+  "webkit": {
+    "maxStrip": 0.00040559138093740143,
+    "maxGroups": 0.005176678514543072,
+    "maxMirror": 0.00001938856037771146,
+    "toolInvariant": true,
+    "childInvariant": true,
+    "armMotion": 0.08036051897419054,
+    "legMotion": 0.052763275822122147
+  }
+}

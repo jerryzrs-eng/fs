@@ -1,0 +1,358 @@
+{
+ "chromium": [
+  {
+   "mode": "A",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2132,
+   "loadMs": 785.3,
+   "svgMs": 106.7,
+   "decodeMs": 2780.4,
+   "firstPaintMs": 1.300000000745058,
+   "interval": {
+    "p50": 16.7,
+    "p95": 25.7,
+    "p99": 33.9,
+    "max": 84.09999999776483
+   },
+   "cpu": {
+    "p50": 0.9,
+    "p95": 4.7,
+    "p99": 6.1,
+    "max": 10.199999999254942
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 97,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 13934592,
+   "peakCacheBytes": 0,
+   "peakTextures": 6,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "B",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2858,
+   "loadMs": 58.8,
+   "svgMs": 3.4,
+   "decodeMs": 13.5,
+   "firstPaintMs": 8.100000001490116,
+   "interval": {
+    "p50": 22.6,
+    "p95": 30.7,
+    "p99": 43,
+    "max": 54.399999998509884
+   },
+   "cpu": {
+    "p50": 3.1,
+    "p95": 6.5,
+    "p99": 8.8,
+    "max": 10.199999999254942
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 1537,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 0,
+   "peakTextures": 1,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "C",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2521,
+   "loadMs": 61.7,
+   "svgMs": 4.3,
+   "decodeMs": 13.5,
+   "firstPaintMs": 14.899999998509884,
+   "interval": {
+    "p50": 20.7,
+    "p95": 26.3,
+    "p99": 30.4,
+    "max": 30.699999999254942
+   },
+   "cpu": {
+    "p50": 3.2,
+    "p95": 6.4,
+    "p99": 7.2,
+    "max": 8.300000000745058
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 1393,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 172032,
+   "peakTextures": 13,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "D",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 1983,
+   "loadMs": 82.5,
+   "svgMs": 3.6,
+   "decodeMs": 18.1,
+   "firstPaintMs": 6,
+   "interval": {
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 17.1,
+    "max": 20.5
+   },
+   "cpu": {
+    "p50": 0.4,
+    "p95": 0.6,
+    "p99": 0.9,
+    "max": 1
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 97,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 4423680,
+   "peakTextures": 13,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  }
+ ],
+ "webkit": [
+  {
+   "mode": "A",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 1927,
+   "loadMs": 689,
+   "svgMs": 122,
+   "decodeMs": 3668,
+   "firstPaintMs": 0.9999999999995453,
+   "interval": {
+    "p50": 16,
+    "p95": 17,
+    "p99": 20,
+    "max": 24
+   },
+   "cpu": {
+    "p50": 0,
+    "p95": 1,
+    "p99": 1,
+    "max": 1.0000000000004547
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 97,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 13934592,
+   "peakCacheBytes": 0,
+   "peakTextures": 6,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "B",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2047,
+   "loadMs": 15,
+   "svgMs": 8,
+   "decodeMs": 0,
+   "firstPaintMs": 8,
+   "interval": {
+    "p50": 16,
+    "p95": 22,
+    "p99": 29,
+    "max": 31
+   },
+   "cpu": {
+    "p50": 4,
+    "p95": 6,
+    "p99": 9,
+    "max": 10
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 1537,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 0,
+   "peakTextures": 1,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "C",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2523,
+   "loadMs": 14,
+   "svgMs": 10,
+   "decodeMs": 0,
+   "firstPaintMs": 87,
+   "interval": {
+    "p50": 21,
+    "p95": 26,
+    "p99": 31,
+    "max": 33
+   },
+   "cpu": {
+    "p50": 8,
+    "p95": 11,
+    "p99": 15,
+    "max": 17
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 1393,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 172032,
+   "peakTextures": 13,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  },
+  {
+   "mode": "D",
+   "n": 96,
+   "dpr": 2,
+   "same": false,
+   "storm": "none",
+   "cull": true,
+   "pan": 0,
+   "motion": true,
+   "seed": 17,
+   "workload": "legacy",
+   "frames": 120,
+   "elapsedMs": 2045,
+   "loadMs": 14,
+   "svgMs": 9,
+   "decodeMs": 0,
+   "firstPaintMs": 5,
+   "interval": {
+    "p50": 16,
+    "p95": 19,
+    "p99": 29,
+    "max": 118
+   },
+   "cpu": {
+    "p50": 1,
+    "p95": 2,
+    "p99": 2,
+    "max": 4
+   },
+   "switchCost": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0
+   },
+   "visible": 96,
+   "blitsPerFrame": 97,
+   "bakeBlitsPerFrame": 0,
+   "sourceBytes": 3268608,
+   "peakCacheBytes": 4423680,
+   "peakTextures": 13,
+   "evictions": 0,
+   "sceneCanvasBytes": 11105280
+  }
+ ]
+}

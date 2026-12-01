@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>岚谷前哨 · 人群压力台</title><link rel="stylesheet" href="style.css"><header><b>岚</b><div><small>RIDGEPOST / CROWD STUDY</small><h1>人群压力台</h1></div><a href="index.html">人物编辑器 ↗</a></header><main><section><div id="mount"></div><div class="controls">
+<label>渲染方案<select id="mode"><option value="A">A · 原版完整图集</option><option value="B">B · 实时部件</option><option value="C">C · 头身外观缓存</option><option value="D">D · 四帧动作缓存</option></select></label>
+<label>人数<select id="n"><option>8</option><option>16</option><option selected>32</option><option>64</option><option>96</option></select></label>
+<label>纹理 / 画布倍率<select id="dpr"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label>组合<select id="same"><option value="">全员不同</option><option value="1">全员相同</option></select></label>
+<label>批量变更<select id="storm"><option value="none">平稳</option><option value="action">同时切换动作</option><option value="equip">同时换装</option></select></label>
+<label>镜头平移<input type="range" id="pan" min="0" max="800" value="0"></label>
+<label><input type="checkbox" id="motion" checked>动画</label><label><input type="checkbox" id="cull" checked>视口裁剪</label>
+<button id="recommend">采用预算建议</button><button id="random">新随机组合</button><button id="measure">测量 120 帧</button>
+</div><output id="stats"></output><pre id="report"></pre></section></main><script src="vendor/phaser.min.js"></script><script type="module" src="stress.js"></script></html>
