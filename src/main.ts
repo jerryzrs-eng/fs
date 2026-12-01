@@ -1,3 +1,5 @@
+import { gameAudio } from './presentation/audio/game-audio'
+import { RULES } from './config/balance'
 import { presentationDiagnostics } from './presentation/resources'
 import type { Action, Controller, State } from './core/types'
 import { advance, createGame, perform } from './systems/game'
@@ -83,6 +85,7 @@ async function start() {
   const awaySeconds = Math.floor((Date.now() - state.lastTick) / 1000)
   advance(state, Date.now(), true)
   await saveGame(state)
+  gameAudio.start(state)
   let blocked = false,
     suspended = document.hidden
   let pending = 0
@@ -124,11 +127,17 @@ async function start() {
   // A failed wake write must still apply the offline limit on the next attempt.
   let offlineThrough = 0
   function advanceCandidate(next: State, at: number) {
+    const silent = next.lastTick < offlineThrough || Math.floor((at - next.lastTick) / 1000) > RULES.clock.stalledSeconds
+    const hits = silent ? undefined : gameAudio.capture()
     if (next.lastTick < offlineThrough) advance(next, Math.min(at, offlineThrough), true)
-    advance(next, at)
+    advance(next, at, false, hits)
+    return { silent, hits }
   }
   function persist() {
-    return inOrder(() => write(state))
+    return inOrder(async () => {
+      await write(state)
+      gameAudio.commit(state)
+    })
   }
   function refresh(mergedFrom?: string, mergedInto?: string) {
     shell.refresh()
@@ -140,6 +149,7 @@ async function start() {
       advance(next, Date.now(), true)
       await write(next)
       state = next
+      gameAudio.rebase(next)
       offlineThrough = 0
       c.place(null)
       world.home()
@@ -154,7 +164,7 @@ async function start() {
       return inOrder(async () => {
         if (blocked) return { ok: false, message: '请载入最新进度' }
         const next = structuredClone(state)
-        advanceCandidate(next, at)
+        const { silent, hits } = advanceCandidate(next, at)
         const result = perform(next, action)
         if (!result.ok) {
           shell.toast(result.message)
@@ -170,6 +180,8 @@ async function start() {
           return { ok: false, message: errorText(error) }
         }
         state = next
+        if (silent || suspended) gameAudio.rebase(next)
+        else gameAudio.commit(next, hits, action)
         const id = result.roomId ?? ('roomId' in action ? action.roomId : null)
         const shownInWorld =
           id && world.feedback(id, document.body.dataset.panelOpen === 'true' ? '' : result.message)
@@ -223,6 +235,8 @@ async function start() {
         return { ok: false, message: errorText(error) }
       }
       state = next
+      if (command.type === 'triggerInfestation' || command.type === 'triggerFire') gameAudio.commit(next)
+      else gameAudio.rebase(next)
       if (command.type === 'resetTestSave') {
         c.place(null)
         world.home()
@@ -248,12 +262,14 @@ async function start() {
     void inOrder(async () => {
       if (blocked || at - state.lastTick < 1000) return
       const next = structuredClone(state)
-      advanceCandidate(next, at)
+      const { silent, hits } = advanceCandidate(next, at)
       const mustSave = state.incidents.some(i => i.type === 'infestation')
         || next.incidents.some(i => i.type === 'infestation') || next.nextId !== state.nextId
         || state.lastTick < offlineThrough || performance.now() - lastAutosave >= autosaveInterval
       if (mustSave) {
         await write(next)
+        if (silent || suspended) gameAudio.rebase(next)
+        else gameAudio.commit(next, hits)
         lastAutosave = performance.now()
       }
       state = next
@@ -269,6 +285,7 @@ async function start() {
       advanceCandidate(next, at)
       await write(next)
       state = next
+      gameAudio.rebase(next)
       if (!suspended) refresh()
     }).catch(() => {})
   }

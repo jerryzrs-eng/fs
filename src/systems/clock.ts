@@ -1,3 +1,4 @@
+import type { CombatHit } from './combat'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
@@ -22,7 +23,7 @@ function progressWork(state: State, seconds: number, cut: Set<string>) {
   }
 }
 
-function step(state: State, offline: boolean) {
+function step(state: State, offline: boolean, hits?: CombatHit[]) {
   const use = consumption(state)
   const reserve = reserves(state, use)
   for (const resource of ['power', 'food', 'water'] as const)
@@ -44,14 +45,14 @@ function step(state: State, offline: boolean) {
       p.hp = Math.min(maxHP(p), p.hp + recovery * (p.roomId && quarters.has(p.roomId) ? RULES.medical.quartersRecoveryMultiplier : 1))
     }
   }
-  stepIncidents(state, offline)
+  stepIncidents(state, offline, hits)
 }
 
 /**
  * lastTick is the persistent settlement cursor. Retaining fractional milliseconds
  * between calls makes a sequence of animation frames equivalent to a single step.
  */
-export function advance(state: State, now: number, offline = false): void {
+export function advance(state: State, now: number, offline = false, hits?: CombatHit[]): void {
   if (!Number.isFinite(now) || now <= state.lastTick) return
   const seconds = Math.floor((now - state.lastTick) / 1000)
   if (seconds === 0) return
@@ -60,7 +61,7 @@ export function advance(state: State, now: number, offline = false): void {
   const charged = away ? Math.min(seconds, RULES.clock.offlineDrainSeconds) : seconds
   for (let i = 0; i < charged; i++) {
     state.lastTick += 1000
-    step(state, away)
+    step(state, away, away ? undefined : hits)
     settleLifeDeadlines(state, state.lastTick - 1000, state.lastTick)
   }
   if (away && seconds > charged) {

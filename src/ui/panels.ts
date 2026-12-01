@@ -1,4 +1,5 @@
-import { presentationMode, setPresentationMode } from '../presentation/mode'
+import { audioSettingsMarkup } from '../presentation/audio/preferences'
+import { featureEnabled, presentationMode, setPresentationMode } from '../presentation/mode'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
 import { medicalCapacity, medicalCollectReason, medicalStorage } from '../systems/medical'
 import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
@@ -1508,6 +1509,7 @@ export function createPanels(
       `<div class="fp-tabs" role="group" aria-label="渲染画质">${Object.entries(qualityLabels)
         .map(([mode, label]) => `<button type="button" data-quality="${mode}" aria-pressed="${renderQuality === mode}">${label}</button>`)
         .join('')}</div>` +
+      (featureEnabled('audio') ? heading('声音') + audioSettingsMarkup() : '') +
       heading('动画效果') +
       `<div class="fp-tabs" role="group" aria-label="动画效果">${Object.entries(motionModes)
         .map(([mode, label]) => `<button type="button" data-motion="${mode}" aria-pressed="${motionMode === mode}">${label}</button>`)
