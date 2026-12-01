@@ -1,0 +1,170 @@
+[
+  {
+    "file": "assets/agilityRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/agilityRoom.svg",
+    "sha256": "755c336340a0141a126aa12562981449a49425fdef043e394e1412f8c92ead29",
+    "bytes": 15691
+  },
+  {
+    "file": "assets/charismaRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/charismaRoom.svg",
+    "sha256": "7d391f5bf4a415e275b022d2aba9fe2722ac5cea45e4504066baae44bf412e56",
+    "bytes": 16380
+  },
+  {
+    "file": "assets/diner.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/diner.svg",
+    "sha256": "d03b95cc77033f9805b94676b5f96b2b5548c89fa63910864694d8d8233fa317",
+    "bytes": 17499
+  },
+  {
+    "file": "assets/earth.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/earth.svg",
+    "sha256": "960cc7f4a1bed86bd8cc570c3ad89ebb98d9f5596e2926bba272a9fef5897e54",
+    "bytes": 12865
+  },
+  {
+    "file": "assets/enduranceRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/enduranceRoom.svg",
+    "sha256": "fdf7cd0fffc37d908ed03e40e8a1a59025103bbdb2ba69da31b6396be30d23c7",
+    "bytes": 17161
+  },
+  {
+    "file": "assets/entrance.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/entrance.svg",
+    "sha256": "0baa41e35db3f32e8ae4119fed34c57c1f57be28234757ab8531644c17b76ba4",
+    "bytes": 13324
+  },
+  {
+    "file": "assets/fire.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/fire.svg",
+    "sha256": "4e205cfa2c31ba4be3806a104a05d74cbb75580026e0cf91612fb71be6b48eea",
+    "bytes": 1663
+  },
+  {
+    "file": "assets/intelligenceRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/intelligenceRoom.svg",
+    "sha256": "0446c086a92665eb1a57b92affeb399367a32a1a908d4a65c9fcc33523f1a112",
+    "bytes": 17496
+  },
+  {
+    "file": "assets/landscape.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/landscape.svg",
+    "sha256": "97b2508d23fd04a4507500859ccfb9f20744988676b175c1e2baf4500c430049",
+    "bytes": 256032
+  },
+  {
+    "file": "assets/lift.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/lift.svg",
+    "sha256": "4b2fb79bedfd6a993f1fd762ed902e25871c56aa1b089c368a4c2eab918aee9f",
+    "bytes": 9086
+  },
+  {
+    "file": "assets/luckRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/luckRoom.svg",
+    "sha256": "30a8d51a13692869e4bdb451560798b60b7e55c60676c222394a0546f7aeb52f",
+    "bytes": 16302
+  },
+  {
+    "file": "assets/parts.svg",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/assets/parts.svg",
+    "sha256": "82d81d745691a904fba64a89a4e79c4241b2cd0b278bc89936e63ec03f30b01c",
+    "bytes": 144944
+  },
+  {
+    "file": "assets/perceptionRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/perceptionRoom.svg",
+    "sha256": "c4b37bd0e64c4485fc09ead387ee67aad3c5fbfcfd4c6fb83237332d0eb176d5",
+    "bytes": 16945
+  },
+  {
+    "file": "assets/power.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/power.svg",
+    "sha256": "7d3c2c17f795bf7afb8487c293b281a64d3fc7ab25e61f3aab247378cfeefae6",
+    "bytes": 21838
+  },
+  {
+    "file": "assets/quarters.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/quarters.svg",
+    "sha256": "6bba26adcaa71bf7351b16765d824496643c9578bed8b0646cf7a949bb39a627",
+    "bytes": 13910
+  },
+  {
+    "file": "assets/storageRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/storageRoom.svg",
+    "sha256": "8a71dd96640c409adf50fe9a713e49f113c456c75801bf40b05bb45e898d8737",
+    "bytes": 24594
+  },
+  {
+    "file": "assets/strengthRoom.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/strengthRoom.svg",
+    "sha256": "34be1c4f60f6f250439054cd2ef71104ebfbf743419c5649329ca79bd4fdabbe",
+    "bytes": 24364
+  },
+  {
+    "file": "assets/tileback.svg",
+    "commit": "746c930c0bed81fa934959a69d669e82e10c2a85",
+    "source": "candidates/future-art/svg/fauna-tileback.svg",
+    "sha256": "c6b70e6a916430c4ca108292f644d71fc981c7f306695615577845725bea1625",
+    "bytes": 11629
+  },
+  {
+    "file": "assets/water.svg",
+    "commit": "4a5f20f6339ca25584d47c4d4e3744cb8c68a35e",
+    "source": "public/assets/art/water.svg",
+    "sha256": "6acf3704ab3a95887a657427c89fca0b64c0bb7f3b67746b9d896cfc8047b49d",
+    "bytes": 18737
+  },
+  {
+    "file": "people/actions.js",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/actions.js",
+    "sha256": "a0cca53c3b4a32af2f31fd8846cbfef45c86a14e145f1aa50356b2d6c69997d6",
+    "bytes": 4508
+  },
+  {
+    "file": "people/catalog.json",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/catalog.json",
+    "sha256": "5fffe7def38f42e00a18a92392479a8f8fb85b2ef8c022344dec0208b5aeb90f",
+    "bytes": 16129
+  },
+  {
+    "file": "people/renderer.js",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/renderer.js",
+    "sha256": "a8345808f80393f5a02094ac0681c1839e1d16e1a92f19566efd021b9a44d60e",
+    "bytes": 10611
+  },
+  {
+    "file": "vendor/PHASER-LICENSE.txt",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/vendor/PHASER-LICENSE.txt",
+    "sha256": "c3123cd25de4eccf1fd5a5a0a6fc872299116d1dbbb48b00f2554a4c35220a65",
+    "bytes": 1100
+  },
+  {
+    "file": "vendor/phaser.min.js",
+    "commit": "7869df763d2aaa7bdb3355fef9abad8bdd8420dc",
+    "source": "candidates/character-renderer/vendor/phaser.min.js",
+    "sha256": "e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7",
+    "bytes": 1196122
+  }
+]
