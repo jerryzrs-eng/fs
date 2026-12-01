@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>岚谷前哨 · 野外调度台</title
+  ><link rel="stylesheet" href="lab.css" />
+  <header>
+    <b>岚谷前哨</b><span>玩法研究站</span>
+    <nav><a href="index.html" aria-current="page">废土探索</a><a href="raid.html">入口防御</a></nav>
+  </header>
+  <main>
+    <h1>野外调度台</h1>
+    <p>配置下一位探索者的行装。每次整备花费 4 券。居民各走一条路线，共用模拟时钟。</p>
+    <div class="split">
+      <section>
+        <h2>派遣准备</h2>
+        <form id="setup">
+          <div class="fields" id="profile"></div>
+          <h3>SPECIAL</h3>
+          <div class="stats" id="attributes"></div>
+          <details>
+            <summary>探索平衡参数</summary>
+            <div class="fields" id="rules"></div>
+          </details>
+          <button class="primary">派遣居民</button> <output id="message"></output>
+        </form>
+      </section>
+      <section>
+        <h2>探索时钟</h2>
+        <div class="controls">
+          <label
+            >时钟速度<select id="speed">
+              <option value="0">暂停</option>
+              <option value="1">正常 ×1</option>
+              <option value="60">×60</option>
+              <option value="900">×900</option>
+            </select></label
+          ><label
+            >跳过分钟<input type="number" id="skip" value="60" min="1" max="1440" required /></label
+          ><button id="advance">跳过时间</button><button id="export">导出 JSON</button
+          ><button id="reset">重置实验</button>
+        </div>
+        <h3>结算概览</h3>
+        <div id="summary"></div>
+        <h3>探索队列</h3>
+        <div id="roster"></div>
+      </section>
+    </div>
+    <section>
+      <h2>通讯日志</h2>
+      <ol id="log"></ol>
+    </section>
+    <footer>临时原型契约 · 战斗模型待 v0.3.2 正式接口校准</footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</html>
