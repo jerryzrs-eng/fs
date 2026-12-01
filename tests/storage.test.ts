@@ -14,16 +14,16 @@ import {
 
 function fixture(): State {
   return {
-    version: 3,
+    version: 4,
     peakPopulation: 6,
     pairs: [],
-    gear: { kind: 'workGloves', holderId: null },
+    items: [{ id: 'i6', kind: 'workGloves', holderId: null }],
     name: '岚谷前哨',
     started: 125_000,
     lastTick: 180_000,
     recruitedAt: 0,
     seed: 42,
-    nextId: 6,
+    nextId: 7,
     tutorial: 1,
     rooms: [
       { id: 'r1', kind: 'entrance', x: -2, y: 0, size: 1, level: 1, progress: 0, heat: 0 },
@@ -56,7 +56,7 @@ function fixture(): State {
 function growthFixture(): State {
   const state = fixture()
   state.nextId = 7
-  state.gear = { kind: 'workGloves', holderId: 'p6' }
+  state.items[0].holderId = 'p6'
   state.rooms.push({ id: 'r6', kind: 'strengthRoom', x: 3, y: 0, size: 1, level: 1, progress: 0, heat: 0 })
   state.residents.push({
     id: 'p6',
@@ -107,7 +107,7 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v3 copy', () => {
+  it('migrates the pre-release raw v0 format and exports an independent v4 copy', () => {
     const source = fixture()
     const legacy = {
       version: 0,
@@ -115,7 +115,7 @@ describe('portable save files', () => {
       started: source.started,
       lastTick: source.lastTick,
       seed: source.seed,
-      nextId: source.nextId,
+      nextId: source.nextId - 1,
       rooms: source.rooms.map(({ heat: _heat, ...r }) => r),
       residents: source.residents.map(({ trainingSeconds: _t, ...p }) => p),
       resources: source.resources,
@@ -225,13 +225,13 @@ describe('portable save files', () => {
     [
       'unknown gear kind',
       (s) => {
-        s.gear = { kind: 'bogus' as 'workGloves', holderId: null }
+        s.items[0].kind = 'bogus' as 'workGloves'
       },
     ],
     [
       'dangling gear holder',
       (s) => {
-        s.gear.holderId = 'removed'
+        s.items[0].holderId = 'removed'
       },
     ],
     [
@@ -354,7 +354,7 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 4 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 5 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
@@ -383,8 +383,8 @@ async function readSlots(name: string): Promise<Record<string, unknown>> {
   }
 }
 
-it('preserves the exact original legacy primary when checkpointing its migrated v3 state', async () => {
-  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2']) {
+it('preserves the exact original legacy primary when checkpointing its migrated v4 state', async () => {
+  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3']) {
     const store = newClient()
     await store.loadGame()
     const original = golden(name)
@@ -432,4 +432,41 @@ it('keeps a failed birth retryable and resolves a race with recruitment for the 
   expect(perform(settled, birth).ok).toBe(false)
   expect(perform(settled, { type: 'recruit' }).ok).toBe(false)
   expect(await readSlots(a.name)).toEqual({ current: encodeSave(retry), backup: before.current, revision: 2 })
+})
+
+it('rolls back an equipment transaction on disk failure, then resolves two residents claiming the same item', async () => {
+  const a = newClient()
+  await a.loadGame()
+  await a.saveGame(decodeSave(golden('family-v3')))
+  const b = createSaveStore(a.name)
+  const first = (await a.loadGame()).state!
+  const rival = (await b.loadGame()).state!
+  const itemId = first.items[0].id
+  expect(perform(first, { type: 'equipItem', residentId: 'p8', itemId }).ok).toBe(true)
+  expect(perform(rival, { type: 'equipItem', residentId: 'p9', itemId }).ok).toBe(true)
+  const originalSlots = await readSlots(a.name)
+  const realPut = IDBObjectStore.prototype.put
+  const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+    this: IDBObjectStore, value: unknown, key?: IDBValidKey,
+  ) {
+    if (key === 'revision') throw new DOMException('模拟写盘失败', 'QuotaExceededError')
+    return realPut.call(this, value, key)
+  })
+  try {
+    await expect(a.saveGame(first)).rejects.toThrow('模拟写盘失败')
+  } finally {
+    spy.mockRestore()
+  }
+  expect(await readSlots(a.name)).toEqual(originalSlots)
+  const attempts = await Promise.allSettled([a.saveGame(first), b.saveGame(rival)])
+  expect(attempts.filter(r => r.status === 'fulfilled')).toHaveLength(1)
+  expect(attempts.find(r => r.status === 'rejected')?.reason).toBeInstanceOf(SaveConflictError)
+  const expected = attempts[0].status === 'fulfilled' ? first : rival
+  expect((await b.loadGame()).state).toEqual(expected)
+  const slots = await readSlots(a.name)
+  expect(slots.backup).toEqual(originalSlots.current)
+  const invalid = structuredClone(expected)
+  invalid.items[0].holderId = 'absent'
+  await expect(b.saveGame(invalid)).rejects.toThrow(SaveCorruptionError)
+  expect(await readSlots(a.name)).toEqual(slots)
 })

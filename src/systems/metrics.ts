@@ -150,8 +150,8 @@ export function roomStatus(state: State, room: Room) {
   if (ROOM_TYPES[room.kind].resource && room.progress >= 1) return '待收取'
   if (!isPowered(state, room)) return '停电'
   if (!ROOM_TYPES[room.kind].resource)
-    return { entrance: '守望中', lift: '运行中', quarters: '居住中' }[
-      room.kind as 'entrance' | 'lift' | 'quarters'
+    return { entrance: '守望中', lift: '运行中', quarters: '居住中', storageRoom: '保管中' }[
+      room.kind as 'entrance' | 'lift' | 'quarters' | 'storageRoom'
     ]
   return staff(state, room).length ? '生产中' : '待分配'
 }

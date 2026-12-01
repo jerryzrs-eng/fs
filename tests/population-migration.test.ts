@@ -5,12 +5,13 @@ import type { State } from '../src/core/types'
 import { decodeSave, encodeSave, SaveCorruptionError } from '../src/storage/codec'
 
 const load = (name: string) => readFileSync(new URL('./fixtures/saves/' + name + '.json', import.meta.url), 'utf8')
+type PopulationSave = Omit<State, 'items' | 'version'> & { version: 3; gear: { kind: 'workGloves'; holderId: string | null } }
 const family = load('family-v3')
 const v2 = load('training-v2')
 
 // Use Node's independent CRC implementation and the original encoder's key
 // order. These invalid-but-checksummed files exercise validation beyond CRC.
-function reseal(source: string, mutate: (s: State) => void) {
+function reseal(source: string, mutate: (s: PopulationSave) => void) {
   const envelope = JSON.parse(source)
   mutate(envelope.state)
   envelope.checksum = crc32(JSON.stringify(envelope.state)).toString(16).padStart(8, '0')
@@ -18,10 +19,10 @@ function reseal(source: string, mutate: (s: State) => void) {
 }
 
 it('migrates every historical v2 field, extends residents in saved order and reimports idempotently', () => {
-  const { state: old } = JSON.parse(v2)
+  const { gear, ...old } = JSON.parse(v2).state
   const migrated = decodeSave(v2)
   expect(migrated).toEqual({
-    ...old, version: 3, pairs: [], peakPopulation: 6,
+    ...old, version: 4, items: [{ id: 'i' + old.nextId, ...gear }], nextId: old.nextId + 1, pairs: [], peakPopulation: 6,
     residents: old.residents.map((p: object, i: number) => ({
       ...p, sex: i % 2 ? 'male' : 'female', adultAt: null, parents: null, pregnancy: null,
     })),
@@ -42,10 +43,12 @@ it('round trips the overdue pregnancy, child and fire-paused pair of the v3 gold
   expect(s.pairs).toEqual([{ motherId: 'p12', fatherId: 'p13', elapsedSeconds: 59 }])
   expect(s.residents[0].pregnancy).toEqual({ fatherId: 'p9', dueAt: s.lastTick - 1000 })
   expect(s.residents.at(-1)).toMatchObject({ parents: ['p10','p11'], adultAt: s.lastTick + 60_000 })
-  expect(JSON.parse(encodeSave(s))).toEqual(JSON.parse(family))
+  const { gear, ...old } = JSON.parse(family).state
+  expect(s).toEqual({ ...old, version: 4, nextId: old.nextId + 1, items: [{ id: 'i' + old.nextId, ...gear }] })
+  expect(decodeSave(encodeSave(s))).toEqual(s)
 })
 
-it.each<[string, (s: State) => void]>([
+it.each<[string, (s: PopulationSave) => void]>([
   ['cycle', s => { s.residents[0].parents = ['p10', 'p9']; s.residents[2].parents = ['p8', 'p9'] }],
   ['missing parent', s => { s.residents.at(-1)!.parents = ['p10', 'absent'] }],
   ['child at work', s => { s.residents.at(-1)!.roomId = 'r1' }],

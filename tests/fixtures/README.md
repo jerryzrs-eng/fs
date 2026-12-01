@@ -41,3 +41,9 @@ c.act.mockResolvedValueOnce({ ok: false, message: '建设券不足' })
 [family-v3.json](saves/family-v3.json) 使用正式 schema 3 编码器封装，固定时刻为 1700021600000 毫秒、CRC 为 8663739f。7 人占用 8 张床：p8 已到预产期，p14 距成年 60 秒，p12 与 p13 在有火情的居住区已配对 59 秒。用 `node tests/fixtures/fresh-save.mjs family-v3 > family-now.json` 生成当前时刻的本地试玩文件并从设置导入。接生后检查人口为 8 和感知训练室解锁，刷新再查一次。原文件用于固定时钟、损坏回退与 CRC 验证。
 
 `npx vitest run tests/migration.test.ts tests/population-migration.test.ts tests/storage.test.ts tests/v2-golden.test.ts` 覆盖历史档、原 CRC、亲属和训练校验与 IndexedDB 事务。生产浏览器从设置导入五份样本、导出并重载的断言在 [growth-migration.spec.ts](../browser/growth-migration.spec.ts)。
+
+## v0.3.1 装备样本
+
+[equipment-v4.json](saves/equipment-v4.json) 记录 schema 4 的规范字段顺序和 CRC-32（`e7edc6b7`）。此样本沿用 family-v3 的居民、家庭和火灾，人口峰值为 8，(3,0) 有一级仓库。p8 同时持有 i15 工作手套和 i17 武器；库内包括同一模板的两个独立实例 i18、i19 和服装 i20。执行 `node tests/fixtures/fresh-save.mjs equipment-v4 > equipment-now.json` 可生成当前时刻的导入文件。
+
+原 schema 0/1/2/3 的样本继续按原文校验。v3 迁移时按现有 nextId 分配一件手套并推进游标，跳过已占用的标识。training-v2 迁移后为 i15（持有人 p12），游标为 16。family-v3 迁移后为在库 i15。

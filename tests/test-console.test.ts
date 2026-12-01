@@ -52,7 +52,7 @@ it('全部 32 个历史外观按居民性别选用对应图集，两侧映射稳
 it('雷达七轴与列表查询一致，反复读取不改变存档或离线结算', () => {
   const s = createGame(now)
   const p = s.residents[0]
-  s.gear.holderId = p.id
+  s.items.find(item => item.kind === 'workGloves')!.holderId = p.id
   const control = structuredClone(s)
   const radar = residentRadar(s, p.id)!
   expect(radar.axes.map(axis => axis.stat).join('')).toBe('SPECIAL')
@@ -70,7 +70,7 @@ it('雷达七轴与列表查询一致，反复读取不改变存档或离线结�
 it('七项步进以最新基础值为准，越界和无效步长保持存档不变', () => {
   const s = createGame(now)
   const p = s.residents[0]
-  s.gear.holderId = p.id
+  s.items.find(item => item.kind === 'workGloves')!.holderId = p.id
   for (const stat of ['S', 'P', 'E', 'C', 'I', 'A', 'L'] as const) {
     for (const [start, delta] of [[1, -1], [10, 1]] as const) {
       p.stats[stat] = start

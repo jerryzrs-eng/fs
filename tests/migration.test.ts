@@ -14,7 +14,7 @@ const starterV1 = load('starter-v1')
 const incidentV1 = load('incident-v1')
 const legacyV0 = load('legacy-v0')
 
-describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
+describe('黄金存档冻结（schema 1 → 2 → 3 → 4 迁移）', () => {
   it('旧 v1 信封的原始 CRC 仍在冻结的 v1 投影下通过', () => {
     const starter = JSON.parse(starterV1)
     const incident = JSON.parse(incidentV1)
@@ -22,11 +22,11 @@ describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
     expect(starter.checksum).toBe('f77643b3')
     expect(incident.checksum).toBe('b58a9f8f')
     // Unmodified decode succeeding proves the frozen v1 reader reproduces them.
-    expect(decodeSave(starterV1).version).toBe(3)
-    expect(decodeSave(incidentV1).version).toBe(3)
+    expect(decodeSave(starterV1).version).toBe(4)
+    expect(decodeSave(incidentV1).version).toBe(4)
   })
 
-  it('raw v0 与带校验和 v1 迁移到完全相同的 v3 经营状态', () => {
+  it('raw v0 与带校验和 v1 迁移到完全相同的 v4 经营状态', () => {
     const fromV0 = decodeSave(legacyV0)
     const fromV1 = decodeSave(starterV1)
     expect(fromV0).toEqual(fromV1)
@@ -38,9 +38,9 @@ describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
   it('迁移补一副在库手套并把每人训练秒数清零，不复制多余装备', () => {
     for (const source of [legacyV0, starterV1]) {
       const state = decodeSave(source)
-      expect(state.gear).toEqual({ kind: 'workGloves', holderId: null })
+      expect(state.items).toEqual([{ id: 'i14', kind: 'workGloves', holderId: null }])
       expect(state.residents.every((p) => p.trainingSeconds === 0)).toBe(true)
-      // Re-importing (decode) never fabricates a second glove — gear stays one slot.
+      // Re-importing (decode) never fabricates a second glove.
       expect(decodeSave(encodeSave(state))).toEqual(state)
     }
   })
@@ -57,7 +57,7 @@ describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
     ])
     expect(v1.resources).toEqual({ power: 76, food: 70, water: 74, credits: 460 })
     expect(v1.seed).toBe(2496772328)
-    expect(v1.nextId).toBe(14)
+    expect(v1.nextId).toBe(15)
     expect(v1.started).toBe(1700000000000)
     expect(v1.lastTick).toBe(1700000000000)
     expect(v1.recruitedAt).toBe(0)
@@ -86,7 +86,7 @@ describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
     expect(migrated.incidents).toEqual(raw.incidents)
     expect(migrated.log).toEqual(raw.log)
     expect(migrated.seed).toBe(raw.seed)
-    expect(migrated.nextId).toBe(raw.nextId)
+    expect(migrated.nextId).toBe(raw.nextId + 1)
     expect(migrated.name).toBe(raw.name)
     expect(migrated.started).toBe(raw.started)
     expect(migrated.lastTick).toBe(raw.lastTick)
@@ -94,12 +94,12 @@ describe('黄金存档冻结（schema 1 → 2 → 3 迁移）', () => {
     expect(migrated.recruitedAt).toBe(raw.recruitedAt)
   })
 
-  it('导出只生成规范 v3：schema 3 且可被再次导入', () => {
+  it('导出只生成规范 v4：schema 4 且可被再次导入', () => {
     const state = decodeSave(starterV1)
     const envelope = JSON.parse(encodeSave(state))
     expect(envelope.format).toBe('ridgepost.shelter')
-    expect(envelope.schema).toBe(3)
-    expect(envelope.state.version).toBe(3)
+    expect(envelope.schema).toBe(4)
+    expect(envelope.state.version).toBe(4)
     expect(decodeSave(JSON.stringify(envelope))).toEqual(state)
   })
 

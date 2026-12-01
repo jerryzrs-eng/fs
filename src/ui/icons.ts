@@ -35,6 +35,8 @@ const paths: Record<string, string> = {
   overview: '<path d="m2 8 10-5 10 5-10 5Zm1 5 9 5 9-5M3 17l9 5 9-5"/>',
   flag: '<path d="M5 21V3m0 1c4-4 8 4 14 0v9c-6 4-10-4-14 0"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c2 4 6 4 8 0M8.5 9v.5m7-.5v.5"/>',
+  storageRoom: '<path d="m3 7 9-4 9 4v13H3ZM3 8h18M7 12h10v8M7 16h10"/>',
+  outfit: '<path d="m8 4-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3q-4 4-8 0Z"/>',
   strengthRoom:
     '<path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/><rect x="4" y="7.5" width="2.2" height="9" rx=".8" fill="currentColor" stroke="none"/><rect x="17.8" y="7.5" width="2.2" height="9" rx=".8" fill="currentColor" stroke="none"/>',
   workGloves:

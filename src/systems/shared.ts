@@ -15,3 +15,19 @@ export function note(state: State, text: string, time = state.lastTick) {
   state.log.unshift({ time, text })
   if (state.log.length > RULES.logLimit) state.log.pop()
 }
+
+/** One save cursor for rooms, people and items, including imported custom IDs. */
+export function allocateId(state: Pick<State, 'rooms' | 'residents' | 'items' | 'nextId'>, prefix: 'r' | 'p' | 'i') {
+  const occupied = new Set([...state.rooms, ...state.residents, ...state.items].map(entry => entry.id))
+  let n = state.nextId
+  while (n < Number.MAX_SAFE_INTEGER && occupied.has(prefix + n)) n++
+  if (n === Number.MAX_SAFE_INTEGER) {
+    // Keep the valid cursor as a sentinel and use a free number below it.
+    state.nextId = n
+    n = 1
+    while (occupied.has(prefix + n)) n++
+  } else {
+    state.nextId = n + 1
+  }
+  return prefix + n
+}

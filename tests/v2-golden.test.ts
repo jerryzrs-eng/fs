@@ -8,14 +8,14 @@ const json = readFileSync(new URL('./fixtures/saves/training-v2.json', import.me
 it('冻结 v2 信封可恢复佩戴者和半轮训练，刷新后只补足剩余一轮', () => {
   const state = decodeSave(json)
   expect(JSON.parse(json).checksum).toBe('6b9218cf')
-  expect(state.gear.holderId).toBe('p12')
+  expect(state.items).toEqual([{ id: 'i15', kind: 'workGloves', holderId: 'p12' }])
   expect(state.residents.find(p => p.id === 'p12')?.roomId).toBe('r14')
   expect(statBreakdown(state, 'p12', 'S')).toEqual({ base: 3, bonus: 2, effective: 5 })
   expect(trainingStatus(state, 'p12')).toMatchObject({
     status: 'active', elapsedSeconds: 120, requiredSeconds: 240,
   })
   expect(state.lastTick).toBe(1700000120000)
-  expect(state.nextId).toBe(15)
+  expect(state.nextId).toBe(16)
   const end = state.lastTick + 120_000
   advance(state, end, true)
   const resumed = decodeSave(encodeSave(state))

@@ -44,7 +44,7 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
   return view
 }
 
-export function isCloseKin(state: State, a: Resident, b: Resident): boolean {
+export function isCloseKin(state: Pick<State, 'residents'>, a: Resident, b: Resident): boolean {
   if (a.parents?.some(id => b.parents?.includes(id))) return true
   const byId = new Map(state.residents.map(p => [p.id, p]))
   function descendsFrom(child: Resident, ancestor: Resident) {

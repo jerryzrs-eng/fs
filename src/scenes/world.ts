@@ -1,8 +1,8 @@
 import Phaser from 'phaser'
 import { effectiveDpr, qualityChanges, renderQuality } from '../ui/render-quality'
 import { motionDisabled } from '../ui/motion'
-import type { Controller, Kind, Room } from '../core/types'
-import { ROOM_TYPES, RULES } from '../config/balance'
+import type { Controller, ItemKind, Kind, Room } from '../core/types'
+import { ITEM_TYPES, ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
 import { workerCap } from '../systems/game'
 import {
@@ -74,6 +74,7 @@ interface Workstation {
 interface Walker {
   image: Phaser.GameObjects.Sprite
   shadow: Phaser.GameObjects.Image
+  weapon?: Phaser.GameObjects.Image
   readyTag?: Phaser.GameObjects.Container
   readyBg?: Phaser.GameObjects.Graphics
   readyLabel?: Phaser.GameObjects.Text
@@ -97,6 +98,17 @@ interface Walker {
 
 const clamp = Phaser.Math.Clamp
 const art = import.meta.env.BASE_URL + 'assets/art/'
+const weaponSpecs = Object.values(ITEM_TYPES).filter(item => item.slot === 'weapon')
+
+// Idle and walking props have a grip drawn for each body frame. At work,
+// while training and while fighting a fire the prop rides at the belt.
+function followWeapon(weapon: Phaser.GameObjects.Image, body: Phaser.GameObjects.Sprite) {
+  const frame = String(body.frame.name)
+  const pose = weapon.texture.has(frame) ? frame : 'stowed'
+  if (weapon.frame.name !== pose) weapon.setFrame(pose)
+  weapon.setPosition(body.x, body.y).setFlipX(body.flipX)
+    .setScale(body.scaleX, body.scaleY).setAlpha(body.alpha)
+}
 
 class ShelterScene extends Phaser.Scene {
   // Logical viewport and all gesture/culling coordinates are in unrotated CSS pixels.
@@ -121,6 +133,7 @@ class ShelterScene extends Phaser.Scene {
   private dragLayer!: Phaser.GameObjects.Container
   private dragGhostShadow!: Phaser.GameObjects.Image
   private dragGhost!: Phaser.GameObjects.Sprite
+  private dragWeapon!: Phaser.GameObjects.Image
   private dragBadge!: Phaser.GameObjects.Container
   private dragBadgeBg!: Phaser.GameObjects.Graphics
   private dragBadgeText!: Phaser.GameObjects.Text
@@ -165,6 +178,11 @@ class ShelterScene extends Phaser.Scene {
 
   preload() {
     this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
+    for (const item of weaponSpecs) {
+      this.load.svg('vector:' + item.icon, art + item.icon + '-carried.svg', {
+        width: 192 * this.artDensity, height: 162 * this.artDensity,
+      })
+    }
     this.load.svg('vector:fire', art + 'fire.svg', { width: 288, height: 128 })
     this.load.svg('vector:earth', art + 'earth.svg', { width: 512, height: 384 })
     const roomKinds = new Set<string>([...Object.keys(ROOM_TYPES), ...TRAINING_ROOM_KINDS])
@@ -195,6 +213,16 @@ class ShelterScene extends Phaser.Scene {
       const texture = this.textures.create(key.slice(7), bitmap)!
       texture.add('__BASE', 0, 0, 0, bitmap.width, bitmap.height)
       this.textures.remove(key)
+    }
+    for (const item of weaponSpecs) {
+      const sheet = this.textures.get(item.icon)
+      const w = sheet.source[0].width / 4
+      const h = sheet.source[0].height / 3
+      for (let col = 0; col < 4; col++) {
+        sheet.add('idle:' + col, 0, col * w, 0, w, h)
+        sheet.add('walk:' + col, 0, col * w, h, w, h)
+      }
+      sheet.add('stowed', 0, 0, 2 * h, w, h)
     }
     prepareRoomFrames(this)
     registerResidentAnims(this)
@@ -231,11 +259,12 @@ class ShelterScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setScale(this.spriteScale * 1.1)
       .setAlpha(0.86)
+    this.dragWeapon = this.add.image(0, 0, '__WHITE').setOrigin(0.5, 1).setVisible(false)
     this.dragBadge = this.add.container(0, 0)
     this.dragBadgeBg = this.add.graphics()
     this.dragBadgeText = lettering(this, 0, -2, '', 10.5, '#1c2c25').setOrigin(0.5)
     this.dragBadge.add([this.dragBadgeBg, this.dragBadgeText])
-    this.dragLayer.add([this.dragGhostShadow, this.dragGhost, this.dragBadge])
+    this.dragLayer.add([this.dragGhostShadow, this.dragGhost, this.dragWeapon, this.dragBadge])
 
     this.staticWorld.add([this.sitesLayer, this.interiors])
     this.backdropSource.add([this.sky, this.soil, this.staticWorld])
@@ -713,6 +742,11 @@ class ShelterScene extends Phaser.Scene {
     this.dragGhost.setTexture(walker.image.texture.key, walker.image.frame.name)
     this.dragGhost.setFlipX(p.x < originPos.x - 4 ? true : p.x > originPos.x + 4 ? false : walker.lastFlip)
     this.dragGhost.setPosition(p.x, p.y + 9)
+    this.dragWeapon.setVisible(Boolean(walker.weapon))
+    if (walker.weapon) {
+      if (this.dragWeapon.texture !== walker.weapon.texture) this.dragWeapon.setTexture(walker.weapon.texture.key)
+      followWeapon(this.dragWeapon, this.dragGhost)
+    }
     this.dragGhostShadow.setPosition(p.x, p.y + 15)
     this.updateDragBadge(label, tone, p.x, p.y - 46)
   }
@@ -946,6 +980,7 @@ class ShelterScene extends Phaser.Scene {
     for (const [id, walker] of this.people) {
       if (!ids.has(id)) {
         if (this.carrying?.id === id) this.clearCarry()
+        walker.weapon?.destroy()
         walker.image.destroy()
         walker.shadow.destroy()
         walker.readyTag?.destroy()
@@ -953,6 +988,10 @@ class ShelterScene extends Phaser.Scene {
       }
     }
 
+    const weapons = new Map<string, ItemKind>()
+    for (const item of st.items ?? []) {
+      if (item.holderId && ITEM_TYPES[item.kind].slot === 'weapon') weapons.set(item.holderId, item.kind)
+    }
     this.roster.clear()
     const entrance = st.rooms.find((r) => r.kind === 'entrance')
     for (const p of st.residents) {
@@ -1017,7 +1056,17 @@ class ShelterScene extends Phaser.Scene {
             lastFlip: station.flip,
           }
           this.people.set(p.id, walker)
-          return
+        }
+
+        const weapon = weapons.get(p.id)
+        if (weapon && !walker.weapon) {
+          walker.weapon = this.add.image(walker.image.x, walker.image.y, weapon, 'stowed').setOrigin(0.5, 1)
+          this.residents.addAt(walker.weapon, this.residents.getIndex(walker.image) + 1)
+        } else if (walker.weapon && !weapon) {
+          walker.weapon.destroy()
+          walker.weapon = undefined
+        } else if (weapon && walker.weapon && walker.weapon.texture.key !== weapon) {
+          walker.weapon.setTexture(weapon, 'stowed')
         }
 
         if (walker.home !== roomId) {
@@ -1314,6 +1363,7 @@ class ShelterScene extends Phaser.Scene {
             screenPos.y <= viewH + 84) ||
           this.carrying?.id === person.id
 
+        walker.weapon?.setVisible(onScreen)
         walker.image.setVisible(onScreen)
         walker.shadow.setVisible(onScreen && visualState !== 'lift-ride')
         if (!onScreen) {
@@ -1336,6 +1386,7 @@ class ShelterScene extends Phaser.Scene {
           .setFlipX(flip)
           .setScale(depthScale * (1 - breath * 0.45), depthScale * (1 + breath))
           .setAlpha(this.carrying?.id === person.id ? 0.56 : 1)
+        if (walker.weapon) followWeapon(walker.weapon, walker.image)
         walker.shadow.setDisplaySize(isChild ? 18 : 24, isChild ? 5 : 6).setPosition(x, y + 1)
         walker.lastX = x
         walker.lastFlip = flip
@@ -1471,6 +1522,7 @@ class ShelterScene extends Phaser.Scene {
           worldX: number
           worldY: number
           targetRoomId: string
+          weapon: string | null
         }
       > = {},
       lifts: Record<string, { doorOpen: number; active: boolean; direction: -1 | 0 | 1 }> = {},
@@ -1507,6 +1559,7 @@ class ShelterScene extends Phaser.Scene {
           worldX: Number(walker.image.x.toFixed(1)),
           worldY: Number(walker.image.y.toFixed(1)),
           targetRoomId: walker.home,
+          weapon: walker.weapon?.visible ? walker.weapon.texture.key : null,
         }
       }
     }

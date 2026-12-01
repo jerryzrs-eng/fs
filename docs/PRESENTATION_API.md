@@ -1,5 +1,16 @@
 # 表现层对接与边界审查
 
+## v0.3.1 装备查询与命令
+
+| 模型入口 | 返回内容与使用方 |
+| --- | --- |
+| `equipmentOf(s,id)` | 武器与服装槽各返回实例或 null，居民缺失时整个结果为 null。档案和场景共享归属。 |
+| `itemStorage(s)` | used 为未穿戴实例数，capacity 包含基础寄存位和所有仓库设施贡献。 |
+| `weaponDamage(s,id)` | 返回装备或徒手的 min/max，居民缺失返回 null。 |
+| `statBreakdown(s,id,stat)` | base 为永久值，bonus 为装备加成，effective 上限 12。训练计时仍查基础值。 |
+
+控制器接收 `orderItem(kind)`、`equipItem(residentId,itemId)`、`unequipItem(residentId,slot,itemId?)` 与 `transferItem(itemId,fromId,toId)`。传入当前实例 ID 可防止卸下已更换的装备。移交验证来源持有人与目标空槽，直接更新同一实例。原手套命令 equip/unequip 保留。领域内的 `receiveItem(s,kind)` 先检查仓位再分配编号。[装备规则](../src/systems/equipment.ts)
+
 ## v0.3.0 拟冻结的模型 → 表现接口
 
 调用者从 `systems/game.ts` 取以下纯查询，参数 s 为 State。ID 不存在时 lifeStatus/trainingStatus 返回 null，pairReason 返回 missing。布尔资格只描述居民本人的能力，房间容量、电力和火情仍由模型检查。面板和拖放使用同一个命令；最终判断发生在排队提交时。

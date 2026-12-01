@@ -1,11 +1,29 @@
 export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters'
-  | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
+  | 'storageRoom' | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
 export type Resource = 'power' | 'food' | 'water' | 'credits'
 export type Stat = 'S' | 'P' | 'E' | 'C' | 'I' | 'A' | 'L'
 export interface Gear {
   kind: 'workGloves'
   holderId: string | null
 }
+export type ItemKind = 'workGloves' | 'signalPistol' | 'arcCarbine' | 'beaconCaster' | 'surveyCoat' | 'valleyMantle'
+export type EquipmentSlot = 'weapon' | 'outfit'
+export type Rarity = 'common' | 'rare' | 'legendary'
+export interface DamageRange {
+  min: number
+  max: number
+}
+export interface Item {
+  id: string
+  kind: ItemKind
+  holderId: string | null
+}
+export type Equipment = Record<EquipmentSlot, Item | null>
+export type EquipmentAction =
+  | { type: 'orderItem'; kind: ItemKind }
+  | { type: 'equipItem'; residentId: string; itemId: string }
+  | { type: 'unequipItem'; residentId: string; slot: EquipmentSlot; itemId?: string }
+  | { type: 'transferItem'; itemId: string; fromId: string; toId: string }
 export interface StatBreakdown {
   base: number
   bonus: number
@@ -71,10 +89,10 @@ export interface Incident {
   spread: boolean
 }
 export interface State {
-  version: 3
+  version: 4
   peakPopulation: number
   pairs: Pair[]
-  gear: Gear
+  items: Item[]
   name: string
   started: number
   lastTick: number
@@ -90,6 +108,7 @@ export interface State {
 }
 export type Action =
   | GrowthAction
+  | EquipmentAction
   | { type: 'startPair'; motherId: string; fatherId: string }
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }
@@ -103,7 +122,7 @@ export interface Result {
   message: string
   roomId?: string
 }
-export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident'
+export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident' | 'storage'
 export type TestCommand =
   | { type: 'setCredits'; amount: number }
   | { type: 'generateResident' }
