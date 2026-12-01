@@ -1,5 +1,6 @@
 // The scene samples committed model snapshots. Elapsed visual time selects poses only.
 import Phaser from 'phaser'
+import type { EnvironmentArt } from '../presentation/environment-art'
 import { ENEMY_TYPES, RULES } from '../config/balance'
 import type { Enemy, InfestationIncident } from '../core/types'
 
@@ -43,7 +44,7 @@ export class BattleView {
   private elapsed = -1
   private guards = false
 
-  constructor(private parent: Phaser.GameObjects.Container, private width: number) {}
+  constructor(private parent: Phaser.GameObjects.Container, private width: number, private art?: EnvironmentArt) {}
 
   sync(incident: InfestationIncident | undefined, guards: boolean, t: number, still: boolean) {
     this.guards = guards
@@ -78,6 +79,11 @@ export class BattleView {
       foe.bar.setScale(enemy.hp / ENEMY_TYPES[enemy.kind].maxHP,1)
     }
     for (const [id,foe] of this.foes) {
+      const base = foe.kind + '-anim'
+      const key = this.art?.texture(base) ?? base
+      if (foe.sprite.texture.key !== key) {
+        foe.sprite.setTexture(key, foe.sprite.frame.name).setDisplaySize(55, 38)
+      }
       if (!live.has(id) && foe.fall === null) {
         foe.hp = 0
         foe.bar.setScale(0,1)

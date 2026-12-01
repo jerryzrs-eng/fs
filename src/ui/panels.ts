@@ -1,3 +1,4 @@
+import { environmentArtURL } from '../presentation/environment-art'
 import { audioSettingsMarkup } from '../presentation/audio/preferences'
 import { featureEnabled, presentationMode, setPresentationMode } from '../presentation/mode'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
@@ -149,7 +150,7 @@ function placeName(room: PresentationRoom): string {
   return `${floor(room.y)} · ${section(room.x)} · ${roomSpec(room.kind).name}`
 }
 function asset(name: string): string {
-  return `${import.meta.env.BASE_URL}assets/art/${name}.svg`
+  return environmentArtURL(name)
 }
 function portrait(
   resident: PresentationResident,
