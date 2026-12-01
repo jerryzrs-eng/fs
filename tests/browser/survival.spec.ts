@@ -16,7 +16,7 @@ function apply(s: State, action: Action) {
   const result = perform(s, action)
   if (!result.ok) throw new Error(JSON.stringify(action) + ' · ' + result.message)
 }
-function drill(now = start) {
+function drill(now = start, count = 2) {
   const s = createGame(now)
   s.tutorial = 99
   s.peakPopulation = 10
@@ -30,7 +30,7 @@ function drill(now = start) {
   apply(s, { type: 'equipItem', residentId: guard.id, itemId: s.items.at(-1)!.id })
   medbay.progress = 1
   cook.hp = 1
-  expect(startInfestation(s, kitchen, 'glowMoth', 2).ok).toBe(true)
+  expect(startInfestation(s, kitchen, 'glowMoth', count).ok).toBe(true)
   return { s, kitchen, medbay, guard, second, cook, medic }
 }
 async function load(page: Page, state: State, url?: string) {
@@ -206,12 +206,12 @@ test.describe('生物入侵连续录像', () => {
     await mkdir(evidence, { recursive: true })
     await boot(page)
     await openPanel(page, 'settings')
-    const { s, cook, guard, kitchen } = drill(Date.now())
+    const { s, cook, guard, kitchen } = drill(Date.now(), 4)
     cook.hp = 48
-    apply(s, { type: 'assign', residentId: guard.id, roomId: kitchen.id })
+    apply(s, { type: 'assign', residentId: cook.id, roomId: null })
     // A mixed group in the imported combat save exercises both original creature atlases.
     const encounter = s.incidents[0] as InfestationIncident
-    encounter.enemies[1] = { id: encounter.enemies[1].id, kind: 'shaleMite', hp: 5 }
+    for (const i of [1,3]) encounter.enemies[i] = { id: encounter.enemies[i].id, kind: 'shaleMite', hp: 5 }
     const bytes = Buffer.from(encodeSave(s))
     await page.locator('[data-import]').setInputFiles({name:'room-battle.json',mimeType:'application/json',buffer:bytes})
     await page.locator('[data-action=confirm-import]').click()
@@ -223,6 +223,11 @@ test.describe('生物入侵连续录像', () => {
     await closePanel(page)
     for (let i = 0; i < 2; i++) await page.locator('[data-camera=plus]').click()
     await expect.poll(async () => (await scene(page)).battles[kitchen.id]?.enemies?.length).toBeGreaterThan(0)
+    await alarm(page)
+    await send(page, cook.id)
+    await send(page, guard.id)
+    await closePanel(page)
+    await expect.poll(async () => (await scene(page)).anims[guard.id]?.state).toBe('combat')
     await page.screenshot({path:evidence + '/room-battle.png', scale:'device'})
     const samples: { elapsed: number; guards: number[]; enemies: number[]; poses: string[] }[] = []
     await expect.poll(async () => {
