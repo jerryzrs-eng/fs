@@ -1,4 +1,4 @@
-# 岚谷前哨 · v0.3.1 装备与仓库测试版
+# 岚谷前哨 · v0.3.2 战斗与医疗测试版
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 
@@ -6,11 +6,13 @@
 
 ## 开始游玩
 
-下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.1-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.1-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.2-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.2-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
 
 ```sh
 python3 -m http.server 8300 --bind 127.0.0.1
 ```
+
+收到生物入侵警报后打开受灾房间，查看敌群生命，调入成年守卫或撤回伤员。居民在房内自动使用所持武器或徒手应战。历史人口达到 10 人后可建医疗室，安排高智力居民生产医疗包，领取后在居民档案进行治疗。阵亡居民可使用建设券复活。要从交战现场开始试玩，可运行 `node tests/fixtures/fresh-save.mjs survival-v5 > survival-now.json` 并在设置中导入。
 
 历史在册人口达到 8 人后，可在「建造」中选择装备仓库。建成后从仓库订领武器或服装，点物品查看属性并选择成年居民。已穿戴的物品可以直接移交，满仓时也能办理。旧档中穿着工作手套的居民会保留手套和力量加成。要直接体验装备调配，可运行 `node tests/fixtures/fresh-save.mjs equipment-v4 > equipment-now.json`，通过测试来源的设置导入。
 
