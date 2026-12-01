@@ -1,5 +1,9 @@
 # 表现层对接与边界审查
 
+## v0.3.3 入口与大门（计划接口）
+
+Codex 维护驻守、接待、升级及外袭状态。Codex 2 的 Presentation V2 用 `entranceStatus`、`entranceUpgradeQuote`、`gateDefenseStatus` 显示两类人员、费用、升级收益和预警，按已提交的阶段驱动大门、破门和音效。当前运行版本的接口仍见下节。[字段、时序与分工](V033_ENTRANCE_DEFENSE.md)
+
 ## v0.3.2 事故与医疗
 
 - `incidentStatus(s, roomId)` 为无事故的房间返回 null。火灾可读取火势、蔓延状态；入侵可读取敌人实例、生命和 elapsedSeconds。defenderIds 是房内有资格的居民，supportIds 是当前能调入的居民。
