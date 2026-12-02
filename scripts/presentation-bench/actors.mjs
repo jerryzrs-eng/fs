@@ -26,7 +26,8 @@ async function run(browser, engine, variant) {
   const page = await browser.newPage({viewport:{width:956,height:440}, deviceScaleFactor:2, serviceWorkers:'block'})
   try {
     if (variant === 'broken') await page.route('**/presentation-v2-actors.svg', route => route.abort())
-    await page.clock.setFixedTime(new Date(epoch))
+    // Preserve native RAF timestamps when freezing the independent model clock.
+    await page.addInitScript(value => { Date.now = () => value }, epoch)
     page.on('pageerror',e=>report.errors.push({engine,variant,message:e.message}))
     await page.goto(url+'/?qa=1&diagnostics=1&presentation=v2&disablePresentation=audio'+(variant==='direct'?'&actorCache=off':''))
     await page.locator('#world[data-ready=true]').waitFor()
@@ -66,7 +67,20 @@ async function run(browser, engine, variant) {
       if (variant === 'hybrid') assert.ok(stats.strips > 0 && stats.cachedFrames > 0)
       if (variant === 'direct') assert.equal(stats.strips,0)
     }
-    if (variant === 'hybrid') await page.screenshot({path:join(output,engine+'-equipped.png')})
+    if (variant === 'hybrid') {
+      await page.screenshot({path:join(output,engine+'-overview.png')})
+      const fightRooms = state.incidents.filter(i => i.type === 'infestation').map(i => i.roomId)
+      const guard = state.residents.find(r => fightRooms.includes(r.roomId) && state.items.some(i => i.holderId === r.id))
+      assert.ok(guard)
+      await page.locator('[data-view=people]').first().click()
+      await page.locator('[data-resident="' + guard.id + '"]').first().click()
+      await page.locator('[data-room="' + guard.roomId + '"]').click()
+      await page.locator('[data-action=focus]').click()
+      const zoom = page.locator('[data-camera=plus]')
+      for (let i = 0; i < 8; i++) await zoom.dispatchEvent('click')
+      await page.waitForTimeout(350)
+      await page.screenshot({path:join(output,engine+'-equipped.png')})
+    }
     await page.locator('[data-view=settings]').first().click()
     await page.locator('#presentation-mode').selectOption('classic')
     await page.waitForFunction(()=>window.__presentationDiagnostics().resources.actors.bytes === 0)

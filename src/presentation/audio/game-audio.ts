@@ -25,6 +25,18 @@ class GameAudio {
   private pendingLoops = new Map<string, Sound>()
   private retryAfter = new Map<string, number>()
   private owners = new Set<string>()
+  private failedLoops = new Map<string, { sound: Sound; attempts: number }>()
+  private loopEpoch = 0
+  private retryTimer?: ReturnType<typeof setTimeout>
+  private resetLoops() {
+    this.loopEpoch++
+    this.failedLoops.clear()
+    clearTimeout(this.retryTimer)
+    this.retryTimer = undefined
+    this.owners.clear()
+    this.pendingLoops.clear()
+    this.retryAfter.clear()
+  }
 
   start(state: State) {
     this.state = state
@@ -67,15 +79,13 @@ class GameAudio {
     if (!enabled && this.manager) {
       const old = this.manager
       this.manager = undefined
-      this.owners.clear()
-      this.pendingLoops.clear()
-      this.retryAfter.clear()
+      this.resetLoops()
       this.emitters = []
       void old.dispose().catch(() => {})
     } else if (enabled && !this.manager) {
       this.manager = new AudioManager(catalog as Catalog, new URL('assets/audio/', document.baseURI), maxVoices, maxDecodedBytes)
       for (const bus of Object.keys(labels)) if (isChannel(bus)) this.manager.volume(bus, preferences[bus])
-      this.manager.onReady = () => this.loops()
+      this.manager.onReady = () => { this.failedLoops.clear(); this.loops() }
       this.indexRooms()
       if (navigator.userActivation?.isActive) void this.unlock()
     }
@@ -90,13 +100,13 @@ class GameAudio {
   }
 
   // The boot, import, restart and wake paths seed a new cursor. They emit no transients.
-  rebase(state: State) {
+  rebase(state: State, replaceWorld = true) {
     this.state = state
-    this.manager?.stopAll()
-    this.manager?.release()
-    this.owners.clear()
-    this.pendingLoops.clear()
-    this.retryAfter.clear()
+    if (replaceWorld) {
+      this.resetLoops()
+      this.manager?.stopAll()
+      this.manager?.release()
+    }
     this.indexRooms()
     this.loops()
   }
@@ -148,12 +158,28 @@ class GameAudio {
       return
     }
     if (this.pendingLoops.get(owner) === sound) return
+    const failure = this.failedLoops.get(owner)
+    if (failure?.sound === sound && failure.attempts >= 3) return
     if (performance.now() < (this.retryAfter.get(owner) ?? 0)) return
+    const epoch = this.loopEpoch
     this.pendingLoops.set(owner, sound)
     void mixer.play(sound, { owner, x }).then(played => {
-      if (mixer !== this.manager || this.pendingLoops.get(owner) !== sound) return
+      if (epoch !== this.loopEpoch || mixer !== this.manager || this.pendingLoops.get(owner) !== sound) return
       this.pendingLoops.delete(owner)
-      if (!played) this.retryAfter.set(owner, performance.now() + 1500)
+      if (played) {
+        this.failedLoops.delete(owner)
+        return
+      }
+      if (!mixer.running) return
+      this.failedLoops.set(owner, { sound, attempts: (failure?.sound === sound ? failure.attempts : 0) + 1 })
+      this.retryAfter.set(owner, performance.now() + 1500)
+      // A cancelled decoder may still own this URL through the first resume.
+      // A single audio timer can recover even when the model clock is stopped.
+      if (!this.retryTimer && mixer.running) this.retryTimer = setTimeout(() => {
+        this.retryTimer = undefined
+        this.retryAfter.clear()
+        this.loops()
+      }, 1600)
     })
   }
 
@@ -171,6 +197,7 @@ class GameAudio {
       this.manager.stop(id)
       this.pendingLoops.delete(id)
       this.retryAfter.delete(id)
+      this.failedLoops.delete(id)
     }
     this.owners = wanted
     for (const r of near) this.ensureLoop(r.id, r.cue, r.x)

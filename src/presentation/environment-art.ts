@@ -6,10 +6,26 @@ import { featureEnabled } from './mode'
 import { registerResources } from './resources'
 
 const artRoot = import.meta.env.BASE_URL + 'assets/'
+const candidateRoot = artRoot + 'presentation-v2/environment/'
+const failedPanelImages = new Set<string>()
 const selected = new Set(['storageRoom', 'medbay', 'medicalKit', 'glowMoth', 'glowMoth-anim'])
 
 export function environmentArtURL(name: string) {
-  return artRoot + (featureEnabled('art') && selected.has(name) ? 'presentation-v2/environment/' : 'art/') + name + '.svg'
+  const root = featureEnabled('art') && selected.has(name) && !failedPanelImages.has(name)
+    ? candidateRoot : artRoot + 'art/'
+  return root + name + '.svg'
+}
+
+export function useClassicImageOnError(event: Event) {
+  const image = event.target
+  if (!(image instanceof HTMLImageElement)) return
+  const src = image.getAttribute('src') ?? ''
+  if (!src.startsWith(candidateRoot)) return
+  const name = src.slice(candidateRoot.length, -4)
+  if (selected.has(name)) {
+    failedPanelImages.add(name)
+    image.src = artRoot + 'art/' + name + '.svg'
+  }
 }
 
 export function addRoomSeams(texture: Phaser.Textures.Texture) {
@@ -24,13 +40,14 @@ const sheets = ['storageRoom', 'medbay', 'glowMoth-anim'] as const
 type Sheet = typeof sheets[number]
 const isSheet = (name: string): name is Sheet => sheets.includes(name as Sheet)
 const suffix = (name: string, density: number) => 'v2-environment-' + name + '-' + density
-type Entry = { key: string; image?: HTMLImageElement; bitmap?: HTMLCanvasElement; failed?: boolean }
+type Entry = { image?: HTMLImageElement; bitmap?: HTMLCanvasElement }
 
 export class EnvironmentArt {
   private entries = new Map<string, Entry>()
   private wanted = new Set<string>()
   private density = 1
   private errors = 0
+  private suspended = false
   private unregister: () => void
 
   constructor(private scene: Phaser.Scene, private refresh: () => void) {
@@ -48,9 +65,18 @@ export class EnvironmentArt {
     })
   }
 
+  suspend() {
+    this.suspended = true
+    return this.entries.size > 0
+  }
+
+  resume() {
+    this.suspended = false
+  }
+
   sync(state: PresentationState) {
     this.wanted.clear()
-    if (document.hidden || !featureEnabled('art')) return
+    if (this.suspended || document.hidden || !featureEnabled('art')) return
     this.density = Math.ceil(effectiveDpr(renderQuality, window.devicePixelRatio))
     for (const room of state.rooms) if (isSheet(room.kind)) this.request(room.kind)
     if (state.incidents.some(i => i.type === 'infestation' && i.enemies.some(e => e.kind === 'glowMoth'))) {
@@ -69,12 +95,16 @@ export class EnvironmentArt {
     this.wanted.add(key)
     if (this.entries.has(key)) return
     const image = new Image()
-    const entry: Entry = { key, image }
+    const entry: Entry = { image }
     this.entries.set(key, entry)
     image.onload = () => {
       if (this.entries.get(key) !== entry || !this.wanted.has(key)) return
       const bitmap = document.createElement('canvas')
       try {
+        const [width, height] = name === 'glowMoth-anim' ? [256, 176] : [240, 116]
+        if (image.naturalWidth !== width || image.naturalHeight !== height) {
+          throw new Error('Unexpected environment art dimensions')
+        }
         bitmap.width = image.naturalWidth * density
         bitmap.height = image.naturalHeight * density
         bitmap.getContext('2d')!.drawImage(image, 0, 0, bitmap.width, bitmap.height)
@@ -103,7 +133,7 @@ export class EnvironmentArt {
       image.onload = image.onerror = null
       this.errors++
     }
-    image.src = environmentArtURL(name)
+    image.src = candidateRoot + name + '.svg'
   }
 
   // Called after chamber/foe reconciliation. No live sprite points at a retired key.

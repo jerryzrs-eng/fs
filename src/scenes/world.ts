@@ -139,6 +139,7 @@ class ShelterScene extends Phaser.Scene {
   private readonly spriteScale = 1 / this.artDensity
   private readonly cabScale = this.spriteScale * 0.93
   private sky!: Phaser.GameObjects.Image
+  private skyFill!: Phaser.GameObjects.Rectangle
   private soil!: Phaser.GameObjects.TileSprite
   private backdrop!: Phaser.GameObjects.RenderTexture
   private backdropSource!: Phaser.GameObjects.Container
@@ -289,6 +290,7 @@ class ShelterScene extends Phaser.Scene {
     }
     this.backdropSource = this.add.container().setVisible(false)
     this.backdrop = this.add.renderTexture(0, 0, this.scale.width, this.scale.height).setOrigin(0)
+    this.skyFill = this.add.rectangle(0, 0, 1, 1, 0x86adb0).setOrigin(0).setVisible(false)
     this.sky = this.add.image(0, 0, 'panorama').setOrigin(0.5, 1)
     this.soil = this.add.tileSprite(0, 0, 1, 1, 'earth').setOrigin(0)
     this.staticWorld = this.add.container()
@@ -318,7 +320,7 @@ class ShelterScene extends Phaser.Scene {
     this.chunkLayer = this.add.container()
     this.chunks = new RoomChunks(this.chunkLayer)
     this.staticWorld.add([this.sitesLayer, this.interiors, this.chunkLayer])
-    this.backdropSource.add([this.sky, this.soil, this.staticWorld])
+    this.backdropSource.add([this.skyFill, this.sky, this.soil, this.staticWorld])
     this.world.add([this.rooms, this.liftCabs, this.residents, this.combatMarks, this.outlines, this.dragLayer])
 
     for (let i = 0; i < RULES.grid.floors; i++) {
@@ -334,7 +336,6 @@ class ShelterScene extends Phaser.Scene {
     document.documentElement.toggleAttribute('data-motion-off', this.still)
     this.foreground = this.add.container(0, 0, [this.world, ...this.depthMarkers])
     this.environmentArt = new EnvironmentArt(this, () => { this.syncNext = 0 })
-    this.events.once('destroy', () => this.environmentArt.destroy())
     this.connected = true
     this.resizeViewport(this.host.clientWidth, this.host.clientHeight)
     this.home()
@@ -343,6 +344,7 @@ class ShelterScene extends Phaser.Scene {
     const modeListener = onPresentationChange(() => {
       this.sceneV2 = featureEnabled('scene')
       this.chunks.clear()
+      for (const { view } of this.chambers.values()) view.releaseFirePool()
       this.detail = new SceneDetail()
       this.directScene = false
       this.backdropSource.setVisible(false)
@@ -353,6 +355,8 @@ class ShelterScene extends Phaser.Scene {
     })
     const unregister = registerResources('scene', () => this.resourceStats())
     const onHide = () => {
+      // Rebind any live sprites to their baseline textures before releasing their bitmaps.
+      if (this.environmentArt.suspend()) this.sync()
       if (this.sceneV2) {
         this.chunks.clear()
         for (const { view } of this.chambers.values()) view.releaseFirePool()
@@ -366,6 +370,7 @@ class ShelterScene extends Phaser.Scene {
     }
     const onShow = () => {
       if (document.hidden) return
+      this.environmentArt.resume()
       this.lastFrameNow = performance.now()
       if (this.hiddenAt !== null) {
         const away = Math.max(0, this.lastFrameNow - this.hiddenAt)
@@ -435,6 +440,7 @@ class ShelterScene extends Phaser.Scene {
     const unbindScene = () => {
       unregister()
       modeListener()
+      this.environmentArt.destroy()
       this.actorRenderer.destroy()
       this.connected = false
       this.unbind?.()
@@ -484,6 +490,7 @@ class ShelterScene extends Phaser.Scene {
     const sx = this.scale.width / width
     const sy = this.scale.height / height
     if (this.sceneV2) this.chunks.clear()
+    this.skyFill.setDisplaySize(width, height)
     this.foreground.setScale(sx, sy)
     this.backdropSource.setScale(sx, sy)
     this.backdropDirty = true
@@ -1014,6 +1021,7 @@ class ShelterScene extends Phaser.Scene {
         p.roomId === room.id && p.hp > 0 && p.adultAt == null && !p.pregnancy)
       const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive,
         fighting, this.animClock, this.still, medicalSpace, this.sceneV2)
+      if (this.sceneV2 && !entry.view.root.visible) entry.view.stepTimers(0, true)
       if (lightingChanged) {
         this.chunks.invalidate(entry.view)
         this.backdropDirty = true
@@ -1683,6 +1691,7 @@ class ShelterScene extends Phaser.Scene {
     // Direct camera motion avoids rebuilding a full-resolution viewport on each gesture sample.
     // Fixed shots (including a dense overview) reuse one viewport texture.
     const moving = this.sceneV2 && this.chambers.size >= 24 && now - this.cameraMovedAt < 220
+    this.skyFill.setVisible(moving)
     if (moving) {
       this.chunks.draw(this.activeRooms, this.detail.band === 'overview' ? 1 :
         Math.min(this.artDensity, Math.max(1, Math.ceil(this.foreground.scaleX * this.z))),
@@ -1717,7 +1726,7 @@ class ShelterScene extends Phaser.Scene {
             room.animate(this.still ? 0 : this.animClock, elapsed, decorations)
             decorations -= room.smokeAndEmberCount
           } else {
-            if (room.smokeAndEmberCount) room.releaseFirePool()
+            if (room.ownsFirePool) room.releaseFirePool()
             room.animate(this.still ? 0 : this.animClock, elapsed)
           }
         }

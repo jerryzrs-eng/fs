@@ -1,4 +1,4 @@
-import { environmentArtURL } from '../presentation/environment-art'
+import { environmentArtURL, useClassicImageOnError } from '../presentation/environment-art'
 import { audioSettingsMarkup } from '../presentation/audio/preferences'
 import { featureEnabled, presentationMode, setPresentationMode } from '../presentation/mode'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
@@ -438,6 +438,7 @@ export function createPanels(
   let prePressFocus: HTMLElement | null = null
   let activeExternalTrigger: HTMLElement | null = null
   const template = doc.createElement('div')
+  root.addEventListener('error', useClassicImageOnError, true)
   root.classList.add('fs-panel-host')
   root.hidden = true
   root.setAttribute('role', 'region')

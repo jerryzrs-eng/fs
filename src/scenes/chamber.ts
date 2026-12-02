@@ -283,6 +283,7 @@ export class Chamber {
   }
 
   get smokeAndEmberCount() { return this.smokePuffs.length + this.embers.length }
+  get ownsFirePool() { return this.flames.length > 0 }
   get hasFireEffects() { return this.burning || this.flameLife > .005 || this.smokeLife > .005 }
 
   releaseFirePool() {

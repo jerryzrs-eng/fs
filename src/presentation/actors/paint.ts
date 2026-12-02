@@ -67,6 +67,15 @@ export function drawPose(ctx: CanvasRenderingContext2D, atlas: HTMLCanvasElement
     limb(bodyPoint(12+i*6, 36), foot, -1.5, 'leg0', 'leg0', 7)
     part('boot0', foot[0]-3.7, foot[1]-4.3, 9.2, 6.9)
   })
+  // Holster the issued weapon behind the body when both hands are working.
+  if (weapon && (tool || !held) && action !== 'death') {
+    ctx.save()
+    const hip = bodyPoint(10, 34)
+    ctx.translate(...hip)
+    ctx.rotate(radians(85))
+    part(weapon.plate, -9, -9, 25, 14)
+    ctx.restore()
+  }
   let far: Point = clip.mode === 'fist' ? [22,27] : bodyPoint(23,34)
   if (held && support) {
     const [dx, dy] = rotate((support[0]-grip[0])*propScale, (support[1]-grip[1])*propScale, angle)
@@ -90,13 +99,6 @@ export function drawPose(ctx: CanvasRenderingContext2D, atlas: HTMLCanvasElement
   part('face'+skin+'-'+skin, 0, 0)
   part('hair'+skin, 0, 0)
   ctx.restore()
-  if (clip.mode === 'stow' && weapon) {
-    ctx.save()
-    ctx.translate(10,34)
-    ctx.rotate(radians(85))
-    part(weapon.plate, -9, -9, 25, 14)
-    ctx.restore()
-  }
   limb(bodyPoint(10,25), wrist, 2.4, 'sleeve'+skin, 'arm'+skin, 6.4)
   if (held) {
     ctx.save()

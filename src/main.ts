@@ -285,7 +285,7 @@ async function start() {
       advanceCandidate(next, at)
       await write(next)
       state = next
-      gameAudio.rebase(next)
+      gameAudio.rebase(next, false)
       if (!suspended) refresh()
     }).catch(() => {})
   }

@@ -81,7 +81,9 @@ async function run(population, viewport, dpr, mode) {
     initialFires:seed.incidents.filter(i=>i.type==='fire').length, initialInfestations:seed.incidents.filter(i=>i.type==='infestation').length }
   const result = { ...base, samples:[] }
   report.results.push(result)
-  const service = await ({chromium,webkit}[engine]).launchServer()
+  const service = await ({chromium,webkit}[engine]).launchServer({
+    executablePath: engine === 'webkit' ? process.env.WEBKIT_BINARY : undefined,
+  })
   const browser = await ({chromium,webkit}[engine]).connect(service.wsEndpoint())
   const pid = service.process().pid
   let context
@@ -187,7 +189,7 @@ async function run(population, viewport, dpr, mode) {
       const video=page.video()
       await context.close()
       context=null
-      await rename(await video.path(),join(output,engine+'-'+mode+'-continuous.webm'))
+      await video.saveAs(join(output,engine+'-'+mode+'-continuous.webm'))
     }
     if(context && process.env.BENCH_BASELINE!=='1' && mode==='v2') {
       await switchMode(page,'classic')
