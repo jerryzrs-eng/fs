@@ -1,3 +1,4 @@
+import { environmentArtURL } from '../presentation/environment-art'
 import type { EquipmentSlot, Item, ItemKind, State } from '../core/types'
 import { ITEM_TYPES, STAT_NAMES } from '../config/balance'
 import { equipmentOf, equipItemReason, itemStorage, orderItemReason, transferItemReason, unequipItemReason, weaponDamage } from '../systems/equipment'
@@ -57,7 +58,7 @@ export function inventory(s: State, tab: 'stock' | 'supply' | 'issued', pending:
   const { used, capacity } = itemStorage(s)
   const issued = s.items.length - used
   const tabs = [['stock', '在库'], ['issued', '已配发'], ['supply', '订领']] as const
-  const head = `<section class="eq-store"><img src="${import.meta.env.BASE_URL}assets/art/storageRoom.svg" alt="">
+  const head = `<section class="eq-store"><img src="${environmentArtURL('storageRoom')}" alt="">
     <div><small>仓位占用</small><strong><b data-storage-used>${used}</b><span> / <b data-storage-capacity>${capacity}</b></span></strong>
     <progress max="${capacity}" value="${used}" aria-label="仓位占用"></progress></div></section>
     <div class="fp-tabs eq-tabs" role="group" aria-label="装备库存">${tabs.map(([key,label]) =>

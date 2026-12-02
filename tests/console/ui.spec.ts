@@ -9,9 +9,10 @@ test('正式版不渲染测试台；测试版从设置打开独立面板并经�
   await expect(page.locator('[data-action="open-test-console"]')).toHaveCount(0)
 
   await boot(page, '/dist-test-console/?qa=1')
-  await expect(page.locator('#test-console-pill')).toBeVisible()
+  await expect(page.locator('#test-console-pill')).toHaveCount(0)
 
   await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
   await page.locator('[data-action="open-test-console"]').click()
   await expect(page.locator('#panels')).toBeHidden()
   await expect(page.locator('#test-console')).toBeVisible()
