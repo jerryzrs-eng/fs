@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ENTRANCE_LEVELS, RAID, RULES } from '../src/config/balance'
 import type { Room, State } from '../src/core/types'
-import { createGame, perform } from '../src/systems/game'
+import { createGame, entranceStatus, entranceUpgradeQuote, perform, populationCap, recruitWait, weaponDamage } from '../src/systems/game'
 import { connected } from '../src/systems/layout'
 import { capacity } from '../src/systems/metrics'
 import { claimRaidReward, gateDefenseStatus, raidRoute, startRaid, stepRaid } from '../src/systems/raids'
@@ -81,14 +81,12 @@ describe('外袭调度与攻门', () => {
     const [first, child, pregnant, arrival, dead] = s.residents
     for (const p of s.residents) p.roomId = null
     arrival.awaitingAssignment = true
-    child.roomId = door
     child.adultAt = s.lastTick + 1000
     pregnant.roomId = door
     pregnant.pregnancy = {fatherId: first.id, dueAt: s.lastTick + 1000}
     dead.hp = 0
     reach(s, 'breaching')
-    // An invalid fixture with extra sheltered occupants isolates the combat eligibility filter.
-    first.roomId = door
+    expect(perform(s,{type:"assign",residentId:first.id,roomId:door}).ok).toBe(true)
     s.items.push({id:"armed",kind:"signalPistol",holderId:first.id})
     reach(s, 'combat')
     expect(gateDefenseStatus(s).defenderIds).toEqual([first.id])
@@ -250,5 +248,90 @@ describe('建设券与独立装备战果', () => {
     expect(claimRaidReward(s,'a123').ok).toBe(true)
     expect(s.resources.credits).toBe(max)
     expect(s.raidRewards).toEqual([])
+  })
+})
+
+describe('正式经营命令与外袭联动', () => {
+  it.each([1, 2, 3])('E01/E03/E04 等级 %i 满岗接待、满床和冷却拒绝均保持原有计数', level => {
+    const s = createGame(10_000)
+    const entrance = s.rooms.find(r => r.kind === 'entrance')!
+    s.resources.credits = 1200
+    const beds = populationCap(s)
+    for (let expectedLevel = 1; expectedLevel < level; expectedLevel++) {
+      expect(perform(s,{type:'upgrade',roomId:entrance.id,expectedLevel}).ok).toBe(true)
+    }
+    expect(populationCap(s)).toBe(beds)
+    const seats = ENTRANCE_LEVELS[level - 1].capacity
+    for (const p of s.residents) {
+      if (entranceStatus(s).guardIds.length === seats) break
+      perform(s,{type:'assign',residentId:p.id,roomId:entrance.id})
+    }
+    expect(entranceStatus(s).guardIds.length).toBe(seats)
+    expect(perform(s,{type:'recruit'}).ok).toBe(true)
+    const wait = recruitWait(s)
+    const first = s.residents.at(-1)!
+    first.stats.C = 10
+    expect(recruitWait(s)).toBe(wait)
+    const locked = structuredClone(s)
+    expect(perform(s,{type:'recruit'}).ok).toBe(false)
+    expect(s).toEqual(locked)
+    s.lastTick += wait * 1000
+    expect(perform(s,{type:'recruit'}).ok).toBe(true)
+    expect(entranceStatus(s).waitingArrivalIds.length).toBe(2)
+    expect(entranceStatus(s).guardIds.length).toBe(seats)
+    s.lastTick += recruitWait(s) * 1000
+    const full = structuredClone(s)
+    expect(perform(s,{type:'recruit'}).ok).toBe(false)
+    expect(perform(s,{type:'assign',residentId:first.id,roomId:entrance.id}).ok).toBe(false)
+    expect(perform(s,{type:'demolish',roomId:entrance.id}).ok).toBe(false)
+    expect(perform(s,{type:'build',kind:'entrance',x:1,y:2}).ok).toBe(false)
+    expect(s).toEqual(full)
+  })
+
+  it('E07 从预警至跨楼层全部禁止升级，结束时重新开放；各阶段可招募及调配', () => {
+    const s = invasion()
+    const door = s.raid!.roomId
+    s.residents.forEach(p => p.roomId = null)
+    for (const phase of ['warning','breaching','combat','moving'] as const) {
+      reach(s,phase)
+      const before = structuredClone(s)
+      expect(entranceUpgradeQuote(s).canUpgrade).toBe(false)
+      expect(perform(s,{type:'upgrade',roomId:door,expectedLevel:1}).ok).toBe(false)
+      expect(s).toEqual(before)
+      expect(perform(s,{type:'assign',residentId:s.residents[0].id,roomId:door}).ok).toBe(true)
+      expect(perform(s,{type:'assign',residentId:s.residents[0].id,roomId:null}).ok).toBe(true)
+      if (phase === 'combat') expect(perform(s,{type:'recruit'}).ok).toBe(true)
+    }
+    reach(s,'resolved')
+    expect(entranceUpgradeQuote(s).canUpgrade).toBe(true)
+    expect(perform(s,{type:'upgrade',roomId:door,expectedLevel:1}).ok).toBe(true)
+    expect(gateDefenseStatus(s).hp).toBe(ENTRANCE_LEVELS[1].hp)
+  })
+
+  it('交战中移交武器影响下回合，战场内可治疗，复活后须重新派岗', () => {
+    const s = invasion(2)
+    const door = s.raid!.roomId
+    const guard = s.residents.find(p => p.roomId === door)!
+    const reserve = s.residents.find(p => p.roomId !== door)!
+    s.items.push({id:'w1',kind:'arcCarbine',holderId:reserve.id})
+    reach(s,'combat')
+    const enemy = s.raid!.enemies[0]
+    const hp = enemy.hp
+    expect(perform(s,{type:'transferItem',itemId:'w1',fromId:reserve.id,toId:guard.id}).ok).toBe(true)
+    const damage = weaponDamage(s,guard.id)!
+    tick(s,RULES.combat.roundSeconds)
+    expect(hp - enemy.hp).toBeGreaterThanOrEqual(damage.min)
+    expect(hp - enemy.hp).toBeLessThanOrEqual(damage.max)
+    s.medical.kits = 1
+    const before = guard.hp
+    expect(perform(s,{type:'heal',residentId:guard.id,expectedHp:before}).ok).toBe(true)
+    expect(guard.hp).toBeGreaterThan(before)
+    guard.hp = 1
+    tick(s,RULES.combat.roundSeconds)
+    expect(guard.hp).toBe(0)
+    expect(perform(s,{type:'revive',residentId:guard.id}).ok).toBe(true)
+    expect(gateDefenseStatus(s).defenderIds).not.toContain(guard.id)
+    expect(perform(s,{type:'assign',residentId:guard.id,roomId:door}).ok).toBe(true)
+    expect(s.raid!.deadIds).toContain(guard.id)
   })
 })
