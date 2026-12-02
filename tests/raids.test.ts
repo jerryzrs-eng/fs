@@ -75,6 +75,22 @@ describe('外袭调度与攻门', () => {
     expect(s.log.filter(entry => entry.text.includes('大门已突破'))).toHaveLength(1)
   })
 
+  it('E05 零攻门压力不提供虚假倒计时，恢复正压力后仍可正常突破', () => {
+    const s = invasion(1)
+    reach(s, 'breaching')
+    const hp = s.raid!.gateHp
+    const gateDamage = RAID.gateDamage
+    try {
+      Object.assign(RAID, {gateDamage:0})
+      tick(s, 20)
+      expect(gateDefenseStatus(s)).toMatchObject({phase:'breaching',hp,estimatedBreachSeconds:null})
+    } finally {
+      Object.assign(RAID, {gateDamage})
+    }
+    reach(s, 'combat')
+    expect(s.raid!.gateHp).toBe(0)
+  })
+
   it('E06 预警时支援、攻门中调岗，只有正式且可战的居民参战；撤离即时生效', () => {
     const s = invasion()
     const door = s.raid!.roomId

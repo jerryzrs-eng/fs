@@ -151,6 +151,7 @@ function enterRoom(state: State, raid: Raid, room: Room) {
 }
 
 function stepMovement(state: State, raid: Raid) {
+  if (raid.moves >= RAID.maxMoves) return finishRaid(state, raid, 'escaped')
   const target = state.rooms.find(room => room.id === raid.targetId)
   const from = state.rooms.find(room => room.id === raid.roomId)
   if (!target || !from || !connected(from, target) || state.incidents.some(i => i.roomId === target.id)) {
@@ -204,7 +205,8 @@ export function stepRaid(state: State) {
 export function claimRaidReward(state: State, raidId: string): Result {
   const reward = state.raidRewards.find(entry => entry.raidId === raidId)
   if (!reward) return { ok: false, message: '没有这笔待领战利品' }
-  const credits = Math.min(reward.credits, Math.floor(capacity(state).credits - state.resources.credits))
+  const freeCredits = Math.max(0, Math.floor(capacity(state).credits - state.resources.credits))
+  const credits = Math.min(reward.credits, freeCredits)
   const item = reward.item ? receiveItem(state, reward.item) : null
   if (credits <= 0 && !item?.ok)
     return { ok: false, message: item?.message ?? '建设券已满' }
