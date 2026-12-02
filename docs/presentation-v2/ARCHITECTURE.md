@@ -31,3 +31,7 @@
 ## 开关与合入顺序
 
 候选分支 engineering/presentation-v2 复用 schema 5。默认 Classic，设置或启动参数选择 V2。先评审提交后音频，再评审人物和静态场景；各项可独立停用，验证后再评审整体切换。源稿、证据、压缩包只随候选分支交付。人工验收前保留可回退入口。
+
+可选的瞬态命中数组沿既有 advance → stepIncidents → stepCombat → resolveCombatRound 传递，记录既有分支已产生的攻击者与目标 ID。原有计算、调用顺序、RNG 与 schema 不变。控制器在成功写入后分发，离线、重启与导入仅设观察基线。音频上下文、视觉动作与固定一秒模型步进使用独立时钟。
+
+[人工验收与回退步骤](ACCEPTANCE.md)
