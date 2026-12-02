@@ -80,6 +80,10 @@ async function sample(label, zoom = 'plus') {
   assert.equal(observation.steady.strategy, 'viewport')
   assert.ok(observation.active.chunks > 0 && !observation.active.chunkFallback)
   assert.ok(observation.active.chunkBytes <= observation.active.chunkLimitBytes)
+  // Both pipelines resample room art differently. Limit local as well as global deviations
+  // so that a missing chamber cannot pass merely because most of the sky matches.
+  assert.ok(observation.fractionErrorOver64 < .005, label + ': large colour deviations')
+  assert.ok(observation.worst32pxBlock < 32, label + ': inconsistent local surface')
 }
 
 async function hit(which, key) {
