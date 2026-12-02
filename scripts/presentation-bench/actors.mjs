@@ -1,0 +1,92 @@
+// Compare the two actor paths at a fixed quality and population, then verify fallback.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve, join } from 'node:path'
+import { chromium, webkit } from 'playwright'
+import { preview } from 'vite'
+import { epoch, fixtures } from './fixtures.mjs'
+import { startFrames, summary } from './frames.mjs'
+
+const [dist = 'dist', output = 'docs/evidence/presentation-v2/actors'] = process.argv.slice(2)
+const server = await preview({ build: {outDir: resolve(dist)}, preview: {host: '127.0.0.1', port: 0}, logLevel: 'silent' })
+const url = 'http://127.0.0.1:' + server.httpServer.address().port
+const saves = await fixtures()
+const payload = Buffer.from(saves[32])
+const state = JSON.parse(payload.toString()).state
+const index = await readFile(join(dist,'index.html'), 'utf8')
+const entry = index.match(/<script[^>]+src="([^"]+)"/)[1]
+const hash = data => createHash('sha256').update(data).digest('hex')
+await mkdir(output, {recursive:true})
+const report = {platform:process.platform, population:32, viewport:[956,440], dpr:2, epoch,
+  saveSha256:hash(payload), entry, entrySha256:hash(await readFile(join(dist,entry))), runs:[], errors:[]}
+const save = () => writeFile(join(output,'observations.json'), JSON.stringify(report, null, 1)+'\n')
+
+async function run(browser, engine, variant) {
+  const page = await browser.newPage({viewport:{width:956,height:440}, deviceScaleFactor:2, serviceWorkers:'block'})
+  try {
+    if (variant === 'broken') await page.route('**/presentation-v2-actors.svg', route => route.abort())
+    await page.clock.setFixedTime(new Date(epoch))
+    page.on('pageerror',e=>report.errors.push({engine,variant,message:e.message}))
+    await page.goto(url+'/?qa=1&diagnostics=1&presentation=v2&disablePresentation=audio'+(variant==='direct'?'&actorCache=off':''))
+    await page.locator('#world[data-ready=true]').waitFor()
+    await page.locator('[data-view=settings]').first().click()
+    await page.locator('[data-import]').setInputFiles({name:'actors.json',mimeType:'application/json',buffer:payload})
+    await page.locator('[data-action=confirm-import]').click()
+    await page.locator('#panels').waitFor({state:'hidden'})
+    await page.waitForFunction(() => window.__shelterSnapshot().residents.length === 32)
+    if (variant !== 'broken') await page.waitForFunction(() => window.__presentationDiagnostics().resources.actors.directFrames > 0)
+    await page.waitForTimeout(1200)
+    await page.evaluate(startFrames)
+    await page.waitForTimeout(3200)
+    const raw = await page.evaluate(()=>window.finishBenchFrames())
+    const result = await page.evaluate(()=>{
+      const a = JSON.parse(document.querySelector('#world').dataset.layout).anims
+      return {actors:window.__presentationDiagnostics().resources.actors, visible:a}
+    })
+    const visible = Object.entries(result.visible)
+    assert.ok(visible.length > 0)
+    let equipped = 0
+    for (const [id,actor] of visible) {
+      const owned = state.items.filter(item => item.holderId === id)
+      for (const item of owned) {
+        assert.ok(actor.weapon === item.kind || actor.outfit === item.kind)
+        equipped++
+      }
+    }
+    assert.ok(equipped > 0)
+    const stats = result.actors
+    if (variant === 'broken') {
+      assert.ok(stats.failures > 0 && stats.bytes === 0)
+      assert.ok(visible.every(([,a])=>!a.modular))
+    } else {
+      assert.equal(stats.failures, 0)
+      assert.ok(visible.some(([,a])=>a.modular))
+      assert.ok(stats.cacheBytes <= stats.cacheCapBytes)
+      if (variant === 'hybrid') assert.ok(stats.strips > 0 && stats.cachedFrames > 0)
+      if (variant === 'direct') assert.equal(stats.strips,0)
+    }
+    if (variant === 'hybrid') await page.screenshot({path:join(output,engine+'-equipped.png')})
+    await page.locator('[data-view=settings]').first().click()
+    await page.locator('#presentation-mode').selectOption('classic')
+    await page.waitForFunction(()=>window.__presentationDiagnostics().resources.actors.bytes === 0)
+    const after = await page.evaluate(()=>window.__presentationDiagnostics().resources.actors)
+    assert.deepEqual(await page.evaluate(()=>window.__shelterSnapshot()),state)
+    report.runs.push({engine,version:browser.version(),variant,visible:visible.length,equipped,stats,after,
+      summary:summary(raw.drawn),drawIntervals:raw.drawn,rafIntervals:raw.stream})
+  } finally { await page.close() }
+}
+
+try {
+  for (const [engine,backend] of [['chromium',chromium],['webkit',webkit]]) {
+    const browser = await backend.launch()
+    try {
+      for (const variant of ['direct','hybrid','broken']) {
+        try { await run(browser,engine,variant) }
+        catch (e) { report.errors.push({engine,variant,message:String(e.stack)}) }
+        await save()
+      }
+    } finally { await browser.close() }
+  }
+  assert.equal(report.errors.length, 0, JSON.stringify(report.errors))
+} finally { await server.close() }

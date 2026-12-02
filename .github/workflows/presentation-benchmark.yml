@@ -1,0 +1,35 @@
+name: Presentation candidate measurements
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/presentation-bench/**'
+      - '.github/workflows/presentation-benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.head_ref == 'engineering/presentation-v2'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium
+      - run: node scripts/presentation-bench/run.mjs chromium matrix artifacts/presentation-benchmark
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-windows-chromium
+          path: artifacts/presentation-benchmark
+          if-no-files-found: error
