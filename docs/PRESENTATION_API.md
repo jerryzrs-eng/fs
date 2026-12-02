@@ -1,8 +1,8 @@
 # 表现层对接与边界审查
 
-## v0.3.3 入口与大门（计划接口）
+## v0.3.3 入口与大门
 
-Codex 维护驻守、接待、升级及外袭状态。Codex 2 的 Presentation V2 用 `entranceStatus`、`entranceUpgradeQuote`、`gateDefenseStatus` 显示两类人员、费用、升级收益和预警，按已提交的阶段驱动大门、破门和音效。当前运行版本的接口仍见下节。[字段、时序与分工](V033_ENTRANCE_DEFENSE.md)
+Codex 维护驻守、接待、升级及外袭状态。Codex 2 的 Presentation V2 用 `entranceStatus`、`entranceUpgradeQuote`、`gateDefenseStatus` 显示两类人员、费用、升级收益和预警，按已提交的阶段驱动大门、破门和音效。外袭提交事件通过 ridgepost:raid-commit 分发。[正式接口与重建步骤](V033_DEFENSE_HANDOFF.md)。[字段、时序与分工](V033_ENTRANCE_DEFENSE.md)
 
 ## v0.3.2 事故与医疗
 
