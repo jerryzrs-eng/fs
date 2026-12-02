@@ -40,7 +40,7 @@ class GameAudio {
 
   start(state: State) {
     this.state = state
-    onPresentationChange(() => this.configure())
+    onPresentationChange(() => this.configure(true))
     this.configure()
     document.addEventListener('pointerup', this.gesture, true)
     document.addEventListener('keydown', this.gesture, true)
@@ -58,7 +58,7 @@ class GameAudio {
         this.manager?.volume(channel, preferences[channel])
       } else if (e.target.hasAttribute('data-audio-mute')) {
         preferences.muted = e.target.checked
-        this.configure()
+        this.configure(e.isTrusted)
       } else return
       saveAudioPreferences()
     })
@@ -74,7 +74,7 @@ class GameAudio {
     }
   }
 
-  private configure() {
+  private configure(fromInteraction = false) {
     const enabled = featureEnabled('audio') && !preferences.muted
     if (!enabled && this.manager) {
       const old = this.manager
@@ -87,7 +87,7 @@ class GameAudio {
       for (const bus of Object.keys(labels)) if (isChannel(bus)) this.manager.volume(bus, preferences[bus])
       this.manager.onReady = () => { this.failedLoops.clear(); this.loops() }
       this.indexRooms()
-      if (navigator.userActivation?.isActive) void this.unlock()
+      if (fromInteraction && navigator.userActivation?.isActive) void this.unlock()
     }
   }
 

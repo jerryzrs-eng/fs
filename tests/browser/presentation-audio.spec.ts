@@ -14,7 +14,7 @@ const url = '/?qa=1&presentation=v2'
 
 test('V2 音频随落盘确认、换档与生命周期运行，动画关闭后仍播战斗结果', async ({ page, browser }, info) => {
   const evidence: Record<string, AudioStats> = {}
-  await page.clock.setFixedTime(new Date(start))
+  await page.addInitScript(now => { Date.now = () => now }, start)
   await boot(page, url)
   evidence.locked = await readAudio(page)
   expect(evidence.locked.state).toBe('locked')
@@ -58,7 +58,7 @@ test('V2 音频随落盘确认、换档与生命周期运行，动画关闭后�
   expect(await snapshot(page)).toEqual(saved)
   // Freeze the actual clock between steps. Rendering frames alone cannot generate a hit.
   expect(evidence.imported['enemy.hit'] ?? 0).toBe(0)
-  await page.clock.setFixedTime(new Date(start + RULES.combat.roundSeconds * 1000))
+  await page.evaluate(now => { Date.now = () => now }, start + RULES.combat.roundSeconds * 1000)
   await expect.poll(async () => (await readAudio(page)).music).toBe('music.daily')
   await expect.poll(async () => (await readAudio(page))['combat.win']).toBe(1)
   evidence.victory = await readAudio(page)
