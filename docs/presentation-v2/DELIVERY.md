@@ -1,6 +1,6 @@
 # Presentation V2 候选交付
 
-在前哨设置中选择「游戏表现 → V2 · 候选」。首次启动使用 Classic。下载包解压后可按仓库首页的本地 HTTP 启动命令游玩；两个版本分别使用各自的存档库。生产版可通过设置导入既有存档。[Production ZIP](../../delivery/ridgepost-v0.3.2-presentation-v2-production.zip) · [QA ZIP](../../delivery/ridgepost-v0.3.2-presentation-v2-qa.zip)
+在前哨设置中选择「游戏表现 → V2 · 候选」。首次启动使用 Classic。下载包解压后可按仓库首页的本地 HTTP 启动命令游玩；QA 和 Production 分别使用各自的存档库，同一包中的 Classic 和 V2 共享同一份存档。生产版可通过设置导入既有存档。[Production ZIP](../../delivery/ridgepost-v0.3.2-presentation-v2-production.zip) · [QA ZIP](../../delivery/ridgepost-v0.3.2-presentation-v2-qa.zip)
 
 |交付项|固定版本|
 |---|---|
@@ -13,7 +13,7 @@
 
 ## 正式入口与 CI
 
-交付源码的双构建、QA 端到端 5 项、Linux 三个 Playwright 配置及 Windows Chromium 均通过。Linux 上按 Classic 和 V2 各运行同一套用例，每轮桌面 Chromium 47 通过/12 跳过、横屏 Chromium 56/3、横屏 WebKit 54/5；每轮共 157 通过、20 跳过。Windows Chromium 47 通过/12 跳过。数字包含原有预览页组件用例和正式入口测试；平台、横屏专用及独立录像采集有各自运行条件。双表现层状态一致性的 45 个检查点另有最终 Production 包的逐字段数据。[全量回归 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967321) · [最终包三平台矩阵与长跑 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967364)
+交付源码的双构建、QA 端到端 5 项、Linux 三个 Playwright 配置及 Windows Chromium 均通过。Linux 上按 Classic 和 V2 各运行同一套用例，每轮桌面 Chromium 47 通过/12 跳过、横屏 Chromium 56/3、横屏 WebKit 54/5；每轮共 157 通过、20 跳过。Windows Chromium 47 通过/12 跳过。数字包含原有预览页组件用例和正式入口测试；平台、横屏专用及独立录像采集有各自运行条件。在最终 Production 入口，Linux Chromium 和 Linux WebKit 各自完成 45 个检查点的 Classic/V2 逐字段对照，跨引擎存档哈希也全部相同。[两种引擎的逐检查点记录](../evidence/presentation-v2/STATE-PARITY.md) · [全量回归 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967321) · [最终包三平台矩阵与长跑 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967364)
 
 ## 发布判断
 

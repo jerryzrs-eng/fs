@@ -1,0 +1,143 @@
+{
+  "engine": "26.0",
+  "entry": "./assets/index-D3-qwwNP.js",
+  "bundleSha256": "64b7d1e69673c79dbeed1ad3e522229fc436d04f66fb2abb0793d740515e4978",
+  "scenario": "population",
+  "checkpoints": [
+    {
+      "label": "家庭初始档",
+      "lastTick": 1800000000000,
+      "seed": 3334021715,
+      "sha256": [
+        "3431417a51ba272d9bee2722010d6719f5de9dc98c04badda70bdb61757d929c",
+        "3431417a51ba272d9bee2722010d6719f5de9dc98c04badda70bdb61757d929c"
+      ]
+    },
+    {
+      "label": "配对",
+      "lastTick": 1800000000000,
+      "seed": 3334021715,
+      "sha256": [
+        "5fec0a4e22b4d7e39a7370e500e73dc8f413c5d1a9e674fa24fc7db36cf22553",
+        "5fec0a4e22b4d7e39a7370e500e73dc8f413c5d1a9e674fa24fc7db36cf22553"
+      ]
+    },
+    {
+      "label": "孕期开始",
+      "lastTick": 1800000060000,
+      "seed": 3334021715,
+      "sha256": [
+        "824da7572d8bd61e7be70b014cb415c74e4547ba46990a933769cce245906efc",
+        "824da7572d8bd61e7be70b014cb415c74e4547ba46990a933769cce245906efc"
+      ]
+    },
+    {
+      "label": "到达预产期",
+      "lastTick": 1800010860000,
+      "seed": 3334021715,
+      "sha256": [
+        "9c2a413ac09cf19bdd74c26a956d0fa4aeab374af69d612c28b405fe1ddb3d9c",
+        "9c2a413ac09cf19bdd74c26a956d0fa4aeab374af69d612c28b405fe1ddb3d9c"
+      ]
+    },
+    {
+      "label": "新生儿",
+      "lastTick": 1800010860000,
+      "seed": 3942218258,
+      "sha256": [
+        "ba1de9186bd35bf7a39effc02c0d489cecc5932c1a360f25af73544afa020274",
+        "ba1de9186bd35bf7a39effc02c0d489cecc5932c1a360f25af73544afa020274"
+      ]
+    },
+    {
+      "label": "成年",
+      "lastTick": 1800021660000,
+      "seed": 3942218258,
+      "sha256": [
+        "a2cba104e26531cebaebe6e8c0f10b3d43861da7d04b98582eb4d19a478b1d7f",
+        "a2cba104e26531cebaebe6e8c0f10b3d43861da7d04b98582eb4d19a478b1d7f"
+      ]
+    },
+    {
+      "label": "七间正式训练设施",
+      "lastTick": 1800021660000,
+      "seed": 864975411,
+      "sha256": [
+        "647a85dbd25c7b7ef2722a8a917e0084d37875db2393dcd219a35453a091a88c",
+        "647a85dbd25c7b7ef2722a8a917e0084d37875db2393dcd219a35453a091a88c"
+      ]
+    },
+    {
+      "label": "七个岗位完成训练",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "68533fd8568e0e5f465d0f5f2b2906d0f7e557af3f7e13a990e5297882b92e83",
+        "68533fd8568e0e5f465d0f5f2b2906d0f7e557af3f7e13a990e5297882b92e83"
+      ]
+    },
+    {
+      "label": "领取训练 S",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "fff6a46c44fd13d74fd571ee546e76062769f99f5f27f4e60f0c6d9306907326",
+        "fff6a46c44fd13d74fd571ee546e76062769f99f5f27f4e60f0c6d9306907326"
+      ]
+    },
+    {
+      "label": "领取训练 P",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "18c2cce8003bcd51d451a1884a25027da14cbad79053f7994b6a861dbcf949ec",
+        "18c2cce8003bcd51d451a1884a25027da14cbad79053f7994b6a861dbcf949ec"
+      ]
+    },
+    {
+      "label": "领取训练 E",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "56af81e05186d02363e303e47a05b0d537e655c21564d7c51ddc851a95d7a1a1",
+        "56af81e05186d02363e303e47a05b0d537e655c21564d7c51ddc851a95d7a1a1"
+      ]
+    },
+    {
+      "label": "领取训练 C",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "6f88566420e014d037893993479c1c910e1c0c3095750275b4069dd35ed316fa",
+        "6f88566420e014d037893993479c1c910e1c0c3095750275b4069dd35ed316fa"
+      ]
+    },
+    {
+      "label": "领取训练 I",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "4dc82efd6ff14a39f789a405ebedd38dd87242430ff0afb47823d645f6196917",
+        "4dc82efd6ff14a39f789a405ebedd38dd87242430ff0afb47823d645f6196917"
+      ]
+    },
+    {
+      "label": "领取训练 A",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "f00c4ce9ea1c8ddb4e0b679ca1c0bcc78189e6992f3995699787f77c014a013d",
+        "f00c4ce9ea1c8ddb4e0b679ca1c0bcc78189e6992f3995699787f77c014a013d"
+      ]
+    },
+    {
+      "label": "领取训练 L",
+      "lastTick": 1800021661000,
+      "seed": 864975411,
+      "sha256": [
+        "03261ab972ed5bf78bb50c7369720ad38c8fa187d7edcd72b68b34f5aa9633a3",
+        "03261ab972ed5bf78bb50c7369720ad38c8fa187d7edcd72b68b34f5aa9633a3"
+      ]
+    }
+  ]
+}
