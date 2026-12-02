@@ -46,7 +46,8 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 6,
+    version: 7,
+    expeditions: [], expeditionDepartures: [],
     raid: null,
     raidRewards: [],
     raidCooldown: RAID.cooldownSeconds,

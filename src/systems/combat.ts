@@ -6,38 +6,38 @@ import { staff, workerCap } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
-function rollDamage(state: State, range: DamageRange) {
+function rollDamage(state: { seed: number }, range: DamageRange) {
   return range.min + Math.floor(random(state) * (range.max - range.min + 1))
 }
 
-export function defeatResident(state: State, person: Resident) {
+export function defeatResident(state: State, person: Resident, at = state.lastTick) {
   if (person.hp <= 0) return
   person.awaitingAssignment = false
   person.hp = 0
   person.roomId = null
   person.trainingSeconds = 0
   state.pairs = state.pairs.filter(pair => pair.motherId !== person.id && pair.fatherId !== person.id)
-  note(state, person.name + ' 已阵亡，可在居民档案中复活')
+  note(state, person.name + ' 已阵亡', at)
 }
 
 /** Run one round on the supplied combatants; the caller owns time and encounter location. */
-export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[]) {
+export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[], rng: { seed: number } = state, at = state.lastTick) {
   const guards = defenders.filter(p => p.hp > 0 && canRescue(p))
   for (const guard of guards) {
     const enemy = enemies[0]
     if (!enemy) break
     const weapon = weaponDamage(state, guard.id)
     if (!weapon) continue
-    enemy.hp = Math.max(0, enemy.hp - rollDamage(state, weapon))
+    enemy.hp = Math.max(0, enemy.hp - rollDamage(rng, weapon))
     if (enemy.hp === 0) enemies.shift()
   }
   for (const enemy of enemies) {
     if (!guards.length) break
-    const index = Math.floor(random(state) * guards.length)
+    const index = Math.floor(random(rng) * guards.length)
     const target = guards[index]
-    const damage = rollDamage(state, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
+    const damage = rollDamage(rng, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
     if (damage >= target.hp) {
-      defeatResident(state, target)
+      defeatResident(state, target, at)
       guards.splice(index, 1)
     } else {
       target.hp -= damage
