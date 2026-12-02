@@ -7,6 +7,11 @@ import { capacity, staff } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
+/** Reserve one queue entry for an unfinished encounter's possible victory. */
+export function pendingRewardLimit(raid: Raid | null) {
+  return RAID.maxPendingRewards - (raid && raid.phase !== 'resolved' ? 1 : 0)
+}
+
 /** Begin one external encounter. The foreground scheduler and QA use the same generator. */
 export function startRaid(state: State, count: number): Result {
   if (state.raid || state.raidRewards.length >= RAID.maxPendingRewards)

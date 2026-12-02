@@ -1,5 +1,5 @@
 import { allocateId } from './shared'
-import { startRaid } from './raids'
+import { pendingRewardLimit, startRaid } from './raids'
 import { RAID, RULES, STAT_NAMES } from '../config/balance'
 import type { Result, State, TestCommand } from '../core/types'
 import { advance, createGame, capacity, populationCap, trainingStatus } from './game'
@@ -102,7 +102,7 @@ export function applyTestCommand(state: State, command: TestCommand): Result {
       break
     }
     case 'prepareRaidReward': {
-      if (typeof command.fullStorage !== 'boolean' || state.raidRewards.length >= RAID.maxPendingRewards)
+      if (typeof command.fullStorage !== 'boolean' || state.raidRewards.length >= pendingRewardLimit(state.raid))
         return reject('奖励队列无空位或选项无效')
       if (command.fullStorage) {
         const { used, capacity } = itemStorage(state)

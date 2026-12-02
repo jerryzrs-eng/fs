@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { ENTRANCE_LEVELS, RAID } from '../src/config/balance'
 import type { State } from '../src/core/types'
 import { decodeSave, encodeSave, SaveCorruptionError } from '../src/storage/codec'
+import { applyTestCommand } from '../src/systems/test-console'
 import { createGame } from '../src/systems/game'
 import { startRaid, stepRaid } from '../src/systems/raids'
 
@@ -100,4 +101,16 @@ it.each<[string, (s: State) => void]>([
   ['reward ID collides with equipment', s => { s.raidRewards = [{raidId: s.items[0].id, credits: 1, item: null}] }],
 ])('refuses a checksummed v6 save with %s', (_, change) => {
   expect(() => decodeSave(reseal(encodeSave(active()), change))).toThrow(SaveCorruptionError)
+})
+
+it('reserves a pending reward slot until the current raid resolves, including QA and imports', () => {
+  const s = active()
+  for (let i = 0; i < RAID.maxPendingRewards - 1; i++)
+    expect(applyTestCommand(s,{type:'prepareRaidReward',fullStorage:false}).ok).toBe(true)
+  const saved = encodeSave(s)
+  expect(applyTestCommand(s,{type:'prepareRaidReward',fullStorage:true}).ok).toBe(false)
+  expect(encodeSave(s)).toBe(saved)
+  expect(() => decodeSave(reseal(saved, state => {
+    state.raidRewards.push({ raidId:'extra', credits:1, item:null })
+  }))).toThrow(SaveCorruptionError)
 })

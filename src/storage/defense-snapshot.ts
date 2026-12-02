@@ -1,5 +1,6 @@
 import { ENTRANCE_LEVELS, ITEM_TYPES, RAID } from '../config/balance'
 import type { ItemKind, Raid, Raider, RaidReward, State } from '../core/types'
+import { pendingRewardLimit } from '../systems/raids'
 import { connected } from '../systems/layout'
 import { V4_LEVELS } from './equipment-snapshot'
 import { SaveVersionError, id, integer, invalid, list, object } from './fields'
@@ -76,7 +77,7 @@ export function readV6(value: unknown): State {
   })
   const raid = source.raid === null ? null : readRaid(source.raid, fields)
   const raidCooldown = integer(source.raidCooldown, '外袭冷却', 0, RAID.cooldownSeconds)
-  const raidRewards = list(source.raidRewards, '待领取外袭奖励', RAID.maxPendingRewards, (value): RaidReward => {
+  const raidRewards = list(source.raidRewards, '待领取外袭奖励', pendingRewardLimit(raid), (value): RaidReward => {
     const reward = object(value, '战利品')
     const item = reward.item
     if (item !== null && (typeof item !== 'string' || !Object.hasOwn(ITEM_TYPES, item))) invalid('战利品类型')
