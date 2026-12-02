@@ -1,3 +1,7 @@
+import { batchFeedback, batchPanel } from './batch'
+import { PRODUCTS } from '../systems/production'
+import type { Product } from '../core/types'
+import './batch.css'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
 import { medicalCapacity, medicalCollectReason, medicalStorage } from '../systems/medical'
 import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
@@ -417,6 +421,8 @@ export function createPanels(
 ) {
   let view: View | null = null
   let id: string | undefined
+  let selectedProducts: Product[] = [...PRODUCTS]
+  let batchReceipt = ''
   let page = ''
   let equipmentPages: EquipmentPage[] = []
   let pendingFile: File | undefined
@@ -646,7 +652,9 @@ export function createPanels(
   }
 
   function logPanel(s: PresentationState) {
-    const tabs = `<div class="fp-tabs"><button type="button" data-action="journal" aria-pressed="${page !== 'rates'}">事件记录</button><button type="button" data-action="rates" aria-pressed="${page === 'rates'}">资源收支</button></div>`
+    const tabs = `<div class="fp-tabs"><button type="button" data-action="journal" aria-pressed="${page !== 'rates' && page !== 'batch'}">事件记录</button><button type="button" data-action="rates" aria-pressed="${page === 'rates'}">资源收支</button>${hasSurvival(s, adapter) ? `<button type="button" data-action="batch" aria-pressed="${page === 'batch'}">智能领取</button>` : ''}</div>`
+    if (page === 'batch' && hasSurvival(s, adapter)) return tabs + feedbackBanner() + batchPanel(s, selectedProducts, !!pendingAct) +
+      (batchReceipt ? `<p role="status" class="fp-hint">${esc(batchReceipt)}</p>` : '')
     if (page === 'rates') {
       const costs = queryConsumption(s),
         caps = queryCapacity(s),
@@ -1604,6 +1612,8 @@ export function createPanels(
     pendingAct = ''
     feedback = null
     equipmentPages = []
+    batchReceipt = ''
+    selectedProducts = [...PRODUCTS]
     view = next
     id = target
     pendingFile = undefined
@@ -1702,6 +1712,12 @@ export function createPanels(
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
     const s = readState(c)
+    if (view === 'log' && page === 'batch' && PRODUCTS.includes(d.batchProduct as Product)) {
+      const key = d.batchProduct as Product
+      selectedProducts = selectedProducts.includes(key) ? selectedProducts.filter(p => p !== key) : [...selectedProducts, key]
+      refresh()
+      return
+    }
     if (hasEquipment(s, adapter)) {
       const route = equipmentPages.at(-1)
       if (d.slot === 'weapon' || d.slot === 'outfit') {
@@ -1875,6 +1891,14 @@ export function createPanels(
       case 'journal':
         setPage('')
         return
+      case 'collect-batch':
+        if (view === 'log' && page === 'batch' && hasSurvival(s, adapter)) {
+          await runAct(action, { type: 'collectBatch', products: [...selectedProducts] }, result => {
+            if (result.batch) batchReceipt = batchFeedback(result.batch)
+          })
+        }
+        return
+      case 'batch':
       case 'rates':
       case 'guide':
       case 'demolish':
