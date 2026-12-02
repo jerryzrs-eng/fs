@@ -31,6 +31,8 @@ export const EXPLORATION = {
   eventSeconds: 900, maxEvents: 32, offlineSeconds: 43200, recoverySeconds: 3600,
   baseSlots: 4, strengthPerSlot: 4, healThreshold: 0.45, retreatThreshold: 0.25,
   returnFraction: 0.5, encounterChance: 0.47, encounterGrowth: 0.035, encounterCap: 0.86,
+  encounterSeconds: 2, advancedEnemyChance: 0.3, rareTimeCapHours: 6,
+  searchCredits: 1, tradeCredits: 2,
   tradePerCharisma: 0.025, equipmentChance: 0.02, perceptionBonus: 0.045,
   rareBase: 0.045, rarePerHour: 0.015, rarePerLuck: 0.004,
   legendaryAfterHours: 3, legendaryBase: 0.003, legendaryPerLuck: 0.0006,
