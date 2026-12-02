@@ -1711,7 +1711,7 @@ class ShelterScene extends Phaser.Scene {
       this.backdrop.fill(0x86adb0).draw(this.backdropSource)
       this.backdropDirty = false
     }
-    this.actorRenderer.begin()
+    this.actorRenderer.begin(this.z)
     this.directScene = moving
     this.animatePeople(this.animClock)
     if (this.sceneV2) {

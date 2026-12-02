@@ -84,6 +84,13 @@ async function run(population, viewport, dpr, mode) {
   const service = await ({chromium,webkit}[engine]).launchServer({
     executablePath: engine === 'webkit' ? process.env.WEBKIT_BINARY : undefined,
   })
+  // A compositor hang can block evaluate() or context.close(), outside locator timeouts.
+  // Scope termination to this case's browser so other samples and upload can finish.
+  let timedOut = false
+  const watchdog = setTimeout(() => {
+    timedOut = true
+    void service.kill().catch(() => {})
+  }, experiment === 'soak' ? (Number(process.env.BENCH_MINUTES ?? 15) + 3) * 60000 : 90000)
   const browser = await ({chromium,webkit}[engine]).connect(service.wsEndpoint())
   const pid = service.process().pid
   let context
@@ -156,7 +163,11 @@ async function run(population, viewport, dpr, mode) {
       const start=performance.now()
       const item=seed.items.find(it=>it.holderId && it.kind==='signalPistol') ?? seed.items.find(it=>it.holderId)
       const worker=seed.residents.find(p=>!seed.incidents.some(e=>e.roomId===p.roomId))
-      const workplaces=seed.rooms.filter(r=>['water','power'].includes(r.kind) && !seed.incidents.some(e=>e.roomId===r.id) && !seed.residents.some(p=>p.roomId===r.id))
+      const targets = seed.rooms.filter(r => ['water','power'].includes(r.kind)
+        && !seed.incidents.some(e => e.roomId === r.id) && r.id !== worker.roomId
+        && seed.residents.filter(p => p.roomId === r.id).length < 2 * r.size)
+      const workplaces = [targets[0],targets.find(r => r.y !== targets[0]?.y)]
+      assert.ok(workplaces.every(Boolean), 'fixture must have staffed rooms with free slots on two floors')
       for (let i=0;i<minutes;i++) {
         await measure('minute-'+(i+1),async()=>{
           await drag(page,i%2===1)
@@ -174,7 +185,7 @@ async function run(population, viewport, dpr, mode) {
           }
           if(i%3===0) {
             for(let swap=0;swap<4;swap++) await equip(page,item.id)
-            if(workplaces.length) await assign(page,worker.id,workplaces[i%workplaces.length].id)
+            await assign(page,worker.id,workplaces[(i/3)%workplaces.length].id)
           }
           await page.waitForTimeout(Math.max(1000, start+(i+1)*60000-performance.now()))
         })
@@ -198,7 +209,13 @@ async function run(population, viewport, dpr, mode) {
     }
   } finally {
     try { await context?.close(); result.closed=await browserMemory(pid) }
-    finally { await browser.close(); await service.close() }
+    finally {
+      try { await browser.close(); await service.close() }
+      finally {
+        clearTimeout(watchdog)
+        if (timedOut) report.errors.push({ ...base, error:'case watchdog expired, browser terminated' })
+      }
+    }
     await save()
   }
 }
@@ -206,6 +223,7 @@ try {
   const variants=experiment==='matrix' ? [[8,956,440,1],[16,740,360,2],[32,440,956,3],[64,956,440,2],[96,740,360,3],[96,956,440,1]]
     : [[96,956,440,2]]
   for (const [n,width,height,dpr] of variants) for (const mode of (process.env.BENCH_MODES?.split(',')??(experiment==='matrix'?['classic','v2']:['v2']))) {
+    if (process.env.BENCH_CASE && process.env.BENCH_CASE !== [n,dpr].join('-')) continue
     try { await run(n,{width,height},dpr,mode) }
     catch(e) { report.errors.push({n,width,height,dpr,mode,error:String(e)}); console.error(n,mode,e.message); await save() }
   }

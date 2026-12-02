@@ -9,7 +9,19 @@ import { drawPose } from './paint'
 const cellW = 80, cellH = 72, footX = 40, footY = 66
 const maxCacheBytes = budget.actorStripBytes
 const maxStrips = budget.actorStrips
-const cacheEnabled = new URLSearchParams(location.search).get('actorCache') !== 'off'
+const params = new URLSearchParams(location.search)
+const cacheEnabled = params.get('actorCache') !== 'off'
+const projectionEnabled = params.get('actorLod') !== 'off'
+
+// Physical pixels per logical character pixel. Dead bands keep zoom gestures from
+// rebuilding the same atlas repeatedly near the 1x/2x transitions.
+function actorDensity(max: number, zoom: number, current: number) {
+  if (!projectionEnabled) return max
+  const projected = zoom * max
+  if (projected <= (current === 1 ? 1.1 : .85)) return 1
+  if (projected <= (current === 2 ? 2.1 : 1.85)) return Math.min(max, 2)
+  return max
+}
 
 function surface(w: number, h: number) {
   const c = document.createElement('canvas')
@@ -21,6 +33,7 @@ function surface(w: number, h: number) {
 export class ActorRenderer {
   private density = 0
   private generation = 0
+  private targetDensity = 0
   private atlas?: HTMLCanvasElement
   private scratch?: HTMLCanvasElement
   private strips = new Map<string, { sheet: HTMLCanvasElement; used: number }>()
@@ -33,14 +46,19 @@ export class ActorRenderer {
 
   get ready() { return !!this.atlas }
 
-  begin() {
+  begin(zoom: number) {
     this.bakesLeft = 2
     this.now = performance.now()
-    const d = featureEnabled('actors') ? Math.ceil(effectiveDpr(renderQuality, devicePixelRatio)) : 0
-    if (d === this.density) return
-    this.release()
-    this.density = d
-    if (d) void this.load(d, this.generation)
+    if (!featureEnabled('actors')) {
+      if (this.targetDensity) this.release()
+      return
+    }
+    const max = Math.ceil(effectiveDpr(renderQuality, devicePixelRatio))
+    const target = actorDensity(max, zoom, this.targetDensity)
+    if (target === this.targetDensity) return
+    this.targetDensity = target
+    const generation = ++this.generation
+    if (target !== this.density) void this.load(target, generation)
   }
 
   private async load(d: number, generation: number) {
@@ -51,9 +69,12 @@ export class ActorRenderer {
       if (generation !== this.generation) return
       const atlas = surface(image.naturalWidth*d, image.naturalHeight*d)
       atlas.getContext('2d')!.drawImage(image, 0, 0, atlas.width, atlas.height)
+      // Keep the previous valid texture on screen until its replacement is ready.
+      this.clearSurfaces()
+      this.density = d
       this.atlas = atlas
     } catch {
-      if (generation === this.generation) this.fail()
+      if (generation === this.generation) this.failures++
     }
   }
 
@@ -103,14 +124,18 @@ export class ActorRenderer {
   }
 
   fail() {
-    const d = this.density
-    this.release()
-    this.density = d // Retry only on a quality, lifecycle or renderer change.
+    this.generation++
+    this.clearSurfaces() // Retry on a quality, projection, lifecycle or renderer change.
     this.failures++
   }
 
   release() {
     this.generation++
+    this.targetDensity = 0
+    this.clearSurfaces()
+  }
+
+  private clearSurfaces() {
     for (const {sheet} of this.strips.values()) sheet.width = sheet.height = 1
     this.strips.clear()
     if (this.atlas) this.atlas.width = this.atlas.height = 1
@@ -127,7 +152,7 @@ export class ActorRenderer {
     return {bytes: cacheBytes+sourceBytes+scratchBytes, sourceBytes, scratchBytes, cacheBytes,
       textures: Number(!!this.atlas)+Number(!!this.scratch)+this.strips.size,
       strips: this.strips.size, cacheCapBytes: maxCacheBytes, stripLimit: maxStrips,
-      directFrames: this.direct, cachedFrames: this.cached, failures: this.failures}
+      density: this.density, targetDensity: this.targetDensity, directFrames: this.direct, cachedFrames: this.cached, failures: this.failures}
   }
 
   destroy() { this.release(); this.unregister() }
