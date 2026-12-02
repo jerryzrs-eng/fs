@@ -8,24 +8,38 @@
 
 | 环境 | 线上版本 | 源码 Commit SHA | 存档 schema | 访问地址 |
 |---|---|---|---|---|
-| production（正式） | v0.3.2 · survival | `cd093c6b48e720bcaaee424a11986732387b10c8` | 5 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| production（正式） | v0.3.2.1 · economy-recovery（QA 包） | `c73fc6df148d1cf83972395ce46f4fd41259ee49` | 5 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 
-> 说明：v0.3.2 战斗与医疗系统（PR #28，`feat/v0.3.2-survival-codex`）已上线正式链接，游戏构建源码 `5e42f6f0`。**当前链接默认服务 QA 包（含测试台）**（用户约定：云端默认放 QA，除非特别说明）。原 v0.3.1 equipment（`14b3462`）被覆盖下线。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
+> 说明：v0.3.2.1 经营修复（PR #35，`feat/v0.3.2-economy-recovery`）已覆盖上线，构建源码 `7ac2c4d7`。**当前链接默认服务 QA 包（含测试台）**（用户约定：云端默认放 QA，除非特别说明）。QA 控制台入口已移至设置 → 高级设置 → 测试控制台。原 v0.3.2 survival（`cd093c6`）被覆盖。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
 
 ## 部署历史（倒序）
 
-### v0.3.2 · survival（当前线上）
+### v0.3.2.1 · economy-recovery（当前线上）
+
+| 字段 | 值 |
+|---|---|
+| 游戏版本号 | v0.3.2.1 · 智能批领、紧急救援、版本标识及 QA 导航（State.version=5，信封 schema=5） |
+| 部署环境 | production（临时测试环境；默认 QA 包） |
+| 源码 Commit SHA | 最终交付 `c73fc6df148d1cf83972395ce46f4fd41259ee49`；构建源码 `7ac2c4d76e9a018673bc1ad80b4bfe062efe8102` |
+| 构建产物 SHA-256 | Production ZIP `0ca888f5f586067899698872d68289164a80238bdbd5777ae7197e0a61f75167`；QA ZIP `fe09d7d931d224ccc39b749433fde02e7d6151844954a3fa0334d66d8f52b401` |
+| 云端访问地址 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| 部署时间 | 2026-12-02 20:06（GMT+8） |
+| 部署状态 | live（当前线上；原 v0.3.2 survival 被覆盖） |
+| 验收结果 | 独立核验通过：CI（run `46860099716`）verify + windows-chromium 均 success；冒烟通过 version=5、设置页显示 v0.3.2.1 + Build 7ac2c4d + QA 标识、一级设置页无控制台入口（已移至高级设置）、bundle `index-BOjlTNtV.js`、SW `95b98aad797f7ae0`、无 console/pageerror |
+| 上一个可回滚版本 | v0.3.2 survival QA `cd093c6`（同 schema 5，可回滚；旧包已留存） |
+
+### v0.3.2 · survival（已下线，被 v0.3.2.1 覆盖）
 
 | 字段 | 值 |
 |---|---|
 | 游戏版本号 | v0.3.2 · 房内生物入侵、伤亡与医疗（package.json `0.3.2`，State.version=5，信封 schema=5） |
-| 部署环境 | production（预发布版上线正式链接；正式发布待实机验收 + 合并 main） |
+| 部署环境 | production（预发布版上线正式链接） |
 | 源码 Commit SHA | 最终交付 `cd093c6b48e720bcaaee424a11986732387b10c8`；游戏构建源码 `5e42f6f0e65841e1fee6e222d0fe795ae10b8cb7` |
 | 构建产物 SHA-256 | Production ZIP `03eee8a9921b16c5419fdbf7b7ce0ccc08c77f3f39f3a96159f0bfdef8efe7f6`（85 文件）；QA ZIP `3a3fa85cc461571bd66e12a964a8f5faeafd46eed837250718ca4dea0fb02f89`（88 文件） |
 | 云端访问地址 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 | 部署时间 | 2026-12-02 07:16（GMT+8） |
-| 部署状态 | live（当前线上；原 v0.3.1 equipment 被覆盖下线） |
-| 验收结果 | 独立核验通过：CI（run `46719583691`）verify + windows-chromium 均 success；4→5 迁移经 `migrateV4`（保留居民/装备/建筑/人口/训练，医疗库存置 0）；迁移+战斗+医疗 58 项专项测试通过；Production 包无 QA 控制台；冒烟通过 version=5、medical={kits:0}、items 数组、canvas 渲染、无 console/pageerror |
+| 部署状态 | superseded（2026-12-02 已被 v0.3.2.1 覆盖下线） |
+| 验收结果 | 独立核验通过：CI（run `46719583691`）绿；4→5 迁移经 `migrateV4`；战斗/医疗 58 项专项测试通过；无 QA 控制台 |
 | 上一个可回滚版本 | v0.3.1 equipment `14b3462`（schema 4；schema 5 档无法被其读取） |
 
 ### v0.3.1 · equipment（已下线，被 v0.3.2 覆盖）
