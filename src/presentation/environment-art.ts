@@ -1,3 +1,4 @@
+import { budget } from './budget'
 import type Phaser from 'phaser'
 import type { PresentationState } from '../ui/growth-view'
 import { effectiveDpr, renderQuality } from '../ui/render-quality'
@@ -42,8 +43,8 @@ export class EnvironmentArt {
           decodedBytes += entry.bitmap.width * entry.bitmap.height * 4
         }
       }
-      return { decodedBytes, pending, textures, errors: this.errors, limitTextures: sheets.length,
-        limitBytes: (240 * 116 * 2 + 256 * 176) * 4 * 9 }
+      return { decodedBytes, pending, textures, errors: this.errors, limitTextures: budget.environmentSheets,
+        limitBytes: budget.environmentBytes }
     })
   }
 

@@ -6,7 +6,6 @@ import { gameAudio } from '../presentation/audio/game-audio'
 import { EnvironmentArt } from '../presentation/environment-art'
 import { ActorRenderer, ResidentSprite } from '../presentation/actors/renderer'
 import { actorAction } from '../presentation/actors/appearance'
-import { featureEnabled as actorFeatureEnabled } from '../presentation/mode'
 import { effectiveDpr, qualityChanges, renderQuality } from '../ui/render-quality'
 import { motionDisabled } from '../ui/motion'
 import type { Controller, ItemKind, Kind, Resident, Room } from '../core/types'
@@ -1535,7 +1534,7 @@ class ShelterScene extends Phaser.Scene {
             screenPos.y <= viewH + 84) ||
           this.carrying?.id === person.id
 
-        const v2Actors = actorFeatureEnabled('actors')
+        const v2Actors = featureEnabled('actors')
         const protectedBody = isChild || isMaternity
         walker.image.select(v2Actors && !protectedBody
           ? actorAction(clip, visualState.startsWith('lift-'), room.kind === 'medbay', walker.image.look.weapon)
@@ -1740,7 +1739,7 @@ class ShelterScene extends Phaser.Scene {
     let sourceBytes = 0
     for (const key of textures) {
       const texture = this.textures.get(key)
-      if (texture instanceof Phaser.Textures.DynamicTexture || key.startsWith('v2:')) continue
+      if (texture instanceof Phaser.Textures.DynamicTexture || key.startsWith('v2-environment-')) continue
       for (const source of texture.source) sourceBytes += source.width * source.height * 4
     }
     let particles = 0

@@ -1,9 +1,10 @@
+import { budget } from './budget'
 import type Phaser from 'phaser'
 import { FLOOR, TILE, type Chamber } from '../scenes/chamber'
 
 /** #30 cache.js and stage.js, adapted for the native Phaser room interiors (see docs/PRESENTATION_SCENE.md). */
-const PIXEL_LIMIT = 4 * 1024 * 1024
-const CHUNK_COUNT = 64
+const PIXEL_LIMIT = budget.sceneChunkBytes / 4
+const CHUNK_COUNT = budget.sceneChunks
 const GROUP_WIDTH = TILE * 4
 type Band = 'overview' | 'middle' | 'near'
 type Chunk = { surface: Phaser.GameObjects.RenderTexture; pixels: number; lastUsed: number }

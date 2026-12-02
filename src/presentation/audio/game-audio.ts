@@ -1,3 +1,4 @@
+import { budget } from '../budget'
 import type { Action, Kind, State } from '../../core/types'
 import type { CombatHit } from '../../systems/combat'
 import { roomWidth } from '../../systems/layout'
@@ -9,8 +10,8 @@ import catalog from './catalog.json'
 import { committedSounds, type Sound } from './events'
 import { labels, preferences, isChannel, saveAudioPreferences } from './preferences'
 
-const maxDecodedBytes = 32 * 1024 * 1024
-const maxVoices = 12
+const maxDecodedBytes = budget.audioBytes
+const maxVoices = budget.audioVoices
 const ambient: Partial<Record<Kind, Sound>> = {
   entrance: 'ambient.shelter', lift: 'ambient.lift', power: 'ambient.power', water: 'ambient.water',
   diner: 'ambient.kitchen', medbay: 'ambient.medical', storageRoom: 'ambient.machine',
@@ -139,7 +140,14 @@ class GameAudio {
 
   private ensureLoop(owner: string, sound: Sound, x?: number) {
     const mixer = this.manager!
-    if (mixer.playing(owner, sound) || this.pendingLoops.get(owner) === sound) return
+    if (mixer.playing(owner, sound)) {
+      if (this.pendingLoops.has(owner)) {
+        mixer.cancelPending(owner)
+        this.pendingLoops.delete(owner)
+      }
+      return
+    }
+    if (this.pendingLoops.get(owner) === sound) return
     if (performance.now() < (this.retryAfter.get(owner) ?? 0)) return
     this.pendingLoops.set(owner, sound)
     void mixer.play(sound, { owner, x }).then(played => {

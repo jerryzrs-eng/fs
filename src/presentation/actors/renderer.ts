@@ -1,3 +1,4 @@
+import { budget } from '../budget'
 import Phaser from 'phaser'
 import { featureEnabled } from '../mode'
 import { registerResources } from '../resources'
@@ -6,8 +7,8 @@ import type { EquipmentLook } from './appearance'
 import { drawPose } from './paint'
 
 const cellW = 80, cellH = 72, footX = 40, footY = 66
-const maxCacheBytes = 8 * 1024 * 1024
-const maxStrips = 48
+const maxCacheBytes = budget.actorStripBytes
+const maxStrips = budget.actorStrips
 const cacheEnabled = new URLSearchParams(location.search).get('actorCache') !== 'off'
 
 function surface(w: number, h: number) {

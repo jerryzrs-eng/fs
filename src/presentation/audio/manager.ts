@@ -32,6 +32,7 @@ export class AudioManager {
   private lastAt=new Map<string,number>()
   private lastVariant=new Map<string,number>()
   private requests=new Map<string,number>()
+  private playedByEvent: Record<string, number> = {}
   private pending=0
   private reservations=0
   private bookmark?:{event:string;offset:number}
@@ -265,6 +266,7 @@ export class AudioManager {
       this.voices.set(token,voice)
       try{source.start(start,offset)}catch(error){this.finish(voice);throw error}
       this.counts.played++
+      this.playedByEvent[event] = (this.playedByEvent[event] ?? 0) + 1
       if(cue.bus==='BGM')this.bookmark=undefined
       return true
     }catch{this.counts.failed++;return false}finally{
@@ -279,11 +281,13 @@ export class AudioManager {
     this.epoch++
   }
   get running(){return this.ctx?.state==='running'&&!this.hidden&&!this.paused&&!this.dead}
+  cancelPending(owner: string){this.requests.delete(owner)}
   playing(owner: string, event: string){
     return [...this.voices.values()].some(v => v.owner===owner && v.event===event && !v.retiring)
   }
   stats(){
     return {state:this.ctx?.state??'locked',initMs:this.initMs,decodeMs:this.decodeMs,decodes:this.decodes,voices:this.voices.size,nodes:(this.master?6:0)+this.voices.size*2,
+      music:[...this.voices.values()].find(v=>v.bus==='BGM'&&!v.retiring)?.event ?? '', ...this.playedByEvent,
       decodedBytes:this.used(),reservedBytes:this.reservations,buffers:this.cached.size,loading:this.loads.size,pending:this.pending,...this.counts}
   }
   async dispose(){
