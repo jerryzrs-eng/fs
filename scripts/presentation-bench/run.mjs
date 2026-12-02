@@ -74,10 +74,12 @@ async function assign(page, resident, room) {
   await page.locator('[data-action=assign-picker]').waitFor()
   await close(page)
 }
-async function run(population, viewport, dpr, mode) {
+async function run(population, viewport, dpr, mode, scenario) {
   const quality = ['','economy','balanced','high'][dpr]
-  const seed = JSON.parse(builds[population]).state
-  const base = { population, viewport, dpr, quality, mode, rooms:seed.rooms.length, floors:Math.max(...seed.rooms.map(r=>r.y))+1,
+  const saveFile = builds[scenario === 'base' ? population : scenario]
+  const seed = JSON.parse(saveFile).state
+  const base = { population, viewport, dpr, quality, mode, scenario, schema:seed.version,
+    saveSha256:createHash('sha256').update(saveFile).digest('hex'), raidPhase:seed.raid?.phase ?? 'idle', rooms:seed.rooms.length, floors:Math.max(...seed.rooms.map(r=>r.y))+1,
     initialFires:seed.incidents.filter(i=>i.type==='fire').length, initialInfestations:seed.incidents.filter(i=>i.type==='infestation').length }
   const result = { ...base, samples:[] }
   report.results.push(result)
@@ -128,7 +130,7 @@ async function run(population, viewport, dpr, mode) {
     if (process.env.BENCH_BASELINE !== '1') assert.equal(initial.diagnostics?.mode,mode)
     await page.locator('[data-view=settings]').first().click()
     const importing=performance.now()
-    await page.locator('[data-import]').setInputFiles({name:'bench.json',mimeType:'application/json',buffer:Buffer.from(builds[population])})
+    await page.locator('[data-import]').setInputFiles({name:'bench.json',mimeType:'application/json',buffer:Buffer.from(saveFile)})
     await click(page,'[data-action=confirm-import]')
     await page.locator('#panels').waitFor({state:'hidden'})
     await page.waitForFunction(n=>document.querySelector('.crew-count').textContent.startsWith(n+'/'),population)
@@ -206,6 +208,9 @@ async function run(population, viewport, dpr, mode) {
       await switchMode(page,'classic')
       await page.waitForTimeout(500)
       result.release={...await snapshot(page,cdp),memory:await browserMemory(pid)}
+      const released = result.release.diagnostics
+      assert.equal(released.memoryEstimate.candidateCacheBytes, 0, 'V2 visual caches after switching to Classic')
+      assert.ok(released.features.audio, 'shared audio remains enabled in Classic')
     }
   } finally {
     try { await context?.close(); result.closed=await browserMemory(pid) }
@@ -220,12 +225,12 @@ async function run(population, viewport, dpr, mode) {
   }
 }
 try {
-  const variants=experiment==='matrix' ? [[8,956,440,1],[16,740,360,2],[32,440,956,3],[64,956,440,2],[96,740,360,3],[96,956,440,1]]
-    : [[96,956,440,2]]
-  for (const [n,width,height,dpr] of variants) for (const mode of (process.env.BENCH_MODES?.split(',')??(experiment==='matrix'?['classic','v2']:['v2']))) {
+  const variants=experiment==='matrix' ? [[8,956,440,1],[16,740,360,2],[32,440,956,3],[64,956,440,2],[96,740,360,3],[96,956,440,1],[96,740,360,3,'siege']]
+    : [[96,956,440,2,'warning']]
+  for (const [n,width,height,dpr,scenario='base'] of variants) for (const mode of (process.env.BENCH_MODES?.split(',')??(experiment==='matrix'?['classic','v2']:['v2']))) {
     if (process.env.BENCH_CASE && process.env.BENCH_CASE !== [n,dpr].join('-')) continue
-    try { await run(n,{width,height},dpr,mode) }
-    catch(e) { report.errors.push({n,width,height,dpr,mode,error:String(e)}); console.error(n,mode,e.message); await save() }
+    try { await run(n,{width,height},dpr,mode,scenario) }
+    catch(e) { report.errors.push({n,width,height,dpr,mode,scenario,error:String(e)}); console.error(n,mode,e.message); await save() }
   }
 } finally { await server.close(); await save() }
 console.log(file,report.results.length,'cases',report.errors.length,'errors')

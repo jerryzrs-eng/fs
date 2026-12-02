@@ -10,6 +10,8 @@ export async function fixtures() {
   try {
     const { decodeSave, encodeSave } = await vite.ssrLoadModule('/src/storage/codec.ts')
     const { perform, workerCap, populationCap } = await vite.ssrLoadModule('/src/systems/game.ts')
+    const { startRaid, stepRaid } = await vite.ssrLoadModule('/src/systems/raids.ts')
+    const { RAID } = await vite.ssrLoadModule('/src/config/balance.ts')
     const { startInfestation } = await vite.ssrLoadModule('/src/systems/combat.ts')
     const { ignite } = await vite.ssrLoadModule('/src/systems/incidents.ts')
     const { receiveItem } = await vite.ssrLoadModule('/src/systems/equipment.ts')
@@ -44,6 +46,15 @@ export async function fixtures() {
       assert.ok(populationCap(s) >= population)
       result[population] = encodeSave(s)
       assert.equal(decodeSave(result[population]).residents.length, population)
+      if (population === 96) {
+        assert.ok(startRaid(s, 2).ok)
+        result.warning = encodeSave(s)
+        for (let sec = 0; sec < RAID.warningSeconds + 3; sec++) stepRaid(s)
+        result.siege = encodeSave(s)
+        const imported = decodeSave(result.siege)
+        assert.equal(imported.raid.phase, 'breaching')
+        assert.ok(imported.raid.gateHp > 0 && imported.raid.gateHp < imported.raid.gateMaxHp)
+      }
     }
     return result
   } finally {
