@@ -15,9 +15,10 @@ export type PresentationKind = Kind | TrainingRoomKind
 export type GearKind = 'workGloves'
 export type Sex = 'female' | 'male'
 export type LifePhase = 'dead' | 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
-export type BirthBlock = 'infestation' | 'fire' | 'full' | null
+export type BirthBlock = 'raid' | 'infestation' | 'fire' | 'full' | null
 export type PairReasonKind =
   | 'dead'
+  | 'raid'
   | 'infestation'
   | 'missing'
   | 'sameResident'
@@ -40,7 +41,7 @@ export interface StatBreakdown {
   effective: number
 }
 
-export type TrainingStatusKind = 'infestation' | 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
+export type TrainingStatusKind = 'raid' | 'infestation' | 'unassigned' | 'max' | 'fire' | 'ready' | 'noPower' | 'active'
 
 export interface TrainingView {
   stat?: Stat | null
@@ -96,8 +97,9 @@ export type PresentationRoom = Omit<Room, 'kind'> & { kind: PresentationKind }
 
 export type PresentationResident = Omit<
   Resident,
-  'trainingSeconds' | 'sex' | 'parents' | 'adultAt' | 'pregnancy'
+  'trainingSeconds' | 'sex' | 'parents' | 'adultAt' | 'pregnancy' | 'awaitingAssignment'
 > & {
+  awaitingAssignment?: boolean
   trainingSeconds?: number
   training?: Partial<Record<Stat, number>>
   sex?: Sex
@@ -667,6 +669,7 @@ export function describePairReason(reason: PairReasonKind | null): string {
       return '可开始配对'
     case 'dead':
       return '已故居民不能配对'
+    case 'raid':
     case 'infestation':
       return '居住区正在交战'
     case 'missing':

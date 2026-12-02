@@ -1,5 +1,5 @@
 // The v4 room catalog, item slots, capacity and field order are part of its CRC contract.
-import type { EquipmentSlot, Item, ItemKind, State } from '../core/types'
+import type { EquipmentSlot, Item, ItemKind } from '../core/types'
 import { allocateId } from '../systems/shared'
 import { id, invalid, list, object, SaveVersionError } from './fields'
 import { populationFields, readV3, validateFamily, V3_LEVELS, V3_TRAINING } from './population-snapshot'
@@ -58,6 +58,6 @@ export function migrateV3(s: ReturnType<typeof readV3>): ReturnType<typeof readV
   return state
 }
 
-export function migrateV4(s: ReturnType<typeof readV4>): State {
-  return { ...s, version: 5, medical: { kits: 0 } }
+export function migrateV4(s: ReturnType<typeof readV4>) {
+  return { ...s, version: 5 as const, medical: { kits: 0 } }
 }

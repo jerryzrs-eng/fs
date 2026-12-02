@@ -1,4 +1,5 @@
-import { ROOM_TYPES, RULES, STAT_NAMES } from '../config/balance'
+import { roomHazard } from './room-hazard'
+import { ENTRANCE_LEVELS, ROOM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
 import { roomWidth } from './layout'
@@ -50,6 +51,7 @@ export function reserves(state: State, demand = consumption(state)): Record<Reso
 }
 
 export function workerCap(room: Room) {
+  if (room.kind === 'entrance') return ENTRANCE_LEVELS[room.level - 1].capacity
   return room.kind === 'lift' ? 0 : RULES.grid.staffPerUnit * room.size
 }
 
@@ -129,10 +131,14 @@ export function maxHP(p: Resident) {
 export function xpNeeded(p: Resident) {
   return RULES.work.xpPerLevel * p.level
 }
+export function receptionCharisma(state: State, entry: Room) {
+  return staff(state, entry).reduce((sum, p) => sum + effectiveStat(state, p, 'C'), 0)
+}
+
 export function recruitWait(state: State) {
   if (state.recruitedAt === 0) return 0
   const entry = state.rooms.find((r) => r.kind === 'entrance')
-  const charisma = entry ? staff(state, entry).reduce((sum, p) => sum + effectiveStat(state, p, 'C'), 0) : 0
+  const charisma = entry ? receptionCharisma(state, entry) : 0
   const interval = RULES.people.recruitInterval / (1 + charisma * RULES.people.welcomePerCharisma)
   return Math.max(0, Math.ceil((state.recruitedAt - state.lastTick) / 1000 + interval))
 }
@@ -142,8 +148,8 @@ export function isProductionRoom(room: Pick<Room, 'kind'>) {
 }
 
 export function roomStatus(state: State, room: Room) {
-  const incident = state.incidents.find(i => i.roomId === room.id)
-  if (incident) return incident.type === 'fire' ? '火灾中' : '交战中'
+  const incident = roomHazard(state, room.id)
+  if (incident) return incident === 'fire' ? '火灾中' : '交战中'
   const stat = ROOM_TYPES[room.kind].trainingStat
   if (stat) {
     const people = staff(state, room)
@@ -173,8 +179,8 @@ export function trainingStatus(state: State, residentId: string): TrainingView |
   const elapsedSeconds = person.trainingSeconds
   const requiredSeconds = trainingDuration(person, stat)
   let status: TrainingView['status'] = 'active'
-  const incident = state.incidents.find(i => i.roomId === room.id)
-  if (incident) status = incident.type
+  const incident = roomHazard(state, room.id)
+  if (incident) status = incident
   else if (elapsedSeconds >= requiredSeconds) status = 'ready'
   else if (!isPowered(state, room)) status = 'noPower'
   return { stat, status, elapsedSeconds, requiredSeconds }

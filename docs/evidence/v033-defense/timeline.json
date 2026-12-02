@@ -1,0 +1,413 @@
+{
+  "viewport": "956x440",
+  "modelStart": 1800000000000,
+  "seed": 3180175592,
+  "samples": [
+    {
+      "sec": 0,
+      "phase": "warning",
+      "gateHp": 100,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 1,
+      "phase": "warning",
+      "gateHp": 100,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 2,
+      "phase": "breaching",
+      "gateHp": 100,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 3,
+      "phase": "breaching",
+      "gateHp": 95,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 4,
+      "phase": "breaching",
+      "gateHp": 90,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 5,
+      "phase": "breaching",
+      "gateHp": 85,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 6,
+      "phase": "breaching",
+      "gateHp": 80,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 7,
+      "phase": "breaching",
+      "gateHp": 75,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 8,
+      "phase": "breaching",
+      "gateHp": 70,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 9,
+      "phase": "breaching",
+      "gateHp": 65,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 10,
+      "phase": "breaching",
+      "gateHp": 60,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 11,
+      "phase": "breaching",
+      "gateHp": 55,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 12,
+      "phase": "breaching",
+      "gateHp": 50,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 13,
+      "phase": "breaching",
+      "gateHp": 45,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 14,
+      "phase": "breaching",
+      "gateHp": 40,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 15,
+      "phase": "breaching",
+      "gateHp": 35,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 16,
+      "phase": "breaching",
+      "gateHp": 30,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 17,
+      "phase": "breaching",
+      "gateHp": 25,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 18,
+      "phase": "breaching",
+      "gateHp": 20,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 19,
+      "phase": "breaching",
+      "gateHp": 15,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 20,
+      "phase": "breaching",
+      "gateHp": 10,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 21,
+      "phase": "breaching",
+      "gateHp": 5,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 22,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 23,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 100,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 16
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 24,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 98,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 9
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 25,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 98,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 9
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 26,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 96,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 2
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 27,
+      "phase": "combat",
+      "gateHp": 0,
+      "guardHp": 96,
+      "enemies": [
+        {
+          "id": "e17",
+          "kind": "raider",
+          "hp": 2
+        }
+      ],
+      "pendingRewards": []
+    },
+    {
+      "sec": 28,
+      "phase": "resolved",
+      "gateHp": 0,
+      "guardHp": 96,
+      "enemies": [],
+      "pendingRewards": [
+        {
+          "raidId": "a16",
+          "credits": 35,
+          "item": "signalPistol"
+        }
+      ]
+    }
+  ]
+}

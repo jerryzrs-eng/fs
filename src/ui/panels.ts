@@ -1,3 +1,4 @@
+import { entrancePanel, hasDefense, raidCombatPanel } from './defense'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
 import { medicalCapacity, medicalCollectReason, medicalStorage } from '../systems/medical'
 import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
@@ -200,7 +201,7 @@ function phaseBadgeLabel(life: LifeStatusView | null): string {
         ? '满床待产'
         : life.birthBlock === 'fire'
           ? '火情待产'
-          : life.birthBlock === 'infestation' ? '交战待产' : '待接生'
+          : (life.birthBlock === 'infestation' || life.birthBlock === 'raid') ? '交战待产' : '待接生'
     case 'adult':
       return ''
   }
@@ -259,8 +260,9 @@ function describeTraining(
         progress: `${tv.elapsedSeconds} / ${tv.requiredSeconds} 秒`,
         detail: `剩余 ${duration(Math.max(0, tv.requiredSeconds - tv.elapsedSeconds))}`,
       }
+    case 'raid':
     case 'infestation':
-      return { badge: '交战暂停', progress: `${tv.elapsedSeconds} / ${tv.requiredSeconds} 秒`, detail: '击退生物后继续训练' }
+      return { badge: '交战暂停', progress: `${tv.elapsedSeconds} / ${tv.requiredSeconds} 秒`, detail: '交战结束后继续训练' }
     case 'noPower':
       return {
         badge: '停电暂停',
@@ -526,7 +528,7 @@ export function createPanels(
     const pop = queryPopulationStatus(s, adapter)
     const birthing = pendingAct === 'birth:' + mother.id
     const block = life.birthBlock
-    const fighting = block === 'infestation'
+    const fighting = block === 'infestation' || block === 'raid'
     const detail =
       block === 'full'
         ? `当前满床（${pop.count}/${pop.capacity}），扩建居住区后即可接生`
@@ -761,7 +763,7 @@ export function createPanels(
       heading('个人训练进度', `${statusText} · ${crew.length} / ${max} 人`) +
       cards +
       hint(`每名居民独立计时，满轮后手动领取永久 +1 基础${STAT_NAMES[roomStat]}。装备加成不会缩短训练耗时。`) +
-      (s.incidents.some(i => i.roomId === room.id && i.type === 'infestation') ? '' : button(
+      ((s.raid?.phase === 'combat' && s.raid.roomId === room.id) || s.incidents.some(i => i.roomId === room.id && i.type === 'infestation') ? '' : button(
         'assign-picker',
         'people',
         crew.length >= max ? '训练位已满' : '调入居民',
@@ -902,7 +904,7 @@ export function createPanels(
         const mother = s.residents.find((p) => p.id === pr.motherId)
         const father = s.residents.find((p) => p.id === pr.fatherId)
         const rem = Math.max(0, reqSec - pr.elapsedSeconds)
-        const attack = s.incidents.some(i => i.roomId === room.id && i.type === 'infestation')
+        const attack = (s.raid?.phase === 'combat' && s.raid.roomId === room.id) || s.incidents.some(i => i.roomId === room.id && i.type === 'infestation')
         const status = attack ? 'infestation' : hasIncident ? 'fire' : !powered ? 'noPower' : 'active'
         const statusBadge = attack ? '交战暂停' : hasIncident ? '火情暂停' : !powered ? '停电暂停' : '配对中'
         const detail = hasIncident
@@ -953,7 +955,9 @@ export function createPanels(
     const incident = s.incidents.find((e) => e.roomId === room.id)
     const powered = queryIsPowered(s, room, adapter)
 
-    const battle = incident?.type === 'infestation' && hasSurvival(s, adapter) ? battlePanel(s, room.id, Boolean(pendingAct)) : ''
+    const externalBattle = hasDefense(s) ? raidCombatPanel(s, room.id, Boolean(pendingAct)) : ''
+    const hazardous = Boolean(incident || externalBattle)
+    const battle = externalBattle || (incident?.type === 'infestation' && hasSurvival(s, adapter) ? battlePanel(s, room.id, Boolean(pendingAct)) : '')
     const medical = room.kind === 'medbay' && hasSurvival(s, adapter) ? medicalStorage(s) : null
     if (page === 'demolish') {
       const detail = room.kind === 'storageRoom'
@@ -977,7 +981,7 @@ export function createPanels(
     }
 
     if (page === 'pair' && room.kind === 'quarters' && v03) {
-      return quartersPairPage(s, room, crew, powered, Boolean(incident))
+      return quartersPairPage(s, room, crew, powered, hazardous)
     }
 
     if (page === 'assign') {
@@ -1005,7 +1009,7 @@ export function createPanels(
         if (!v03) return false
         const lf = lifeMap.get(r.id)
         if (lf && !lf.canAssign) return true
-        if (incident && lf && !lf.canRescue) return true
+        if (hazardous && lf && !lf.canRescue) return true
         return false
       }
       const available = [...candidates].sort((a, b) => {
@@ -1039,7 +1043,7 @@ export function createPanels(
               .map((r) => {
                 const lf = lifeMap.get(r.id)
                 const blockedChild = v03 && lf && !lf.canAssign
-                const blockedPregnantFire = v03 && Boolean(incident) && lf && !lf.canRescue
+                const blockedPregnantFire = v03 && hazardous && lf && !lf.canRescue
                 const sb = breakdowns.get(r.id)
                 let tag = ''
                 if (r.hp === 0) {
@@ -1073,27 +1077,27 @@ export function createPanels(
         <div class="fp-room-title"><strong>${info.name}</strong><span class="fp-tag">${level(room.level)}</span>${button('focus', 'target', '定位', 'fp-focus')}</div>` +
         feedbackBanner() +
         (battle || (incident ? `<div class="fp-alert">${icon('alert', 17)} 火情处理中，训练已暂停，可调入成年居民支援。</div>` : '')) +
-        trainingRoomSection(s, room, crew, max, powered, Boolean(incident)) +
+        trainingRoomSection(s, room, crew, max, powered, hazardous) +
         heading('设施管理') +
-        `<div class="fp-btns">${button('demolish', 'minus', '拆除', 'fp-muted', Boolean(pendingAct) || !!incident)}</div>`
+        `<div class="fp-btns">${button('demolish', 'minus', '拆除', 'fp-muted', Boolean(pendingAct) || hazardous)}</div>`
       )
     }
 
     const ready = room.progress >= 1
     const wait = roomSeconds(s as unknown as State, room as Room)
-    const operating = powered && !incident && crew.length > 0
+    const operating = powered && !hazardous && crew.length > 0
     const product = info.resource ? RESOURCE_NAMES[info.resource] : medical ? '医疗包' : null
     const full = medical && hasSurvival(s, adapter) ? medicalCollectReason(s) : null
     const production = product
       ? `<section>${heading('生产批次', queryRoomStatus(s, room, adapter))}${meter(product + ' +' + output(room as Room), room.progress, 1, ready ? '待收取' : operating ? duration((1 - room.progress) * wait) : '已暂停')}
           ${medical && hasSurvival(s, adapter) ? medicalStock(s) : ''}
           ${hint(`完整周期 ${duration(wait)} · 岗位属性 ${info.stat} ${STAT_NAMES[info.stat!]}`)}
-          <div class="fp-btns">${button('collect', 'download', pendingAct === 'collect' ? '收取中…' : full ?? (medical ? '收取医疗包' : '收取资源'), 'fp-primary', Boolean(pendingAct) || !ready || !!incident || !!full)}
-          ${button('rush', 'power', `加速 · ${Math.round(rushRisk(s as unknown as State, room as Room) * 100)}% 风险`, '', Boolean(pendingAct) || ready || !!incident || !!full || s.incidents.some(i => i.type === 'fire') || !crew.length || !powered)}</div></section>`
+          <div class="fp-btns">${button('collect', 'download', pendingAct === 'collect' ? '收取中…' : full ?? (medical ? '收取医疗包' : '收取资源'), 'fp-primary', Boolean(pendingAct) || !ready || hazardous || !!full)}
+          ${button('rush', 'power', `加速 · ${Math.round(rushRisk(s as unknown as State, room as Room) * 100)}% 风险`, '', Boolean(pendingAct) || ready || hazardous || !!full || s.incidents.some(i => i.type === 'fire') || !crew.length || !powered)}</div></section>`
       : `<p class="fp-description">${descriptions[room.kind]}</p>`
     const familyBlock =
       room.kind === 'quarters' && v03
-        ? quartersFamilySection(s, room, crew, powered, Boolean(incident))
+        ? quartersFamilySection(s, room, crew, powered, hazardous)
         : ''
     const assignments =
       max > 0
@@ -1129,7 +1133,7 @@ export function createPanels(
             'plus',
             pendingAct === 'upgrade' ? '升级中…' : `升级 · ${upgradeCost(room as Room)} 建设券`,
             '',
-            Boolean(pendingAct) || !!incident || s.resources.credits < upgradeCost(room as Room)
+            Boolean(pendingAct) || hazardous || s.resources.credits < upgradeCost(room as Room)
           )
         : ''
     return (
@@ -1141,11 +1145,12 @@ export function createPanels(
         ? heading('装备库存', `${itemStorage(s).used} / ${itemStorage(s).capacity} 格`) +
           button('storage', 'storageRoom', '打开装备仓库', 'fp-primary fp-wide')
         : production) +
+      (room.kind === 'entrance' && hasDefense(s) ? entrancePanel(s, Boolean(pendingAct)) : '') +
       familyBlock +
       assignments +
       (room.kind !== 'entrance'
         ? heading('设施管理', room.level < info.maxLevel ? upgradeGain : '') +
-          `<div class="fp-btns">${upgrade}${button('demolish', 'minus', '拆除', 'fp-muted', Boolean(pendingAct) || !!incident)}</div>`
+          `<div class="fp-btns">${upgrade}${button('demolish', 'minus', '拆除', 'fp-muted', Boolean(pendingAct) || hazardous)}</div>`
         : '')
     )
   }
@@ -1181,10 +1186,11 @@ export function createPanels(
         choices
           .map((room) => {
             const hazard = s.incidents.find((inc) => inc.roomId === room.id)
-            const roomOnFire = !!hazard
+            const raided = s.raid?.phase === 'combat' && s.raid.roomId === room.id
+            const roomOnFire = !!hazard || raided
             const fireBlocked = Boolean(v03 && roomOnFire && life && !life.canRescue)
             const disabled = Boolean(pendingAct) || fireBlocked
-            const tagOverride = hazard?.type === 'infestation' ? (fireBlocked ? '交战中 · 孕妇禁入' : '支援战斗') : fireBlocked ? '火情中 · 孕妇禁入' : undefined
+            const tagOverride = raided || hazard?.type === 'infestation' ? (fireBlocked ? '交战中 · 孕妇禁入' : '支援战斗') : fireBlocked ? '火情中 · 孕妇禁入' : undefined
             return roomRow(
               s,
               room,
@@ -1276,7 +1282,7 @@ export function createPanels(
           life.birthBlock === 'full'
             ? `<div class="fp-alert fp-power-notice">${icon('alert', 16)} 床位已满（${pop.count}/${pop.capacity}），请先扩建居住区后再接生。</div>
                <div class="fp-btns">${button('expand-quarters', 'quarters', '扩建居住区', 'fp-primary', Boolean(pendingAct))}<button type="button" class="fp-btn" ${attr('give-birth', r.id)} disabled>床位已满</button></div>`
-            : life.birthBlock === 'infestation'
+            : (life.birthBlock === 'infestation' || life.birthBlock === 'raid')
               ? `<div class="fp-alert">交战中暂缓接生。请调往安全房间或等待战斗结束。</div><button type="button" class="fp-btn" ${attr('give-birth', r.id)} disabled>交战暂缓接生</button>`
             : life.birthBlock === 'fire'
               ? `<div class="fp-alert">${icon('alert', 16)} 所在房间起火暂缓接生，灭火或调离至安全房间后可接生。</div>
@@ -1701,6 +1707,14 @@ export function createPanels(
     const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
+    if (id && d.gateUpgrade && view === 'room' && (e as MouseEvent).detail < 2) {
+      await runAct('gate-upgrade', { type: 'upgrade', roomId: id, expectedLevel: Number(d.gateUpgrade) })
+      return
+    }
+    if (d.claimRaid) {
+      await runAct('claim-raid', { type: 'claimRaidReward', raidId: d.claimRaid })
+      return
+    }
     const s = readState(c)
     if (hasEquipment(s, adapter)) {
       const route = equipmentPages.at(-1)

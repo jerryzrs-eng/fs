@@ -1,5 +1,6 @@
-import { ENEMY_TYPES, ROOM_TYPES, RULES } from '../config/balance'
-import type { DamageRange, Enemy, EnemyKind, InfestationIncident, Resident, Result, Room, State } from '../core/types'
+import { roomHazard } from './room-hazard'
+import { RAID, ENEMY_TYPES, ROOM_TYPES, RULES } from '../config/balance'
+import type { DamageRange, Enemy, Raider, EnemyKind, InfestationIncident, Resident, Result, Room, State } from '../core/types'
 import { weaponDamage } from './equipment'
 import { staff, workerCap } from './metrics'
 import { canRescue } from './population'
@@ -11,6 +12,7 @@ function rollDamage(state: State, range: DamageRange) {
 
 export function defeatResident(state: State, person: Resident) {
   if (person.hp <= 0) return
+  person.awaitingAssignment = false
   person.hp = 0
   person.roomId = null
   person.trainingSeconds = 0
@@ -19,7 +21,7 @@ export function defeatResident(state: State, person: Resident) {
 }
 
 /** Run one round on the supplied combatants; the caller owns time and encounter location. */
-export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: Enemy[]) {
+export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[]) {
   const guards = defenders.filter(p => p.hp > 0 && canRescue(p))
   for (const guard of guards) {
     const enemy = enemies[0]
@@ -33,7 +35,7 @@ export function resolveCombatRound(state: State, defenders: readonly Resident[],
     if (!guards.length) break
     const index = Math.floor(random(state) * guards.length)
     const target = guards[index]
-    const damage = rollDamage(state, ENEMY_TYPES[enemy.kind].damage)
+    const damage = rollDamage(state, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
     if (damage >= target.hp) {
       defeatResident(state, target)
       guards.splice(index, 1)
@@ -46,7 +48,7 @@ export function resolveCombatRound(state: State, defenders: readonly Resident[],
 export function startInfestation(state: State, room: Room, kind: EnemyKind, count: number): Result {
   const target = state.rooms.find(r => r.id === room.id)
   if (!target || target.kind === 'entrance' || target.kind === 'lift') return { ok: false, message: '此房间不适合生物群栖居' }
-  if (state.incidents.some(i => i.roomId === target.id)) return { ok: false, message: '房间已有事故' }
+  if (roomHazard(state, target.id)) return { ok: false, message: '房间已有事故' }
   if (!Object.hasOwn(ENEMY_TYPES, kind) || !Number.isSafeInteger(count) || count < 1 || count > RULES.combat.maxEnemies)
     return { ok: false, message: '生物类型或数量无效' }
   const event: InfestationIncident = { type: 'infestation', roomId: target.id, enemies: [], elapsedSeconds: 0 }

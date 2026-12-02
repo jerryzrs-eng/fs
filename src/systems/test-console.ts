@@ -1,9 +1,11 @@
-import { RULES, STAT_NAMES } from '../config/balance'
+import { allocateId } from './shared'
+import { pendingRewardLimit, startRaid } from './raids'
+import { RAID, RULES, STAT_NAMES } from '../config/balance'
 import type { Result, State, TestCommand } from '../core/types'
 import { advance, createGame, capacity, populationCap, trainingStatus } from './game'
 import { startInfestation, defeatResident } from './combat'
 import { medicalStorage } from './medical'
-import { receiveItem } from './equipment'
+import { itemStorage, receiveItem } from './equipment'
 import { ignite } from './incidents'
 import { maxHP } from './metrics'
 import { makeResident } from './people'
@@ -14,9 +16,7 @@ const integer = (value: number, min: number, max: number) =>
   Number.isSafeInteger(value) && value >= min && value <= max
 
 // Move every absolute time together so the real clock continues ticking after a jump.
-function simulate(state: State, seconds: number, offline: boolean) {
-  const offset = seconds * 1000
-  const end = state.lastTick
+function shiftClock(state: State, offset: number) {
   state.started -= offset
   state.lastTick -= offset
   if (state.recruitedAt) state.recruitedAt -= offset
@@ -25,6 +25,11 @@ function simulate(state: State, seconds: number, offline: boolean) {
     if (p.adultAt !== null) p.adultAt -= offset
     if (p.pregnancy) p.pregnancy.dueAt -= offset
   }
+}
+
+function simulate(state: State, seconds: number, offline: boolean) {
+  const end = state.lastTick
+  shiftClock(state, seconds * 1000)
   if (offline) advance(state, end, true)
   else while (state.lastTick < end)
     advance(state, Math.min(end, state.lastTick + RULES.clock.stalledSeconds * 1000))
@@ -67,6 +72,46 @@ export function applyTestCommand(state: State, command: TestCommand): Result {
       if (state.started <= offset || (state.recruitedAt && state.recruitedAt <= offset) ||
           state.log.some(entry => entry.time < offset)) return reject('超出存档时间范围')
       simulate(state, command.seconds, offline)
+      break
+    }
+    case 'triggerRaid':
+      return command.kind === 'raider' ? startRaid(state, command.count) : reject('无此掠夺者类型')
+    case 'advanceRaidTo': {
+      if (!state.raid || !['warning', 'breaching', 'combat', 'moving', 'resolved'].includes(command.phase))
+        return reject('请先触发外袭并选择阶段')
+      const candidate = structuredClone(state)
+      const end = state.lastTick
+      for (let seconds = 0; seconds <= 3600; seconds++) {
+        if (candidate.raid?.phase === command.phase) {
+          // Rebase absolute timestamps to now so live ticks resume immediately.
+          if (candidate.started <= seconds * 1000) return reject('超出存档时间范围')
+          shiftClock(candidate, seconds * 1000)
+          Object.assign(state, candidate)
+          return { ok: true, message: '已推进至所选外袭阶段' }
+        }
+        if (!candidate.raid || candidate.raid.phase === 'resolved' || seconds === 3600) break
+        advance(candidate, end + (seconds + 1) * 1000)
+      }
+      return reject('本次外袭无法到达所选阶段')
+    }
+    case 'setGateHP': {
+      const raid = state.raid
+      if (raid?.phase !== 'breaching' || !integer(command.hp, 1, raid.gateMaxHp))
+        return reject('攻门期间可设定 1 至当前上限的耐久。突破请推进模型时钟。')
+      raid.gateHp = command.hp
+      break
+    }
+    case 'prepareRaidReward': {
+      if (typeof command.fullStorage !== 'boolean' || state.raidRewards.length >= pendingRewardLimit(state.raid))
+        return reject('奖励队列无空位或选项无效')
+      if (command.fullStorage) {
+        const { used, capacity } = itemStorage(state)
+        for (let i = used; i < capacity; i++) {
+          const received = receiveItem(state, RAID.itemKind)
+          if (!received.ok) return received
+        }
+      }
+      state.raidRewards.push({ raidId: allocateId(state, 'a'), credits: RAID.credits, item: RAID.itemKind })
       break
     }
     case 'triggerInfestation': {

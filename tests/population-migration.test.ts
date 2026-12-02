@@ -1,3 +1,4 @@
+import { RAID } from '../src/config/balance'
 import { readFileSync } from 'node:fs'
 import { crc32 } from 'node:zlib'
 import { expect, it } from 'vitest'
@@ -22,9 +23,9 @@ it('migrates every historical v2 field, extends residents in saved order and rei
   const { gear, ...old } = JSON.parse(v2).state
   const migrated = decodeSave(v2)
   expect(migrated).toEqual({
-    ...old, version: 5, medical: { kits: 0 }, items: [{ id: 'i' + old.nextId, ...gear }], nextId: old.nextId + 1, pairs: [], peakPopulation: 6,
+    ...old, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 }, items: [{ id: 'i' + old.nextId, ...gear }], nextId: old.nextId + 1, pairs: [], peakPopulation: 6,
     residents: old.residents.map((p: object, i: number) => ({
-      ...p, sex: i % 2 ? 'male' : 'female', adultAt: null, parents: null, pregnancy: null,
+      ...p, awaitingAssignment: false, sex: i % 2 ? 'male' : 'female', adultAt: null, parents: null, pregnancy: null,
     })),
   })
   expect(decodeSave(encodeSave(migrated))).toEqual(migrated)
@@ -44,7 +45,7 @@ it('round trips the overdue pregnancy, child and fire-paused pair of the v3 gold
   expect(s.residents[0].pregnancy).toEqual({ fatherId: 'p9', dueAt: s.lastTick - 1000 })
   expect(s.residents.at(-1)).toMatchObject({ parents: ['p10','p11'], adultAt: s.lastTick + 60_000 })
   const { gear, ...old } = JSON.parse(family).state
-  expect(s).toEqual({ ...old, version: 5, medical: { kits: 0 }, nextId: old.nextId + 1, items: [{ id: 'i' + old.nextId, ...gear }] })
+  expect(s).toEqual({ ...old, residents: old.residents.map((p: object) => ({ ...p, awaitingAssignment: false })), version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 }, nextId: old.nextId + 1, items: [{ id: 'i' + old.nextId, ...gear }] })
   expect(decodeSave(encodeSave(s))).toEqual(s)
 })
 

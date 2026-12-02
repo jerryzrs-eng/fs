@@ -1,3 +1,4 @@
+import { RAID } from '../src/config/balance'
 import { readFileSync } from 'node:fs'
 import { crc32 } from 'node:zlib'
 import { expect, it } from 'vitest'
@@ -31,10 +32,15 @@ it('freezes the v4 pre-combat HP, room and incident domains even under a matchin
   expect(() => decodeSave(JSON.stringify(tampered))).toThrow('校验和')
 })
 
-it('preserves playable v5 state byte-for-byte and checkpoints mid-round without redrawing RNG', () => {
+it('preserves every gameplay field from a checksummed v5 state and checkpoints mid-round without redrawing RNG', () => {
   const state = decodeSave(golden)
   expect(JSON.parse(golden).checksum).toBe('abe56c8a')
-  expect(JSON.parse(encodeSave(state))).toEqual(JSON.parse(golden))
+  const old = JSON.parse(golden).state
+  expect(state).toEqual({
+    ...old, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds,
+    residents: old.residents.map((p: object) => ({ ...p, awaitingAssignment: false })),
+  })
+  expect(decodeSave(encodeSave(state))).toEqual(state)
   const end = state.lastTick + 7000
   const direct = structuredClone(state)
   advance(direct, end)

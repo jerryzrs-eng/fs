@@ -1,6 +1,8 @@
+import { raidRoute } from '../systems/raids'
+import { hasDefense, phaseLabels } from './defense'
 import { esc } from './html'
-import type { Controller, EnemyKind, ItemKind, Stat } from '../core/types'
-import { ENEMY_TYPES, ITEM_TYPES, RULES, STAT_NAMES } from '../config/balance'
+import type { Controller, EnemyKind, ItemKind, Raid, Stat } from '../core/types'
+import { RAID, ENEMY_TYPES, ITEM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import {
   getTestCommand,
   queryCapacity,
@@ -169,6 +171,21 @@ export function mountTestConsole(
         </div>
       </section>
 
+      <section class="tc-card" data-tc-section="raid">
+        <div class="tc-card-head"><h3>外部入侵</h3><span data-tc-raid-status></span></div>
+        <div class="tc-row">
+          <select class="tc-select" aria-label="外敌类型"><option value="raider">${RAID.enemy.name}</option></select>
+          <input class="tc-input tc-grow" data-tc-raiders type="number" min="1" max="${RAID.maxEnemies}" value="1" aria-label="外敌数量">
+          <button class="tc-btn is-danger" data-tc-action="trigger-raid">触发外袭</button>
+        </div>
+        <div class="tc-row"><select class="tc-select tc-grow" data-tc-phase aria-label="外袭目标阶段">${Object.entries(phaseLabels).map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}</select>
+          <button class="tc-btn" data-tc-action="advance-raid">推进至阶段</button></div>
+        <div class="tc-row"><input class="tc-input tc-grow" type="number" value="1" min="1" data-tc-gate-hp aria-label="攻门耐久">
+          <button class="tc-btn" data-tc-action="gate-hp">设定门体耐久</button></div>
+        <p class="tc-hint" data-tc-route></p>
+        <div class="tc-row"><label><input type="checkbox" data-tc-full-storage>填满仓库</label>
+          <button class="tc-btn" data-tc-action="raid-reward">生成待领战果</button></div>
+      </section>
       <section class="tc-card" data-tc-section="reset">
         <div class="tc-card-head"><h3>测试存档管理</h3><span>二次确认</span></div>
         <button type="button" class="tc-btn is-muted" data-tc-action="arm-reset">重置测试存档</button>
@@ -284,8 +301,22 @@ export function mountTestConsole(
       roomSelect.value = selectedRoomId
     }
     fireMeta.textContent = s.incidents.length ? `事故中 (${s.incidents.length})` : '无事故'
-    for (const el of panel.querySelectorAll<HTMLElement>('[data-tc-survival]')) el.hidden = s.version !== 5
+    for (const el of panel.querySelectorAll<HTMLElement>('[data-tc-survival]')) el.hidden = s.version < 5
 
+    const defense = panel.querySelector<HTMLElement>('[data-tc-section=raid]')!
+    defense.hidden = !hasDefense(s)
+    if (opened && hasDefense(s)) {
+      const raid = s.raid
+      panel.querySelector('[data-tc-raid-status]')!.textContent = raid ? phaseLabels[raid.phase] : '平静'
+      const route = raidRoute(s)
+      const names = (ids: string[]) => ids.map(id => {
+        const room = s.rooms.find(r => r.id === id)
+        return room ? roomOptionLabel(room) : id
+      }).join(' → ')
+      panel.querySelector('[data-tc-route]')!.textContent = raid
+        ? `已访问 ${names(raid.visited)}。当前位置 ${names([raid.roomId])}。可达路线 ${names(route) || '无'}。`
+        : '等待外袭'
+    }
     syncTimePresets()
 
     armResetBtn.hidden = resetArmed
@@ -445,6 +476,18 @@ export function mountTestConsole(
       }
       case 'set-hp':
         await dispatchTest({ type: 'setHP', residentId: selectedResidentId, value: panel.querySelector<HTMLInputElement>('[data-tc-hp]')!.valueAsNumber }, '生命值已设定')
+        return
+      case 'trigger-raid':
+        await dispatchTest({ type: 'triggerRaid', kind: 'raider', count: panel.querySelector<HTMLInputElement>('[data-tc-raiders]')!.valueAsNumber }, '')
+        return
+      case 'advance-raid':
+        await dispatchTest({ type: 'advanceRaidTo', phase: panel.querySelector<HTMLSelectElement>('[data-tc-phase]')!.value as Raid['phase'] }, '')
+        return
+      case 'gate-hp':
+        await dispatchTest({ type: 'setGateHP', hp: panel.querySelector<HTMLInputElement>('[data-tc-gate-hp]')!.valueAsNumber }, '')
+        return
+      case 'raid-reward':
+        await dispatchTest({ type: 'prepareRaidReward', fullStorage: panel.querySelector<HTMLInputElement>('[data-tc-full-storage]')!.checked }, '测试战果已就绪')
         return
       case 'trigger-infestation':
         await dispatchTest({ type: 'triggerInfestation', roomId: selectedRoomId,

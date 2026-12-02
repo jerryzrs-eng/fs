@@ -25,6 +25,7 @@ export function makeResident(state: State, sex?: Sex): Resident {
     xp: 0,
     hp: RULES.people.baseHP,
     happiness: RULES.people.initialHappiness,
+    awaitingAssignment: false,
     roomId: null,
     sex: sex ?? (random(state) < 0.5 ? 'female' : 'male'),
     pregnancy: null,

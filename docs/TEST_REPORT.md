@@ -1,3 +1,7 @@
+# v0.3.3 入口防御候选版
+
+[验收矩阵、生产实录及数值实验](evidence/v033-defense/README.md) · [Linux / Windows CI](https://github.com/jerryzrs-eng/fs/pull/34/checks)
+
 # v0.3.2 战斗与医疗候选版
 
 [生产实录、截图、存档迁移验收和双包](evidence/v032-survival/README.md) · [Linux / Windows CI](https://github.com/jerryzrs-eng/fs/pull/28/checks)

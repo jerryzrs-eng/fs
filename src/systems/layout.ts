@@ -1,4 +1,5 @@
-import { ROOM_TYPES, RULES } from '../config/balance'
+import { raidAt } from './room-hazard'
+import { ENTRANCE_LEVELS, ROOM_TYPES, RULES } from '../config/balance'
 import type { Kind, Room, State } from '../core/types'
 
 export function roomWidth(room: Pick<Room, 'kind' | 'size'>) {
@@ -41,6 +42,7 @@ export function buildCost(state: State, kind: Kind) {
 }
 
 export function upgradeCost(room: Room) {
+  if (room.kind === 'entrance') return ENTRANCE_LEVELS[room.level]?.cost ?? 0
   const { upgradeFactor, sharedUpgradeDiscount } = RULES.economy
   return Math.ceil(
     ROOM_TYPES[room.kind].cost *
@@ -76,6 +78,7 @@ export function buildReason(state: State, kind: Kind, x: number, y: number): str
     return '这块地已被占用'
   if (!state.rooms.some((r) => connected(r, site))) return '须紧邻同层房间，跨层请先延伸电梯'
   if (
+    state.rooms.some(r => raidAt(state, r.id) && touchesSide(site, r)) ||
     state.incidents.some((i) => {
       const r = state.rooms.find((other) => other.id === i.roomId)
       return r && touchesSide(site, r)
@@ -102,7 +105,7 @@ export function merge(state: State, room: Room, batch: (r: Room) => number): Roo
         r.level === current.level &&
         r.size + current.size <= RULES.grid.maxSize &&
         touchesSide(r, current) &&
-        !state.incidents.some((i) => i.roomId === r.id)
+        !raidAt(state, r.id) && !state.incidents.some((i) => i.roomId === r.id)
     )
     const adjacent = candidates.sort((a, b) => a.x - b.x)[0]
     if (!adjacent) return current
@@ -112,6 +115,13 @@ export function merge(state: State, room: Room, batch: (r: Room) => number): Roo
     left.progress = Math.min(1, work / Math.max(1, batch(left)))
     left.heat = Math.max(left.heat, right.heat)
     for (const p of state.residents) if (p.roomId === right.id) p.roomId = left.id
+    const raid = state.raid
+    if (raid) {
+      raid.visited = [...new Set(raid.visited.map(id => id === right.id ? left.id : id))]
+      if (raid.roomId === right.id) raid.roomId = left.id
+      if (raid.targetId === right.id) raid.targetId = left.id
+      if (raid.targetId === raid.roomId) raid.targetId = null
+    }
     state.rooms = state.rooms.filter((r) => r !== right)
     current = left
   }

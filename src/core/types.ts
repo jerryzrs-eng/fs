@@ -31,7 +31,7 @@ export interface StatBreakdown {
 }
 export interface TrainingView {
   stat: Stat | null
-  status: 'unassigned' | 'max' | 'fire' | 'infestation' | 'ready' | 'noPower' | 'active'
+  status: 'unassigned' | 'max' | 'fire' | 'infestation' | 'raid' | 'ready' | 'noPower' | 'active'
   elapsedSeconds: number
   requiredSeconds: number
 }
@@ -56,16 +56,17 @@ export interface Pair {
   fatherId: string
   elapsedSeconds: number
 }
-export type PairReason = 'dead' | 'infestation' | 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
+export type PairReason = 'raid' | 'dead' | 'infestation' | 'missing' | 'sameResident' | 'child' | 'sex' | 'busy' | 'kin' | 'quarters' | 'fire' | 'noPower'
 export interface LifeStatus {
   phase: 'dead' | 'adult' | 'pairing' | 'pregnant' | 'birthReady' | 'child'
   partnerId: string | null
   remainingSeconds: number
   canAssign: boolean
   canRescue: boolean
-  birthBlock: 'infestation' | 'fire' | 'full' | null
+  birthBlock: 'raid' | 'infestation' | 'fire' | 'full' | null
 }
 export interface Resident {
+  awaitingAssignment: boolean
   sex: Sex
   parents: [string, string] | null
   adultAt: number | null
@@ -101,8 +102,35 @@ export interface InfestationIncident {
   elapsedSeconds: number
 }
 export type Incident = FireIncident | InfestationIncident
+export interface Raider {
+  id: string
+  kind: 'raider'
+  hp: number
+}
+export interface Raid {
+  id: string
+  phase: 'warning' | 'breaching' | 'combat' | 'moving' | 'resolved'
+  remaining: number
+  gateHp: number
+  gateMaxHp: number
+  roomId: string
+  targetId: string | null
+  visited: string[]
+  enemies: Raider[]
+  deadIds: string[]
+  moves: number
+  outcome: 'repelled' | 'escaped' | null
+}
+export interface RaidReward {
+  raidId: string
+  credits: number
+  item: ItemKind | null
+}
 export interface State {
-  version: 5
+  version: 6
+  raid: Raid | null
+  raidRewards: RaidReward[]
+  raidCooldown: number
   medical: { kits: number }
   peakPopulation: number
   pairs: Pair[]
@@ -123,13 +151,15 @@ export interface State {
 export type Action =
   | GrowthAction
   | EquipmentAction
+  | { type: 'claimRaidReward'; raidId: string }
   | { type: 'heal'; residentId: string; expectedHp?: number }
   | { type: 'revive'; residentId: string }
   | { type: 'startPair'; motherId: string; fatherId: string }
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }
   | { type: 'build'; kind: Kind; x: number; y: number }
-  | { type: 'upgrade' | 'demolish' | 'collect' | 'rush'; roomId: string }
+  | { type: 'upgrade'; roomId: string; expectedLevel?: number }
+  | { type: 'demolish' | 'collect' | 'rush'; roomId: string }
   | { type: 'assign'; residentId: string; roomId: string | null }
   | { type: 'recruit' }
   | { type: 'guide'; step: number }
@@ -140,6 +170,10 @@ export interface Result {
 }
 export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident' | 'storage'
 export type TestCommand =
+  | { type: 'triggerRaid'; kind: 'raider'; count: number }
+  | { type: 'advanceRaidTo'; phase: Raid['phase'] }
+  | { type: 'setGateHP'; hp: number }
+  | { type: 'prepareRaidReward'; fullStorage: boolean }
   | { type: 'setCredits'; amount: number }
   | { type: 'generateResident' }
   | { type: 'adjustStat'; residentId: string; stat: Stat; delta: 1 | -1 }

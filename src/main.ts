@@ -1,4 +1,5 @@
 import type { Action, Controller, State } from './core/types'
+import { raidCommit } from './systems/raid-events'
 import { advance, createGame, perform } from './systems/game'
 import {
   decodeSave,
@@ -134,6 +135,12 @@ async function start() {
     panels.refresh(mergedFrom, mergedInto)
   }
 
+  function publish(next: State) {
+    const delta = raidCommit(state, next)
+    state = next
+    if (delta) window.dispatchEvent(new CustomEvent('ridgepost:raid-commit', { detail: delta }))
+  }
+
   function replaceState(next: State) {
     return inOrder(async () => {
       advance(next, Date.now(), true)
@@ -168,7 +175,7 @@ async function start() {
         } catch (error) {
           return { ok: false, message: errorText(error) }
         }
-        state = next
+        publish(next)
         const id = result.roomId ?? ('roomId' in action ? action.roomId : null)
         const shownInWorld =
           id && world.feedback(id, document.body.dataset.panelOpen === 'true' ? '' : result.message)
@@ -221,7 +228,8 @@ async function start() {
       } catch (error) {
         return { ok: false, message: errorText(error) }
       }
-      state = next
+      if (command.type === 'resetTestSave') state = next
+      else publish(next)
       if (command.type === 'resetTestSave') {
         c.place(null)
         world.home()
@@ -247,14 +255,14 @@ async function start() {
       if (blocked || at - state.lastTick < 1000) return
       const next = structuredClone(state)
       advanceCandidate(next, at)
-      const mustSave = state.incidents.some(i => i.type === 'infestation')
+      const mustSave = !!state.raid || !!next.raid || state.incidents.some(i => i.type === 'infestation')
         || next.incidents.some(i => i.type === 'infestation') || next.nextId !== state.nextId
         || state.lastTick < offlineThrough || performance.now() - lastAutosave >= autosaveInterval
       if (mustSave) {
         await write(next)
         lastAutosave = performance.now()
       }
-      state = next
+      publish(next)
       if (!suspended) refresh()
     }).catch(() => {})
   }, 1000)
@@ -266,7 +274,7 @@ async function start() {
       const next = structuredClone(state)
       advanceCandidate(next, at)
       await write(next)
-      state = next
+      publish(next)
       if (!suspended) refresh()
     }).catch(() => {})
   }

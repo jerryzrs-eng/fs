@@ -727,6 +727,10 @@ if (new URLSearchParams(location.search).get('console') === '1') {
         refreshAll()
         return { ok: true, message: '测试命令已执行' }
       }
+      case 'triggerRaid':
+      case 'advanceRaidTo':
+      case 'setGateHP':
+      case 'prepareRaidReward':
       case 'triggerInfestation':
       case 'generateItem':
       case 'adjustKits':

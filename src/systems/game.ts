@@ -1,4 +1,6 @@
-import { RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import { claimRaidReward } from './raids'
+import { roomHazard } from './room-hazard'
+import { RAID, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
 import { itemStorage, manageEquipment, storageContribution } from './equipment'
 import { effectiveStat } from './attributes'
@@ -21,6 +23,9 @@ import { cancelPair, lifeStatus, pairReason, updatePopulationPeak } from './popu
 import { earnXP, makeResident } from './people'
 import { allocateId, clamp, note, random } from './shared'
 
+import { entranceUpgradeQuote } from './entrance'
+export { entranceStatus, entranceUpgradeQuote } from './entrance'
+export { gateDefenseStatus, raidRoute } from './raids'
 export * from './metrics'
 export { incidentStatus } from './combat'
 export { medicalStorage, medicalCollectReason, careStatus } from './medical'
@@ -41,7 +46,10 @@ function newRoom(state: State, kind: Kind, x: number, y: number): Room {
 
 export function createGame(now = Date.now()): State {
   const state: State = {
-    version: 5,
+    version: 6,
+    raid: null,
+    raidRewards: [],
+    raidCooldown: RAID.cooldownSeconds,
     medical: { kits: 0 },
     peakPopulation: STARTING_PEOPLE.length,
     pairs: [],
@@ -93,7 +101,12 @@ function build(state: State, action: Extract<Action, { type: 'build' }>) {
   )
 }
 
-function upgrade(state: State, room: Room) {
+function upgrade(state: State, room: Room, expectedLevel?: number) {
+  if (room.kind === 'entrance') {
+    const quote = entranceUpgradeQuote(state)
+    if (quote.reason) return fail(quote.reason)
+    if (expectedLevel !== room.level) return fail('入口等级已变化，请重新确认报价')
+  }
   const spec = ROOM_TYPES[room.kind]
   if (room.level >= spec.maxLevel) return fail('该设施已达最高等级')
   if (
@@ -102,7 +115,7 @@ function upgrade(state: State, room: Room) {
         r.kind === room.kind &&
         r.level === room.level + 1 &&
         touchesSide(r, room) &&
-        state.incidents.some((i) => i.roomId === r.id)
+        roomHazard(state, r.id)
     )
   )
     return fail('请先处理相邻房间的事故')
@@ -123,6 +136,7 @@ function upgrade(state: State, room: Room) {
 
 function demolish(state: State, room: Room) {
   if (room.kind === 'entrance') return fail('入口是前哨的唯一通道')
+  if (state.raid?.phase === 'moving' && state.raid.roomId === room.id) return fail('掠夺者正在通过此处')
   const remaining = state.rooms.filter((r) => r !== room)
   if (ROOM_TYPES[room.kind].resource && !remaining.some((r) => r.kind === room.kind))
     return fail('请保留至少一间基础生产设施')
@@ -137,6 +151,10 @@ function demolish(state: State, room: Room) {
     if (used > capacity - storageContribution(room)) return fail('拆除后装备库容不足，请先穿戴库存装备')
   }
   state.rooms = remaining
+  if (state.raid) {
+    state.raid.visited = state.raid.visited.filter(id => id !== room.id)
+    if (state.raid.targetId === room.id) state.raid.targetId = null
+  }
   for (const p of state.residents) {
     if (p.roomId !== room.id) continue
     cancelPair(state, p.id)
@@ -198,7 +216,7 @@ function grow(state: State, action: GrowthAction): Result {
       : { type: 'unequipItem', slot: 'outfit', itemId: glove.id, residentId: person.id })
   }
   const training = trainingStatus(state, person.id)
-  if (training?.status === 'infestation') return fail('请先处理训练室的入侵')
+  if (training?.status === 'raid' || training?.status === 'infestation') return fail('请先处理训练室的入侵')
   if (training?.status === 'fire') return fail('请先处理训练室的火情')
   if (training?.status === 'max') return fail('基础属性已达上限')
   if (training?.status !== 'ready' || !training.stat) return fail('该居民没有可领取的训练成果')
@@ -208,12 +226,13 @@ function grow(state: State, action: GrowthAction): Result {
 }
 
 const pairMessages: Record<PairReason, string> = {
-  dead: '已故居民无法配对', infestation: '请先处理入侵', missing: '未找到该居民', sameResident: '请选择两名不同居民', child: '成年后才可配对',
+  raid: '请先击退掠夺者', dead: '已故居民无法配对', infestation: '请先处理入侵', missing: '未找到该居民', sameResident: '请选择两名不同居民', child: '成年后才可配对',
   sex: '请选择一名成年女性和一名成年男性', busy: '居民正在配对或已怀孕', kin: '近亲无法配对',
   quarters: '请先把双方调入同一居住区', fire: '请先处理火情', noPower: '请先恢复供电',
 }
 
 export function perform(state: State, action: Action): Result {
+  if (action.type === 'claimRaidReward') return claimRaidReward(state, action.raidId)
   if (action.type === 'heal' || action.type === 'revive') return care(state, action)
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
     return grow(state, action)
@@ -233,7 +252,7 @@ export function perform(state: State, action: Action): Result {
     const mother = state.residents.find(p => p.id === action.motherId)
     const view = lifeStatus(state, action.motherId)
     if (!mother?.pregnancy || view?.phase !== 'birthReady') return fail('该居民尚未待产')
-    if (view.birthBlock === 'infestation') return fail('请先处理入侵')
+    if (view.birthBlock === 'raid' || view.birthBlock === 'infestation') return fail('请先处理入侵')
     if (view.birthBlock === 'fire') return fail('请先处理火情')
     if (view.birthBlock === 'full') return fail('床位不足，请扩建居住区')
     const child = makeResident(state)
@@ -255,6 +274,7 @@ export function perform(state: State, action: Action): Result {
     const wait = recruitWait(state)
     if (wait) return fail('下一位居民将在 ' + wait + ' 秒后抵达')
     const person = makeResident(state)
+    person.awaitingAssignment = true
     state.residents.push(person)
     updatePopulationPeak(state)
     state.recruitedAt = Math.max(1, state.lastTick)
@@ -269,12 +289,13 @@ export function perform(state: State, action: Action): Result {
     if (action.roomId !== null && !dest) return fail('目标房间已不存在')
     if (dest && p.roomId !== dest.id && staff(state, dest).length >= workerCap(dest))
       return fail('目标房间没有空位')
-    if (dest && p.pregnancy && state.incidents.some(i => i.roomId === dest.id))
+    if (dest && p.pregnancy && roomHazard(state, dest.id))
       return fail(state.incidents.some(i => i.roomId === dest.id && i.type === 'fire') ? '孕妇不能前往火场' : '孕妇不能进入交战房间')
     if (p.roomId !== action.roomId) {
       p.trainingSeconds = 0
       cancelPair(state, p.id)
     }
+    if (dest) p.awaitingAssignment = false
     p.roomId = action.roomId
     return success(
       state,
@@ -286,7 +307,9 @@ export function perform(state: State, action: Action): Result {
   if (!room) return fail('房间已不存在')
   const incident = state.incidents.find(i => i.roomId === room.id)
   if (incident) return fail(incident.type === 'fire' ? '房间正在灭火' : '房间正在交战')
-  if (action.type === 'upgrade') return upgrade(state, room)
+  if (roomHazard(state,room.id) === 'raid' && !(action.type === 'upgrade' && room.kind === 'entrance'))
+    return fail('房间正在抵御外袭')
+  if (action.type === 'upgrade') return upgrade(state, room, action.expectedLevel)
   if (action.type === 'demolish') return demolish(state, room)
   if (!isProductionRoom(room)) return fail('这里没有生产设备')
   if (room.kind === 'medbay') {

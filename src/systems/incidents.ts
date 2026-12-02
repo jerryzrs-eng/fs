@@ -1,3 +1,4 @@
+import { roomHazard } from './room-hazard'
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { FireIncident, Room, State } from '../core/types'
 import { effectiveStat } from './attributes'
@@ -10,7 +11,7 @@ import { note, random } from './shared'
 
 function susceptible(state: State, room: Room) {
   return (
-    room.kind !== 'lift' && room.kind !== 'entrance' && !state.incidents.some((i) => i.roomId === room.id)
+    room.kind !== 'lift' && room.kind !== 'entrance' && !roomHazard(state, room.id)
   )
 }
 

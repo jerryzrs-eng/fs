@@ -1,3 +1,4 @@
+import { hasDefense, raidAlert } from './defense'
 import type { Controller, Resource, State, View } from '../core/types'
 import { recruitWait } from '../systems/metrics'
 import { RESOURCE_NAMES } from '../config/balance'
@@ -152,6 +153,16 @@ export function createShell(c: Controller | PresentationController, adapter?: Gr
     $('.crew-count').textContent = pop.count + '/' + pop.capacity
     $('#actions [data-view=storage]').hidden = s.version < 4 || !!adapter?.gear || !queryBuildingUnlock(s, 'storageRoom', adapter)?.unlocked
     refreshRecruit()
+    const external = hasDefense(s) ? raidAlert(s) : null
+    if (external && ((s.raid && s.raid.phase !== 'resolved') || !s.incidents.length)) {
+      alarm = external.roomId
+      guide.dataset.alarm = 'true'
+      $('.guide-skip').hidden = true
+      guide.hidden = !!kind
+      guide.querySelector('small')!.textContent = external.title
+      guide.querySelector('strong')!.textContent = external.detail
+      return
+    }
     const event = s.incidents[0]
     const room = s.rooms.find(r => r.id === event?.roomId)
     alarm = room?.id

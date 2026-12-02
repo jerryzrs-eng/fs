@@ -78,6 +78,7 @@ export function gear(value: unknown): LegacyGear {
 export function baseFields<R extends PersonV1>(
   s: Record<string, unknown>, levels: LevelTable, person: (value: unknown) => R,
   readIncident: (value: unknown) => Incident = readFire,
+  workerCapacity: (room: Room) => number = room => 2 * room.size,
 ) {
   const result = {
     name: string(s.name, '基地名'),
@@ -98,13 +99,13 @@ export function baseFields<R extends PersonV1>(
   }
   if (result.lastTick < result.started || result.recruitedAt > Math.max(1, result.lastTick))
     invalid('结算时间顺序')
-  validateReferences(result)
+  validateReferences(result, workerCapacity)
   return result
 }
 
 type Base = ReturnType<typeof baseFields<PersonV1>>
 
-function validateReferences(state: Base) {
+function validateReferences(state: Base, workerCapacity: (room: Room) => number) {
   const rooms = new Map(state.rooms.map(r => [r.id, r]))
   const ids = [...state.rooms.map(r => r.id), ...state.residents.map(p => p.id)]
   if (new Set(ids).size !== ids.length) invalid('编号重复')
@@ -156,7 +157,7 @@ function validateReferences(state: Base) {
     const r = rooms.get(p.roomId)
     if (!r) invalid('工作房间')
     const count = (occupancy.get(r.id) ?? 0) + 1
-    if (r.kind === 'lift' || count > 2 * r.size) invalid('工作人数')
+    if (r.kind === 'lift' || count > workerCapacity(r)) invalid('工作人数')
     occupancy.set(r.id, count)
   }
   const burning = new Set<string>()

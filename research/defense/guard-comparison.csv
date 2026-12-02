@@ -1,0 +1,11 @@
+level,guards,weapon,seeds,warning_to_breach_s,mean_fight_s,victories,casualties
+1,2,unarmed,32,40,63.7,32,0
+1,2,signalPistol,32,40,12.1,32,0
+2,2,unarmed,32,50,63.7,32,0
+2,2,signalPistol,32,50,12.1,32,0
+2,4,unarmed,32,50,33.2,32,0
+2,4,signalPistol,32,50,6.5,32,0
+3,2,unarmed,32,65,63.7,32,0
+3,2,signalPistol,32,65,12.1,32,0
+3,6,unarmed,32,65,22.9,32,0
+3,6,signalPistol,32,65,4.5,32,0

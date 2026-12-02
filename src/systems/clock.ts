@@ -2,11 +2,18 @@ import { ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
 import { progressPairs, settleLifeDeadlines } from './population'
+import { stepRaid } from './raids'
 import { stepIncidents } from './incidents'
 import { consumption, isProductionRoom, reserves, maxHP, roomSeconds, staff, unpoweredRooms } from './metrics'
 
+function occupiedRooms(state: State) {
+  const ids = new Set(state.incidents.map(i => i.roomId))
+  if (state.raid?.phase === 'combat') ids.add(state.raid.roomId)
+  return ids
+}
+
 function progressWork(state: State, seconds: number, cut: Set<string>) {
-  const burning = new Set(state.incidents.map((fire) => fire.roomId))
+  const burning = occupiedRooms(state)
   for (const room of state.rooms) {
     room.heat = Math.max(0, room.heat - RULES.rush.coolPerSecond * seconds)
     if (cut.has(room.id) || burning.has(room.id)) continue
@@ -32,7 +39,7 @@ function step(state: State, offline: boolean) {
   if (!offline) progressPairs(state, cut)
   const { minHP, minHappiness, dehydrationLoss, hungerLoss, moraleRecovery, hpRecovery, moraleTarget } =
     RULES.people
-  const burning = new Set(state.incidents.map((event) => event.roomId))
+  const burning = occupiedRooms(state)
   const quarters = new Set(state.rooms.filter(r => r.kind === 'quarters').map(r => r.id))
   for (const p of state.residents) {
     if (p.hp <= 0) continue
@@ -45,6 +52,7 @@ function step(state: State, offline: boolean) {
     }
   }
   stepIncidents(state, offline)
+  if (!offline) stepRaid(state)
 }
 
 /**
