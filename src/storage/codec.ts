@@ -6,6 +6,7 @@ import { migrateV1, normalizeV0, readV1, readV2 } from './snapshot'
 import { migrateV2, readV3 } from './population-snapshot'
 import { migrateV3, migrateV4, readV4 } from './equipment-snapshot'
 import { readV5 } from './survival-snapshot'
+import { migrateV5, readV6 } from './defense-snapshot'
 
 export { SaveCorruptionError, SaveVersionError } from './fields'
 export const MAX_SAVE_BYTES = 4 * 1024 * 1024
@@ -25,8 +26,8 @@ function checksum(value: unknown): string {
 }
 
 export function encodeSave(state: State): string {
-  const payload = readV5(state)
-  return JSON.stringify({ format: FORMAT, schema: 5, checksum: checksum(payload), state: payload })
+  const payload = readV6(state)
+  return JSON.stringify({ format: FORMAT, schema: 6, checksum: checksum(payload), state: payload })
 }
 
 export function decodeSave(json: string): State {
@@ -39,18 +40,19 @@ export function decodeSave(json: string): State {
     invalid('JSON 格式')
   }
   const wrapper = object(parsed, '文件头')
-  if (wrapper.version === 0 && !('format' in wrapper)) return migrateV4(migrateV3(migrateV2(migrateV1(normalizeV0(wrapper)))))
+  if (wrapper.version === 0 && !('format' in wrapper)) return migrateV5(migrateV4(migrateV3(migrateV2(migrateV1(normalizeV0(wrapper))))))
   if (wrapper.format !== FORMAT) invalid('文件标识')
   const verify = <T>(payload: T): T => {
     if (checksum(payload) !== wrapper.checksum) invalid('校验和')
     return payload
   }
   switch (wrapper.schema) {
-    case 1: return migrateV4(migrateV3(migrateV2(migrateV1(verify(readV1(wrapper.state))))))
-    case 2: return migrateV4(migrateV3(migrateV2(verify(readV2(wrapper.state)))))
-    case 3: return migrateV4(migrateV3(verify(readV3(wrapper.state))))
-    case 4: return migrateV4(verify(readV4(wrapper.state)))
-    case 5: return verify(readV5(wrapper.state))
+    case 1: return migrateV5(migrateV4(migrateV3(migrateV2(migrateV1(verify(readV1(wrapper.state)))))))
+    case 2: return migrateV5(migrateV4(migrateV3(migrateV2(verify(readV2(wrapper.state))))))
+    case 3: return migrateV5(migrateV4(migrateV3(verify(readV3(wrapper.state)))))
+    case 4: return migrateV5(migrateV4(verify(readV4(wrapper.state))))
+    case 5: return migrateV5(verify(readV5(wrapper.state)))
+    case 6: return verify(readV6(wrapper.state))
     default: throw new SaveVersionError('存档格式版本不兼容，请使用对应版本打开')
   }
 }

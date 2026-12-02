@@ -1,3 +1,4 @@
+import { RAID } from '../src/config/balance'
 import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
 import { advance, perform } from '../src/systems/game'
@@ -14,7 +15,7 @@ import {
 
 function fixture(): State {
   return {
-    version: 5, medical: { kits: 0 },
+    version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
     peakPopulation: 6,
     pairs: [],
     items: [{ id: 'i6', kind: 'workGloves', holderId: null }],
@@ -35,7 +36,7 @@ function fixture(): State {
       {
         id: 'p5',
         name: '阿青',
-        sex: 'female', parents: null, adultAt: null, pregnancy: null,
+        awaitingAssignment: false, sex: 'female', parents: null, adultAt: null, pregnancy: null,
         look: 3,
         hp: 100,
         happiness: 75,
@@ -61,7 +62,7 @@ function growthFixture(): State {
   state.residents.push({
     id: 'p6',
     name: '训练员',
-    sex: 'male', parents: null, adultAt: null, pregnancy: null,
+    awaitingAssignment: false, sex: 'male', parents: null, adultAt: null, pregnancy: null,
     look: 1,
     hp: 100,
     happiness: 78,
@@ -107,7 +108,7 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v5 copy', () => {
+  it('migrates the pre-release raw v0 format and exports an independent v6 copy', () => {
     const source = fixture()
     const legacy = {
       version: 0,
@@ -354,7 +355,7 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 6 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 7 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
@@ -383,8 +384,8 @@ async function readSlots(name: string): Promise<Record<string, unknown>> {
   }
 }
 
-it('preserves the exact original legacy primary when checkpointing its migrated v5 state', async () => {
-  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4']) {
+it('preserves the exact original legacy primary when checkpointing its migrated v6 state', async () => {
+  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4', 'survival-v5', 'entrance-v5']) {
     const store = newClient()
     await store.loadGame()
     const original = golden(name)

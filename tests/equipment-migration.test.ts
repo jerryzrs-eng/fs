@@ -1,3 +1,4 @@
+import { RAID } from '../src/config/balance'
 import { readFileSync } from 'node:fs'
 import { crc32 } from 'node:zlib'
 import { expect, it } from 'vitest'
@@ -19,7 +20,11 @@ it('preserves independent item ids, the double-equipped adult and all existing v
   expect(JSON.parse(equipment).checksum).toBe('e7edc6b7')
   expect(s.items.filter(i => i.holderId === 'p8').map(i => i.id)).toEqual(['i15', 'i17'])
   expect(itemStorage(s)).toEqual({ used: 3, capacity: 5 })
-  expect(s).toEqual({ ...JSON.parse(equipment).state, version: 5, medical: { kits: 0 } })
+  const old = JSON.parse(equipment).state
+  expect(s).toEqual({
+    ...old, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
+    residents: old.residents.map((p: object) => ({ ...p, awaitingAssignment: false })),
+  })
   expect(decodeSave(encodeSave(s))).toEqual(s)
 })
 

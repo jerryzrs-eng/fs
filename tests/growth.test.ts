@@ -38,7 +38,7 @@ function trainingGame(x = 3) {
 describe('work gloves and effective SPECIAL', () => {
   it('starts and recruits with legal growth state, and queries have no side effects', () => {
     const state = createGame(start)
-    expect(state.version).toBe(5)
+    expect(state.version).toBe(6)
     expect(state.items).toEqual([{ id: expect.any(String), kind: 'workGloves', holderId: null }])
     expect(state.residents.every(person => person.trainingSeconds === 0)).toBe(true)
     const wearer = state.residents[0]

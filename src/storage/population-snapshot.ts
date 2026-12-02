@@ -1,10 +1,12 @@
 // Population fields and canonical key order used by both schema 3 and 4.
-import type { Incident, Kind, Pair, Resident, Stat } from '../core/types'
+import type { Incident, Kind, Pair, Resident, Room, Stat } from '../core/types'
 import { isCloseKin } from '../systems/population'
 import { SaveVersionError, id, integer, invalid, list, object } from './fields'
 import { baseFields, gear, personV2, readFire, readV2, validateGrowth, validateLegacyHolder } from './snapshot'
 
-function personV3(value: unknown, minimumHP: number): Resident {
+type HistoricalResident = Omit<Resident, 'awaitingAssignment'>
+
+function personV3(value: unknown, minimumHP: number): HistoricalResident {
   const p = object(value, '居民')
   if (p.sex !== 'female' && p.sex !== 'male') invalid('性别')
   const parents = p.parents
@@ -39,7 +41,7 @@ export function validateFamily(state: ReturnType<typeof populationFields>) {
   // At most 96 nodes. Three-colour DFS detects cycles before kinship queries.
   const visiting = new Set<string>()
   const visited = new Set<string>()
-  function visit(p: Resident) {
+  function visit(p: HistoricalResident) {
     if (visiting.has(p.id)) invalid('亲属循环')
     if (visited.has(p.id)) return
     visiting.add(p.id)
@@ -89,8 +91,9 @@ export function populationFields(
   source: Record<string, unknown>, levels: Readonly<Record<string, number>>,
   trainingStat: (kind: Kind) => Stat | undefined,
   minimumHP = 1, readIncident: (value: unknown) => Incident = readFire,
+  workerCapacity?: (room: Room) => number,
 ) {
-  const base = baseFields(source, levels, value => personV3(value, minimumHP), readIncident)
+  const base = baseFields(source, levels, value => personV3(value, minimumHP), readIncident, workerCapacity)
   const population = {
     ...base,
     peakPopulation: integer(source.peakPopulation, '人口峰值', base.residents.length, 96),

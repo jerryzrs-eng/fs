@@ -47,10 +47,12 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
   return view
 }
 
-export function isCloseKin(state: Pick<State, 'residents'>, a: Resident, b: Resident): boolean {
+type FamilyMember = Pick<Resident, 'id' | 'parents'>
+
+export function isCloseKin(state: { residents: readonly FamilyMember[] }, a: FamilyMember, b: FamilyMember): boolean {
   if (a.parents?.some(id => b.parents?.includes(id))) return true
   const byId = new Map(state.residents.map(p => [p.id, p]))
-  function descendsFrom(child: Resident, ancestor: Resident) {
+  function descendsFrom(child: FamilyMember, ancestor: FamilyMember) {
     const pending = [...(child.parents ?? [])]
     const seen = new Set<string>()
     while (pending.length) {
