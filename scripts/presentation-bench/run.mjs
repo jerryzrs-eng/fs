@@ -123,7 +123,11 @@ async function run(population, viewport, dpr, mode, scenario) {
     page.on('pageerror',e=>report.errors.push({...base,error:e.message}))
     page.on('crash',()=>report.errors.push({...base,error:'page crashed'}))
     const started=performance.now()
-    await page.goto(origin+'/?diagnostics=1&presentation='+mode)
+    const query = new URLSearchParams(process.env.BENCH_QUERY)
+    query.set('presentation', mode)
+    query.set('diagnostics', '1')
+    result.query = query.toString()
+    await page.goto(origin + '/?' + query)
     await page.locator('#world[data-ready=true]').waitFor()
     result.readyMs=performance.now()-started
     const initial=await snapshot(page,cdp)
