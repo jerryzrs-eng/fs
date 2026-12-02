@@ -1,0 +1,38 @@
+[
+  {
+    "variant": "production",
+    "browser": "chromium",
+    "version": "141.0.7390.37",
+    "sha256": "0d3c1f84680506086dddca4044a39135a6dcf12cd0a64bbe11c5764387fcbe31",
+    "files": 135,
+    "offlineAssets": 50,
+    "stateEqual": true
+  },
+  {
+    "variant": "production",
+    "browser": "webkit",
+    "version": "26.0",
+    "sha256": "0d3c1f84680506086dddca4044a39135a6dcf12cd0a64bbe11c5764387fcbe31",
+    "files": 135,
+    "offlineAssets": 50,
+    "stateEqual": true
+  },
+  {
+    "variant": "qa",
+    "browser": "chromium",
+    "version": "141.0.7390.37",
+    "sha256": "dab000206efa22c1240a61d8c1deb0b1f0553c98a5f9317cf7d5b6482c679aea",
+    "files": 138,
+    "offlineAssets": 50,
+    "stateEqual": true
+  },
+  {
+    "variant": "qa",
+    "browser": "webkit",
+    "version": "26.0",
+    "sha256": "dab000206efa22c1240a61d8c1deb0b1f0553c98a5f9317cf7d5b6482c679aea",
+    "files": 138,
+    "offlineAssets": 50,
+    "stateEqual": true
+  }
+]
