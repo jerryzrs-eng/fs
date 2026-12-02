@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { addRoomSeams, type EnvironmentArt } from '../presentation/environment-art'
 import { BattleView, guardPoses } from './battle'
 import { RULES } from '../config/balance'
 import type { Incident, Room } from '../core/types'
@@ -115,7 +116,7 @@ export class Chamber {
   private outageAlert = false
   private trainingActive = false
 
-  constructor(scene: Phaser.Scene, room: PresentationRoom) {
+  constructor(scene: Phaser.Scene, room: PresentationRoom, private art?: EnvironmentArt) {
     const w = roomWidth(room) * TILE
     const spec = roomSpec(room.kind)
     this.width = w
@@ -125,7 +126,7 @@ export class Chamber {
       const frame = room.size === 1 ? undefined : i === 0 ? 'left' : i === room.size - 1 ? 'right' : 'middle'
       this.interior.add(
         scene.add
-          .image((i * w) / room.size, 0, room.kind, frame)
+          .image((i * w) / room.size, 0, this.art?.texture(room.kind) ?? room.kind, frame)
           .setOrigin(0)
           .setDisplaySize(w / room.size, FLOOR)
       )
@@ -239,13 +240,13 @@ export class Chamber {
     this.root.add(this.fire)
   }
 
-  private ensureFirePool() {
+  private ensureFirePool(limit = Infinity) {
     if (this.flames.length > 0) return
     const scene = this.root.scene
     this.fireRoomGlow = scene.add.rectangle(4, 5, this.width - 8, FLOOR - 11, 0xff7426, 0).setOrigin(0)
     this.fire.add(this.fireRoomGlow)
 
-    const smokeCount = Math.min(9, Math.max(5, Math.round(this.width / 52)))
+    const smokeCount = Math.min(Math.ceil(limit / 2), 9, Math.max(5, Math.round(this.width / 52)))
     for (let i = 0; i < smokeCount; i++) {
       const baseX = 24 + ((this.width - 48) * (i + 0.5)) / smokeCount
       const puff = scene.add.image(baseX, 74, 'fx', 'smoke').setAlpha(0)
@@ -272,13 +273,26 @@ export class Chamber {
       this.flames.push({ flame, glow, baseX, baseY, baseW, baseH, threshold })
     }
 
-    const emberCount = Math.min(7, Math.max(3, Math.round(this.width / 68)))
+    const emberCount = Math.min(Math.floor(limit / 2), 7, Math.max(3, Math.round(this.width / 68)))
     for (let i = 0; i < emberCount; i++) {
       const baseX = 28 + ((this.width - 56) * (i + 0.45)) / emberCount
       const spark = scene.add.image(baseX, 88, 'fx', 'ember').setAlpha(0)
       this.fire.add(spark)
       this.embers.push({ spark, baseX })
     }
+  }
+
+  get smokeAndEmberCount() { return this.smokePuffs.length + this.embers.length }
+  get ownsFirePool() { return this.flames.length > 0 }
+  get hasFireEffects() { return this.burning || this.flameLife > .005 || this.smokeLife > .005 }
+
+  releaseFirePool() {
+    this.fire.removeAll(true)
+    this.flames = []
+    this.smokePuffs = []
+    this.embers = []
+    this.fireRoomGlow = undefined
+    this.activeFlameCount = 0
   }
 
   private ensureHazardLayer() {
@@ -334,7 +348,7 @@ export class Chamber {
     powered: boolean,
     incidentOrBurning: Incident | boolean | undefined,
     trainingActive = false,
-    guards = false, t = 0, still = false, medicalSpace = 0
+    guards = false, t = 0, still = false, medicalSpace = 0, deferFire = false
   ) {
     const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
@@ -345,7 +359,7 @@ export class Chamber {
     const incident = typeof incidentOrBurning === 'object' && incidentOrBurning.type === 'fire' ? incidentOrBurning : undefined
     const fight = typeof incidentOrBurning === 'object' && incidentOrBurning.type === 'infestation' ? incidentOrBurning : undefined
     const burning = incidentOrBurning === true || !!incident
-    if (fight && !this.battle) this.battle = new BattleView(this.root, this.width)
+    if (fight && !this.battle) this.battle = new BattleView(this.root, this.width, this.art)
     this.battle?.sync(fight, guards, t, still)
     if (this.infested && !fight) this.clearUntil = performance.now() + 1700
     this.infested = !!fight
@@ -355,7 +369,7 @@ export class Chamber {
     for (const light of this.paceLights) light.setVisible(this.trainingActive)
 
     if (burning) {
-      this.ensureFirePool()
+      if (!deferFire) this.ensureFirePool()
       const { baseStrength, levelStrength, sizeStrength, spreadAge } = RULES.fire
       const refStrength =
         baseStrength * (1 + levelStrength * (room.level - 1) + sizeStrength * (room.size - 1))
@@ -424,7 +438,7 @@ export class Chamber {
     }
   }
 
-  animate(t: number, dt = 16) {
+  animate(t: number, dt = 16, decorationLimit = Infinity) {
     this.battle?.paint(t, dt === 0)
     if (this.liftOverlay) {
       const target = this.liftWantOpen ? 1 : 0
@@ -494,6 +508,8 @@ export class Chamber {
       return
     }
 
+    if (this.smokeAndEmberCount > decorationLimit) this.releaseFirePool()
+    this.ensureFirePool(decorationLimit)
     if (this.fireRoomGlow) {
       const flicker = 0.72 + 0.28 * Math.sin(t / 88) * Math.cos(t / 137)
       this.fireRoomGlow
@@ -603,12 +619,7 @@ export function prepareRoomFrames(scene: Phaser.Scene) {
   for (let i = 0; i < 3; i++) fire.add(String(i), 0, (i * width) / 3, 0, width / 3, height)
   for (const kind of ['power', 'diner', 'quarters', 'water', 'storageRoom', 'medbay', ...TRAINING_ROOM_KINDS]) {
     if (!scene.textures.exists(kind)) continue
-    const tex = scene.textures.get(kind)
-    const { width: w, height: h } = tex.getSourceImage()
-    const trim = Math.round(w * 0.042)
-    tex.add('left', 0, 0, 0, w - trim, h)
-    tex.add('right', 0, trim, 0, w - trim, h)
-    tex.add('middle', 0, trim, 0, w - 2 * trim, h)
+    addRoomSeams(scene.textures.get(kind))
   }
   for (let i = 0; i < 6; i++) {
     for (const key of ['person' + i, 'person' + i + '-train']) {
