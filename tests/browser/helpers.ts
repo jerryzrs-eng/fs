@@ -21,6 +21,9 @@ declare global {
 }
 
 export async function boot(page: Page, url = '/?qa=1') {
+  const requestedMode = process.env.PRESENTATION_UNDER_TEST
+  if (requestedMode && !/[?&]presentation=/.test(url))
+    url += (url.includes('?') ? '&' : '?') + 'presentation=' + requestedMode
   await page.goto(url)
   // Cold start includes IndexedDB recovery and rasterizing the local Phaser atlases.
   await expect.poll(() => page.locator('#world').getAttribute('data-layout'), { timeout: 25_000 }).toBeTruthy()
