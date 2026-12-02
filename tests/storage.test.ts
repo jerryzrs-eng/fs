@@ -1,7 +1,8 @@
 import { RAID } from '../src/config/balance'
 import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
-import { advance, perform } from '../src/systems/game'
+import { advance, createGame, perform } from '../src/systems/game'
+import { startRaid } from '../src/systems/raids'
 import { describe, expect, it, vi } from 'vitest'
 import type { State } from '../src/core/types'
 import {
@@ -506,4 +507,82 @@ it.each(['combat', 'heal', 'revive'] as const)('recovers all combat and care fie
   await store.saveGame(candidate)
   await expect(stale.saveGame(rival)).rejects.toThrow(SaveConflictError)
   expect((await stale.loadGame()).state).toEqual(candidate)
+})
+
+it.each(['recruit', 'assign', 'upgrade', 'breach', 'reward'] as const)(
+  'keeps committed raid, roster, equipment and wallet atomic on failed %s write',
+  async operation => {
+    const original = createGame(1700000000000)
+    const door = original.rooms.find(room => room.kind === 'entrance')!
+    if (operation === 'breach') {
+      startRaid(original, 1)
+      original.raid!.phase = 'breaching'
+      original.raid!.remaining = 0
+      original.raid!.gateHp = RAID.gateDamage
+    }
+    if (operation === 'reward') {
+      original.raidRewards.push({ raidId: 'cleared', credits: RAID.credits, item: 'signalPistol' })
+      original.items[0].holderId = original.residents[0].id
+    }
+    const client = newClient()
+    await client.loadGame()
+    await client.saveGame(original)
+    const slots = await readSlots(client.name)
+    const candidate = structuredClone(original)
+    switch (operation) {
+      case 'recruit': expect(perform(candidate, { type: 'recruit' }).ok).toBe(true); break
+      case 'assign': expect(perform(candidate, { type: 'assign', residentId: candidate.residents[0].id, roomId: door.id }).ok).toBe(true); break
+      case 'upgrade': expect(perform(candidate, { type: 'upgrade', roomId: door.id, expectedLevel: 1 }).ok).toBe(true); break
+      case 'breach': advance(candidate, candidate.lastTick + 1000); expect(candidate.raid?.phase).toBe('combat'); break
+      case 'reward': expect(perform(candidate, { type: 'claimRaidReward', raidId: 'cleared' }).ok).toBe(true); break
+    }
+    const put = IDBObjectStore.prototype.put
+    const failure = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore, value: unknown, key?: IDBValidKey,
+    ) {
+      if (key === 'revision') throw new DOMException('磁盘写满', 'QuotaExceededError')
+      return put.call(this, value, key)
+    })
+    try {
+      await expect(client.saveGame(candidate)).rejects.toThrow('磁盘写满')
+    } finally {
+      failure.mockRestore()
+    }
+    expect(await readSlots(client.name)).toEqual(slots)
+    expect((await client.loadGame()).state).toEqual(original)
+    await client.saveGame(candidate)
+    expect((await client.loadGame()).state).toEqual(candidate)
+  }
+)
+
+it.each(['last guard slot', 'same reward'] as const)('serializes competing windows racing for %s', async race => {
+  const original = createGame(1700000000000)
+  const door = original.rooms.find(room => room.kind === 'entrance')!
+  original.raidRewards = [{ raidId: 'cleared', credits: RAID.credits, item: 'signalPistol' }]
+  const a = newClient()
+  await a.loadGame()
+  await a.saveGame(original)
+  const b = createSaveStore(a.name)
+  const candidates = [(await a.loadGame()).state!, (await b.loadGame()).state!]
+  candidates.forEach((state, index) => {
+    const result = race === 'last guard slot'
+      ? perform(state, { type: 'assign', residentId: state.residents[index].id, roomId: door.id })
+      : perform(state, { type: 'claimRaidReward', raidId: 'cleared' })
+    expect(result.ok).toBe(true)
+  })
+  const attempts = await Promise.allSettled([a.saveGame(candidates[0]), b.saveGame(candidates[1])])
+  expect(attempts.filter(result => result.status === 'fulfilled')).toHaveLength(1)
+  expect(attempts.find(result => result.status === 'rejected')?.reason).toBeInstanceOf(SaveConflictError)
+  const final = (await b.loadGame()).state!
+  expect(final).toEqual(candidates[attempts[0].status === 'fulfilled' ? 0 : 1])
+  if (race === 'last guard slot') {
+    expect(final.residents.filter(p => p.roomId === door.id)).toHaveLength(2)
+  } else {
+    // Starter stash is full. Both tabs may compute a partial claim, but only one wallet credit commits.
+    expect(final.resources.credits).toBe(original.resources.credits + RAID.credits)
+    expect(final.raidRewards).toEqual([{ raidId: 'cleared', credits: 0, item: 'signalPistol' }])
+    const before = structuredClone(final)
+    expect(perform(final, { type: 'claimRaidReward', raidId: 'cleared' }).ok).toBe(false)
+    expect(final).toEqual(before)
+  }
 })
