@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { roomHazard } from '../src/systems/room-hazard'
 import { ROOM_TYPES, RULES } from '../src/config/balance'
 import type { Action, Kind, Room, State } from '../src/core/types'
 import {
@@ -313,7 +314,7 @@ describe('time settlement and sustained play', () => {
     for (let shift = 0; shift < 480; shift++) {
       seconds(s, 60)
       for (const r of s.rooms.filter(
-        (room) => room.progress >= 1 && !s.incidents.some((i) => i.roomId === room.id)
+        (room) => room.progress >= 1 && !roomHazard(s, room.id)
       )) {
         act(s, { type: 'collect', roomId: r.id })
       }
