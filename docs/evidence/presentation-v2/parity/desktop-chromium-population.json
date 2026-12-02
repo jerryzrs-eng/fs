@@ -1,5 +1,7 @@
 {
   "engine": "141.0.7390.37",
+  "entry": "./assets/index-D3-qwwNP.js",
+  "bundleSha256": "64b7d1e69673c79dbeed1ad3e522229fc436d04f66fb2abb0793d740515e4978",
   "scenario": "population",
   "checkpoints": [
     {

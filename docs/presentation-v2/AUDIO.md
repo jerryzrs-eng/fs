@@ -18,7 +18,7 @@
 
 首次 Chromium 实验暴露了恢复事务与同 URL 解码竞争。上下文已显示 running，声部为零。修复后，将唤醒快照对齐与替换整个场景分开处理，延迟请求按场景代次失效。[失败原始结果](../evidence/presentation-v2/audio/resume-pre-fix.json)
 
-Linux WebKit 在初始导航阶段报告已有临时用户激活。启动路径现显式等待真实输入，仅在后续用户切换表现层或解除静音时继承当前手势。[WebKit 首次解锁异常计数](../evidence/presentation-v2/audio/webkit-startup-pre-fix.json)
+Linux WebKit 在初始导航阶段报告已有临时用户激活。GitHub Actions 在 3d44ae2 的四个失败任务中都记录了首次手势前预期 locked、实际 running，涉及 Chromium 与 WebKit。cc0ba08 修正了启动路径，仅在后续用户切换表现层或解除静音时继承当前手势。使用 Production 构建重测，三个 Linux 项目的两项专项全部通过。[CI 原始日志](https://github.com/jerryzrs-eng/fs/actions/runs/46813106910) · [WebKit 首次解锁异常计数](../evidence/presentation-v2/audio/webkit-startup-pre-fix.json)
 
 | Linux 浏览器 | Production 专项 | 初始化混音图 | 首次取样累计解码 | 恢复后的音乐 |
 | --- | --- | ---: | ---: | --- |

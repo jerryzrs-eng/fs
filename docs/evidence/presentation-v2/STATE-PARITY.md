@@ -1,6 +1,6 @@
 # 生产入口逐字段对照
 
-Linux 桌面 Chromium 141.0.7390.37 在标准生产构建上完成 3 个双表现层场景。45 个检查点中的 Classic 和 V2 完整 State 均相等。该次运行使用的入口为 `assets/index-5kmLjSjp.js`，SHA-256 为 `cad29b941bd1f4093ebb802e3afb8b8e0968b6c72b3291b32840d79ca8d90d9c`，总耗时 3.2 分钟。
+Linux 桌面 Chromium 141.0.7390.37 在标准生产构建上完成 3 个双表现层场景。45 个检查点中的 Classic 和 V2 完整 State 均相等。交付源码为 `b728cd13c64bec40427991313efd8cfb714bd487`。从 Production 包加载的入口为 `./assets/index-D3-qwwNP.js`，SHA-256 为 `64b7d1e69673c79dbeed1ad3e522229fc436d04f66fb2abb0793d740515e4978`，三例总耗时 42.8 秒。
 
 | 场景 | 操作和检验 | 检查点 | 原始记录 |
 |---|---|---:|---|
@@ -22,4 +22,6 @@ npm run build
 PRESENTATION_EVIDENCE=1 npx playwright test tests/browser/presentation-parity.spec.ts --project=desktop-chromium --workers=1
 ```
 
-首次桌面调试在宿舍升级后点击了视口外的建造点；调整顺序后在可见的同一地块依次验证独立房和联房。首次七岗位测试因初始供电不足，最远的幸运训练室停在 179/180 秒；补足初始库存后通过。手机横屏 Linux WebKit 的本地预检报告缺少 `libGLESv2.so.2`，该次运行没有产生业务检查点。原始运行日志保存在 [重试记录](parity/runs.txt)。每个引擎的全量旧用例、帧率和内存数据分别见对应工作流和性能报告。
+首次桌面调试发现工程用例在宿舍升级后点击了视口外的建造点，调整为在可见地块依次验证独立房和联房。七岗位初始供电不足使最远的幸运训练室停在 179/180 秒，补足初始库存后通过。先前源码 `3d44ae2` 的桌面与横屏 Chromium 共 6 个双上下文用例通过。表中三份记录来自最终生产包。
+
+早期 Linux WebKit 本地依赖预检提示缺少 `libGLESv2.so.2`。使用本机 WPE 启动器后，较早入口 `index-5kmLjSjp.js` 的横屏测试在重开场景、读取初始布局和模拟后台恢复时超时。两份部分检查点保留在 [试跑目录](parity/pilots/)。Linux WebKit 与 Windows Chromium 在最终源码上的整套回归以对应 CI 作业为准。[运行日志](parity/runs.txt)
