@@ -117,13 +117,14 @@ function fight(state: State, trip: Expedition, person: Resident, at: number) {
     trip.kits--
     record(trip, at, '已使用携带的医疗包')
   }
-  if (!enemies.length) {
-    record(trip, at, '击退生物，建设券 +' + awardCredits(trip, rules.searchCredits))
-    scavenge(state, trip, person, at)
+  if (enemies.length) {
+    trip.remainingSeconds = RULES.combat.roundSeconds
+    return
   }
+  record(trip, at, '击退生物，建设券 +' + awardCredits(trip, rules.searchCredits))
+  scavenge(state, trip, person, at)
   if (person.hp <= maximum * rules.retreatThreshold) return beginReturn(trip, at, '伤势严重，紧急返程')
-  if (!enemies.length) return finishEvent(state, trip, person, at)
-  trip.remainingSeconds = RULES.combat.roundSeconds
+  finishEvent(state, trip, person, at)
 }
 
 function processBoundary(state: State, trip: Expedition, at: number) {
