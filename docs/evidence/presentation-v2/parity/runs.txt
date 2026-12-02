@@ -1,0 +1,56 @@
+桌面 Chromium 首轮
+✘  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:108:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (23.1s)
+✘  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:186:1 › 双表现层逐字段：配对、出生、成年和七维训练 (4.0m)
+
+桌面 Chromium 修复后
+✓  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:109:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (43.3s)
+✓  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:187:1 › 双表现层逐字段：配对、出生、成年和七维训练 (1.5m)
+✓  3 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:267:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (53.6s)
+3 passed (3.2m)
+
+Linux WebKit 主机依赖预检
+✘  1 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (72ms)
+✘  2 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (54ms)
+✘  3 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (12ms)
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+3 failed
+
+
+3d44ae2 桌面与横屏 Chromium
+✓  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (1.8m)
+✓  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (1.2m)
+✓  3 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (1.2m)
+✓  4 [landscape-chromium] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (1.4m)
+✓  5 [landscape-chromium] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (26.5s)
+✓  6 [landscape-chromium] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (44.6s)
+6 passed (7.1m)
+
+早期生产入口 WPE WebKit 试跑
+✘  1 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (2.1m)
+✘  2 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (37.0s)
+✘  3 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (4.1m)
+TimeoutError: locator.getAttribute: Timeout 12000ms exceeded.
+Test timeout of 240000ms exceeded.
+3 failed
+
+b728cd1 最终 production 包
+✓  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (10.6s)
+✓  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (14.4s)
+✓  3 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (14.9s)
+3 passed (42.8s)
+
+顺序回放第一轮，共用端口和两个上下文。Linux WebKit 离线重开失败，另五例通过（3.7m）。失败摘要为 FetchEvent Load failed。
+
+最终 Production 入口，两种表现层各使用自己的源站并依次完成前台操作和离线重开
+✓  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:146:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (19.4s)
+✓  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:200:1 › 双表现层逐字段：配对、出生、成年和七维训练 (18.3s)
+✓  3 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:270:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (24.5s)
+✓  4 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:146:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (35.6s)
+✓  5 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:200:1 › 双表现层逐字段：配对、出生、成年和七维训练 (47.0s)
+✓  6 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:270:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (1.4m)
+6 passed (3.9m)

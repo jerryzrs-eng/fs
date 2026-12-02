@@ -1,7 +1,7 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { FireIncident, Room, State } from '../core/types'
 import { effectiveStat } from './attributes'
-import { startInfestation, stepCombat } from './combat'
+import { startInfestation, stepCombat, type CombatHit } from './combat'
 import { touchesFloor, touchesSide } from './layout'
 import { staff } from './metrics'
 import { canRescue } from './population'
@@ -77,10 +77,10 @@ function scheduleInfestation(state: State, age: number) {
   startInfestation(state, room, kind, count)
 }
 
-export function stepIncidents(state: State, offline: boolean) {
+export function stepIncidents(state: State, offline: boolean, hits?: CombatHit[]) {
   for (const event of [...state.incidents]) {
     if (event.type === 'fire') fightFire(state, event, offline)
-    else stepCombat(state, event)
+    else stepCombat(state, event, hits)
   }
   if (offline) return
   const age = Math.floor((state.lastTick - state.started) / 1000)

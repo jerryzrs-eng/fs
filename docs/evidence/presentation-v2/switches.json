@@ -1,0 +1,102 @@
+{
+  "browser": "141.0.7390.37",
+  "cycles": 12,
+  "before": {
+    "rooms": {
+      "r1": {
+        "x": 415.52758620689656,
+        "y": 132.68707999999998
+      },
+      "r2": {
+        "x": 602.9448275862069,
+        "y": 132.68707999999998
+      },
+      "r3": {
+        "x": 602.9448275862069,
+        "y": 253.46707999999998
+      },
+      "r4": {
+        "x": 165.6379310344828,
+        "y": 132.68707999999998
+      },
+      "r5": {
+        "x": 790.3620689655172,
+        "y": 132.68707999999998
+      },
+      "r6": {
+        "x": 415.52758620689656,
+        "y": 253.46707999999998
+      },
+      "r7": {
+        "x": 790.3620689655172,
+        "y": 253.46707999999998
+      }
+    },
+    "zoom": 1.041206896551724,
+    "intervals": 1,
+    "quality": "high",
+    "motion": "off",
+    "canvases": 1,
+    "stateSha256": "6ed34907891c1aa69380ec7bdbaa78c03656b4a784a9c6f5dd8276251d2e54d6",
+    "listeners": {
+      "window": [
+        "__playwright_global_listeners_check__",
+        "auxclick",
+        "blur",
+        "blur",
+        "click",
+        "contextmenu",
+        "dblclick",
+        "focus",
+        "keydown",
+        "mousedown",
+        "mousemove",
+        "mouseup",
+        "orientationchange",
+        "pagehide",
+        "pagehide",
+        "pageshow",
+        "pageshow",
+        "pageshow",
+        "pointerdown",
+        "pointerup",
+        "resize",
+        "resize",
+        "resize",
+        "touchcancel",
+        "touchend",
+        "touchstart"
+      ],
+      "document": [
+        "MSFullscreenChange",
+        "MSFullscreenError",
+        "click",
+        "click",
+        "click",
+        "fullscreenchange",
+        "fullscreenerror",
+        "input",
+        "keydown",
+        "mousedown",
+        "mozfullscreenchange",
+        "mozfullscreenerror",
+        "pointerdown",
+        "pointerup",
+        "visibilitychange",
+        "visibilitychange",
+        "visibilitychange",
+        "visibilitychange",
+        "webkitfullscreenchange",
+        "webkitfullscreenerror"
+      ],
+      "document.querySelector(\"#world\")": [],
+      "document.querySelector(\"#panels\")": [
+        "change",
+        "click",
+        "error",
+        "keydown"
+      ]
+    }
+  },
+  "errors": []
+}

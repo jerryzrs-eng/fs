@@ -1,3 +1,4 @@
+import { environmentArtURL } from '../presentation/environment-art'
 import { ENEMY_TYPES } from '../config/balance'
 import type { State } from '../core/types'
 import { incidentStatus } from '../systems/combat'
@@ -12,7 +13,7 @@ export function hasSurvival(s: PresentationState, adapter?: GrowthViewAdapter): 
 }
 
 function art(name: string) {
-  return `<img src="${import.meta.env.BASE_URL}assets/art/${name}.svg" alt="">`
+  return `<img src="${environmentArtURL(name)}" alt="">`
 }
 
 export function medicalStock(s: State) {

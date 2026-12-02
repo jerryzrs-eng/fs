@@ -1,3 +1,6 @@
+import { environmentArtURL, useClassicImageOnError } from '../presentation/environment-art'
+import { audioSettingsMarkup } from '../presentation/audio/preferences'
+import { featureEnabled, presentationMode, setPresentationMode } from '../presentation/mode'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
 import { medicalCapacity, medicalCollectReason, medicalStorage } from '../systems/medical'
 import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
@@ -147,7 +150,7 @@ function placeName(room: PresentationRoom): string {
   return `${floor(room.y)} · ${section(room.x)} · ${roomSpec(room.kind).name}`
 }
 function asset(name: string): string {
-  return `${import.meta.env.BASE_URL}assets/art/${name}.svg`
+  return environmentArtURL(name)
 }
 function portrait(
   resident: PresentationResident,
@@ -435,6 +438,7 @@ export function createPanels(
   let prePressFocus: HTMLElement | null = null
   let activeExternalTrigger: HTMLElement | null = null
   const template = doc.createElement('div')
+  root.addEventListener('error', useClassicImageOnError, true)
   root.classList.add('fs-panel-host')
   root.hidden = true
   root.setAttribute('role', 'region')
@@ -1501,10 +1505,13 @@ export function createPanels(
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
       `<div class="fp-btns">${button('export', 'download', '导出 JSON')}${button('import', 'upload', '导入 JSON', '', busy)}</div>
           <input type="file" data-import hidden accept=".json,application/json">` +
+      heading('表现层') +
+      `<label>游戏表现 <select id="presentation-mode" aria-label="游戏表现"><option value="classic" ${presentationMode() === 'classic' ? 'selected' : ''}>Classic · 经典</option><option value="v2" ${presentationMode() === 'v2' ? 'selected' : ''}>V2 · 候选</option></select></label>` +
       heading('渲染画质') +
       `<div class="fp-tabs" role="group" aria-label="渲染画质">${Object.entries(qualityLabels)
         .map(([mode, label]) => `<button type="button" data-quality="${mode}" aria-pressed="${renderQuality === mode}">${label}</button>`)
         .join('')}</div>` +
+      (featureEnabled('audio') ? heading('声音') + audioSettingsMarkup() : '') +
       heading('动画效果') +
       `<div class="fp-tabs" role="group" aria-label="动画效果">${Object.entries(motionModes)
         .map(([mode, label]) => `<button type="button" data-motion="${mode}" aria-pressed="${motionMode === mode}">${label}</button>`)
@@ -1692,6 +1699,11 @@ export function createPanels(
   })
   root.addEventListener('change', (e) => {
     const input = e.target
+    if (input instanceof HTMLSelectElement && input.id === 'presentation-mode') {
+      if (input.value === 'classic' || input.value === 'v2') setPresentationMode(input.value)
+      refresh()
+      return
+    }
     if (!(input instanceof HTMLInputElement) || !input.matches('[data-import]')) return
     pendingFile = input.files?.[0]
     input.value = ''

@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -36,18 +40,40 @@ jobs:
         run: |
           npm run build:test-console
           npx playwright test --config playwright.console.config.ts
-      - name: Desktop and mobile browser acceptance
-        run: npm run test:e2e -- --workers=1
+
+  linux-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chromium, landscape-chromium, landscape-webkit]
+        presentation: [classic, v2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          npx playwright install --with-deps chromium webkit
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Production browser acceptance
+        env:
+          PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
+        run: npm run test:e2e -- --project=${{ matrix.project }} --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-report
+          name: browser-report-${{ matrix.project }}-${{ matrix.presentation }}
           path: playwright-report/
           retention-days: 14
 
   windows-chromium:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
