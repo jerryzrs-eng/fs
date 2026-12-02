@@ -202,11 +202,9 @@ test('七维正七边形雷达图与独立测试控制台：命令闭环、44px 
   }
 
   // 2) 从设置打开独立测试控制台，核查不遮挡主要游戏区域且主要触控区 >= 44×44px
-  const pillBox = await page.locator('#test-console-pill').boundingBox()
-  expect(pillBox!.height).toBeGreaterThanOrEqual(43.5)
-  expect(pillBox!.width).toBeGreaterThanOrEqual(43.5)
 
   await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
   const openConsoleBtn = page.locator('[data-action="open-test-console"]')
   await expect(openConsoleBtn).toBeVisible()
   const openConsoleBox = await openConsoleBtn.boundingBox()
@@ -334,7 +332,9 @@ test('七维正七边形雷达图与独立测试控制台：命令闭环、44px 
     await closePanel(page)
     await page.setViewportSize({ width: 430, height: 932 })
     await bootPolishPreview(page, true)
-    await page.locator('#test-console-pill').click()
+    await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
     await expect(page.locator('#test-console')).toBeVisible()
     const portraitBox = (await page.locator('#test-console').boundingBox())!
     expect(portraitBox.height).toBeLessThanOrEqual(932 * 0.5)
@@ -346,7 +346,9 @@ test('七维正七边形雷达图与独立测试控制台：命令闭环、44px 
     await closePanel(page)
     await page.setViewportSize({ width: 740, height: 360 })
     await bootPolishPreview(page, true)
-    await page.locator('#test-console-pill').click()
+    await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
     await expect(page.locator('#test-console')).toBeVisible()
     const box740 = (await page.locator('#test-console').boundingBox())!
     expect(box740.width).toBeLessThanOrEqual(740 * 0.4)
@@ -356,13 +358,15 @@ test('七维正七边形雷达图与独立测试控制台：命令闭环、44px 
     // 在 740px 窄横屏下打开右侧主面板时自动收起左侧控制台，防止两侧夹挤遮挡主区
     await openPanel(page, 'people')
     await expect(page.locator('#test-console')).toBeHidden()
-    await expect(page.locator('#test-console-pill')).toBeVisible()
+    await expect(page.locator('#test-console-pill')).toHaveCount(0)
     await closePanel(page)
 
     await page.setViewportSize({ width: 440, height: 956 })
     await bootPolishPreview(page, true)
     await expect(page.locator('html[data-rotated]')).toHaveCount(1)
-    await page.locator('#test-console-pill').click()
+    await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
     await expect(page.locator('#test-console')).toBeVisible()
     if (process.env.SHELTER_SCREENSHOTS && info.project.name === 'landscape-webkit') {
       await page.screenshot({ path: 'docs/screenshots/v030-polish-portrait-440x956-rotated.png', scale: 'css' })

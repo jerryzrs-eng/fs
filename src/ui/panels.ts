@@ -1498,12 +1498,10 @@ export function createPanels(
           : offline === 'dev'
             ? '开发模式'
             : '离线缓存不可用'
-    const testConsoleSection = consoleEnabled
-      ? heading('开发测试', '隔离测试库') +
-        button('open-test-console', 'console', '打开测试控制台', 'fp-wide')
-      : ''
+    if (consoleEnabled && page === 'advanced')
+      return button('back', 'arrow', '返回设置', 'fp-back') +
+        button('open-test-console', 'console', '测试控制台', 'fp-wide')
     return (
-      testConsoleSection +
       heading('本地存档', installStatus) +
       hint('进度自动保存在此设备。导出的 JSON 文件可用于备份或移到另一台设备。') +
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
@@ -1520,7 +1518,9 @@ export function createPanels(
       heading('操作与引导') +
       button('guide', 'log', '查看操作手册', 'fp-wide') +
       heading('进度管理') +
-      button('reset', 'minus', '重新开始游戏', 'fp-wide fp-muted')
+      button('reset', 'minus', '重新开始游戏', 'fp-wide fp-muted') +
+      (consoleEnabled ? button('advanced', 'settings', '高级设置', 'fp-wide') : '') +
+      `<footer class="game-version">岚谷前哨<br>v${import.meta.env.GAME_VERSION}${import.meta.env.BUILD_KIND === 'QA' ? ' · QA' : ''}<br>Build ${import.meta.env.BUILD_SHA}</footer>`
     )
   }
 
@@ -1555,7 +1555,7 @@ export function createPanels(
       }
       body = residentPanel(s, r)
     }
-    const title = equipmentRoute?.type === 'detail' ? '装备详情' : viewNames[view]
+    const title = view === 'settings' && page === 'advanced' ? '高级设置' : equipmentRoute?.type === 'detail' ? '装备详情' : viewNames[view]
     const markup = `<div class="fp-head"><span class="fp-symbol">${icon(viewIcons[view], 22)}</span><h2>${title}</h2>${button('close', 'close', '关闭', 'fp-close')}</div><div class="fp-scroll">${body}</div>`
     if (markup === previousMarkup) return
     const hadFocusWithin = !root.hidden && root.contains(doc.activeElement)
@@ -1618,8 +1618,8 @@ export function createPanels(
     id = target
     pendingFile = undefined
     page =
-      next === 'settings' && target === 'guide'
-        ? 'guide'
+      next === 'settings' && (target === 'guide' || (consoleEnabled && target === 'advanced'))
+        ? target
         : next === 'log' && target === 'rates'
           ? 'rates'
           : ''
@@ -1824,7 +1824,8 @@ export function createPanels(
       return
     }
     const action = d.action
-    if (consoleEnabled && action === 'open-test-console') {
+    if (consoleEnabled && view === 'settings' && action === 'advanced') { setPage('advanced'); return }
+    if (consoleEnabled && page === 'advanced' && action === 'open-test-console') {
       const targetResident = view === 'resident' ? id : undefined
       c.close()
       if (testConsole) testConsole.open(targetResident)

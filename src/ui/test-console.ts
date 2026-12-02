@@ -69,15 +69,6 @@ export function mountTestConsole(
   let selectedStat: Stat = 'S'
   let selectedRoomId = ''
 
-  const pill = doc.createElement('button')
-  pill.type = 'button'
-  pill.id = 'test-console-pill'
-  pill.className = 'fs-tc-pill'
-  pill.dataset.testConsoleToggle = 'true'
-  pill.setAttribute('aria-label', '打开测试控制台')
-  pill.setAttribute('aria-expanded', 'false')
-  pill.innerHTML = `${icon('console', 17)}<span>测试台</span>`
-
   const panel = doc.createElement('aside')
   panel.id = 'test-console'
   panel.className = 'fs-test-console'
@@ -183,7 +174,7 @@ export function mountTestConsole(
     </div>
   `
 
-  container.append(pill, panel)
+  container.append(panel)
 
   const statusEl = panel.querySelector<HTMLElement>('[data-tc-status]')!
   const creditsMeta = panel.querySelector<HTMLElement>('[data-tc-credits-meta]')!
@@ -307,8 +298,6 @@ export function mountTestConsole(
   function applyVisibility(nextOpen: boolean) {
     opened = nextOpen
     panel.hidden = !opened
-    pill.hidden = opened
-    pill.setAttribute('aria-expanded', String(opened))
     if (opened) {
       doc.body.dataset.consoleOpen = 'true'
       creditsInput.value = String(Math.floor(readState(c).resources.credits))
@@ -352,7 +341,6 @@ export function mountTestConsole(
     }
   }
 
-  pill.addEventListener('click', () => applyVisibility(true))
 
   residentSelect.addEventListener('change', () => {
     selectedResidentId = residentSelect.value
@@ -373,7 +361,7 @@ export function mountTestConsole(
       e.preventDefault?.()
       e.stopPropagation()
       applyVisibility(false)
-      pill.focus({ preventScroll: true })
+      c.open('settings', 'advanced')
     }
   })
 
@@ -408,7 +396,7 @@ export function mountTestConsole(
     switch (btn.dataset.tcAction) {
       case 'close':
         applyVisibility(false)
-        pill.focus({ preventScroll: true })
+        c.open('settings', 'advanced')
         return
       case 'set-credits': {
         const amount = Math.trunc(Number(creditsInput.value))
@@ -496,7 +484,6 @@ export function mountTestConsole(
     refresh,
     destroy() {
       delete doc.body.dataset.consoleOpen
-      pill.remove()
       panel.remove()
     },
   }

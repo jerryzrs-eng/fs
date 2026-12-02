@@ -16,7 +16,7 @@ variant = args.variant
 if args.rc and not variant:
     parser.error('--rc requires --variant')
 dist = root / ('dist-test-console' if variant == 'qa' else 'dist')
-version = json.loads((root / 'package.json').read_text())['version']
+version = json.loads((root / 'package.json').read_text())['gameVersion']
 for required in ['index.html', 'sw.js', 'manifest.webmanifest']:
     if not (dist / required).is_file():
         raise SystemExit('Run npm run build before packaging')
