@@ -1,7 +1,7 @@
-import { RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
+import { ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
 import { itemStorage, manageEquipment, storageContribution } from './equipment'
-import { effectiveStat } from './attributes'
+import { collectProduction, collectBatch } from './production'
 import { rescueQuote } from './emergency'
 import { care, careStatus, restoreResident, medicalCapacity, medicalCollectReason, medicalStorage } from './medical'
 import { ignite } from './incidents'
@@ -19,10 +19,11 @@ import {
   workerCap,
 } from './metrics'
 import { cancelPair, lifeStatus, pairReason, updatePopulationPeak } from './population'
-import { earnXP, makeResident } from './people'
+import { makeResident } from './people'
 import { allocateId, clamp, note, random } from './shared'
 
 export * from './metrics'
+export { previewBatch, PRODUCTS } from './production'
 export { incidentStatus } from './combat'
 export { medicalStorage, medicalCollectReason, careStatus } from './medical'
 export { equipmentOf, weaponDamage, itemStorage, receiveItem, orderItemReason, equipItemReason, unequipItemReason, transferItemReason, storageContribution } from './equipment'
@@ -152,41 +153,6 @@ function demolish(state: State, room: Room) {
   return success(state, '已拆除' + ROOM_TYPES[room.kind].name + '，回收 ' + returned + ' 建设券')
 }
 
-function payBatch(state: State, room: Room, rushed: boolean): Result {
-  const resource = ROOM_TYPES[room.kind].resource
-  const team = staff(state, room)
-  const caps = capacity(state)
-  let amount: number
-  if (resource) {
-    amount = Math.min(output(room), caps[resource] - state.resources[resource])
-    state.resources[resource] += amount
-  } else {
-    const store = medicalStorage(state)
-    amount = Math.min(output(room), store.capacity - store.kits)
-    state.medical.kits += amount
-  }
-  const luck = team.reduce((v, p) => v + effectiveStat(state, p, 'L'), 0) / Math.max(1, team.length)
-  const pay = Math.floor(
-    room.size * (RULES.work.pay + RULES.work.luckPay * luck) + (rushed ? RULES.rush.bonusPay : 0)
-  )
-  const reward = resource && amount === 0 ? 0 : pay
-  const earned = Math.min(caps.credits - state.resources.credits, reward)
-  state.resources.credits += earned
-  room.progress = 0
-  for (const p of team) {
-    earnXP(state, p, RULES.work.xp * room.level)
-    if (rushed) p.happiness = Math.min(100, p.happiness + RULES.rush.successMorale)
-  }
-  const label = resource ? RESOURCE_NAMES[resource] : '医疗包'
-  const yieldText =
-    amount === 0 ? label + '仓库已满' : label + ' +' + (amount < 1 ? '不足 1' : Math.floor(amount))
-  return success(
-    state,
-    (rushed ? '加速成功 · ' : '') + yieldText + ' · 建设券 +' + Math.floor(earned),
-    room.id
-  )
-}
-
 function grow(state: State, action: GrowthAction): Result {
   const person = state.residents.find(p => p.id === action.residentId)
   if (!person) return fail('未找到该居民')
@@ -220,6 +186,7 @@ export function emergencyRescueStatus(state: State, residentId: string) {
 }
 
 export function perform(state: State, action: Action): Result {
+  if (action.type === 'collectBatch') return collectBatch(state, action.products)
   if (action.type === 'emergencyRescue') {
     const quote = emergencyRescueStatus(state, action.residentId)
     if (quote.reason) return fail(quote.reason)
@@ -307,14 +274,14 @@ export function perform(state: State, action: Action): Result {
     if (reason) return fail(reason)
   }
   if (action.type === 'collect')
-    return room.progress >= 1 ? payBatch(state, room, false) : fail('这批资源尚未完成')
+    return room.progress >= 1 ? collectProduction(state, room, false) : fail('这批资源尚未完成')
   if (state.incidents.some(i => i.type === 'fire')) return fail('前哨正在救火，请稍后加速')
   if (room.progress >= 1) return fail('请先收取已完成的资源')
   if (!isPowered(state, room)) return fail('房间尚未恢复供电')
   if (!staff(state, room).length) return fail('请先分配工作人员')
   const risk = rushRisk(state, room)
   room.heat = Math.min(RULES.rush.maxHeat, room.heat + RULES.rush.heatPerRush)
-  if (random(state) >= risk) return payBatch(state, room, true)
+  if (random(state) >= risk) return collectProduction(state, room, true)
   room.progress = 0
   for (const p of staff(state, room))
     p.happiness = clamp(p.happiness - RULES.rush.failureMorale, RULES.people.minHappiness, 100)
