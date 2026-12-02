@@ -1,4 +1,4 @@
-# 岚谷前哨 · v0.3.2 战斗与医疗测试版
+# 岚谷前哨 · v0.3.2.1 经营修复版
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 
@@ -6,7 +6,9 @@
 
 ## 开始游玩
 
-下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.2-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.2-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.2.1-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.2.1-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+
+设置页底部显示当前运行的版本及构建提交。QA 的控制台位于「设置 → 高级设置 → 测试控制台」。
 
 ```sh
 python3 -m http.server 8300 --bind 127.0.0.1

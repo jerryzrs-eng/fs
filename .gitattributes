@@ -1,4 +1,4 @@
 * text=auto eol=lf
 *.png binary
 *.zip binary
-vite.config.ts export-subst
+scripts/build-info.ts export-subst
