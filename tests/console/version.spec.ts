@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
-import { gameVersion } from '../../package.json'
+import { readFileSync } from 'node:fs'
+const { gameVersion } = JSON.parse(readFileSync('package.json','utf8'))
 import { boot, openPanel } from '../browser/helpers'
 
 test.use({ hasTouch: true, isMobile: true })
