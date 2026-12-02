@@ -170,6 +170,10 @@ export interface Result {
 }
 export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident' | 'storage'
 export type TestCommand =
+  | { type: 'triggerRaid'; kind: 'raider'; count: number }
+  | { type: 'advanceRaidTo'; phase: Raid['phase'] }
+  | { type: 'setGateHP'; hp: number }
+  | { type: 'prepareRaidReward'; fullStorage: boolean }
   | { type: 'setCredits'; amount: number }
   | { type: 'generateResident' }
   | { type: 'adjustStat'; residentId: string; stat: Stat; delta: 1 | -1 }
