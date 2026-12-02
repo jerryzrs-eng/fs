@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test'
+import { boot, snapshot } from '../browser/helpers'
+import { RAID } from '../../src/config/balance'
+
+test('隔离的 QA 控制台可指定外袭阶段、耐久、敌群和满仓战果', async ({ page }) => {
+  await page.clock.setFixedTime(1_800_000_000_000)
+  await boot(page, '/dist-test-console/?qa=1')
+  await page.locator('#test-console-pill').click()
+  const panel = page.locator('#test-console')
+  const act = (action: string) => panel.locator('[data-tc-action="' + action + '"]').click()
+  await panel.locator('[data-tc-raiders]').fill('2')
+  await act('trigger-raid')
+  await expect.poll(async () => (await snapshot(page)).raid?.enemies.length).toBe(2)
+  await panel.locator('[data-tc-phase]').selectOption('breaching')
+  await act('advance-raid')
+  await expect(panel.locator('[data-tc-raid-status]')).toHaveText('敌群攻门')
+  await panel.locator('[data-tc-gate-hp]').fill('1')
+  await act('gate-hp')
+  await expect.poll(async () => (await snapshot(page)).raid?.gateHp).toBe(1)
+  await panel.locator('[data-tc-phase]').selectOption('combat')
+  await act('advance-raid')
+  await expect(panel.locator('[data-tc-raid-status]')).toHaveText('房内交战')
+  await expect(panel.locator('[data-tc-route]')).toContainText('前哨入口')
+  await panel.locator('[data-tc-full-storage]').check()
+  await act('raid-reward')
+  await expect.poll(async () => (await snapshot(page)).raidRewards[0]).toMatchObject({ credits: RAID.credits, item: RAID.itemKind })
+  await boot(page, '/dist/?qa=1')
+  expect((await snapshot(page)).raidRewards).toEqual([])
+  expect(await page.evaluate(() => 'shelterTest' in window)).toBe(false)
+  await expect(page.locator('[data-tc-section=raid]')).toHaveCount(0)
+})
