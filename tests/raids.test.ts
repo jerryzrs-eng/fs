@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ENTRANCE_LEVELS, RAID, RULES } from '../src/config/balance'
 import type { Room, State } from '../src/core/types'
 import { createGame, entranceStatus, entranceUpgradeQuote, perform, populationCap, recruitWait, weaponDamage } from '../src/systems/game'
+import { decodeSave, encodeSave } from '../src/storage/codec'
 import { connected } from '../src/systems/layout'
 import { capacity } from '../src/systems/metrics'
 import { claimRaidReward, gateDefenseStatus, raidRoute, startRaid, stepRaid } from '../src/systems/raids'
@@ -349,5 +350,50 @@ describe('正式经营命令与外袭联动', () => {
     expect(gateDefenseStatus(s).defenderIds).not.toContain(guard.id)
     expect(perform(s,{type:'assign',residentId:guard.id,roomId:door}).ok).toBe(true)
     expect(s.raid!.deadIds).toContain(guard.id)
+  })
+})
+
+describe('施工期间移动目标的稳定引用', () => {
+  it.each(['build','upgrade'] as const)('%s 触发左侧合并、重定向、拆除及续档后依法改道', operation => {
+    let s = createGame(1_800_000_000_000)
+    s.resources.credits = 9000
+    const oldPower = s.rooms.find(r => r.kind === 'power')!
+    // A second power station on another branch makes later demolition legal.
+    expect(perform(s,{type:'build',kind:'power',x:3,y:0}).ok).toBe(true)
+    let leftId: string | undefined
+    if (operation === 'upgrade') {
+      expect(perform(s,{type:'upgrade',roomId:oldPower.id}).ok).toBe(true)
+      const built = perform(s,{type:'build',kind:'power',x:-6,y:0})
+      expect(built.ok).toBe(true)
+      leftId = built.roomId
+    }
+    for (const p of s.residents) expect(perform(s,{type:'assign',residentId:p.id,roomId:null}).ok).toBe(true)
+    startRaid(s,1)
+    reach(s,'moving')
+    expect(s.raid!.targetId).toBe(oldPower.id)
+    const origin = s.raid!.roomId
+    const group = structuredClone(s.raid!.enemies)
+    const merged = operation === 'build'
+      ? perform(s,{type:'build',kind:'power',x:-6,y:0})
+      : perform(s,{type:'upgrade',roomId:leftId!})
+    expect(merged.ok).toBe(true)
+    expect(merged.roomId).not.toBe(oldPower.id)
+    expect(s.rooms.find(r => r.id === merged.roomId)).toMatchObject({size:2,x:-6})
+    expect(s.raid).toMatchObject({phase:'moving',roomId:origin,targetId:merged.roomId})
+    s = decodeSave(encodeSave(s))
+    expect(s.rooms.some(r => r.id === oldPower.id)).toBe(false)
+    expect(perform(s,{type:'demolish',roomId:merged.roomId!}).ok).toBe(true)
+    expect(s.raid).toMatchObject({phase:'moving',roomId:origin,targetId:null})
+    s = decodeSave(encodeSave(s))
+    stepRaid(s)
+    const next = s.rooms.find(r => r.id === s.raid!.targetId)!
+    expect(connected(s.rooms.find(r => r.id === origin)!,next)).toBe(true)
+    expect(s.raid!.roomId).toBe(origin)
+    expect(s.raid!.remaining).toBe(RAID.moveSeconds)
+    reach(s, 'resolved')
+    expect(s.raid!.visited).not.toContain(oldPower.id)
+    expect(s.raid!.visited).not.toContain(merged.roomId)
+    expect(s.raid!.enemies).toEqual(group)
+    expect(decodeSave(encodeSave(s)).raid!.outcome).toBe('escaped')
   })
 })
