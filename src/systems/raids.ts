@@ -154,6 +154,8 @@ function stepMovement(state: State, raid: Raid) {
   const target = state.rooms.find(room => room.id === raid.targetId)
   const from = state.rooms.find(room => room.id === raid.roomId)
   if (!target || !from || !connected(from, target) || state.incidents.some(i => i.roomId === target.id)) {
+    // A repeatedly interrupted leg consumes the same finite route budget as a completed leg.
+    raid.moves++
     planMovement(state, raid)
     return
   }
