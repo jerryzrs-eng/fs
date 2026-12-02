@@ -125,6 +125,7 @@ export type Action =
   | EquipmentAction
   | { type: 'heal'; residentId: string; expectedHp?: number }
   | { type: 'revive'; residentId: string }
+  | { type: 'emergencyRescue'; residentId: string }
   | { type: 'startPair'; motherId: string; fatherId: string }
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }

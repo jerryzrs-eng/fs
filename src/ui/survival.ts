@@ -2,6 +2,7 @@ import { ENEMY_TYPES } from '../config/balance'
 import type { State } from '../core/types'
 import { incidentStatus } from '../systems/combat'
 import { careStatus, medicalStorage } from '../systems/medical'
+import { emergencyRescueStatus } from '../systems/game'
 import { maxHP } from '../systems/metrics'
 import { esc } from './html'
 import { icon } from './icons'
@@ -24,11 +25,15 @@ export function residentCare(s: State, id: string, pending: boolean) {
   const care = careStatus(s, id)
   if (!care) return ''
   const dead = care.hp === 0
+  const aid = dead && care.reviveReason && !s.residents.some(p => p.hp > 0) ? emergencyRescueStatus(s, id) : null
+  if (aid && aid.eligible) return `<section class="sv-care" data-care="${esc(id)}"><strong>前哨紧急救援</strong>
+    <p>前哨已全灭，床位已满。可用剩余 ${aid.cost} 券救回一人，恢复生产；其余居民按常规费用复活。</p>
+    <button type="button" class="fp-btn fp-primary" data-action="emergencyRescue" ${pending ? 'disabled' : ''}>救援这名居民</button></section>`
   const action = dead ? 'revive' : 'heal'
   const reason = dead ? care.reviveReason : care.healReason
   const cost = dead ? `${care.reviveCost} 建设券` : '1 医疗包'
   const resultHP = dead ? care.reviveHP : care.hp + care.healHP
-  const detail = reason ?? `恢复至 ${Math.ceil(resultHP)} / ${care.maxHP} 生命`
+  const detail = (aid && aid.reason) || (reason ?? `恢复至 ${Math.ceil(resultHP)} / ${care.maxHP} 生命`)
   return `<section class="sv-care" data-care="${esc(id)}">${medicalStock(s)}
     <div class="sv-care-action"><span>${esc(detail)}</span><button type="button" class="fp-btn fp-primary" data-action="${action}" data-hp="${care.hp}" ${reason || pending ? 'disabled' : ''}>${icon(dead ? 'heart' : 'medbay', 16)}${dead ? '复活' : '治疗'} · ${cost}</button></div></section>`
 }

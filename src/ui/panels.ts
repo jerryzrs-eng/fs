@@ -1887,6 +1887,7 @@ export function createPanels(
         })
         return
       case 'heal':
+      case 'emergencyRescue':
       case 'revive': {
         if (view !== 'resident' || !id || (e as MouseEvent).detail > 1) return
         const request = action === 'heal' ? { type: action, residentId: id, expectedHp: Number(d.hp) } : { type: action, residentId: id }
