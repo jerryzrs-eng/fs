@@ -20,7 +20,12 @@ test('覆盖更新：旧标签保持旧运行代码，新标签使用新缓存�
     await page.waitForFunction(async()=> (await navigator.serviceWorker.ready).waiting?.state==='installed')
     await expect(page.locator('.game-version')).toHaveCount(0)
     const next=await context.newPage()
+    await next.goto('/dist/manifest.webmanifest')
     await page.close()
+    await next.waitForFunction(async scope=>{
+      const registration=await navigator.serviceWorker.getRegistration(scope)
+      return registration?.active?.state==='activated' && !registration.waiting
+    },url)
     await boot(next,url)
     await openPanel(next,'settings')
     await expect(next.locator('.game-version')).toContainText('Build '+execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).slice(0,7))
