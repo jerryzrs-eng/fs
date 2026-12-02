@@ -11,6 +11,10 @@
 
 从固定源码的干净归档执行 npm ci，200 项单元及组件断言通过，TypeScript、生产与 QA 构建通过。在候选工作树再次构建并打包，两份 ZIP 分别逐字节复现。实际解压两个 ZIP，逐文件比较构建目录。在 Linux Chromium 141 和 Linux WebKit 26 上，四次停止源站、关闭页面、重新打开 V2 均成功，完整经营状态一致，50 个候选资源路径可离线读取。[离线包原始核验](../evidence/presentation-v2/package-checks.json)
 
+## 正式入口与 CI
+
+交付源码的双构建、QA 端到端 5 项、Linux 三个 Playwright 配置及 Windows Chromium 均通过。Linux 上按 Classic 和 V2 各运行同一套用例，每轮桌面 Chromium 47 通过/12 跳过、横屏 Chromium 56/3、横屏 WebKit 54/5；每轮共 157 通过、20 跳过。Windows Chromium 47 通过/12 跳过。数字包含原有预览页组件用例和正式入口测试；平台、横屏专用及独立录像采集有各自运行条件。双表现层状态一致性的 45 个检查点另有最终 Production 包的逐字段数据。[全量回归 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967321) · [最终包三平台矩阵与长跑 CI](https://github.com/jerryzrs-eng/fs/actions/runs/46858967364)
+
 ## 发布判断
 
 候选提供完整游戏及独立回退开关。建议维持 Classic 默认。最终 Production 在三平台各跑完 12 组压力病例。96 人、740×360、DPR 3 快速移动时，Classic/V2 绘制间隔 P95 为 Linux Chromium 33.2/33.3 ms、Windows Chromium 16.8/33.3 ms、Linux WebKit 139/143 ms。三套采样的入口 JS SHA-256 与 ZIP 完全相同。按镜头投影尺寸调整人物纹理后，实测 96 人远景人物表面从 10.35 MiB 降至 2.47 MiB，近景恢复 3×，主画布维持 DPR 3；移动长帧仍有反例。各组原始记录保留对应源码或实际入口哈希。[三平台压力、两次 15 分钟长跑及内存对照](../evidence/presentation-v2/perf/README.md) · [最终人物调整及 ABBA 配对样本](ACTORS.md)
