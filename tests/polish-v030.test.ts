@@ -190,16 +190,17 @@ describe('v0.3.0 体验优化：性别一致头像、Phaser 动画图集、正�
     const consoleEl = app.querySelector('#test-console')!
     const pillEl = app.querySelector<MiniButtonElement>('#test-console-pill')!
     expect(consoleEl.hidden).toBe(true)
-    expect(pillEl.hidden).toBe(false)
+    expect(pillEl).toBeNull()
 
     // 从设置页打开控制台：自动收起右侧设置面板，展开左侧独立控制台
     panels.open('settings')
+    host2.querySelector<MiniButtonElement>('[data-action="advanced"]')!.click()
     const openBtn = host2.querySelector<MiniButtonElement>('[data-action="open-test-console"]')!
     expect(openBtn).toBeTruthy()
     openBtn.click()
     expect(host2.hidden).toBe(true)
     expect(consoleEl.hidden).toBe(false)
-    expect(pillEl.hidden).toBe(true)
+
 
     // (a) setCredits
     consoleEl.querySelector<MiniButtonElement>('[data-tc-credit-preset="5000"]')!.click()

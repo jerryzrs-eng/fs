@@ -160,7 +160,7 @@ async function start() {
           return result
         }
         const guide = ['collect', 'assign', 'build']
-        if (guide[next.tutorial] === action.type)
+        if (guide[next.tutorial] === (action.type === 'collectBatch' ? 'collect' : action.type))
           perform(next, { type: 'guide', step: next.tutorial === 2 ? 99 : next.tutorial + 1 })
         // The state shown to the player must survive an immediate reload after success.
         try {

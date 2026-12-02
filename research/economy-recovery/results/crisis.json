@@ -1,0 +1,242 @@
+[
+  {
+    "mode": "A",
+    "seed": 731,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "A",
+    "seed": 7331,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "A",
+    "seed": 41819,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "A",
+    "seed": 6073,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "A",
+    "seed": 91909,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "A",
+    "seed": 10657,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 731,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 7331,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 41819,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 6073,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 91909,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "B",
+    "seed": 10657,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 731,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 7331,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 41819,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 6073,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 91909,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "C",
+    "seed": 10657,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 731,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 7331,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 41819,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 6073,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 91909,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "D",
+    "seed": 10657,
+    "living": 0,
+    "batches": 0,
+    "regularCost": 0,
+    "wallet": 0
+  },
+  {
+    "mode": "E",
+    "seed": 731,
+    "living": 2,
+    "batches": 12,
+    "regularCost": 90,
+    "wallet": 6
+  },
+  {
+    "mode": "E",
+    "seed": 7331,
+    "living": 2,
+    "batches": 9,
+    "regularCost": 90,
+    "wallet": 9
+  },
+  {
+    "mode": "E",
+    "seed": 41819,
+    "living": 2,
+    "batches": 10,
+    "regularCost": 90,
+    "wallet": 0
+  },
+  {
+    "mode": "E",
+    "seed": 6073,
+    "living": 2,
+    "batches": 10,
+    "regularCost": 90,
+    "wallet": 0
+  },
+  {
+    "mode": "E",
+    "seed": 91909,
+    "living": 2,
+    "batches": 12,
+    "regularCost": 90,
+    "wallet": 6
+  },
+  {
+    "mode": "E",
+    "seed": 10657,
+    "living": 2,
+    "batches": 10,
+    "regularCost": 90,
+    "wallet": 0
+  }
+]

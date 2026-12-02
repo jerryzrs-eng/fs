@@ -14,7 +14,9 @@ test('七维加减立即提交；连点、档案雷达、列表、刷新与导�
   await page.locator('[data-action=equip]').click()
   await expect.poll(async () => (await snapshot(page)).items.find(item => item.kind === 'workGloves')!.holderId).toBe(resident.id)
   await page.locator('[data-action=toggle-stats-list]').click()
-  await page.locator('#test-console-pill').click()
+  await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
   const consolePanel = page.locator('#test-console')
   const step = (name: string) => consolePanel.locator(`[data-tc-action="${name}"]`)
   for (const stat of ['S', 'P', 'E', 'C', 'I', 'A', 'L'] as const) {
@@ -24,6 +26,12 @@ test('七维加减立即提交；连点、档案雷达、列表、刷新与导�
     await step('stat-dec').click()
     expected[stat]++
     await expect(page.locator('[data-tc-stat-value]')).toHaveValue(String(expected[stat]))
+  }
+  await step('close').click()
+  await openPanel(page, 'people')
+  await page.locator(`[data-resident="${resident.id}"]`).first().click()
+  await page.locator('[data-action=toggle-stats-list]').click()
+  for (const stat of ['S','P','E','C','I','A','L'] as const) {
     const effective = expected[stat] + (stat === 'S' ? 2 : 0)
     await expect(page.locator(`[data-radar-axis="${stat}"]`)).toHaveAttribute('data-radar-value', String(effective))
     await expect(page.locator(`[data-stats-list] [data-stat="${stat}"] strong`)).toHaveText(String(effective) + (stat === 'S' ? '+2' : ''))
@@ -36,7 +44,9 @@ test('七维加减立即提交；连点、档案雷达、列表、刷新与导�
   const bytes = await readFile((await (await download).path())!)
   expect(decodeSave(bytes.toString('utf8')).residents[0].stats).toEqual(expected)
   await closePanel(page)
-  await page.locator('#test-console-pill').click()
+  await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
   await step('arm-reset').click()
   await step('confirm-reset').click()
   await expect.poll(async () => (await snapshot(page)).items.find(item => item.kind === 'workGloves')!.holderId).toBeNull()

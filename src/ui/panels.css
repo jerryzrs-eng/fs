@@ -1254,3 +1254,5 @@
 .sv-stock img { width: 30px; height: 30px; }
 .sv-care-action { justify-content: space-between; margin-top: 4px; font-size: 12px; }
 .sv-care-action .fp-btn, .sv-defender .fp-btn, .sv-battle .fp-btn { min-height: 44px; }
+
+.game-version { margin: 16px auto 4px; text-align: center; font-size: 11px; line-height: 1.45; color: #64695e; }

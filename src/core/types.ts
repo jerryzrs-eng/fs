@@ -1,6 +1,13 @@
 export type Kind = 'entrance' | 'lift' | 'power' | 'diner' | 'water' | 'quarters'
   | 'medbay' | 'storageRoom' | 'strengthRoom' | 'perceptionRoom' | 'agilityRoom' | 'intelligenceRoom' | 'enduranceRoom' | 'charismaRoom' | 'luckRoom'
 export type Resource = 'power' | 'food' | 'water' | 'credits'
+export type Product = Exclude<Resource, 'credits'> | 'kits'
+export interface BatchSummary {
+  rooms: { roomId: string; product: Product; amount: number; credits: number }[]
+  received: Record<Product, number>
+  credits: number
+  skipped: { roomId: string; reason: 'full' | 'unfinished' | 'incident' | 'unselected' }[]
+}
 export type Stat = 'S' | 'P' | 'E' | 'C' | 'I' | 'A' | 'L'
 export interface Gear {
   kind: 'workGloves'
@@ -122,9 +129,11 @@ export interface State {
 }
 export type Action =
   | GrowthAction
+  | { type: 'collectBatch'; products?: Product[] }
   | EquipmentAction
   | { type: 'heal'; residentId: string; expectedHp?: number }
   | { type: 'revive'; residentId: string }
+  | { type: 'emergencyRescue'; residentId: string }
   | { type: 'startPair'; motherId: string; fatherId: string }
   | { type: 'cancelPair'; residentId: string }
   | { type: 'giveBirth'; motherId: string }
@@ -137,6 +146,7 @@ export interface Result {
   ok: boolean
   message: string
   roomId?: string
+  batch?: BatchSummary & { experience: { residentId: string; level: number; xp: number }[] }
 }
 export type View = 'build' | 'people' | 'log' | 'settings' | 'room' | 'resident' | 'storage'
 export type TestCommand =
