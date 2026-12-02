@@ -24,6 +24,7 @@ test('覆盖更新：旧标签保持旧运行代码，新标签使用新缓存�
     await boot(next,url)
     await openPanel(next,'settings')
     await expect(next.locator('.game-version')).toContainText('Build '+execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).slice(0,7))
+    expect((await snapshot(next)).started).toBe(old.started)
     expect((await snapshot(next)).residents.map(p=>p.id)).toEqual(old.residents.map(p=>p.id))
     await next.close()
   } finally {rmSync(dir,{recursive:true,force:true})}
