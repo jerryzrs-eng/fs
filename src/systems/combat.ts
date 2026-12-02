@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { roomHazard } from './room-hazard'
 import { RAID, ENEMY_TYPES, ROOM_TYPES, RULES } from '../config/balance'
 import type { DamageRange, Enemy, Raider, EnemyKind, InfestationIncident, Resident, Result, Room, State } from '../core/types'
@@ -78,7 +79,7 @@ export function incidentStatus(state: State, roomId: string) {
   const room = state.rooms.find(r => r.id === roomId)
   if (!event || !room) return null
   const crew = staff(state, room)
-  const eligible = state.residents.filter(p => p.hp > 0 && canRescue(p))
+  const eligible = state.residents.filter(p => p.hp > 0 && canRescue(p) && !isAway(state,p.id))
   return {
     ...event,
     defenderIds: eligible.filter(p => p.roomId === roomId).map(p => p.id),

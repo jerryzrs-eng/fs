@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { claimRaidReward } from './raids'
 import { roomHazard } from './room-hazard'
 import { RAID, RESOURCE_NAMES, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } from '../config/balance'
@@ -26,6 +27,9 @@ import { allocateId, clamp, note, random } from './shared'
 import { entranceUpgradeQuote } from './entrance'
 export { entranceStatus, entranceUpgradeQuote } from './entrance'
 export { gateDefenseStatus, raidRoute } from './raids'
+import { dispatchExpedition } from './expedition'
+import { claimExpedition, recallExpedition, recoverExpedition } from './expedition-simulation'
+export { dispatchQuote, expeditionList, expeditionStatus } from './expedition'
 export * from './metrics'
 export { incidentStatus } from './combat'
 export { medicalStorage, medicalCollectReason, careStatus } from './medical'
@@ -233,6 +237,10 @@ const pairMessages: Record<PairReason, string> = {
 }
 
 export function perform(state: State, action: Action): Result {
+  if (action.type === 'dispatchExpedition') return dispatchExpedition(state,action)
+  if (action.type === 'recallExpedition') return recallExpedition(state,action.tripId)
+  if (action.type === 'recoverExpedition') return recoverExpedition(state,action.tripId)
+  if (action.type === 'claimExpedition') return claimExpedition(state,action.tripId)
   if (action.type === 'claimRaidReward') return claimRaidReward(state, action.raidId)
   if (action.type === 'heal' || action.type === 'revive') return care(state, action)
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
@@ -284,6 +292,7 @@ export function perform(state: State, action: Action): Result {
   if (action.type === 'assign') {
     const p = state.residents.find((person) => person.id === action.residentId)
     if (!p) return fail('未找到该居民')
+    if (isAway(state,p.id)) return fail('居民外出期间无法派岗')
     if (p.hp <= 0) return fail('已故居民不能派岗')
     if (p.adultAt !== null) return fail('儿童成年后才可派岗')
     const dest = state.rooms.find((room) => room.id === action.roomId)

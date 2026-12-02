@@ -1,4 +1,5 @@
 import type { Action, Controller, State } from './core/types'
+import { expeditionCommits } from './systems/expedition'
 import { raidCommit } from './systems/raid-events'
 import { advance, createGame, perform } from './systems/game'
 import {
@@ -135,9 +136,10 @@ async function start() {
     panels.refresh(mergedFrom, mergedInto)
   }
 
-  function publish(next: State) {
+  function publish(next: State, trips = expeditionCommits(state,next)) {
     const delta = raidCommit(state, next)
     state = next
+    for (const detail of trips) window.dispatchEvent(new CustomEvent('ridgepost:expedition-commit',{detail}))
     if (delta) window.dispatchEvent(new CustomEvent('ridgepost:raid-commit', { detail: delta }))
   }
 
@@ -255,14 +257,15 @@ async function start() {
       if (blocked || at - state.lastTick < 1000) return
       const next = structuredClone(state)
       advanceCandidate(next, at)
-      const mustSave = !!state.raid || !!next.raid || state.incidents.some(i => i.type === 'infestation')
+      const trips = expeditionCommits(state,next)
+      const mustSave = trips.length > 0 || !!state.raid || !!next.raid || state.incidents.some(i => i.type === 'infestation')
         || next.incidents.some(i => i.type === 'infestation') || next.nextId !== state.nextId
         || state.lastTick < offlineThrough || performance.now() - lastAutosave >= autosaveInterval
       if (mustSave) {
         await write(next)
         lastAutosave = performance.now()
       }
-      publish(next)
+      publish(next,trips)
       if (!suspended) refresh()
     }).catch(() => {})
   }, 1000)
