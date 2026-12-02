@@ -348,7 +348,7 @@ export class Chamber {
     powered: boolean,
     incidentOrBurning: Incident | boolean | undefined,
     trainingActive = false,
-    guards = false, t = 0, still = false, medicalSpace = 0, deferFire = false
+    guards = false, t = 0, still = false, medicalSpace = 0, deferFire = false, externalCombat = false
   ) {
     const spec = roomSpec(room.kind)
     this.progress.setScale(Math.min(1, Math.max(0, room.progress)), 1)
@@ -363,7 +363,7 @@ export class Chamber {
     this.battle?.sync(fight, guards, t, still)
     if (this.infested && !fight) this.clearUntil = performance.now() + 1700
     this.infested = !!fight
-    const hazard = burning || !!fight
+    const hazard = burning || !!fight || externalCombat
     this.burning = burning
     this.trainingActive = trainingActive && powered && !hazard
     for (const light of this.paceLights) light.setVisible(this.trainingActive)
@@ -395,7 +395,7 @@ export class Chamber {
     if (this.heatRatio > 0 || this.outageAlert) this.ensureHazardLayer()
 
     const medbayFull = room.kind === 'medbay' && medicalSpace <= 0 && room.progress >= 1
-    const notice = burning ? '火情' : fight ? '虫警 · ' + fight.enemies.length : performance.now() < this.clearUntil ? '虫群已清除' : medbayFull ? '药柜已满' : !powered && room.progress < 1 ? '待供电' : ''
+    const notice = externalCombat ? '外袭交战' : burning ? '火情' : fight ? '虫警 · ' + fight.enemies.length : performance.now() < this.clearUntil ? '虫群已清除' : medbayFull ? '药柜已满' : !powered && room.progress < 1 ? '待供电' : ''
     if (notice && !this.notice) {
       this.notice = lettering(this.root.scene, this.width - 8, 7, notice, 11, '#ffddb1')
         .setOrigin(1, 0)

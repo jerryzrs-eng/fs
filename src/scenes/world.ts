@@ -13,6 +13,7 @@ import { ENEMY_TYPES, ITEM_TYPES, ROOM_TYPES, RULES } from '../config/balance'
 import { bindGestures, type Point } from '../input/gestures'
 import { workerCap, maxHP, medicalStorage } from '../systems/game'
 import { prepareBattleFrames } from './battle'
+import { RaidPresentation, preloadRaidPresentation } from './raid-presentation'
 import {
   TRAINING_ROOM_KINDS,
   dispatchAction,
@@ -190,7 +191,8 @@ class ShelterScene extends Phaser.Scene {
   private homeScale = 1
   private cut = new Set<string>()
   private hazardIds = new Set<string>()
-  private infestedIds = new Set<string>()
+  private combatRoomIds = new Set<string>()
+  private raidView!: RaidPresentation
   private placing: PresentationKind | null = null
   private carrying: { id: string; position: Point } | null = null
   private syncNext = 0
@@ -217,6 +219,7 @@ class ShelterScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadRaidPresentation(this, art, this.artDensity)
     this.load.svg('vector:panorama', art + 'landscape.svg', { width: 2048, height: 256 })
     for (const item of weaponSpecs) {
       this.load.svg('vector:' + item.icon, art + item.icon + '-carried.svg', {
@@ -323,6 +326,8 @@ class ShelterScene extends Phaser.Scene {
     this.backdropSource.add([this.skyFill, this.sky, this.soil, this.staticWorld])
     this.world.add([this.rooms, this.liftCabs, this.residents, this.combatMarks, this.outlines, this.dragLayer])
 
+    this.raidView = new RaidPresentation(this, this.world, this.residents)
+
     for (let i = 0; i < RULES.grid.floors; i++) {
       this.depthMarkers.push(
         lettering(this, 0, 0, 'B' + String(i + 1).padStart(2, '0'), 10, '#b6c0ae')
@@ -355,6 +360,7 @@ class ShelterScene extends Phaser.Scene {
     })
     const unregister = registerResources('scene', () => this.resourceStats())
     const onHide = () => {
+      this.raidView.resetMotion()
       // Rebind any live sprites to their baseline textures before releasing their bitmaps.
       if (this.environmentArt.suspend()) this.sync()
       if (this.sceneV2) {
@@ -370,6 +376,7 @@ class ShelterScene extends Phaser.Scene {
     }
     const onShow = () => {
       if (document.hidden) return
+      this.raidView.resetMotion()
       this.environmentArt.resume()
       this.lastFrameNow = performance.now()
       if (this.hiddenAt !== null) {
@@ -438,6 +445,8 @@ class ShelterScene extends Phaser.Scene {
       },
     })
     const unbindScene = () => {
+      if (!this.connected) return
+      this.raidView.destroy()
       unregister()
       modeListener()
       this.environmentArt.destroy()
@@ -756,7 +765,7 @@ class ShelterScene extends Phaser.Scene {
         : room.kind === 'lift'
           ? 0
           : 2 * room.size
-      const staffed = st.residents.filter((person) => person.roomId === room.id).length
+      const staffed = st.residents.filter((person) => person.roomId === room.id && person.hp > 0).length
       const burning = this.hazardIds.has(room.id)
       const spec = roomSpec(room.kind)
       if (room.kind === 'lift' || cap <= 0) {
@@ -766,8 +775,9 @@ class ShelterScene extends Phaser.Scene {
       } else if (v03 && life && burning && !life.canRescue) {
         tone = 'warn'
         color = 0xe57a64
-        label = spec.name + (this.infestedIds.has(room.id) ? ' · 虫群禁入' : ' · 火情禁入')
-      } else if (resident.roomId === room.id || (!resident.roomId && room.kind === 'entrance')) {
+        label = spec.name + (st.raid?.roomId === room.id && st.raid.phase === 'combat' ? ' · 外袭禁入'
+          : this.combatRoomIds.has(room.id) ? ' · 虫群禁入' : ' · 火情禁入')
+      } else if (resident.roomId === room.id) {
         tone = 'neutral'
         color = 0xe8db9e
         label = spec.name + ' · 当前岗位'
@@ -780,7 +790,7 @@ class ShelterScene extends Phaser.Scene {
         color = 0xaef0b2
         const tStat = roomTrainingStat(room.kind)
         const actionText = burning
-          ? (this.infestedIds.has(room.id) ? '增援战斗' : '紧急灭火')
+          ? (this.combatRoomIds.has(room.id) ? '增援战斗' : '紧急灭火')
           : tStat
             ? `训练 ${tStat}`
             : spec.resource || room.kind === 'medbay'
@@ -916,6 +926,9 @@ class ShelterScene extends Phaser.Scene {
     const trainingReady = inTrainingRoom && !burning && tv?.status === 'ready'
     const spec = roomSpec(room.kind)
 
+    if (person.awaitingAssignment && room.kind === 'entrance') {
+      return { x: left + 13 + (index % 3) * 8, y: y + 6, flip: false, slot: index % 2 }
+    }
     if (burning && (isChild || isMaternity)) {
       return {
         x: isChild ? left + 24 + (index % 2) * 14 : left + w - 26 - (index % 2) * 14,
@@ -924,7 +937,7 @@ class ShelterScene extends Phaser.Scene {
         slot: index % 2,
       }
     }
-    if (this.infestedIds.has(room.id)) {
+    if (this.combatRoomIds.has(room.id)) {
       const x = left + 24 + ((w * .48 - 28) * (index + .5)) / people.length
       return { x, y, flip: false, slot: index % 2 }
     }
@@ -976,6 +989,7 @@ class ShelterScene extends Phaser.Scene {
 
   private sync() {
     const st = readState(this.control)
+    this.raidView.sync(st, this.animClock)
     this.environmentArt.sync(st)
     let changedRooms = false
     const existing = new Set(st.rooms.map((r) => r.id))
@@ -994,7 +1008,12 @@ class ShelterScene extends Phaser.Scene {
     this.hazardIds = new Set(incidentByRoom.keys())
     const medical = st.medical ? medicalStorage({ rooms: st.rooms as Room[], medical: st.medical }) : null
     const medicalSpace = medical ? medical.capacity - medical.kits : 0
-    this.infestedIds = new Set(st.incidents.filter(i => i.type === 'infestation').map(i => i.roomId))
+    this.combatRoomIds = new Set(st.incidents.filter(i => i.type === 'infestation').map(i => i.roomId))
+    const raidRoom = st.raid?.phase === 'combat' ? st.raid.roomId : null
+    if (raidRoom) {
+      this.hazardIds.add(raidRoom)
+      this.combatRoomIds.add(raidRoom)
+    }
     for (const room of st.rooms) {
       const key = [this.environmentArt.texture(room.kind), room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
@@ -1020,7 +1039,7 @@ class ShelterScene extends Phaser.Scene {
       const fighting = incident?.type === 'infestation' && st.residents.some(p =>
         p.roomId === room.id && p.hp > 0 && p.adultAt == null && !p.pregnancy)
       const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive,
-        fighting, this.animClock, this.still, medicalSpace, this.sceneV2)
+        fighting, this.animClock, this.still, medicalSpace, this.sceneV2, room.id === raidRoom)
       if (this.sceneV2 && !entry.view.root.visible) entry.view.stepTimers(0, true)
       if (lightingChanged) {
         this.chunks.invalidate(entry.view)
@@ -1040,7 +1059,8 @@ class ShelterScene extends Phaser.Scene {
       '|' +
       Math.floor(st.resources.credits) +
       '|' +
-      st.incidents.map((i) => i.roomId).join(',')
+      st.incidents.map((i) => i.roomId).join(',') +
+      '|' + (st.raid?.phase === 'moving' || st.raid?.phase === 'combat' ? st.raid.roomId : '')
     if (key !== this.sitesKey) {
       this.sitesKey = key
       this.drawSites(st)
@@ -1197,7 +1217,7 @@ class ShelterScene extends Phaser.Scene {
           this.people.set(p.id, walker)
         }
 
-        if (p.hp < walker.hp && this.infestedIds.has(roomId)) walker.lastHit = this.animClock
+        if (p.hp < walker.hp && this.combatRoomIds.has(roomId)) walker.lastHit = this.animClock
         if (p.hp > walker.hp && (walker.hp === 0 || p.hp - walker.hp > 1)) {
           walker.revived = walker.hp === 0
           walker.recoveredUntil = performance.now() + 1200
@@ -1429,7 +1449,7 @@ class ShelterScene extends Phaser.Scene {
         if (!inTransit) {
           const stationedMs = Math.max(0, t - walker.stationedAt)
           const allowMicroPatrol =
-            !this.still && person.hp > 0 &&
+            !this.still && person.hp > 0 && !person.awaitingAssignment &&
             stationedMs > 4_500 &&
             !burning &&
             !trainingActive &&
@@ -1486,6 +1506,9 @@ class ShelterScene extends Phaser.Scene {
             x = walker.groundPos.x
             y = walker.groundPos.y
             flip = walker.lastFlip
+          } else if (person.awaitingAssignment && room.kind === 'entrance') {
+            visualState = 'idle'
+            clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
           } else if (burning) {
             if (isChild) {
               visualState = 'evade'
@@ -1493,7 +1516,7 @@ class ShelterScene extends Phaser.Scene {
             } else if (isMaternity) {
               visualState = 'evade'
               clip = 'preg-evade'
-            } else if (this.infestedIds.has(id)) {
+            } else if (this.combatRoomIds.has(id)) {
               const hit = !this.still && t - walker.lastHit < 340
               visualState = hit ? 'hit' : 'combat'
               clip = hit ? 'hit' : walker.weapon ? 'aim' : 'strike'
@@ -1593,7 +1616,7 @@ class ShelterScene extends Phaser.Scene {
         } else if (!inTransit && life?.phase === 'birthReady') {
           const tagFloat = this.still ? 0 : Math.sin(t / 320 + walker.phase) * 1.5
           const text =
-            life.birthBlock === 'full' ? '满床' : life.birthBlock === 'fire' ? '暂缓' : '待产'
+            life.birthBlock === 'full' ? '满床' : life.birthBlock ? '暂缓' : '待产'
           this.showWalkerTag(
             walker,
             text,
@@ -1714,6 +1737,7 @@ class ShelterScene extends Phaser.Scene {
     this.actorRenderer.begin(this.z)
     this.directScene = moving
     this.animatePeople(this.animClock)
+    this.raidView.paint(this.animClock, this.still, renderQuality)
     if (this.sceneV2) {
       const interval = this.detail.band === 'overview' ? 90 : this.detail.band === 'middle' ? 40 : 0
       if (now - this.detailUpdatedAt >= interval || this.still) {
@@ -1834,6 +1858,7 @@ class ShelterScene extends Phaser.Scene {
       lifts,
       fires,
       battles,
+      raid: this.raidView.snapshot(),
       sites,
       placing: this.placing,
       zoom: this.z,
