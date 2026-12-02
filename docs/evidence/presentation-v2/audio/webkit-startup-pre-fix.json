@@ -1,0 +1,31 @@
+{
+  "browser": "Playwright WebKit 2215 / Linux",
+  "assertion": "first gesture must precede context unlock",
+  "expected": "locked",
+  "observed": {
+    "maxDecodedBytes": 33554432,
+    "maxVoices": 12,
+    "maxLoads": 4,
+    "state": "running",
+    "decodedBytes": 9479568,
+    "reservedBytes": 0,
+    "buffers": 3,
+    "voices": 3,
+    "nodes": 12,
+    "initMs": 55,
+    "decodeMs": -9602,
+    "decodes": 3,
+    "loading": 0,
+    "pending": 0,
+    "played": 3,
+    "failed": 0,
+    "music": "music.daily",
+    "music.daily": 1,
+    "ambient.shelter": 1,
+    "ambient.lift": 1,
+    "throttled": 0,
+    "dropped": 0,
+    "stolen": 0
+  },
+  "timingNote": "Playwright fixed clock produced an invalid cumulative decode time. Follow-up fixes Date.now alone for this test."
+}

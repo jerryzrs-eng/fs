@@ -1,0 +1,78 @@
+[
+  {
+    "project": [
+      "desktop",
+      "chromium"
+    ],
+    "assertion": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"music.daily\"\nReceived: \"\"\n\nCall Log:\n- Timeout 8000ms exceeded while waiting on the predicate",
+    "finalStats": {
+      "maxDecodedBytes": 33554432,
+      "maxVoices": 12,
+      "maxLoads": 4,
+      "state": "running",
+      "decodedBytes": 46744,
+      "reservedBytes": 0,
+      "buffers": 1,
+      "voices": 0,
+      "nodes": 6,
+      "initMs": 83,
+      "decodeMs": 469,
+      "decodes": 13,
+      "loading": 0,
+      "pending": 0,
+      "played": 19,
+      "failed": 6,
+      "music": "",
+      "ambient.shelter": 2,
+      "ui.click": 8,
+      "ambient.lift": 2,
+      "music.daily": 2,
+      "resident.recruit": 1,
+      "music.combat": 1,
+      "resident.attack": 1,
+      "enemy.hit": 1,
+      "combat.win": 1,
+      "throttled": 2,
+      "dropped": 0,
+      "stolen": 0
+    }
+  },
+  {
+    "project": [
+      "landscape",
+      "chromium"
+    ],
+    "assertion": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"music.daily\"\nReceived: \"\"\n\nCall Log:\n- Timeout 8000ms exceeded while waiting on the predicate",
+    "finalStats": {
+      "maxDecodedBytes": 33554432,
+      "maxVoices": 12,
+      "maxLoads": 4,
+      "state": "running",
+      "decodedBytes": 46744,
+      "reservedBytes": 0,
+      "buffers": 1,
+      "voices": 0,
+      "nodes": 6,
+      "initMs": 191,
+      "decodeMs": 999,
+      "decodes": 13,
+      "loading": 0,
+      "pending": 0,
+      "played": 19,
+      "failed": 6,
+      "music": "",
+      "ui.click": 8,
+      "ambient.shelter": 2,
+      "ambient.lift": 2,
+      "music.daily": 2,
+      "resident.recruit": 1,
+      "music.combat": 1,
+      "resident.attack": 1,
+      "enemy.hit": 1,
+      "combat.win": 1,
+      "throttled": 2,
+      "dropped": 0,
+      "stolen": 0
+    }
+  }
+]

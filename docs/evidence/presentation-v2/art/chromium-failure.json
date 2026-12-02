@@ -1,0 +1,66 @@
+{
+  "platform": "linux",
+  "browser": "chromium",
+  "version": "141.0.7390.37",
+  "blocked": true,
+  "verifiedPanelImageFallback": true,
+  "source": "tests/fixtures/saves/survival-v5.json",
+  "initial": {
+    "decodedBytes": 0,
+    "pending": 0,
+    "textures": 0,
+    "errors": 0,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "initialV2": {
+    "decodedBytes": 890880,
+    "pending": 0,
+    "textures": 2,
+    "errors": 1,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "hidden": {
+    "decodedBytes": 0,
+    "pending": 0,
+    "textures": 0,
+    "errors": 1,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "resumed": {
+    "decodedBytes": 890880,
+    "pending": 0,
+    "textures": 2,
+    "errors": 2,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "economy": {
+    "decodedBytes": 222720,
+    "pending": 0,
+    "textures": 2,
+    "errors": 3,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "classic": {
+    "decodedBytes": 0,
+    "pending": 0,
+    "textures": 0,
+    "errors": 3,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "restored": {
+    "decodedBytes": 222720,
+    "pending": 0,
+    "textures": 2,
+    "errors": 4,
+    "limitTextures": 3,
+    "limitBytes": 3626496
+  },
+  "stateFieldsEqual": true,
+  "pageErrors": []
+}

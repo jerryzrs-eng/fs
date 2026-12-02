@@ -1,0 +1,186 @@
+{
+  "engine": "141.0.7390.37",
+  "scenario": "survival",
+  "checkpoints": [
+    {
+      "label": "仓库初始档",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "918c4ef546c583e6e6fcc5fdc8308ef13e58c5356b10136dae59919d356aaad5",
+        "918c4ef546c583e6e6fcc5fdc8308ef13e58c5356b10136dae59919d356aaad5"
+      ]
+    },
+    {
+      "label": "订领 signalPistol",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "8b4e248bfcd4678f423a825c9d527314859b01a716abef436fcc236967ee8a2a",
+        "8b4e248bfcd4678f423a825c9d527314859b01a716abef436fcc236967ee8a2a"
+      ]
+    },
+    {
+      "label": "穿戴或移交 signalPistol p8",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "3fa6be7951d3658102073848b2055a9cbd57aa0c1d34f10799302710ef768473",
+        "3fa6be7951d3658102073848b2055a9cbd57aa0c1d34f10799302710ef768473"
+      ]
+    },
+    {
+      "label": "穿戴或移交 signalPistol p9",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "4cf5c8d5949e652f2dfa4ae3b85eb150e672132c47a0ae11d5c755b5d897ee0c",
+        "4cf5c8d5949e652f2dfa4ae3b85eb150e672132c47a0ae11d5c755b5d897ee0c"
+      ]
+    },
+    {
+      "label": "订领 surveyCoat",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "18bcd44ce67945a367e2a9e72efc50b97fb3d9929849c3350b80e5d93345d261",
+        "18bcd44ce67945a367e2a9e72efc50b97fb3d9929849c3350b80e5d93345d261"
+      ]
+    },
+    {
+      "label": "穿戴或移交 surveyCoat p8",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "a5aea0554be2e917f84601c6d4107da2c13d1cffc0094d0bd7e17e0ed59b2bf9",
+        "a5aea0554be2e917f84601c6d4107da2c13d1cffc0094d0bd7e17e0ed59b2bf9"
+      ]
+    },
+    {
+      "label": "穿戴或移交 surveyCoat p9",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "96d1bf727e256056d4d36dec42aedfb87534dd778a1ca2a9e5cb19551a5275e6",
+        "96d1bf727e256056d4d36dec42aedfb87534dd778a1ca2a9e5cb19551a5275e6"
+      ]
+    },
+    {
+      "label": "火情随机种子",
+      "lastTick": 1800000000000,
+      "seed": 634785765,
+      "sha256": [
+        "7516098f09171395597d18435fb2c5bfa9acf9a40059be31b0e0b9de99f5202d",
+        "7516098f09171395597d18435fb2c5bfa9acf9a40059be31b0e0b9de99f5202d"
+      ]
+    },
+    {
+      "label": "加速引发火情",
+      "lastTick": 1800000000000,
+      "seed": 0,
+      "sha256": [
+        "f3f45305e87406ea01ae5534f090b714b4b011a784e6fd888f6ebbbe942c1dda",
+        "f3f45305e87406ea01ae5534f090b714b4b011a784e6fd888f6ebbbe942c1dda"
+      ]
+    },
+    {
+      "label": "灭火与恢复生产",
+      "lastTick": 1800000060000,
+      "seed": 0,
+      "sha256": [
+        "5068639a57f60282793622f42d32bf8f4c966c084d0bcb23f98e118db2939c8b",
+        "5068639a57f60282793622f42d32bf8f4c966c084d0bcb23f98e118db2939c8b"
+      ]
+    },
+    {
+      "label": "内部生物入侵存档",
+      "lastTick": 1800000060000,
+      "seed": 3800840008,
+      "sha256": [
+        "2a8a97d4e603f104f98f06dfe347a4dea054a601d756b989aa51bbc46e7fce41",
+        "2a8a97d4e603f104f98f06dfe347a4dea054a601d756b989aa51bbc46e7fce41"
+      ]
+    },
+    {
+      "label": "关闭动画后的交战",
+      "lastTick": 1800000062000,
+      "seed": 588903377,
+      "sha256": [
+        "ef6a1099cdbf8f3d90073da5e292fe99f0bbb555c91d6d97dcab5b7f6e988ea6",
+        "ef6a1099cdbf8f3d90073da5e292fe99f0bbb555c91d6d97dcab5b7f6e988ea6"
+      ]
+    },
+    {
+      "label": "增援",
+      "lastTick": 1800000062000,
+      "seed": 588903377,
+      "sha256": [
+        "4434bd0a79e684697f567c518ab2b431ac3c36291ca3df453a1b799bfc40124a",
+        "4434bd0a79e684697f567c518ab2b431ac3c36291ca3df453a1b799bfc40124a"
+      ]
+    },
+    {
+      "label": "撤退",
+      "lastTick": 1800000062000,
+      "seed": 588903377,
+      "sha256": [
+        "cb1b8dad9fe6c6d2f9913ddf0706ec4c4f6765e56d4fd511e18ad8a6a5ef2689",
+        "cb1b8dad9fe6c6d2f9913ddf0706ec4c4f6765e56d4fd511e18ad8a6a5ef2689"
+      ]
+    },
+    {
+      "label": "持械增援",
+      "lastTick": 1800000062000,
+      "seed": 588903377,
+      "sha256": [
+        "b3a5ab9ced6d9cebc71e490fa57a355c2fd8f5f4204d05f2b6cf71e0bf442393",
+        "b3a5ab9ced6d9cebc71e490fa57a355c2fd8f5f4204d05f2b6cf71e0bf442393"
+      ]
+    },
+    {
+      "label": "击退入侵",
+      "lastTick": 1800000084000,
+      "seed": 4106678565,
+      "sha256": [
+        "930dff97d5adadfe7c980809b50687e54bc0a3273dd456d2394c9411d85e9d6f",
+        "930dff97d5adadfe7c980809b50687e54bc0a3273dd456d2394c9411d85e9d6f"
+      ]
+    },
+    {
+      "label": "医疗包收取",
+      "lastTick": 1800000084000,
+      "seed": 4106678565,
+      "sha256": [
+        "554074f1b0431d6b8b60876f768b7113f678ae7c322fc97861f83089f1099cbe",
+        "554074f1b0431d6b8b60876f768b7113f678ae7c322fc97861f83089f1099cbe"
+      ]
+    },
+    {
+      "label": "居民复活",
+      "lastTick": 1800000084000,
+      "seed": 4106678565,
+      "sha256": [
+        "103a7b0bda026af7ddc2232b28bef70270471076c1d1c9f783ed38fc768aa41a",
+        "103a7b0bda026af7ddc2232b28bef70270471076c1d1c9f783ed38fc768aa41a"
+      ]
+    },
+    {
+      "label": "治疗",
+      "lastTick": 1800000084000,
+      "seed": 4106678565,
+      "sha256": [
+        "065526b84f90f885c95e8fdc31cdc5a03c0237f6dc782a53748f3dea473696ea",
+        "065526b84f90f885c95e8fdc31cdc5a03c0237f6dc782a53748f3dea473696ea"
+      ]
+    },
+    {
+      "label": "后台三日后恢复",
+      "lastTick": 1800259284000,
+      "seed": 4106678565,
+      "sha256": [
+        "b9703dd1f4a8aba32fdca6fff91e1fe77080979e8de1500bd9a5b0d145096c77",
+        "b9703dd1f4a8aba32fdca6fff91e1fe77080979e8de1500bd9a5b0d145096c77"
+      ]
+    }
+  ]
+}

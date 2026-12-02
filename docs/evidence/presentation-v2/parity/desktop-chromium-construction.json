@@ -1,0 +1,96 @@
+{
+  "engine": "141.0.7390.37",
+  "scenario": "construction",
+  "checkpoints": [
+    {
+      "label": "全新避难所",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "0e7bb8a64d92c4564561bd63276a9cc438d5a57f88da1bfb87c99c53a07471f6",
+        "0e7bb8a64d92c4564561bd63276a9cc438d5a57f88da1bfb87c99c53a07471f6"
+      ]
+    },
+    {
+      "label": "收取第一批电力",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "7338869553372624e1beafb76bf507a02434014d7d91f96cbdb644ba9d462e9f",
+        "7338869553372624e1beafb76bf507a02434014d7d91f96cbdb644ba9d462e9f"
+      ]
+    },
+    {
+      "label": "招募居民",
+      "lastTick": 1800000000000,
+      "seed": 3334021715,
+      "sha256": [
+        "b16232230c0a644f9a48ff56229ecaad278f594ed866984fb0cd07a4d47b319a",
+        "b16232230c0a644f9a48ff56229ecaad278f594ed866984fb0cd07a4d47b319a"
+      ]
+    },
+    {
+      "label": "相同工程存档",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "ffaa3b1c6f1113131911d7146e4ccff5ccc795164232a554ccc4c68f7ed2fec0",
+        "ffaa3b1c6f1113131911d7146e4ccff5ccc795164232a554ccc4c68f7ed2fec0"
+      ]
+    },
+    {
+      "label": "独立房建造",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "d937daf3a7844b6c98dca929b7c6edd1cfee9e2f186712ee43dfff4ec7d4767a",
+        "d937daf3a7844b6c98dca929b7c6edd1cfee9e2f186712ee43dfff4ec7d4767a"
+      ]
+    },
+    {
+      "label": "拆除独立房",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "62f9e1945f8f50179f762ef7f896b6cf0bcfc6d9fbed6a0077f443900a3be53e",
+        "62f9e1945f8f50179f762ef7f896b6cf0bcfc6d9fbed6a0077f443900a3be53e"
+      ]
+    },
+    {
+      "label": "建造并合并宿舍",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "d14ef31aa55cde163014a73e3f20ef65477ade1d0d8aca4147005fd2e008b56f",
+        "d14ef31aa55cde163014a73e3f20ef65477ade1d0d8aca4147005fd2e008b56f"
+      ]
+    },
+    {
+      "label": "升级合并房间",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42",
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42"
+      ]
+    },
+    {
+      "label": "设置往返、导出、刷新",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42",
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42"
+      ]
+    },
+    {
+      "label": "断开源站后新页面启动",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42",
+        "e5a93ae8ba553120d1d2dda43e787e0ae4d56ef5347c453bd58d88b9f92dff42"
+      ]
+    }
+  ]
+}

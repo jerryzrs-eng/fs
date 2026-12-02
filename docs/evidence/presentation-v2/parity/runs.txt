@@ -1,0 +1,22 @@
+桌面 Chromium 首轮
+✘  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:108:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (23.1s)
+✘  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:186:1 › 双表现层逐字段：配对、出生、成年和七维训练 (4.0m)
+
+桌面 Chromium 修复后
+✓  1 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:109:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (43.3s)
+✓  2 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:187:1 › 双表现层逐字段：配对、出生、成年和七维训练 (1.5m)
+✓  3 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:267:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (53.6s)
+3 passed (3.2m)
+
+Linux WebKit 主机依赖预检
+✘  1 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:115:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (72ms)
+✘  2 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:193:1 › 双表现层逐字段：配对、出生、成年和七维训练 (54ms)
+✘  3 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:273:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (12ms)
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+║ Host system is missing dependencies to run browsers. ║
+║     libGLESv2.so.2                                   ║
+3 failed
+
