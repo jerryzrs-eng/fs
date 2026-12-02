@@ -59,3 +59,7 @@ IndexedDB 数据库 `ridgepost-shelter` 的 `saves` 存储区包含 `current`、
 5. `scripts/offline.mjs` 从实际的构建文件生成离线清单与内容散列。仓库文本统一使用 LF 换行，保证 Windows 与 Linux 检出相同版本时使用相同的资源字节。Service Worker 全量预缓存，导航命中本作用域缓存中的入口。新的缓存安装完毕、旧客户端退出并激活后才清理该作用域旧缓存。存档独立存放。
 
 美术图集更换、数据协议升级和 HTTPS 子路径部署均有独立验收入口。具体命令及浏览器结果见[测试报告](TEST_REPORT.md)。
+
+## v0.3.2 经营与经济修复候选
+
+经营候选增加 collectBatch、emergencyRescue 与两个只读模型查询，复用既有 revision 事务和 schema 5。 [候选验收与集成说明](evidence/v032-economy-recovery/README.md)

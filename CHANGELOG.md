@@ -59,3 +59,7 @@
 - 新增原创插画、居民姿态与行走、镜头平移缩放、触摸拖放、资源和建造反馈以及可重开的三步引导。
 - 提供简体中文离线 PWA、版本化 IndexedDB 主备快照、JSON 转移、离线时间结算与多窗口写入保护。
 - 附生产 ZIP、真实运行截图、自动化测试、GitHub Actions、HTTPS 部署与 iPhone 安装说明。覆盖范围见[验收记录](docs/TEST_REPORT.md)。
+
+## v0.3.2 经营与经济修复候选
+
+v0.3.2 经营修复候选新增按实际库容智能领取、零入库零券和首人紧急救援。 [候选验收与集成说明](docs/evidence/v032-economy-recovery/README.md)

@@ -211,3 +211,7 @@ python scripts/package.py
 CI 在 PR 上执行模型、存档、类型、生产构建和浏览器用例，并生成 HTML 报告。下载 ZIP、Windows 本地启动、GitHub Pages 与局域网 Caddy 的 iPhone 安装步骤见 [README](../README.md)。
 
 **真机验收仍待执行。** iPhone 16 Pro Max 的 Safari 与主屏幕独立模式，需要确认灵动岛和 Home Indicator 的实际遮挡、双指及系统手势竞争、锁屏与内存回收后恢复、飞行模式下重开，以及持续游玩帧率。Windows 10/11 本机的 Edge 与 Chrome 人工操作仍待验。后续排期见[路线图](ROADMAP.md)。
+
+## v0.3.2 经营与经济修复候选
+
+经营修复验收包含 21 项新增单元/组件测试、真实存储竞争、写盘回滚、离线冷启动和三种移动视口。 [候选验收与集成说明](evidence/v032-economy-recovery/README.md)
