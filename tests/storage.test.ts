@@ -16,7 +16,7 @@ import {
 
 function fixture(): State {
   return {
-    version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
+    version: 7, expeditions: [], expeditionDepartures: [], raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
     peakPopulation: 6,
     pairs: [],
     items: [{ id: 'i6', kind: 'workGloves', holderId: null }],
@@ -109,7 +109,7 @@ describe('portable save files', () => {
     expect(decodeSave(encodeSave(growthFixture()))).toEqual(growthFixture())
   })
 
-  it('migrates the pre-release raw v0 format and exports an independent v6 copy', () => {
+  it('migrates the pre-release raw v0 format and exports an independent v7 copy', () => {
     const source = fixture()
     const legacy = {
       version: 0,
@@ -356,7 +356,7 @@ describe('IndexedDB transactions', () => {
     await overwriteSlot(
       client.name,
       'current',
-      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 7 })
+      JSON.stringify({ ...JSON.parse(encodeSave(original)), schema: 8 })
     )
     await expect(client.loadGame()).rejects.toThrow(SaveVersionError)
     await expect(client.saveGame(original)).rejects.toThrow(SaveVersionError)
@@ -385,8 +385,8 @@ async function readSlots(name: string): Promise<Record<string, unknown>> {
   }
 }
 
-it('preserves the exact original legacy primary when checkpointing its migrated v6 state', async () => {
-  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4', 'survival-v5', 'entrance-v5']) {
+it('preserves the exact original legacy primary when checkpointing its migrated v7 state', async () => {
+  for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'family-v3', 'equipment-v4', 'survival-v5', 'entrance-v5', 'raid-v6']) {
     const store = newClient()
     await store.loadGame()
     const original = golden(name)

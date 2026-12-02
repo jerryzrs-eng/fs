@@ -5,7 +5,7 @@ import { id, invalid, list, object, SaveVersionError } from './fields'
 import { populationFields, readV3, validateFamily, V3_LEVELS, V3_TRAINING } from './population-snapshot'
 
 export const V4_LEVELS = { ...V3_LEVELS, storageRoom: 3 }
-const V4_SLOTS: Record<ItemKind, EquipmentSlot> = {
+export const V4_SLOTS: Record<ItemKind, EquipmentSlot> = {
   workGloves: 'outfit', surveyCoat: 'outfit', valleyMantle: 'outfit',
   signalPistol: 'weapon', arcCarbine: 'weapon', beaconCaster: 'weapon',
 }

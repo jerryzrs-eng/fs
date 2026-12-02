@@ -6,6 +6,7 @@ import type { State } from '../src/core/types'
 import { decodeSave, encodeSave, SaveCorruptionError } from '../src/storage/codec'
 import { applyTestCommand } from '../src/systems/test-console'
 import { createGame } from '../src/systems/game'
+import { readV6 } from '../src/storage/defense-snapshot'
 import { startRaid, stepRaid } from '../src/systems/raids'
 
 const golden = readFileSync(new URL('./fixtures/saves/entrance-v5.json', import.meta.url), 'utf8')
@@ -24,7 +25,7 @@ it('restores both formal posts plus unassigned adults from the visually overcrow
   expect(decoded.residents.filter(p => p.roomId === 'r1').map(p => p.id)).toEqual(['p8', 'p9'])
   expect(decoded.residents.find(p => p.id === 'p11')).toMatchObject({ roomId: null, awaitingAssignment: false })
   expect(decoded).toEqual({
-    ...envelope.state, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds,
+    ...envelope.state, version: 7, expeditions: [], expeditionDepartures: [], raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds,
     residents: envelope.state.residents.map((p: object) => ({ ...p, awaitingAssignment: false })),
   })
   expect(decodeSave(encodeSave(decoded))).toEqual(decoded)
@@ -100,6 +101,8 @@ it.each<[string, (s: State) => void]>([
   ['empty reward', s => { s.raidRewards = [{raidId: 'past', credits: 0, item: null}] }],
   ['reward ID collides with equipment', s => { s.raidRewards = [{raidId: s.items[0].id, credits: 1, item: null}] }],
 ])('refuses a checksummed v6 save with %s', (_, change) => {
+  const historical = JSON.stringify({format: 'ridgepost.shelter', schema: 6, state: readV6({...active(), version: 6})})
+  expect(() => decodeSave(reseal(historical, change))).toThrow(SaveCorruptionError)
   expect(() => decodeSave(reseal(encodeSave(active()), change))).toThrow(SaveCorruptionError)
 })
 
