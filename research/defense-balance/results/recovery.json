@@ -1,0 +1,33 @@
+[
+  {
+    "seed": 731,
+    "living": 10,
+    "beds": 14,
+    "wallet": 23339
+  },
+  {
+    "seed": 7331,
+    "living": 10,
+    "beds": 14,
+    "wallet": 20069
+  },
+  {
+    "seed": 41819,
+    "living": 0,
+    "beds": 14,
+    "wallet": 60,
+    "aid": {
+      "eligible": false,
+      "cost": 60,
+      "reason": "有空余床位，可等待并招募居民"
+    },
+    "recruit": {
+      "ok": true,
+      "message": "谢原 已加入前哨"
+    },
+    "revive": {
+      "ok": false,
+      "message": "复活所需建设券不足"
+    }
+  }
+]
