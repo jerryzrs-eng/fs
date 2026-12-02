@@ -6,6 +6,12 @@ import { staff, workerCap } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
+export interface CombatHit {
+  attacker: 'resident' | 'enemy'
+  attackerId: string
+  targetId: string
+}
+
 function rollDamage(state: State, range: DamageRange) {
   return range.min + Math.floor(random(state) * (range.max - range.min + 1))
 }
@@ -21,7 +27,7 @@ export function defeatResident(state: State, person: Resident) {
 }
 
 /** Run one round on the supplied combatants; the caller owns time and encounter location. */
-export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[]) {
+export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[], hits?: CombatHit[]) {
   const guards = defenders.filter(p => p.hp > 0 && canRescue(p))
   for (const guard of guards) {
     const enemy = enemies[0]
@@ -29,6 +35,7 @@ export function resolveCombatRound(state: State, defenders: readonly Resident[],
     const weapon = weaponDamage(state, guard.id)
     if (!weapon) continue
     enemy.hp = Math.max(0, enemy.hp - rollDamage(state, weapon))
+    hits?.push({ attacker: 'resident', attackerId: guard.id, targetId: enemy.id })
     if (enemy.hp === 0) enemies.shift()
   }
   for (const enemy of enemies) {
@@ -36,6 +43,7 @@ export function resolveCombatRound(state: State, defenders: readonly Resident[],
     const index = Math.floor(random(state) * guards.length)
     const target = guards[index]
     const damage = rollDamage(state, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
+    hits?.push({ attacker: 'enemy', attackerId: enemy.id, targetId: target.id })
     if (damage >= target.hp) {
       defeatResident(state, target)
       guards.splice(index, 1)
@@ -61,12 +69,12 @@ export function startInfestation(state: State, room: Room, kind: EnemyKind, coun
 }
 
 /** Called once per settled model second, including eligible offline seconds. */
-export function stepCombat(state: State, event: InfestationIncident) {
+export function stepCombat(state: State, event: InfestationIncident, hits?: CombatHit[]) {
   event.elapsedSeconds++
   if (event.elapsedSeconds % RULES.combat.roundSeconds !== 0) return
   const room = state.rooms.find(r => r.id === event.roomId)
   if (!room) return
-  resolveCombatRound(state, staff(state, room), event.enemies)
+  resolveCombatRound(state, staff(state, room), event.enemies, hits)
   if (event.enemies.length === 0) {
     state.incidents = state.incidents.filter(i => i !== event)
     note(state, ROOM_TYPES[room.kind].name + ' 生物入侵已解除')
