@@ -33,3 +33,31 @@ jobs:
           name: presentation-windows-chromium
           path: artifacts/presentation-benchmark
           if-no-files-found: error
+  linux:
+    if: github.head_ref == 'engineering/presentation-v2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        experiment: [matrix, soak]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/presentation-bench/run.mjs ${{ matrix.engine }} ${{ matrix.experiment }} artifacts/presentation-benchmark
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-linux-${{ matrix.engine }}-${{ matrix.experiment }}
+          path: artifacts/presentation-benchmark
+          if-no-files-found: error
