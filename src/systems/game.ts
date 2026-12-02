@@ -4,7 +4,8 @@ import { RAID, ROOM_TYPES, RULES, STAT_NAMES, STARTING_PEOPLE, STARTING_ROOMS } 
 import type { Action, GrowthAction, Kind, PairReason, Result, Room, State } from '../core/types'
 import { itemStorage, manageEquipment, storageContribution } from './equipment'
 import { collectBatch, collectProduction } from './production'
-import { care, medicalCapacity, medicalCollectReason, medicalStorage } from './medical'
+import { rescueQuote } from './emergency'
+import { care, careStatus, restoreResident, medicalCapacity, medicalCollectReason, medicalStorage } from './medical'
 import { ignite } from './incidents'
 import { buildCost, buildReason, isConnected, merge, touchesSide, upgradeCost } from './layout'
 import {
@@ -198,9 +199,20 @@ const pairMessages: Record<PairReason, string> = {
   quarters: '请先把双方调入同一居住区', fire: '请先处理火情', noPower: '请先恢复供电',
 }
 
+export function emergencyRescueStatus(state: State, residentId: string) {
+  return rescueQuote(state, residentId, perform)
+}
+
 export function perform(state: State, action: Action): Result {
   if (action.type === 'collectBatch') return collectBatch(state, action.products)
   if (action.type === 'claimRaidReward') return claimRaidReward(state, action.raidId)
+  if (action.type === 'emergencyRescue') {
+    const quote = emergencyRescueStatus(state, action.residentId)
+    if (quote.reason) return fail(quote.reason)
+    const person = state.residents.find(p => p.id === action.residentId)!
+    restoreResident(state, person, quote.cost, careStatus(state, person.id)!.reviveHP)
+    return success(state, person.name + ' 已获紧急救援，可调往生产岗位')
+  }
   if (action.type === 'heal' || action.type === 'revive') return care(state, action)
   if (action.type === 'equip' || action.type === 'unequip' || action.type === 'claimTraining')
     return grow(state, action)
