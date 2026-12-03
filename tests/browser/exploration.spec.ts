@@ -190,6 +190,7 @@ test('唯一电站工人出发前看到停产提示，满仓可先领券，腾�
 })
 
 test('两个生产窗口领取同一行囊，仅成功提交的一方收到回执', async ({ page, context }) => {
+  test.setTimeout(120_000) // Two production clients, then a cold reload of the stale one.
   const s = createGame(now), residentId = s.residents[0].id
   perform(s, {type:'dispatchExpedition', residentId, kits:0, durationSeconds:3600})
   const trip = s.expeditions[0]
@@ -207,6 +208,7 @@ test('两个生产窗口领取同一行囊，仅成功提交的一方收到回�
   await page.bringToFront()
   await page.locator(claim).click()
   await expect.poll(() => receipts(page)).toHaveLength(1)
+  await page.close()
   await other.bringToFront()
   // A visibility write can itself detect the stale revision before the click.
   if (!await other.locator('#startup').isVisible()) await other.locator(claim).evaluate((b: HTMLButtonElement) => b.click())
@@ -214,6 +216,8 @@ test('两个生产窗口领取同一行囊，仅成功提交的一方收到回�
   expect(await receipts(other)).toEqual([])
   await other.getByRole('button', {name:'读取最新存档'}).click()
   await expect(other.locator('#startup')).toBeHidden()
-  expect((await snapshot(other)).expeditions).toEqual([])
-  expect((await snapshot(other)).resources.credits).toBe(s.resources.credits + 3)
+  const saved = await snapshot(other)
+  expect(saved.expeditions).toEqual([])
+  expect(saved.resources.credits).toBe(s.resources.credits + 3)
+  await other.close()
 })

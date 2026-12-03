@@ -52,6 +52,22 @@ jobs:
           sha256sum *.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
           echo "$SOURCE_SHA" > SOURCE_SHA.txt
+      - name: Verify and attach the schema 7 adapter for the fixed candidate
+        if: github.base_ref == 'candidate/v0.4.0-schema7-prep-base'
+        env:
+          ADAPTER_BASE: 4a563b0f880d04b0443ddbb35d60ca769618b6e7
+        run: |
+          git fetch --depth=1 origin "$ADAPTER_BASE"
+          patch=artifacts/review/schema7-on-fixed-38.patch
+          git diff --binary --full-index --no-renames "$ADAPTER_BASE" HEAD > "$patch"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/schema7-adapter.index"
+          git read-tree "$ADAPTER_BASE"
+          git apply --cached --whitespace=nowarn "$patch"
+          test "$(git write-tree)" = "$(git rev-parse 'HEAD^{tree}')"
+          node scripts/check-unified-migrations.mjs artifacts/review/migration-output.json
+          cd artifacts/review
+          sha256sum schema7-on-fixed-38.patch >> SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ridgepost-candidate-bundles
