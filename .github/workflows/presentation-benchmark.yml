@@ -32,7 +32,7 @@ jobs:
         run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
       - run: node scripts/presentation-bench/run.mjs chromium matrix artifacts/presentation-benchmark ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
         env:
-          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') }}
+          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'delivery/ridgepost-v0.3.3-production.zip' || '' }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -65,7 +65,7 @@ jobs:
         run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
       - run: node scripts/presentation-bench/run.mjs ${{ matrix.engine }} ${{ matrix.experiment }} artifacts/presentation-benchmark ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
         env:
-          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') }}
+          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'delivery/ridgepost-v0.3.3-production.zip' || '' }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
