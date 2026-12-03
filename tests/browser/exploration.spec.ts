@@ -124,6 +124,10 @@ test('从真实派遣到遭遇、用药、拾获装备、召回并入库', async
   expect(cleared.expeditions).toEqual([])
 })
 
+declare global {
+  interface Window { testExpeditionReceipts?: ExpeditionReceipt[] }
+}
+
 async function observeReceipts(page: Page) {
   await page.evaluate(() => {
     const receipts: ExpeditionReceipt[] = []
@@ -135,7 +139,7 @@ async function observeReceipts(page: Page) {
   })
 }
 function receipts(page: Page) {
-  return page.evaluate(() => (window as Window & {testExpeditionReceipts: ExpeditionReceipt[]}).testExpeditionReceipts)
+  return page.evaluate(() => window.testExpeditionReceipts ?? [])
 }
 
 test('唯一电站工人出发前看到停产提示，满仓可先领券，腾仓后可再领',async({page})=>{
@@ -209,6 +213,7 @@ test('两个生产窗口领取同一行囊，仅成功提交的一方收到回�
   await expect(other.locator('#startup')).toContainText('读取最新存档')
   expect(await receipts(other)).toEqual([])
   await other.getByRole('button', {name:'读取最新存档'}).click()
-  await expect.poll(async () => (await snapshot(other))?.expeditions).toEqual([])
+  await expect(other.locator('#startup')).toBeHidden()
+  expect((await snapshot(other)).expeditions).toEqual([])
   expect((await snapshot(other)).resources.credits).toBe(s.resources.credits + 3)
 })
