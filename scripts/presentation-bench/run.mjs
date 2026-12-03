@@ -20,7 +20,7 @@ const origin = 'http://127.0.0.1:' + server.httpServer.address().port
 const index = await readFile(join(dist,'index.html'), 'utf8')
 const entry = index.match(/<script[^>]+src="([^"]+)"/)[1]
 const digest = createHash('sha256').update(await readFile(join(dist,entry))).digest('hex')
-const report = { experiment, engine, platform: process.platform, entry, sha256:digest, results:[], errors:[] }
+const report = { experiment, engine, platform: process.platform, entry, sha256:digest, zipSha256:process.env.BENCH_ZIP || null, results:[], errors:[] }
 const file = join(output, [process.platform,engine,experiment].join('-') + '.json.gz')
 async function save() {
   await writeFile(file + '.tmp',gzipSync(JSON.stringify(report)))

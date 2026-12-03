@@ -9,10 +9,11 @@ interface OfflineSite {
 
 // Shut down the origin to test Cache Storage independently of browser-specific
 // network emulation. no-store prevents HTTP disk cache from masking missing files.
-export async function startOfflineSite(): Promise<OfflineSite> {
+export async function startOfflineSite(outDir = 'dist'): Promise<OfflineSite> {
   const app = await preview({
     configFile: false,
     base: '/fs/',
+    build: { outDir },
     logLevel: 'error',
     preview: { host: '127.0.0.1', port: 0, headers: { 'Cache-Control': 'no-store' } },
   })

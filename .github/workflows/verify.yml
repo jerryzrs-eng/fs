@@ -64,9 +64,13 @@ jobs:
       - run: |
           npx playwright install --with-deps ${{ contains(matrix.project, 'webkit') && 'webkit' || 'chromium' }}
           sudo apt-get install -y fonts-noto-cjk
+      - name: Extract the delivered Production for state parity
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
       - name: Production browser acceptance
         env:
           PRESENTATION_EVIDENCE: 1
+          PRESENTATION_PARITY_DIST: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
           PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
         run: npm run test:e2e -- --project=${{ matrix.project }} --workers=1
       - uses: actions/upload-artifact@v4
@@ -96,10 +100,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium
+      - name: Extract the delivered Production for state parity
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
       - name: Play on Windows desktop Chromium
         env:
           PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
           PRESENTATION_EVIDENCE: 1
+          PRESENTATION_PARITY_DIST: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
         run: npm run test:e2e -- --project=desktop-chromium --workers=1
       - uses: actions/upload-artifact@v4
         if: always()

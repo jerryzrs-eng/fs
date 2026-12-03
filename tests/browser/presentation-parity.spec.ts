@@ -76,7 +76,7 @@ async function replay(
   // cold-start that mode before the next browser context takes foreground.
   for (const mode of modes) {
     const context = await browser.newContext()
-    const site = await startOfflineSite()
+    const site = await startOfflineSite(process.env.PRESENTATION_PARITY_DIST)
     try {
       // Preserve native timers, animation frames, performance.now and audio clocks.
       await context.addInitScript(now => { Date.now = () => now }, start)

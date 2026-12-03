@@ -2,6 +2,7 @@ name: Unified v0.3.3 measurements
 on:
   pull_request:
     paths:
+      - 'delivery/ridgepost-v0.3.3-production.zip'
       - 'src/**'
       - 'public/**'
       - 'scripts/presentation-bench/**'
@@ -26,7 +27,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium
-      - run: node scripts/presentation-bench/run.mjs chromium matrix artifacts/presentation-benchmark
+      - name: Extract the delivered Production for measurement
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
+      - run: node scripts/presentation-bench/run.mjs chromium matrix artifacts/presentation-benchmark ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
+        env:
+          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -54,7 +60,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: sudo apt-get install -y fonts-noto-cjk
-      - run: node scripts/presentation-bench/run.mjs ${{ matrix.engine }} ${{ matrix.experiment }} artifacts/presentation-benchmark
+      - name: Extract the delivered Production for measurement
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
+      - run: node scripts/presentation-bench/run.mjs ${{ matrix.engine }} ${{ matrix.experiment }} artifacts/presentation-benchmark ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
+        env:
+          BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
