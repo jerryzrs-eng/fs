@@ -28,6 +28,7 @@ test('生产入口派遣、锁定外勤岗位、离线返程、重复清点', as
   const start = await snapshot(page)
   const guard = start.residents.find(p => p.roomId === start.rooms.find(r => r.kind === 'entrance')!.id)!
   await profile(page, guard.id)
+  await expect(page.locator('[data-expedition-order]')).toContainText('武器 徒手')
   await page.locator('[data-trip-duration]').selectOption(String(EXPLORATION.durations[1]))
   await page.locator('[data-action=dispatch-expedition]').click()
   const tripPanel = page.locator('[data-expedition]')
@@ -44,6 +45,10 @@ test('生产入口派遣、锁定外勤岗位、离线返程、重复清点', as
 
   await page.clock.setFixedTime(now + 60_000)
   await expect.poll(async () => (await snapshot(page)).expeditions[0].elapsedSeconds).toBe(60)
+  await page.locator('[data-request-recall]').click()
+  await page.locator('[data-cancel-recall]').click()
+  expect((await snapshot(page)).expeditions[0].phase).toBe('exploring')
+  await page.locator('[data-request-recall]').click()
   await page.locator('[data-trip-command=recallExpedition]').click()
   await expect(tripPanel).toContainText('返程中')
   const remaining = (await snapshot(page)).expeditions[0].remainingSeconds
@@ -107,6 +112,7 @@ test('从真实派遣到遭遇、用药、拾获装备、召回并入库', async
   expect(fought.medical.kits).toBe(0)
   expect(fought.expeditions[0]).toMatchObject({kits:0,credits:1,loot:['workGloves']})
   expect(fought.residents[0].hp).toBe(82)
+  await page.locator('[data-request-recall]').click()
   await page.locator('[data-trip-command=recallExpedition]').click()
   await expect(panel).toContainText('返程中')
   await page.clock.setFixedTime(now + 1359_000)
@@ -116,4 +122,34 @@ test('从真实派遣到遭遇、用药、拾获装备、召回并入库', async
   expect(cleared.items.filter(item => item.kind === 'workGloves' && !item.holderId)).toHaveLength(1)
   expect(cleared.resources.credits).toBe(fought.resources.credits + 1)
   expect(cleared.expeditions).toEqual([])
+})
+
+test('唯一电站工人出发前看到停产提示，满仓可先领券，腾仓后可再领',async({page})=>{
+  const s=createGame(now),p=s.residents[0]
+  expect(perform(s,{type:'assign',residentId:s.residents[1].id,roomId:null}).ok).toBe(true)
+  await load(page,s)
+  await profile(page,p.id)
+  await expect(page.locator('[data-trip-post]')).toContainText('暂停生产')
+  await expect(page.locator('[data-expedition-order]')).toContainText('出发后基地剩余 0 包药')
+  expect(perform(s,{type:'dispatchExpedition',residentId:p.id,durationSeconds:3600,kits:0}).ok).toBe(true)
+  const trip=s.expeditions[0]
+  expect(perform(s,{type:'recallExpedition',tripId:trip.id}).ok).toBe(true)
+  trip.credits=2
+  trip.loot=['signalPistol']
+  await closePanel(page)
+  await load(page,s)
+  await profile(page,p.id)
+  await expect(page.locator('[data-trip-intake]')).toContainText('可入库 2 券、0 包药、0 件装备')
+  const claim=page.locator('[data-trip-command=claimExpedition]')
+  await claim.click()
+  await expect(claim).toBeDisabled()
+  expect((await snapshot(page)).expeditions[0]).toMatchObject({credits:0,loot:['signalPistol']})
+  // Free the existing storage slot via the resident's normal outfit picker.
+  await page.locator('[data-slot=outfit]').click()
+  await page.locator('[data-item-id="'+s.items[0].id+'"]').click()
+  await page.locator('[data-action=equip-here]').click()
+  await expect(claim).toBeEnabled()
+  await claim.click()
+  await expect(page.locator('[data-expedition]')).toHaveCount(0)
+  expect((await snapshot(page)).items.filter(i=>i.kind==='signalPistol' && !i.holderId)).toHaveLength(1)
 })
