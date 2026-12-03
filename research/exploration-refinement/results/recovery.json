@@ -1,0 +1,184 @@
+[
+  {
+    "name": "基地阵亡，仍在探索",
+    "upstream": {
+      "eligible": false,
+      "cost": 0,
+      "reason": "前哨仍有存活居民"
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "仍有存活居民，包含外勤及返程者",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "存活者返程",
+    "upstream": {
+      "eligible": false,
+      "cost": 0,
+      "reason": "前哨仍有存活居民"
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "仍有存活居民，包含外勤及返程者",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "存活者归队但未领包",
+    "upstream": {
+      "eligible": false,
+      "cost": 0,
+      "reason": "前哨仍有存活居民"
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "仍有存活居民，包含外勤及返程者",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "全灭满床且无可兑现的钱",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "credits": 0
+  },
+  {
+    "name": "满仓仍可单领券支付复活",
+    "upstream": {
+      "eligible": true,
+      "cost": 82,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "请先领取可兑现的 8 券。建设券足以常规复活",
+      "cost": 82
+    },
+    "credits": 82
+  },
+  {
+    "name": "外勤和外袭现金合起来可复活",
+    "upstream": {
+      "eligible": true,
+      "cost": 75,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "请先领取可兑现的 15 券。建设券足以常规复活",
+      "cost": 75
+    },
+    "credits": 75
+  },
+  {
+    "name": "满仓两份纯装备不能折现",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "credits": 0
+  },
+  {
+    "name": "可领三券不足以复活，先清点再按完整钱包救援",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "请先领取可兑现的 3 券。届时按完整钱包重新报价",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "三券实际入账后，仍无普通恢复路径",
+    "upstream": {
+      "eligible": true,
+      "cost": 3,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": true,
+      "cost": 3,
+      "reason": null
+    },
+    "credits": 3
+  },
+  {
+    "name": "外勤遗体不能在基地直接救援",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "请先接回外勤遗体",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "另一名在家死者可以救援",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "credits": 0
+  },
+  {
+    "name": "遗体接回在途",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": false,
+      "reason": "等待遗体抵达前哨",
+      "cost": 0
+    },
+    "credits": 0
+  },
+  {
+    "name": "遗体抵达后允许首人救援",
+    "upstream": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "proposed": {
+      "eligible": true,
+      "cost": 0,
+      "reason": null
+    },
+    "credits": 0
+  }
+]
