@@ -23,7 +23,7 @@ for (const name of ['legacy-v0', 'starter-v1', 'incident-v1', 'training-v2', 'fa
     await page.locator('[data-action="export"]').click()
     const path = await (await download).path()
     const exported = await readFile(path!)
-    expect(JSON.parse(exported.toString('utf8'))).toMatchObject({ format: 'ridgepost.shelter', schema: 6 })
+    expect(JSON.parse(exported.toString('utf8'))).toMatchObject({ format: 'ridgepost.shelter', schema: 7 })
     await boot(page)
     expect(await snapshot(page)).toEqual(expected)
     await importFile(exported)

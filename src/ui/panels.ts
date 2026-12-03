@@ -1,3 +1,6 @@
+import { expeditionBoard, hasExploration, residentExpedition, tripLabels } from './exploration'
+import { isAway } from '../systems/expedition-presence'
+import { EXPLORATION } from '../config/balance'
 import { entrancePanel, hasDefense, raidCombatPanel } from './defense'
 import { batchFeedback, batchPanel } from './batch'
 import { PRODUCTS } from '../systems/production'
@@ -167,6 +170,10 @@ function portrait(
   return `<span class="fp-portrait tone-${idx}" data-portrait="${idx}" data-portrait-file="${file}"><img alt="" src="${asset(file)}"></span>`
 }
 function location(s: PresentationState, resident: PresentationResident, isChild = false): string {
+  if (hasExploration(s)) {
+    const trip = s.expeditions.find(t => t.residentId === resident.id)
+    if (trip) return tripLabels[trip.phase]
+  }
   if (resident.hp === 0) return '已故 · 保留床位'
   const room = s.rooms.find((r) => r.id === resident.roomId)
   if (room) return placeName(room)
@@ -429,6 +436,9 @@ export function createPanels(
   let selectedProducts: Product[] = [...PRODUCTS]
   let batchReceipt = ''
   let page = ''
+  let tripDuration: number = EXPLORATION.durations[0]
+  let tripKits = 0
+  let recallId: string | null = null
   let equipmentPages: EquipmentPage[] = []
   let pendingFile: File | undefined
   let busy = false
@@ -1000,7 +1010,7 @@ export function createPanels(
       const stat = info.stat
       const isTrainingRoom = isTrainingRoomKind(room.kind)
       const tStat = trainingTargetStat(room.kind)
-      const candidates = s.residents.filter((r) => r.roomId !== room.id)
+      const candidates = s.residents.filter(r => r.roomId !== room.id && (!hasExploration(s) || !isAway(s, r.id)))
       const lifeMap = new Map(candidates.map((r) => [r.id, queryLifeStatus(s, r.id, adapter)]))
       const breakdowns = new Map(
         candidates.map((r) => {
@@ -1158,6 +1168,7 @@ export function createPanels(
           button('storage', 'storageRoom', '打开装备仓库', 'fp-primary fp-wide')
         : production) +
       (room.kind === 'entrance' && hasDefense(s) ? entrancePanel(s, Boolean(pendingAct)) : '') +
+      (room.kind === 'entrance' && hasExploration(s) ? expeditionBoard(s) : '') +
       familyBlock +
       assignments +
       (room.kind !== 'entrance'
@@ -1427,7 +1438,8 @@ export function createPanels(
       (phaseChip ? `<span class="fp-chip fp-chip-phase is-${life!.phase}">${phaseChip}</span>` : '') +
       (wearingGloves ? `<span class="fp-chip fp-chip-gear">${icon(gInfo.icon, 12)}${esc(gInfo.name)}</span>` : '')
 
-    const assignDisabled = Boolean(pendingAct) || isChild || r.hp <= 0
+    const away = hasExploration(s) && isAway(s, r.id)
+    const assignDisabled = Boolean(pendingAct) || isChild || r.hp <= 0 || away
     const assignLabel = r.hp <= 0 ? '已故居民不可派岗' : isChild
       ? '未成年暂不可分配工作'
       : assigned
@@ -1450,7 +1462,8 @@ export function createPanels(
       `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
       ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
-      (hasSurvival(s, adapter) ? residentCare(s, r.id, Boolean(pendingAct)) : '') +
+      (hasExploration(s) ? residentExpedition(s, r.id, tripDuration, tripKits, Boolean(pendingAct), recallId) : '') +
+      (hasSurvival(s, adapter) && !away ? residentCare(s, r.id, Boolean(pendingAct)) : '') +
       (hasEquipment(s, adapter) ? gearSection : '') +
       familySection +
       heading('七维属性', strength.bonus > 0 ? `有效${STAT_NAMES[formulaStat]} ${strength.effective}` : `上限 ${radar.max}`) +
@@ -1609,6 +1622,9 @@ export function createPanels(
     )
   }
   function open(next: View, target?: string) {
+    tripDuration = EXPLORATION.durations[0]
+    tripKits = 0
+    recallId = null
     if (root.hidden || activeExternalTrigger) {
       returnFocus = isExternalFocusable(doc.activeElement)
         ? doc.activeElement
@@ -1720,6 +1736,12 @@ export function createPanels(
       refresh()
       return
     }
+    if (input instanceof HTMLSelectElement && (input.hasAttribute('data-trip-duration') || input.hasAttribute('data-trip-kits'))) {
+      if (input.hasAttribute('data-trip-duration')) tripDuration = Number(input.value)
+      else tripKits = Number(input.value)
+      refresh()
+      return
+    }
     if (!(input instanceof HTMLInputElement) || !input.matches('[data-import]')) return
     pendingFile = input.files?.[0]
     input.value = ''
@@ -1729,6 +1751,20 @@ export function createPanels(
     const el = eventElement(e)?.closest<HTMLButtonElement>('button') ?? null
     if (!el || !root.contains(el) || el.disabled || !view) return
     const d = el.dataset
+    if (view === 'resident' && id && d.action === 'dispatch-expedition') {
+      await runAct('dispatch-expedition', { type: 'dispatchExpedition', residentId: id, durationSeconds: tripDuration, kits: tripKits })
+      return
+    }
+    if (d.requestRecall || el.hasAttribute('data-cancel-recall')) {
+      recallId = d.requestRecall ?? null
+      refresh()
+      return
+    }
+    if (d.tripId && (d.tripCommand === 'recallExpedition' || d.tripCommand === 'recoverExpedition' || d.tripCommand === 'claimExpedition')) {
+      recallId = null
+      await runAct(d.tripCommand, { type: d.tripCommand, tripId: d.tripId })
+      return
+    }
     if (id && d.gateUpgrade && view === 'room' && (e as MouseEvent).detail < 2) {
       await runAct('gate-upgrade', { type: 'upgrade', roomId: id, expectedLevel: Number(d.gateUpgrade) })
       return

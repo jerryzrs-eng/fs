@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { roomHazard } from './room-hazard'
 import { ENTRANCE_LEVELS, ROOM_TYPES, RULES, STAT_NAMES } from '../config/balance'
 import type { Resident, Resource, Room, State, TrainingView } from '../core/types'
@@ -32,7 +33,7 @@ export function consumption(state: State): Record<Resource, number> {
     (sum, r) => sum + ROOM_TYPES[r.kind].draw * r.size * (1 + drawPerLevel * (r.level - 1)),
     0
   )
-  const living = state.residents.filter(p => p.hp > 0).length
+  const living = state.residents.filter(p => p.hp > 0 && !isAway(state,p.id)).length
   return {
     power,
     food: living * foodPerPerson,

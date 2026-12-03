@@ -133,8 +133,31 @@ export interface RaidReward {
   credits: number
   item: ItemKind | null
 }
+export interface Expedition {
+  id: string
+  residentId: string
+  phase: 'exploring' | 'encounter' | 'combat' | 'returning' | 'dead' | 'arrived'
+  seed: number
+  startedAt: number
+  durationSeconds: number
+  elapsedSeconds: number
+  remainingSeconds: number
+  events: number
+  kits: number
+  credits: number
+  loot: ItemKind[]
+  enemy: Enemy | null
+  log: { time: number; text: string; damage?: number }[]
+}
+export type ExpeditionAction =
+  | { type: 'dispatchExpedition'; residentId: string; durationSeconds: number; kits: number }
+  | { type: 'recallExpedition'; tripId: string }
+  | { type: 'recoverExpedition'; tripId: string }
+  | { type: 'claimExpedition'; tripId: string }
 export interface State {
-  version: 6
+  version: 7
+  expeditions: Expedition[]
+  expeditionDepartures: number[]
   raid: Raid | null
   raidRewards: RaidReward[]
   raidCooldown: number
@@ -156,6 +179,7 @@ export interface State {
   recruitedAt: number
 }
 export type Action =
+  | ExpeditionAction
   | GrowthAction
   | EquipmentAction
   | { type: 'collectBatch'; products?: Product[] }

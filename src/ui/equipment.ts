@@ -1,4 +1,5 @@
 import { environmentArtURL } from '../presentation/environment-art'
+import { isAway } from '../systems/expedition-presence'
 import type { EquipmentSlot, Item, ItemKind, State } from '../core/types'
 import { ITEM_TYPES, STAT_NAMES } from '../config/balance'
 import { equipmentOf, equipItemReason, itemStorage, orderItemReason, transferItemReason, unequipItemReason, weaponDamage } from '../systems/equipment'
@@ -95,10 +96,11 @@ export function residentSlots(s: State, residentId: string, pending: boolean) {
   if (!person || !equipment || !damage) return ''
   const child = person.adultAt !== null
   const dead = person.hp === 0
+  const away = isAway(s, person.id)
   const cards = slotOrder.map(slot => {
     const item = equipment[slot]
     const title = item ? ITEM_TYPES[item.kind].name : '空槽'
-    return `<button type="button" class="eq-slot" data-slot="${slot}" aria-label="${slots[slot]}槽 · ${title}" ${child || dead || pending ? 'disabled' : ''}>
+    return `<button type="button" class="eq-slot" data-slot="${slot}" aria-label="${slots[slot]}槽 · ${title}" ${child || dead || away || pending ? 'disabled' : ''}>
       ${item ? picture(item.kind) : `<span class="eq-empty">${icon(slot === 'weapon' ? 'shield' : 'outfit', 23)}</span>`}
       <span class="eq-slot-body"><small>${slots[slot]}</small><strong>${title}</strong></span>${icon('chevron', 12)}</button>`
   }).join('')
