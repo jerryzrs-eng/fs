@@ -74,6 +74,33 @@ interface EmberSlot {
   baseX: number
 }
 
+// One immutable Canvas texture per room name or level legend. Phaser's Canvas
+// renderer reads the source resolution in batchSprite for both Text and Image.
+export class RoomCaptions {
+  private entries = new Map<string, Phaser.GameObjects.Text>()
+
+  constructor(private readonly scene: Phaser.Scene) {}
+
+  title(room: PresentationRoom, x: number, y: number, level = false) {
+    const label = level ? '· ' + room.size + ' 联  Lv.' + room.level : roomSpec(room.kind).name
+    let source = this.entries.get(label)
+    if (!source) {
+      source = lettering(this.scene, 0, 0, label, level ? 10 : 11.5, level ? '#fff1cd' : '#fbf4dd')
+      if (level) source.setStroke('#122323', 3)
+      source.removeFromDisplayList()
+      this.entries.set(label, source)
+    }
+    return { image: this.scene.add.image(x, y, source.texture).setOrigin(0), width: source.width }
+  }
+
+  get count() { return this.entries.size }
+
+  destroy() {
+    for (const source of this.entries.values()) source.destroy()
+    this.entries.clear()
+  }
+}
+
 export class Chamber {
   readonly root: Phaser.GameObjects.Container
   readonly interior: Phaser.GameObjects.Container
@@ -101,7 +128,7 @@ export class Chamber {
   private liftWantOpen = false
   private liftShaftActive = false
   private liftDirection: -1 | 0 | 1 = 0
-  private readonly readyText: Phaser.GameObjects.Text
+  private readyText?: Phaser.GameObjects.Text
   private notice?: Phaser.GameObjects.Text
   private battle?: BattleView
   private infested = false
@@ -116,7 +143,7 @@ export class Chamber {
   private outageAlert = false
   private trainingActive = false
 
-  constructor(scene: Phaser.Scene, room: PresentationRoom, private art?: EnvironmentArt) {
+  constructor(scene: Phaser.Scene, room: PresentationRoom, private art?: EnvironmentArt, captions?: RoomCaptions) {
     const w = roomWidth(room) * TILE
     const spec = roomSpec(room.kind)
     this.width = w
@@ -135,8 +162,9 @@ export class Chamber {
     this.interior.add(this.shade)
     const label = spec.name
     const plaque = scene.add.graphics()
-    const text = lettering(scene, 18, 7, label, 11.5, '#fbf4dd')
-    const plateWidth = Math.ceil(text.width) + 20
+    const title = captions?.title(room, 18, 7)
+    const text = title?.image ?? lettering(scene, 18, 7, label, 11.5, '#fbf4dd')
+    const plateWidth = Math.ceil(title?.width ?? text.width) + 20
     plaque.fillStyle(0x122323, 0.9).fillRoundedRect(7, 5, plateWidth, 20, 4)
     plaque.fillStyle(PAINT[room.kind], 1).fillRoundedRect(11, 10, 2, 10, 1)
     this.interior.add([plaque, text])
@@ -152,15 +180,9 @@ export class Chamber {
     this.interior.add(track)
     this.root.add(this.progress)
     if (room.level > 1 || room.size > 1) {
-      const level = lettering(
-        scene,
-        plateWidth + 10,
-        8,
-        '· ' + room.size + ' 联  Lv.' + room.level,
-        10,
-        '#fff1cd'
-      )
-      level.setStroke('#122323', 3)
+      const level = captions?.title(room, plateWidth + 10, 8, true).image ??
+        lettering(scene, plateWidth + 10, 8, '· ' + room.size + ' 联  Lv.' + room.level, 10, '#fff1cd')
+          .setStroke('#122323', 3)
       this.interior.add(level)
     }
 
@@ -202,16 +224,24 @@ export class Chamber {
       }
     }
 
-    this.badge = scene.add.container(w - 40, 17)
+    this.badge = scene.add.container(w - 40, 17).setVisible(false)
+    this.root.add(this.badge)
+    this.fire = scene.add.container().setVisible(false)
+    this.root.add(this.fire)
+  }
+
+  private ensureBadge(kind: PresentationKind) {
+    if (this.readyText) return
+    const scene = this.root.scene
     const badgeInk = scene.add.graphics()
     badgeInk.fillStyle(0x172121, 0.85).fillRoundedRect(-28, -12, 56, 27, 7).fillTriangle(-4, 13, 4, 13, 0, 19)
     badgeInk
-      .fillStyle(PAINT[room.kind], 1)
+      .fillStyle(PAINT[kind], 1)
       .fillRoundedRect(-28, -15, 56, 26, 7)
       .fillTriangle(-4, 10, 4, 10, 0, 16)
     badgeInk.lineStyle(1, 0xfff6d9, 0.82).strokeRoundedRect(-27, -14, 54, 24, 6)
     badgeInk.fillStyle(0x22312e, 1)
-    if (room.kind === 'power') {
+    if (kind === 'power') {
       badgeInk.fillPoints(
         [
           { x: -15, y: -10 },
@@ -223,21 +253,17 @@ export class Chamber {
         ],
         true
       )
-    } else if (room.kind === 'medbay') {
+    } else if (kind === 'medbay') {
       badgeInk.fillRoundedRect(-22,-5,13,11,2).fillRect(-19,-8,6,3)
       badgeInk.fillStyle(PAINT.medbay,1).fillRect(-17,-3,3,7).fillRect(-19,-1,7,3)
-    } else if (room.kind === 'water') {
+    } else if (kind === 'water') {
       badgeInk.fillTriangle(-16, -9, -22, 0, -10, 0).fillEllipse(-16, 0, 12, 9)
     } else {
       badgeInk.fillRoundedRect(-23, -2, 15, 7, 3).fillRect(-19, 5, 7, 2)
       badgeInk.lineStyle(1.5, 0x22312e).lineBetween(-19, -8, -19, -4).lineBetween(-15, -9, -15, -5)
     }
-    const batchAmount = production ? output(room as Room) : 0
-    this.readyText = lettering(scene, -5, -3, '+' + batchAmount, 13, '#24332d').setOrigin(0, 0.5)
-    this.badge.add([badgeInk, this.readyText]).setVisible(false)
-    this.root.add(this.badge)
-    this.fire = scene.add.container().setVisible(false)
-    this.root.add(this.fire)
+    this.readyText = lettering(scene, -5, -3, '', 13, '#24332d').setOrigin(0, 0.5)
+    this.badge.add([badgeInk, this.readyText])
   }
 
   private ensureFirePool(limit = Infinity) {
@@ -405,7 +431,10 @@ export class Chamber {
     }
     this.notice?.setText(notice).setVisible(!!notice)
     this.badge.setVisible(!hazard && !medbayFull && room.progress >= 1 && (!!spec.resource || room.kind === 'medbay'))
-    if (this.badge.visible) this.readyText.setText('+' + Math.min(output(room as Room), room.kind === 'medbay' ? medicalSpace : Infinity))
+    if (this.badge.visible) {
+      this.ensureBadge(room.kind)
+      this.readyText!.setText('+' + Math.min(output(room as Room), room.kind === 'medbay' ? medicalSpace : Infinity))
+    }
     return lightingChanged
   }
 

@@ -39,7 +39,7 @@ import {
 } from '../ui/growth-view'
 import {
   ANIM_SHEET_ROWS,
-  Chamber,
+  Chamber, RoomCaptions,
   FLOOR,
   TILE,
   lettering,
@@ -147,6 +147,7 @@ class ShelterScene extends Phaser.Scene {
   private staticWorld!: Phaser.GameObjects.Container
   private interiors!: Phaser.GameObjects.Container
   private backdropDirty = true
+  private captions?: RoomCaptions
   private chunks!: RoomChunks
   private chunkLayer!: Phaser.GameObjects.Container
   private cameraMovedAt = -Infinity
@@ -322,6 +323,8 @@ class ShelterScene extends Phaser.Scene {
 
     this.chunkLayer = this.add.container()
     this.chunks = new RoomChunks(this.chunkLayer)
+    if (new URLSearchParams(location.search).get('roomCaptions') !== 'off')
+      this.captions = new RoomCaptions(this)
     this.staticWorld.add([this.sitesLayer, this.interiors, this.chunkLayer])
     this.backdropSource.add([this.skyFill, this.sky, this.soil, this.staticWorld])
     this.world.add([this.rooms, this.liftCabs, this.residents, this.combatMarks, this.outlines, this.dragLayer])
@@ -447,6 +450,7 @@ class ShelterScene extends Phaser.Scene {
     const unbindScene = () => {
       if (!this.connected) return
       this.raidView.destroy()
+      this.captions?.destroy()
       unregister()
       modeListener()
       this.environmentArt.destroy()
@@ -1022,7 +1026,7 @@ class ShelterScene extends Phaser.Scene {
           this.chunks.detach(entry.view)
           entry.view.dispose()
         }
-        entry = { key, view: new Chamber(this, room, this.environmentArt) }
+        entry = { key, view: new Chamber(this, room, this.environmentArt, this.captions) }
         changedRooms = true
         this.chunks.attach(entry.view)
         this.interiors.add(entry.view.interior)
@@ -1777,7 +1781,7 @@ class ShelterScene extends Phaser.Scene {
     }
     let particles = 0
     for (const { view } of this.chambers.values()) particles += view.smokeAndEmberCount
-    return { ...this.chunks.stats, sourceTextureBytes: sourceBytes,
+    return { ...this.chunks.stats, sharedCaptions: this.captions?.count ?? 0, sourceTextureBytes: sourceBytes,
       textureCount: textures.length, viewportBytes: this.backdrop.width * this.backdrop.height * 4,
       canvasBytes: this.game.canvas.width * this.game.canvas.height * 4,
       visibleRooms: this.activeRooms.length, rooms: this.chambers.size, smokeAndEmbers: particles,
