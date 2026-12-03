@@ -326,7 +326,7 @@ class ShelterScene extends Phaser.Scene {
 
     this.chunkLayer = this.add.container()
     this.chunks = new RoomChunks(this.chunkLayer)
-    if (new URLSearchParams(location.search).get('roomCaptions') !== 'off')
+    if (new URLSearchParams(location.search).get('roomCaptions') === 'on')
       this.captions = new RoomCaptions(this)
     this.staticWorld.add([this.sitesLayer, this.interiors, this.chunkLayer])
     this.backdropSource.add([this.skyFill, this.sky, this.soil, this.staticWorld])
