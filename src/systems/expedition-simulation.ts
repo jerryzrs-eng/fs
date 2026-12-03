@@ -3,8 +3,8 @@ import type { Expedition, ItemKind, Resident, Result, State } from '../core/type
 import { effectiveStat } from './attributes'
 import { resolveCombatRound } from './combat'
 import { receiveItem } from './equipment'
-import { medicalStorage } from './medical'
-import { capacity, maxHP } from './metrics'
+import { cargoIntake } from './expedition-cargo'
+import { maxHP } from './metrics'
 import { note, random } from './shared'
 
 function record(trip: Expedition, time: number, text: string) {
@@ -51,6 +51,8 @@ function finishEvent(state: State, trip: Expedition, person: Resident, at: numbe
   trip.enemy = null
   if (trip.elapsedSeconds >= trip.durationSeconds || trip.events >= rules.maxEvents)
     return beginReturn(trip, at, '达到探索时限，开始返程')
+  if (person.hp <= maxHP(person) * rules.retreatThreshold)
+    return beginReturn(trip, at, '伤势严重，紧急返程')
   if (trip.loot.length >= packSlots(state, person))
     return beginReturn(trip, at, '装备行囊已满，开始返程')
   trip.phase = 'exploring'
@@ -80,6 +82,55 @@ function awardCredits(trip: Expedition, amount: number) {
   return earned
 }
 
+function creditEntry(trip: Expedition, at: number, description: string, amount: number) {
+  const earned = awardCredits(trip, amount)
+  record(trip, at, description + (earned ? '，建设券 +' + earned : '，券袋已满'))
+}
+
+function useFieldKit(trip: Expedition, person: Resident, at: number) {
+  const maximum = maxHP(person)
+  if (!trip.kits || person.hp > maximum * rules.healThreshold) return
+  person.hp = Math.min(maximum, person.hp + RULES.medical.healHP)
+  trip.kits--
+  record(trip, at, '已使用携带的医疗包')
+}
+
+// Noncombat sites use the same bag, effective attributes and persisted trip RNG as battle loot.
+function exploreSite(state: State, trip: Expedition, person: Resident, at: number) {
+  let draw = random(trip) * rules.sites.reduce((sum, site) => sum + site.weight, 0)
+  const site = rules.sites.find(site => (draw -= site.weight) < 0)!
+  switch (site.kind) {
+    case 'shed':
+      creditEntry(trip, at, '搜索废弃工棚', rules.searchCredits)
+      scavenge(state, trip, person, at)
+      break
+    case 'relay':
+      if (random(trip) < rules.siteCheckBase + rules.siteCheckPerStat * effectiveStat(state, person, 'I')) {
+        creditEntry(trip, at, '修复中继箱，打开检修格', rules.relayCredits)
+        scavenge(state, trip, person, at)
+      } else record(trip, at, '中继箱线路烧断，未能打开检修格')
+      break
+    case 'slope':
+      if (random(trip) < rules.siteCheckBase + rules.siteCheckPerStat * effectiveStat(state, person, 'A')) {
+        creditEntry(trip, at, '穿过碎石坡，取回散落补给', rules.searchCredits)
+      } else {
+        const loss = Math.min(rules.slopeDamage, Math.max(0, person.hp - 1))
+        person.hp -= loss
+        record(trip, at, '碎石坡滑坠，损失 ' + Math.ceil(loss) + ' 点生命')
+        useFieldKit(trip, person, at)
+      }
+      break
+    case 'shelter': {
+      const gain = Math.min(rules.restHP, maxHP(person) - person.hp)
+      person.hp += gain
+      record(trip, at, '在背风站棚休整' + (gain ? '，恢复 ' + Math.ceil(gain) + ' 点生命' : '，确认下一段路线'))
+      break
+    }
+    case 'empty':
+      record(trip, at, '发现空营地，物资已被搬走')
+  }
+}
+
 function encounter(state: State, trip: Expedition, person: Resident, at: number) {
   const hours = trip.elapsedSeconds / 3600
   if (random(trip) < Math.min(rules.encounterCap, rules.encounterChance + hours * rules.encounterGrowth)) {
@@ -91,10 +142,9 @@ function encounter(state: State, trip: Expedition, person: Resident, at: number)
     return
   }
   if (random(trip) < rules.tradePerCharisma * effectiveStat(state, person, 'C')) {
-    record(trip, at, '驿站交换，建设券 +' + awardCredits(trip, rules.tradeCredits))
+    creditEntry(trip, at, '驿站交换', rules.tradeCredits)
   } else {
-    record(trip, at, '搜索废弃工棚，建设券 +' + awardCredits(trip, rules.searchCredits))
-    scavenge(state, trip, person, at)
+    exploreSite(state, trip, person, at)
   }
   finishEvent(state, trip, person, at)
 }
@@ -124,19 +174,13 @@ function fight(state: State, trip: Expedition, person: Resident, at: number) {
     record(trip, at, '居民阵亡，拾获物遗失，等待接回')
     return
   }
-  const maximum = maxHP(person)
-  if (trip.kits > 0 && person.hp <= maximum * rules.healThreshold) {
-    person.hp = Math.min(maximum, person.hp + RULES.medical.healHP)
-    trip.kits--
-    record(trip, at, '已使用携带的医疗包')
-  }
+  useFieldKit(trip, person, at)
   if (enemies.length) {
     trip.remainingSeconds = RULES.combat.roundSeconds
     return
   }
-  record(trip, at, '击退生物，建设券 +' + awardCredits(trip, rules.searchCredits))
+  creditEntry(trip, at, '击退生物', rules.searchCredits)
   scavenge(state, trip, person, at)
-  if (person.hp <= maximum * rules.retreatThreshold) return beginReturn(trip, at, '伤势严重，紧急返程')
   finishEvent(state, trip, person, at)
 }
 
@@ -148,7 +192,7 @@ function processBoundary(state: State, trip: Expedition, at: number) {
   trip.events++
   trip.phase = 'encounter'
   trip.remainingSeconds = rules.encounterSeconds
-  record(trip, at, '发现废土踪迹')
+  if (trip.events === 1) record(trip, at, '发现废土踪迹')
 }
 
 /** Settle at chronological boundaries across all trips, independent of caller chunk size. */
@@ -180,9 +224,8 @@ export function advanceReturnTransit(state: State, seconds: number, fromMs: numb
 export function claimExpedition(state: State, id: string): Result {
   const trip = state.expeditions.find(t => t.id === id)
   if (trip?.phase !== 'arrived') return { ok: false, message: '此行程没有待领取的行囊' }
-  const credits = Math.min(trip.credits, Math.max(0, Math.floor(capacity(state).credits - state.resources.credits)))
-  const medicine = medicalStorage(state)
-  const kits = Math.min(trip.kits, medicine.capacity - medicine.kits)
+  const { credits, kits, blocked } = cargoIntake(state, trip)
+  if (blocked) return { ok:false, message:'库存已满，行囊已保留' }
   let items = 0
   while (trip.loot.length && receiveItem(state, trip.loot[0]).ok) {
     trip.loot.shift()
@@ -193,7 +236,6 @@ export function claimExpedition(state: State, id: string): Result {
   state.medical.kits += kits
   state.resources.credits += credits
   const complete = !trip.kits && !trip.credits && !trip.loot.length
-  if (!complete && !kits && !credits && !items) return { ok:false, message:'库存已满，行囊已保留' }
   if (complete) state.expeditions = state.expeditions.filter(t => t !== trip)
   const message = '清点行囊：建设券 +' + credits + '，医疗包 +' + kits + '，装备 +' + items
     + (complete ? '，行程已结束' : '，余下物资待领')

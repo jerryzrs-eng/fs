@@ -36,7 +36,13 @@ export const EXPLORATION = {
   tradePerCharisma: 0.025, equipmentChance: 0.02, perceptionBonus: 0.045,
   rareBase: 0.045, rarePerHour: 0.015, rarePerLuck: 0.004,
   legendaryAfterHours: 3, legendaryBase: 0.003, legendaryPerLuck: 0.0006,
-  logLimit: 64,
+  // Relative weights after combat and barter have been ruled out.
+  sites: [
+    { kind: 'shed', weight: 5 }, { kind: 'relay', weight: 2 },
+    { kind: 'slope', weight: 2 }, { kind: 'shelter', weight: 1 }, { kind: 'empty', weight: 1 },
+  ],
+  siteCheckBase: 0.25, siteCheckPerStat: 0.055, slopeDamage: 7, restHP: 4,
+  relayCredits: 2, logLimit: 64,
 } as const
 
 export const RAID = {

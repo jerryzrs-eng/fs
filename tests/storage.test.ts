@@ -587,7 +587,7 @@ it.each(['last guard slot', 'same reward'] as const)('serializes competing windo
   }
 })
 
-it.each(['dispatch', 'recall', 'combat', 'recover', 'claim'] as const)(
+it.each(['dispatch', 'recall', 'combat', 'terrain', 'recover', 'claim'] as const)(
   'rolls back the expedition %s candidate and preserves retry inputs on failed IDB commit',
   async operation => {
     const state = createGame(1700000000000)
@@ -602,6 +602,11 @@ it.each(['dispatch', 'recall', 'combat', 'recover', 'claim'] as const)(
         trip.credits = 3
         trip.loot = ['signalPistol']
         state.items[0].holderId = person.id
+      } else if (operation === 'terrain') {
+        Object.assign(trip,{phase:'encounter',remainingSeconds:1,elapsedSeconds:900,events:1,seed:1788458791,kits:1})
+        state.lastTick+=900000
+        person.stats.A=1
+        person.hp=44
       } else if (operation === 'combat') {
         trip.phase = 'combat'
         trip.remainingSeconds = 1
@@ -628,6 +633,11 @@ it.each(['dispatch', 'recall', 'combat', 'recover', 'claim'] as const)(
         case 'claim': expect(perform(candidate, {type:'claimExpedition', tripId:trip.id}).ok).toBe(true); break
         case 'recover': expect(perform(candidate, {type:'recoverExpedition', tripId:trip.id}).ok).toBe(true); break
         case 'recall': expect(perform(candidate, {type:'recallExpedition', tripId:trip.id}).ok).toBe(true); break
+        case 'terrain':
+          advance(candidate,candidate.lastTick+1000)
+          expect(trip.kits).toBe(0)
+          expect(candidate.residents[0].hp).toBe(77)
+          break
         case 'combat':
           advance(candidate, candidate.lastTick + 1000)
           expect(trip.phase).toBe('dead')
