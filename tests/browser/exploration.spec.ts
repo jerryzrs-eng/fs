@@ -169,12 +169,13 @@ test('唯一电站工人出发前看到停产提示，满仓可先领券，腾�
   })
   await claim.click()
   await expect(page.locator('#toast')).toContainText('integration-write-failed')
+  await expect(claim).toBeEnabled()
   expect(await receipts(page)).toEqual([])
   expect(await snapshot(page)).toEqual(s)
   await claim.click()
-  await expect(claim).toBeDisabled()
-  expect(await receipts(page)).toEqual([{ tripId:trip.id, residentId:p.id, credits:2, kits:0, items:[],
+  await expect.poll(() => receipts(page)).toEqual([{ tripId:trip.id, residentId:p.id, credits:2, kits:0, items:[],
     remaining:{credits:0,kits:0,loot:['signalPistol']} }])
+  await expect(claim).toBeDisabled()
   await expect.poll(async () => (await snapshot(page)).expeditions[0]).toMatchObject({credits:0,loot:['signalPistol']})
   // Free the existing storage slot via the resident's normal outfit picker.
   await page.locator('[data-slot=outfit]').click()
@@ -198,26 +199,28 @@ test('两个生产窗口领取同一行囊，仅成功提交的一方收到回�
   trip.credits = 3
   await load(page, s)
   await profile(page, residentId)
-  const other = await context.newPage()
-  await other.clock.setFixedTime(now)
-  await boot(other)
-  await profile(other, residentId)
   await observeReceipts(page)
-  await observeReceipts(other)
+  const winner = await context.newPage()
+  await winner.bringToFront()
+  await winner.clock.setFixedTime(now)
+  await boot(winner)
+  await profile(winner, residentId)
+  await observeReceipts(winner)
   const claim = '[data-trip-command=claimExpedition]'
+  await winner.locator(claim).click()
+  await expect.poll(() => receipts(winner)).toEqual([{
+    tripId: trip.id, residentId, credits: 3, kits: 0, items: [],
+    remaining: { credits: 0, kits: 0, loot: [] },
+  }])
+  await winner.close()
   await page.bringToFront()
-  await page.locator(claim).click()
-  await expect.poll(() => receipts(page)).toHaveLength(1)
-  await page.close()
-  await other.bringToFront()
-  // A visibility write can itself detect the stale revision before the click.
-  if (!await other.locator('#startup').isVisible()) await other.locator(claim).evaluate((b: HTMLButtonElement) => b.click())
-  await expect(other.locator('#startup')).toContainText('读取最新存档')
-  expect(await receipts(other)).toEqual([])
-  await other.getByRole('button', {name:'读取最新存档'}).click()
-  await expect(other.locator('#startup')).toBeHidden()
-  const saved = await snapshot(other)
+  // Waking the older client can already detect the newer committed revision.
+  if (!await page.locator('#startup').isVisible()) await page.locator(claim).evaluate((b: HTMLButtonElement) => b.click())
+  await expect(page.locator('#startup')).toContainText('读取最新存档')
+  expect(await receipts(page)).toEqual([])
+  await page.getByRole('button', {name:'读取最新存档'}).click()
+  await expect(page.locator('#startup')).toBeHidden()
+  const saved = await snapshot(page)
   expect(saved.expeditions).toEqual([])
   expect(saved.resources.credits).toBe(s.resources.credits + 3)
-  await other.close()
 })
