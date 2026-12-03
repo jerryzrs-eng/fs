@@ -188,7 +188,7 @@ async function start() {
         } catch (error) {
           return { ok: false, message: errorText(error) }
         }
-        publish(next)
+        publish(next, expeditionCommits(state, next, result.expeditionReceipt))
         if (silent || suspended) gameAudio.rebase(next)
         else gameAudio.commit(next, hits, action)
         const id = result.roomId ?? ('roomId' in action ? action.roomId : null)

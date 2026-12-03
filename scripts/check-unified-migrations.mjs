@@ -20,7 +20,7 @@ try {
     const original = JSON.parse(input)
     const state = decodeSave(input)
     const encoded = encodeSave(state)
-    assert.equal(state.version, 6)
+    assert.equal(state.version, 7)
     assert.deepEqual(decodeSave(encoded), state)
     assert.equal(encodeSave(decodeSave(encoded)), encoded)
     const source = original.state ?? original
@@ -28,10 +28,10 @@ try {
     assert.equal(state.seed, source.seed)
     assert.deepEqual(state.residents.map(p => p.id), source.residents.map(p => p.id))
     assert.deepEqual(state.rooms.map(r => r.id), source.rooms.map(r => r.id))
-    assert.deepEqual(state.raidRewards, [])
-    assert.equal(state.raid, null)
+    assert.deepEqual(state.raidRewards, source.raidRewards ?? [])
+    assert.deepEqual(state.raid, source.raid ?? null)
     fixtures.push({name, schema:original.schema ?? original.version, sha256:sha256(input),
-      schema6Sha256:sha256(encoded), residents:state.residents.length, rooms:state.rooms.length})
+      schema7Sha256:sha256(encoded), residents:state.residents.length, rooms:state.rooms.length})
   }
   const state = createGame(1800000000000)
   assert.ok(startRaid(state, 2).ok)
@@ -48,6 +48,6 @@ try {
   assert.equal(state.raid,null)
   assert.deepEqual(resumed,state)
   assert.deepEqual([...phases.keys()].sort(), ['breaching','combat','moving','resolved','warning'])
-  assert.deepEqual([...new Set(fixtures.map(r=>r.schema))].sort(),[0,1,2,3,4,5])
-  await writeFile(output,JSON.stringify({fixtures, schema6RaidPhases:Object.fromEntries(phases)},null,2)+'\n')
+  assert.deepEqual([...new Set(fixtures.map(r=>r.schema))].sort(),[0,1,2,3,4,5,6])
+  await writeFile(output,JSON.stringify({fixtures, schema7RaidPhases:Object.fromEntries(phases)},null,2)+'\n')
 } finally { await vite.close() }

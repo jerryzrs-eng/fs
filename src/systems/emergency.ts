@@ -1,5 +1,6 @@
 import { ROOM_TYPES, RULES } from '../config/balance'
 import type { Action, Result, State } from '../core/types'
+import { isAway } from './expedition-presence'
 import { buildCost, buildReason, connected } from './layout'
 import { consumption, populationCap } from './metrics'
 
@@ -73,7 +74,8 @@ export function rescueQuote(s: State, id: string, execute: Execute) {
   let reason: string | null = null
   if (!resident || resident.hp > 0 || resident.adultAt !== null && resident.adultAt > s.lastTick)
     reason = '仅能救援已故的成年居民'
-  else if (s.residents.some(p => p.hp > 0)) reason = '前哨仍有存活居民'
+  else if (isAway(s, id)) reason = '请先接回外勤遗体并等待抵达'
+  else if (s.residents.some(p => p.hp > 0)) reason = '仍有存活居民（含外勤和返程人员）'
   else if (s.resources.credits >= RULES.medical.reviveCost) reason = '建设券足以常规复活'
   else {
     // All residents are dead. On the foreground clock an unopposed external
@@ -81,7 +83,17 @@ export function rescueQuote(s: State, id: string, execute: Execute) {
     // Indoor infestations persist. Never invent a reward for an active raid.
     const afterWait = { ...s, raid: null, incidents: s.incidents.filter(i => i.type !== 'fire') }
     if (consumption(s).power > 0) afterWait.resources = { ...s.resources, power: 0 }
-    reason = normalRoute(afterWait, execute, new Map())
+    const claims: Action[] = [
+      ...s.expeditions.filter(t => t.phase === 'arrived' && t.credits > 0)
+        .map(t => ({ type: 'claimExpedition' as const, tripId: t.id })),
+      ...s.raidRewards.filter(r => r.credits > 0)
+        .map(r => ({ type: 'claimRaidReward' as const, raidId: r.raidId })),
+    ]
+    const future = claims.length ? structuredClone(afterWait) : afterWait
+    for (const claim of claims) execute(future, claim)
+    const income = future.resources.credits - s.resources.credits
+    reason = income > 0 ? '请先领取可兑现的 ' + income + ' 建设券，再按实际余额复核救援'
+      : normalRoute(future, execute, new Map())
     if (reason && s.raid && s.raid.phase !== 'resolved')
       reason += '（被占房间可在敌群撤离后操作）'
   }

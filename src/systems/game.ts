@@ -1,3 +1,4 @@
+export { shelterPresence } from './expedition-presence'
 import { isAway } from './expedition-presence'
 import { claimRaidReward } from './raids'
 import { roomHazard } from './room-hazard'

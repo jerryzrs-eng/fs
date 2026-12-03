@@ -226,10 +226,9 @@ export function claimExpedition(state: State, id: string): Result {
   if (trip?.phase !== 'arrived') return { ok: false, message: '此行程没有待领取的行囊' }
   const { credits, kits, blocked } = cargoIntake(state, trip)
   if (blocked) return { ok:false, message:'库存已满，行囊已保留' }
-  let items = 0
+  const firstItem = state.items.length
   while (trip.loot.length && receiveItem(state, trip.loot[0]).ok) {
     trip.loot.shift()
-    items++
   }
   trip.kits -= kits
   trip.credits -= credits
@@ -237,8 +236,12 @@ export function claimExpedition(state: State, id: string): Result {
   state.resources.credits += credits
   const complete = !trip.kits && !trip.credits && !trip.loot.length
   if (complete) state.expeditions = state.expeditions.filter(t => t !== trip)
-  const message = '清点行囊：建设券 +' + credits + '，医疗包 +' + kits + '，装备 +' + items
+  const items = state.items.slice(firstItem).map(({ id, kind }) => ({ id, kind }))
+  const message = '清点行囊：建设券 +' + credits + '，医疗包 +' + kits + '，装备 +' + items.length
     + (complete ? '，行程已结束' : '，余下物资待领')
   note(state, message)
-  return { ok:true, message }
+  return { ok:true, message, expeditionReceipt: {
+    tripId: id, residentId: trip.residentId, credits, kits, items,
+    remaining: { credits: trip.credits, kits: trip.kits, loot: [...trip.loot] },
+  } }
 }

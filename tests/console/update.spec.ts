@@ -6,8 +6,7 @@ import { basename, resolve } from 'node:path'
 import { boot, openPanel, snapshot } from '../browser/helpers'
 import { decodeSave, encodeSave } from '../../src/storage/codec'
 
-const fixture = readFileSync('tests/fixtures/saves/survival-v5.json', 'utf8')
-const migrated = decodeSave(fixture)
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 async function entry(page: Page) {
   return page.locator('script[type=module][src]').getAttribute('src')
 }
@@ -33,11 +32,15 @@ async function storedSnapshots(page: Page) {
 // Use the same installed origin, service worker scope and IndexedDB before and
 // after replacement. Other Playwright workers need their own scopes/profiles.
 const oldPackages = [
+  {version: '0.3.3', sha256: '5bacc9173b7520a494e65ac5884dbd19c57c9a1d304c53e4dafdce8e0d748182'},
   {version: '0.3.2', sha256: '03eee8a9921b16c5419fdbf7b7ce0ccc08c77f3f39f3a96159f0bfdef8efe7f6'},
   {version: '0.3.2.1', sha256: '0ca888f5f586067899698872d68289164a80238bdbd5777ae7197e0a61f75167'},
 ]
 for (const {version: oldVersion, sha256} of oldPackages) {
-  test('生产版同址覆盖与断网重开 v' + oldVersion + ' → v0.3.3', async ({ baseURL }) => {
+  test('生产版同址覆盖与断网重开 v' + oldVersion + ' → v' + version, async ({ baseURL }) => {
+    const fixture = readFileSync(oldVersion === '0.3.3'
+      ? 'tests/fixtures/unified-v033/combat.json' : 'tests/fixtures/saves/survival-v5.json', 'utf8')
+    const migrated = decodeSave(fixture)
     test.setTimeout(120_000)
     const dir = mkdtempSync('release-update-')
     const profile = mkdtempSync('release-profile-')
@@ -59,13 +62,13 @@ for (const {version: oldVersion, sha256} of oldPackages) {
       await oldPage.waitForFunction(() => !!navigator.serviceWorker.controller)
       await openPanel(oldPage, 'settings')
       await oldPage.locator('[data-import]').setInputFiles({
-        name: 'v5.json', mimeType: 'application/json', buffer: Buffer.from(fixture),
+        name: 'shelter.json', mimeType: 'application/json', buffer: Buffer.from(fixture),
       })
       await oldPage.locator('[data-action=confirm-import]').click()
       const oldState = JSON.parse(fixture).state
       await expect.poll(() => snapshot(oldPage)).toEqual(oldState)
       const oldSlots = await storedSnapshots(oldPage)
-      expect(JSON.parse(oldSlots.current).schema).toBe(5)
+      expect(JSON.parse(oldSlots.current).schema).toBe(oldState.version)
       const oldEntry = await entry(oldPage)
       const oldCaches = await oldPage.evaluate(() => caches.keys())
 
@@ -79,6 +82,7 @@ for (const {version: oldVersion, sha256} of oldPackages) {
       expect(await snapshot(oldPage)).toEqual(oldState)
       await openPanel(oldPage, 'settings')
       if (oldVersion === '0.3.2.1') await expect(oldPage.locator('.game-version')).toHaveText('岚谷前哨v0.3.2.1Build 7ac2c4d')
+      else if (oldVersion === '0.3.3') await expect(oldPage.locator('.game-version')).toContainText('v0.3.3')
       else await expect(oldPage.locator('.game-version')).toHaveCount(0)
 
       await context.close()
@@ -97,7 +101,7 @@ for (const {version: oldVersion, sha256} of oldPackages) {
       expect(oldCaches).not.toContain(currentCaches[0])
       await openPanel(next, 'settings')
       const sha = execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], {encoding: 'utf8'}).trim()
-      await expect(next.locator('.game-version')).toHaveText('岚谷前哨v0.3.3Build ' + sha)
+      await expect(next.locator('.game-version')).toHaveText('岚谷前哨v' + version + 'Build ' + sha)
       await next.close()
       await context.close()
 
@@ -111,7 +115,7 @@ for (const {version: oldVersion, sha256} of oldPackages) {
       expect(await snapshot(cold)).toEqual(migrated)
       expect(await storedSnapshots(cold)).toEqual(newSlots)
       await openPanel(cold, 'settings')
-      await expect(cold.locator('.game-version')).toContainText('v0.3.3')
+      await expect(cold.locator('.game-version')).toContainText('v' + version)
     } finally {
       await context.close()
       rmSync(profile, {recursive: true, force: true})

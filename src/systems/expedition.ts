@@ -1,5 +1,5 @@
 import { EXPLORATION, ROOM_TYPES } from '../config/balance'
-import type { Expedition, ExpeditionAction, State, Result } from '../core/types'
+import type { Expedition, ExpeditionReceipt, ExpeditionAction, State, Result } from '../core/types'
 import { residentRadar } from './attributes'
 import { equipmentOf, weaponDamage } from './equipment'
 import { isAway } from './expedition-presence'
@@ -86,7 +86,7 @@ export function expeditionList(state: State) {
   return state.expeditions.map(t => view(state,t))
 }
 
-export function expeditionCommits(previous: State, next: State) {
+export function expeditionCommits(previous: State, next: State, receipt?: ExpeditionReceipt) {
   const ids = new Set([...previous.expeditions, ...next.expeditions].map(t => t.id))
   return Array.from(ids).flatMap(tripId => {
     const a = previous.expeditions.find(t => t.id === tripId)
@@ -95,6 +95,7 @@ export function expeditionCommits(previous: State, next: State) {
         a.credits === b.credits && a.loot.length === b.loot.length && a.enemy?.hp === b.enemy?.hp &&
         (a.phase !== 'combat' || previous.residents.find(p => p.id === a.residentId)?.hp === next.residents.find(p => p.id === b.residentId)?.hp))
       return []
-    return [{tripId, residentId:(b ?? a)!.residentId, previousPhase:a?.phase ?? null, phase:b?.phase ?? null, time:next.lastTick}]
+    return [{tripId, residentId:(b ?? a)!.residentId, previousPhase:a?.phase ?? null, phase:b?.phase ?? null, time:next.lastTick,
+      ...(receipt?.tripId === tripId ? { receipt } : {})}]
   })
 }

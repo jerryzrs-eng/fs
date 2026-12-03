@@ -196,7 +196,16 @@ export type Action =
   | { type: 'assign'; residentId: string; roomId: string | null }
   | { type: 'recruit' }
   | { type: 'guide'; step: number }
+export interface ExpeditionReceipt {
+  tripId: string
+  residentId: string
+  credits: number
+  kits: number
+  items: Pick<Item, 'id' | 'kind'>[]
+  remaining: { credits: number; kits: number; loot: ItemKind[] }
+}
 export interface Result {
+  expeditionReceipt?: ExpeditionReceipt
   ok: boolean
   message: string
   roomId?: string

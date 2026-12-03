@@ -148,7 +148,7 @@ test.describe.configure({timeout: 240_000})
 
 test('双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动', async ({ browser }) => {
   await replay(browser, 'construction', async (p, mode, sim) => {
-    const initial = await sim.check('全新避难所', s => s.version === 6)
+    const initial = await sim.check('全新避难所', s => s.version === 7)
     const power = initial.rooms.find(r => r.kind === 'power')!
     await hit(p, (await layout(p)).ready[power.id], false)
     await sim.check('收取第一批电力', s => s.rooms.find(r => r.id === power.id)!.progress < 1)

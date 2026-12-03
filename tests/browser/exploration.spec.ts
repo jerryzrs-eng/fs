@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { EXPLORATION } from '../../src/config/balance'
-import type { State } from '../../src/core/types'
+import type { ExpeditionReceipt, State } from '../../src/core/types'
 import { encodeSave } from '../../src/storage/codec'
 import { createGame, perform, receiveItem } from '../../src/systems/game'
 import { boot, closePanel, layout, openPanel, snapshot } from './helpers'
@@ -124,6 +124,20 @@ test('从真实派遣到遭遇、用药、拾获装备、召回并入库', async
   expect(cleared.expeditions).toEqual([])
 })
 
+async function observeReceipts(page: Page) {
+  await page.evaluate(() => {
+    const receipts: ExpeditionReceipt[] = []
+    window.addEventListener('ridgepost:expedition-commit', event => {
+      const receipt = (event as CustomEvent).detail.receipt
+      if (receipt) receipts.push(receipt)
+    })
+    Object.defineProperty(window, 'testExpeditionReceipts', { value: receipts })
+  })
+}
+function receipts(page: Page) {
+  return page.evaluate(() => (window as Window & {testExpeditionReceipts: ExpeditionReceipt[]}).testExpeditionReceipts)
+}
+
 test('唯一电站工人出发前看到停产提示，满仓可先领券，腾仓后可再领',async({page})=>{
   const s=createGame(now),p=s.residents[0]
   expect(perform(s,{type:'assign',residentId:s.residents[1].id,roomId:null}).ok).toBe(true)
@@ -141,8 +155,22 @@ test('唯一电站工人出发前看到停产提示，满仓可先领券，腾�
   await profile(page,p.id)
   await expect(page.locator('[data-trip-intake]')).toContainText('可入库 2 券、0 包药、0 件装备')
   const claim=page.locator('[data-trip-command=claimExpedition]')
+  await observeReceipts(page)
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function () {
+      IDBObjectStore.prototype.put = original
+      throw new DOMException('integration-write-failed', 'QuotaExceededError')
+    }
+  })
+  await claim.click()
+  await expect(page.locator('#toast')).toContainText('integration-write-failed')
+  expect(await receipts(page)).toEqual([])
+  expect(await snapshot(page)).toEqual(s)
   await claim.click()
   await expect(claim).toBeDisabled()
+  expect(await receipts(page)).toEqual([{ tripId:trip.id, residentId:p.id, credits:2, kits:0, items:[],
+    remaining:{credits:0,kits:0,loot:['signalPistol']} }])
   await expect.poll(async () => (await snapshot(page)).expeditions[0]).toMatchObject({credits:0,loot:['signalPistol']})
   // Free the existing storage slot via the resident's normal outfit picker.
   await page.locator('[data-slot=outfit]').click()
@@ -151,5 +179,36 @@ test('唯一电站工人出发前看到停产提示，满仓可先领券，腾�
   await expect(claim).toBeEnabled()
   await claim.click()
   await expect(page.locator('[data-expedition]')).toHaveCount(0)
-  expect((await snapshot(page)).items.filter(i=>i.kind==='signalPistol' && !i.holderId)).toHaveLength(1)
+  const stored = (await snapshot(page)).items.filter(i=>i.kind==='signalPistol' && !i.holderId)
+  expect(stored).toHaveLength(1)
+  expect((await receipts(page))[1]).toMatchObject({ credits:0, items:[{ id:stored[0].id, kind:'signalPistol' }],
+    remaining:{credits:0,kits:0,loot:[]} })
+})
+
+test('两个生产窗口领取同一行囊，仅成功提交的一方收到回执', async ({ page, context }) => {
+  const s = createGame(now), residentId = s.residents[0].id
+  perform(s, {type:'dispatchExpedition', residentId, kits:0, durationSeconds:3600})
+  const trip = s.expeditions[0]
+  perform(s, {type:'recallExpedition', tripId:trip.id})
+  trip.credits = 3
+  await load(page, s)
+  await profile(page, residentId)
+  const other = await context.newPage()
+  await other.clock.setFixedTime(now)
+  await boot(other)
+  await profile(other, residentId)
+  await observeReceipts(page)
+  await observeReceipts(other)
+  const claim = '[data-trip-command=claimExpedition]'
+  await page.bringToFront()
+  await page.locator(claim).click()
+  await expect.poll(() => receipts(page)).toHaveLength(1)
+  await other.bringToFront()
+  // A visibility write can itself detect the stale revision before the click.
+  if (!await other.locator('#startup').isVisible()) await other.locator(claim).evaluate((b: HTMLButtonElement) => b.click())
+  await expect(other.locator('#startup')).toContainText('读取最新存档')
+  expect(await receipts(other)).toEqual([])
+  await other.getByRole('button', {name:'读取最新存档'}).click()
+  await expect.poll(async () => (await snapshot(other))?.expeditions).toEqual([])
+  expect((await snapshot(other)).resources.credits).toBe(s.resources.credits + 3)
 })
