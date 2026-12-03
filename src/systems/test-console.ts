@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { allocateId } from './shared'
 import { pendingRewardLimit, startRaid } from './raids'
 import { RAID, RULES, STAT_NAMES } from '../config/balance'
@@ -17,6 +18,11 @@ const integer = (value: number, min: number, max: number) =>
 
 // Move every absolute time together so the real clock continues ticking after a jump.
 function shiftClock(state: State, offset: number) {
+  for (const trip of state.expeditions) {
+    trip.startedAt -= offset
+    for (const entry of trip.log) entry.time -= offset
+  }
+  state.expeditionDepartures = state.expeditionDepartures.map(time => time - offset)
   state.started -= offset
   state.lastTick -= offset
   if (state.recruitedAt) state.recruitedAt -= offset
@@ -37,6 +43,7 @@ function simulate(state: State, seconds: number, offline: boolean) {
 
 export function applyTestCommand(state: State, command: TestCommand): Result {
   if (!command || typeof command !== 'object') return reject('测试命令无效')
+  if ('residentId' in command && isAway(state, command.residentId)) return reject('居民尚未返回前哨')
   switch (command.type) {
     case 'setCredits':
       if (!integer(command.amount, 0, capacity(state).credits)) return reject('建设券数量超出范围')

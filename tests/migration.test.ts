@@ -14,7 +14,7 @@ const starterV1 = load('starter-v1')
 const incidentV1 = load('incident-v1')
 const legacyV0 = load('legacy-v0')
 
-describe('黄金存档冻结（schema 1 → 2 → 3 → 4 → 5 → 6 迁移）', () => {
+describe('黄金存档冻结（schema 1 → 2 → 3 → 4 → 5 → 6 → 7 迁移）', () => {
   it('旧 v1 信封的原始 CRC 仍在冻结的 v1 投影下通过', () => {
     const starter = JSON.parse(starterV1)
     const incident = JSON.parse(incidentV1)
@@ -22,11 +22,11 @@ describe('黄金存档冻结（schema 1 → 2 → 3 → 4 → 5 → 6 迁移）'
     expect(starter.checksum).toBe('f77643b3')
     expect(incident.checksum).toBe('b58a9f8f')
     // Unmodified decode succeeding proves the frozen v1 reader reproduces them.
-    expect(decodeSave(starterV1).version).toBe(6)
-    expect(decodeSave(incidentV1).version).toBe(6)
+    expect(decodeSave(starterV1).version).toBe(7)
+    expect(decodeSave(incidentV1).version).toBe(7)
   })
 
-  it('raw v0 与带校验和 v1 迁移到完全相同的 v6 经营状态', () => {
+  it('raw v0 与带校验和 v1 迁移到完全相同的 v7 经营状态', () => {
     const fromV0 = decodeSave(legacyV0)
     const fromV1 = decodeSave(starterV1)
     expect(fromV0).toEqual(fromV1)
@@ -94,12 +94,12 @@ describe('黄金存档冻结（schema 1 → 2 → 3 → 4 → 5 → 6 迁移）'
     expect(migrated.recruitedAt).toBe(raw.recruitedAt)
   })
 
-  it('导出只生成规范 v6：schema 6 且可被再次导入', () => {
+  it('导出只生成规范 v7：schema 7 且可被再次导入', () => {
     const state = decodeSave(starterV1)
     const envelope = JSON.parse(encodeSave(state))
     expect(envelope.format).toBe('ridgepost.shelter')
-    expect(envelope.schema).toBe(6)
-    expect(envelope.state.version).toBe(6)
+    expect(envelope.schema).toBe(7)
+    expect(envelope.state.version).toBe(7)
     expect(decodeSave(JSON.stringify(envelope))).toEqual(state)
   })
 

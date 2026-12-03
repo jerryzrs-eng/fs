@@ -1,4 +1,6 @@
-import { ROOM_TYPES, RULES } from '../config/balance'
+import { isAway } from './expedition-presence'
+import { advanceExpeditions, advanceReturnTransit } from './expedition-simulation'
+import { EXPLORATION, ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
 import { progressPairs, settleLifeDeadlines } from './population'
@@ -42,7 +44,7 @@ function step(state: State, offline: boolean) {
   const burning = occupiedRooms(state)
   const quarters = new Set(state.rooms.filter(r => r.kind === 'quarters').map(r => r.id))
   for (const p of state.residents) {
-    if (p.hp <= 0) continue
+    if (p.hp <= 0 || isAway(state,p.id)) continue
     if (state.resources.food < reserve.food) p.happiness = Math.max(minHappiness, p.happiness - hungerLoss)
     else if (p.happiness < moraleTarget) p.happiness = Math.min(moraleTarget, p.happiness + moraleRecovery)
     if (state.resources.water < reserve.water) p.hp = Math.max(Math.min(minHP, p.hp), p.hp - dehydrationLoss)
@@ -69,9 +71,14 @@ export function advance(state: State, now: number, offline = false): void {
   for (let i = 0; i < charged; i++) {
     state.lastTick += 1000
     step(state, away)
+    advanceExpeditions(state, 1, state.lastTick - 1000)
     settleLifeDeadlines(state, state.lastTick - 1000, state.lastTick)
   }
   if (away && seconds > charged) {
+    const travel = Math.min(seconds, EXPLORATION.offlineSeconds) - charged
+    if (travel > 0) advanceExpeditions(state, travel, state.lastTick)
+    const transit = seconds - charged - travel
+    if (transit > 0) advanceReturnTransit(state, transit, state.lastTick + travel * 1000)
     const rested = Math.min(seconds, RULES.clock.maxOfflineSeconds) - charged
     if (rested > 0) progressWork(state, rested, unpoweredRooms(state))
     settleLifeDeadlines(state, state.lastTick, end)

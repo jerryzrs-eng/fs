@@ -25,6 +25,20 @@ export const ENTRANCE_LEVELS = [
   { capacity: 6, hp: 350, cost: 900 },
 ] as const
 
+export const EXPLORATION = {
+  durations: [3600, 7200, 14400, 28800], maxConcurrent: 3, minimumHomeAdults: 4,
+  maxDepartures: 4, windowSeconds: 86400, cost: 4, maxKits: 4, maxCredits: 8,
+  eventSeconds: 900, maxEvents: 32, offlineSeconds: 43200, recoverySeconds: 3600,
+  baseSlots: 4, strengthPerSlot: 4, healThreshold: 0.45, retreatThreshold: 0.25,
+  returnFraction: 0.5, encounterChance: 0.47, encounterGrowth: 0.035, encounterCap: 0.86,
+  encounterSeconds: 2, advancedEnemyChance: 0.3, rareTimeCapHours: 6,
+  searchCredits: 1, tradeCredits: 2,
+  tradePerCharisma: 0.025, equipmentChance: 0.02, perceptionBonus: 0.045,
+  rareBase: 0.045, rarePerHour: 0.015, rarePerLuck: 0.004,
+  legendaryAfterHours: 3, legendaryBase: 0.003, legendaryPerLuck: 0.0006,
+  logLimit: 64,
+} as const
+
 export const RAID = {
   minPopulation: 10, checkSeconds: 60, chance: 0.12, cooldownSeconds: 600,
   warningSeconds: 30, gateDamage: 5, moveSeconds: 4, roomSeconds: 4,

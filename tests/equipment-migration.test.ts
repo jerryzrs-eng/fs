@@ -22,7 +22,7 @@ it('preserves independent item ids, the double-equipped adult and all existing v
   expect(itemStorage(s)).toEqual({ used: 3, capacity: 5 })
   const old = JSON.parse(equipment).state
   expect(s).toEqual({
-    ...old, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
+    ...old, version: 7, expeditions: [], expeditionDepartures: [], raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds, medical: { kits: 0 },
     residents: old.residents.map((p: object) => ({ ...p, awaitingAssignment: false })),
   })
   expect(decodeSave(encodeSave(s))).toEqual(s)

@@ -1254,3 +1254,22 @@
 .sv-stock img { width: 30px; height: 30px; }
 .sv-care-action { justify-content: space-between; margin-top: 4px; font-size: 12px; }
 .sv-care-action .fp-btn, .sv-defender .fp-btn, .sv-battle .fp-btn { min-height: 44px; }
+
+.fp-expedition label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+}
+.fp-expedition select {
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel, #253b37);
+  border: 1px solid #557169;
+  border-radius: .3em;
+}
+.fp-trip-log {
+  max-height: 9em;
+  overflow-y: auto;
+  padding-inline-start: 1.5em;
+}
