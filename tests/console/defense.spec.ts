@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { boot, snapshot } from '../browser/helpers'
+import { boot, openPanel, snapshot } from '../browser/helpers'
 import { RAID } from '../../src/config/balance'
 
 test('隔离的 QA 控制台可指定外袭阶段、耐久、敌群和满仓战果', async ({ page }) => {
   await page.clock.setFixedTime(1_800_000_000_000)
   await boot(page, '/dist-test-console/?qa=1')
-  await page.locator('#test-console-pill').click()
+  await openPanel(page, 'settings')
+  await page.locator('[data-action=advanced]').click()
+  await page.locator('[data-action=open-test-console]').click()
   const panel = page.locator('#test-console')
   const act = (action: string) => panel.locator('[data-tc-action="' + action + '"]').click()
   await panel.locator('[data-tc-raiders]').fill('2')

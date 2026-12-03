@@ -1,0 +1,323 @@
+{
+  "engine": "141.0.7390.37",
+  "entry": "./assets/index-acum_uLf.js",
+  "sha256": "96c0f0a7007d82fd08bbb3619fdcedae9794eb735bd43b7c5ed96531826f5ee3",
+  "samples": {
+    "off": {
+      "r1": {
+        "kind": "entrance",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          235,
+          165,
+          25
+        ],
+        "hash": "dedef10d1e29fa49424503c240b23daa7ef361f9dd1e97e2493fa9e6d564bba4"
+      },
+      "r4": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          394,
+          235,
+          165,
+          25
+        ],
+        "hash": "2b2d28107b4b7e77a83812e3a6299507cabbc4304eda01e4f59e76ec292c6e60"
+      },
+      "r5": {
+        "kind": "diner",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          235,
+          165,
+          25
+        ],
+        "hash": "b50302484f680518b2d1a34522f509e35a47d016a6667d1551a4b5bdf3c8ff9f"
+      },
+      "r6": {
+        "kind": "quarters",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          356,
+          165,
+          25
+        ],
+        "hash": "2d8404a26704c462af3b1657bfeb386805490b80316bb87d3ba1ab8226efe694"
+      },
+      "r7": {
+        "kind": "water",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          356,
+          165,
+          25
+        ],
+        "hash": "7278429bbf22b59b6c9bc582011c964133449274c628bc772e75188fa12aad1a"
+      },
+      "r15": {
+        "kind": "quarters",
+        "level": 3,
+        "size": 1,
+        "rect": [
+          144,
+          235,
+          165,
+          25
+        ],
+        "hash": "9fefbc980c896af45fd22d5332af3d9392e9a4bc8cfddc3e3ef2e34a04fe011c"
+      },
+      "r16": {
+        "kind": "enduranceRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          235,
+          195,
+          25
+        ],
+        "hash": "d173ac47262d82239d5bf4a875a062f24b89618a7b9b572fb089e68a5777f7b1"
+      },
+      "r19": {
+        "kind": "water",
+        "level": 3,
+        "size": 2,
+        "rect": [
+          144,
+          356,
+          195,
+          25
+        ],
+        "hash": "9968d80eb6fd482d00d807da4aacbc54b0c17457e02f5c1bc6486cca690152da"
+      },
+      "r20": {
+        "kind": "intelligenceRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          356,
+          195,
+          25
+        ],
+        "hash": "79a8cf742b98a1838e66350ef23af5ad6f15aefd8ae3b1a748af66472e94f8ec"
+      },
+      "r23": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          477,
+          165,
+          25
+        ],
+        "hash": "8e01614e9717dd089405f78f2aa8342c6bfc299111e69c0c7c5008efde5808e9"
+      },
+      "r25": {
+        "kind": "strengthRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          144,
+          477,
+          195,
+          25
+        ],
+        "hash": "79b742e75cc9d9a8b0832e0ab383679b57c47ab834111d6912f36caa9b8a3bfa"
+      },
+      "r26": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          477,
+          165,
+          25
+        ],
+        "hash": "59454f05c73f0ffe2751e0e9ad2cae440365508dd746c42ee68728875d29035c"
+      },
+      "r27": {
+        "kind": "luckRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          477,
+          195,
+          25
+        ],
+        "hash": "a20c21fcffd279763b3e5fc5caab0ec0c846bfeed9c563993c924be813e66311"
+      }
+    },
+    "on": {
+      "r1": {
+        "kind": "entrance",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          235,
+          165,
+          25
+        ],
+        "hash": "dedef10d1e29fa49424503c240b23daa7ef361f9dd1e97e2493fa9e6d564bba4"
+      },
+      "r4": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          394,
+          235,
+          165,
+          25
+        ],
+        "hash": "2b2d28107b4b7e77a83812e3a6299507cabbc4304eda01e4f59e76ec292c6e60"
+      },
+      "r5": {
+        "kind": "diner",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          235,
+          165,
+          25
+        ],
+        "hash": "b50302484f680518b2d1a34522f509e35a47d016a6667d1551a4b5bdf3c8ff9f"
+      },
+      "r6": {
+        "kind": "quarters",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          356,
+          165,
+          25
+        ],
+        "hash": "2d8404a26704c462af3b1657bfeb386805490b80316bb87d3ba1ab8226efe694"
+      },
+      "r7": {
+        "kind": "water",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          356,
+          165,
+          25
+        ],
+        "hash": "7278429bbf22b59b6c9bc582011c964133449274c628bc772e75188fa12aad1a"
+      },
+      "r15": {
+        "kind": "quarters",
+        "level": 3,
+        "size": 1,
+        "rect": [
+          144,
+          235,
+          165,
+          25
+        ],
+        "hash": "9fefbc980c896af45fd22d5332af3d9392e9a4bc8cfddc3e3ef2e34a04fe011c"
+      },
+      "r16": {
+        "kind": "enduranceRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          235,
+          195,
+          25
+        ],
+        "hash": "d173ac47262d82239d5bf4a875a062f24b89618a7b9b572fb089e68a5777f7b1"
+      },
+      "r19": {
+        "kind": "water",
+        "level": 3,
+        "size": 2,
+        "rect": [
+          144,
+          356,
+          195,
+          25
+        ],
+        "hash": "9968d80eb6fd482d00d807da4aacbc54b0c17457e02f5c1bc6486cca690152da"
+      },
+      "r20": {
+        "kind": "intelligenceRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          356,
+          195,
+          25
+        ],
+        "hash": "79a8cf742b98a1838e66350ef23af5ad6f15aefd8ae3b1a748af66472e94f8ec"
+      },
+      "r23": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          644,
+          477,
+          165,
+          25
+        ],
+        "hash": "8e01614e9717dd089405f78f2aa8342c6bfc299111e69c0c7c5008efde5808e9"
+      },
+      "r25": {
+        "kind": "strengthRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          144,
+          477,
+          195,
+          25
+        ],
+        "hash": "79b742e75cc9d9a8b0832e0ab383679b57c47ab834111d6912f36caa9b8a3bfa"
+      },
+      "r26": {
+        "kind": "power",
+        "level": 1,
+        "size": 1,
+        "rect": [
+          1019,
+          477,
+          165,
+          25
+        ],
+        "hash": "59454f05c73f0ffe2751e0e9ad2cae440365508dd746c42ee68728875d29035c"
+      },
+      "r27": {
+        "kind": "luckRoom",
+        "level": 1,
+        "size": 2,
+        "rect": [
+          1269,
+          477,
+          195,
+          25
+        ],
+        "hash": "a20c21fcffd279763b3e5fc5caab0ec0c846bfeed9c563993c924be813e66311"
+      }
+    }
+  }
+}

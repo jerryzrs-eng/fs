@@ -1,0 +1,90 @@
+{
+  "fixtures": [
+    {
+      "name": "entrance-v5.json",
+      "schema": 5,
+      "sha256": "20bdb70fc56ca9a618dd90e9de8f6daa3bf2e2dd3a0a7af58953e7912640ebce",
+      "schema6Sha256": "a7ac88a7a4655a7a891d330d327bd8890bb4822c39262f8effb56f41af91a8bc",
+      "residents": 7,
+      "rooms": 9
+    },
+    {
+      "name": "equipment-v4.json",
+      "schema": 4,
+      "sha256": "9207b717cb0ab7add5a0a07f4b5f48e9a40394aa1411b19426f17127deafe32f",
+      "schema6Sha256": "97b3e48dadddc12c9d4c4fbb418daaf41f603889f086d83f8b7461c90f909c1a",
+      "residents": 7,
+      "rooms": 8
+    },
+    {
+      "name": "family-v3.json",
+      "schema": 3,
+      "sha256": "89223e93bc1b37b185a565661d57cc15cf0e5df714a88beb3dad1b539226a3b9",
+      "schema6Sha256": "56c0de8227f0b29914273f109b5f22a54a51c513635af338991407f8eefb6de8",
+      "residents": 7,
+      "rooms": 7
+    },
+    {
+      "name": "incident-v1.json",
+      "schema": 1,
+      "sha256": "40675b139701c73b767c0e8a881a02510ae84b047e0ebd2c9ae2b332b1f3f6d4",
+      "schema6Sha256": "bfe4959ac23b4408187ff316a16660f8b8a54e91bb7500e37f9675a64464165b",
+      "residents": 6,
+      "rooms": 9
+    },
+    {
+      "name": "legacy-v0.json",
+      "schema": 0,
+      "sha256": "3a3b19cc37b068991563d169675f22d4002e9f39a5faa4c92b49ed48c113d75f",
+      "schema6Sha256": "031164abc297e5d044b34f304e556a64fd6d842202ff8b2c4915e98614eefe07",
+      "residents": 6,
+      "rooms": 7
+    },
+    {
+      "name": "starter-v1.json",
+      "schema": 1,
+      "sha256": "076afa792ac11c655f42a75311e1835eab4355a189b0ccc00fe9e7b8a121d4fd",
+      "schema6Sha256": "031164abc297e5d044b34f304e556a64fd6d842202ff8b2c4915e98614eefe07",
+      "residents": 6,
+      "rooms": 7
+    },
+    {
+      "name": "survival-v5.json",
+      "schema": 5,
+      "sha256": "85ce9cc0c9dc76072661aa3901ab4d19bdab5d316f4745628a6ab8af6c844184",
+      "schema6Sha256": "1561c95b0212ee3e0bd214a1de0f1a7783e5df8e24a4aea2c1a331f5300fd466",
+      "residents": 7,
+      "rooms": 9
+    },
+    {
+      "name": "training-v2.json",
+      "schema": 2,
+      "sha256": "47c83f8e0cfac8933a931d26c070736e217de040f5adaffbf8136be9702a1b39",
+      "schema6Sha256": "6816cff16aecf92f828d45fe0c300802f9acbc33b4c6967f8bb76080824d930c",
+      "residents": 6,
+      "rooms": 8
+    }
+  ],
+  "schema6RaidPhases": {
+    "warning": {
+      "tick": 0,
+      "sha256": "1a8022e93b68ade33a257e40d33f7fe482c70cf1afc6a77efa310dd92001a7e4"
+    },
+    "breaching": {
+      "tick": 30,
+      "sha256": "4f7033f310eea52069050c39f104a0cebdc9e61cee5e023c345120138d5b0945"
+    },
+    "combat": {
+      "tick": 40,
+      "sha256": "c9e947bf56cb690d2c9ec1168c23ff6f5405a6aaaab720b23f221a864f62bea8"
+    },
+    "moving": {
+      "tick": 76,
+      "sha256": "f3c35ae64b37f54f64b6c54027d23eb47e2a32ebcd7e8d62d0db6971ad8827ea"
+    },
+    "resolved": {
+      "tick": 128,
+      "sha256": "22cf72b3a181d9823a7169b51178dc4404f492d6cd538d9c8f1429fa60dc413e"
+    }
+  }
+}

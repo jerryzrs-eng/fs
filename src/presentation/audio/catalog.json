@@ -1,0 +1,550 @@
+{
+  "fire.suppress": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 100,
+    "files": [
+      {
+        "url": "fire-suppress-1.wav",
+        "seconds": 0.852792
+      },
+      {
+        "url": "fire-suppress-2.wav",
+        "seconds": 0.852792
+      }
+    ]
+  },
+  "lift.start": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 100,
+    "files": [
+      {
+        "url": "lift-start.wav",
+        "seconds": 0.814417
+      }
+    ]
+  },
+  "resident.step": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 100,
+    "files": [
+      {
+        "url": "resident-step-1.wav",
+        "seconds": 0.259208
+      },
+      {
+        "url": "resident-step-2.wav",
+        "seconds": 0.259208
+      },
+      {
+        "url": "resident-step-3.wav",
+        "seconds": 0.259208
+      }
+    ]
+  },
+  "resident.attack": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 60,
+    "files": [
+      {
+        "url": "resident-attack-1.wav",
+        "seconds": 0.341583
+      },
+      {
+        "url": "resident-attack-2.wav",
+        "seconds": 0.341583
+      },
+      {
+        "url": "resident-attack-3.wav",
+        "seconds": 0.341583
+      }
+    ]
+  },
+  "enemy.attack": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 60,
+    "files": [
+      {
+        "url": "enemy-attack-1.wav",
+        "seconds": 0.522792
+      },
+      {
+        "url": "enemy-attack-2.wav",
+        "seconds": 0.522792
+      }
+    ]
+  },
+  "enemy.hit": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 60,
+    "files": [
+      {
+        "url": "enemy-hit-1.wav",
+        "seconds": 0.301417
+      },
+      {
+        "url": "enemy-hit-2.wav",
+        "seconds": 0.301417
+      }
+    ]
+  },
+  "resident.hit": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 3,
+    "cooldown": 60,
+    "files": [
+      {
+        "url": "resident-hit-1.wav",
+        "seconds": 0.317792
+      },
+      {
+        "url": "resident-hit-2.wav",
+        "seconds": 0.317792
+      }
+    ]
+  },
+  "resident.death": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 6,
+    "cooldown": 60,
+    "files": [
+      {
+        "url": "resident-death.wav",
+        "seconds": 0.731792
+      }
+    ]
+  },
+  "ambient.shelter": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-shelter.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.power": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-power.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.water": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-water.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.kitchen": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-kitchen.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.lift": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-lift.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.machine": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-machine.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ambient.medical": {
+    "bus": "Ambient",
+    "loop": true,
+    "priority": 2,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "ambient-medical.flac",
+        "seconds": 6.0
+      }
+    ]
+  },
+  "ui.click": {
+    "bus": "UI",
+    "loop": false,
+    "priority": 6,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "ui-click.wav",
+        "seconds": 0.265
+      }
+    ]
+  },
+  "room.build": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "room-build.wav",
+        "seconds": 0.495
+      }
+    ]
+  },
+  "room.remove": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "room-remove.wav",
+        "seconds": 0.495
+      }
+    ]
+  },
+  "room.upgrade": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "room-upgrade.wav",
+        "seconds": 1.02
+      }
+    ]
+  },
+  "room.collect": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "room-collect.wav",
+        "seconds": 0.495
+      }
+    ]
+  },
+  "voucher.spend": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "voucher-spend.wav",
+        "seconds": 0.5
+      }
+    ]
+  },
+  "equipment.equip": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "equipment-equip.wav",
+        "seconds": 0.38
+      }
+    ]
+  },
+  "equipment.remove": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "equipment-remove.wav",
+        "seconds": 0.47
+      }
+    ]
+  },
+  "equipment.transfer": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "equipment-transfer.wav",
+        "seconds": 0.495
+      }
+    ]
+  },
+  "resident.recruit": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "resident-recruit.wav",
+        "seconds": 0.61
+      }
+    ]
+  },
+  "resident.birth": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "resident-birth.wav",
+        "seconds": 1.02
+      }
+    ]
+  },
+  "resident.adult": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "resident-adult.wav",
+        "seconds": 0.61
+      }
+    ]
+  },
+  "training.complete": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "training-complete.wav",
+        "seconds": 0.495
+      }
+    ]
+  },
+  "resident.heal": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "resident-heal.wav",
+        "seconds": 0.585
+      }
+    ]
+  },
+  "resident.revive": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "resident-revive.wav",
+        "seconds": 1.135
+      }
+    ]
+  },
+  "combat.win": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "combat-win.wav",
+        "seconds": 1.025
+      }
+    ]
+  },
+  "room.fire.start": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 800,
+    "files": [
+      {
+        "url": "room-fire-start.wav",
+        "seconds": 0.985
+      }
+    ]
+  },
+  "alarm.invasion": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 800,
+    "files": [
+      {
+        "url": "alarm-invasion.wav",
+        "seconds": 0.745
+      }
+    ]
+  },
+  "room.fire.end": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 800,
+    "files": [
+      {
+        "url": "room-fire-end.wav",
+        "seconds": 0.745
+      }
+    ]
+  },
+  "music.daily": {
+    "bus": "BGM",
+    "loop": true,
+    "priority": 8,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "music-daily.flac",
+        "seconds": 41.739125
+      }
+    ]
+  },
+  "music.combat": {
+    "bus": "BGM",
+    "loop": true,
+    "priority": 8,
+    "cooldown": 90,
+    "files": [
+      {
+        "url": "music-combat.flac",
+        "seconds": 33.103458
+      }
+    ]
+  },
+  "alarm.raid": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 800,
+    "files": [
+      {
+        "url": "alarm-raid.wav",
+        "seconds": 1.225
+      }
+    ]
+  },
+  "combat.lose": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "combat-lose.wav",
+        "seconds": 0.925
+      }
+    ]
+  },
+  "voucher.gain": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 4,
+    "cooldown": 70,
+    "files": [
+      {
+        "url": "voucher-gain.wav",
+        "seconds": 0.615
+      }
+    ]
+  },
+  "raid.approach": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 6,
+    "cooldown": 300,
+    "files": [
+      {
+        "url": "raid-approach.wav",
+        "seconds": 1.05
+      }
+    ]
+  },
+  "gate.impact": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 5,
+    "cooldown": 300,
+    "files": [
+      {
+        "url": "gate-impact.wav",
+        "seconds": 0.58
+      }
+    ]
+  },
+  "gate.breach": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 9,
+    "cooldown": 300,
+    "files": [
+      {
+        "url": "gate-breach.wav",
+        "seconds": 0.98
+      }
+    ]
+  },
+  "gate.repair": {
+    "bus": "SFX",
+    "loop": false,
+    "priority": 8,
+    "cooldown": 300,
+    "files": [
+      {
+        "url": "gate-repair.wav",
+        "seconds": 0.94
+      }
+    ]
+  }
+}

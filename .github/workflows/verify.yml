@@ -5,15 +5,21 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,20 +42,57 @@ jobs:
         run: |
           npm run build:test-console
           npx playwright test --config playwright.console.config.ts
-      - name: Desktop and mobile browser acceptance
-        run: npm run test:e2e -- --workers=1
+
+  linux-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chromium, landscape-chromium, landscape-webkit]
+        presentation: [classic, v2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          npx playwright install --with-deps ${{ contains(matrix.project, 'webkit') && 'webkit' || 'chromium' }}
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Extract the delivered Production for state parity
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
+      - name: Production browser acceptance
+        env:
+          PRESENTATION_EVIDENCE: 1
+          PRESENTATION_PARITY_DIST: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
+          PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
+        run: npm run test:e2e -- --project=${{ matrix.project }} --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-report
-          path: playwright-report/
+          name: browser-report-${{ matrix.project }}-${{ matrix.presentation }}
+          path: |
+            playwright-report/
+            docs/unified/evidence/parity/
           retention-days: 14
 
   windows-chromium:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        presentation: [classic, v2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -57,11 +100,20 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium
+      - name: Extract the delivered Production for state parity
+        if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
+        run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
       - name: Play on Windows desktop Chromium
+        env:
+          PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
+          PRESENTATION_EVIDENCE: 1
+          PRESENTATION_PARITY_DIST: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
         run: npm run test:e2e -- --project=desktop-chromium --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-browser-report
-          path: playwright-report/
+          name: windows-browser-report-${{ matrix.presentation }}
+          path: |
+            playwright-report/
+            docs/unified/evidence/parity/
           retention-days: 14

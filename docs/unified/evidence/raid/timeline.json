@@ -1,0 +1,3094 @@
+{
+  "engine": "141.0.7390.37",
+  "viewport": {
+    "width": 956,
+    "height": 440
+  },
+  "entry": "./assets/index-CMv-Fc6_.js",
+  "sha256": "6083ff23721952874a442327b1371fcdc18f0983b77e772cb27f67df35c0236e",
+  "modelEpoch": 1800000000000,
+  "seed": 3180175592,
+  "initialSaveSha256": "80801f45a06b83847574b0436300b07fcae323d7e54915bdc8b7d971a07de8e5",
+  "errors": [],
+  "samples": [
+    {
+      "at": 1800000000000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 80.89948717948718,
+            "y": -7.096666666666667,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 104.86974358974359,
+            "y": -6.0892307692307694,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000001000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 73.93210256410256,
+            "y": -7.708666666666667,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 97.71405128205129,
+            "y": -6.6541538461538465,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000002000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 66.34235897435897,
+            "y": -8.375333333333334,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 89.91917948717949,
+            "y": -7.2695384615384615,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000003000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 58.25928205128205,
+            "y": -9.085333333333333,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 81.61764102564102,
+            "y": -7.924923076923077,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000004000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 52.91610256410256,
+            "y": -9.554666666666666,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 76.13005128205128,
+            "y": -8.358153846153847,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000005000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 44.05128205128206,
+            "y": -10.333333333333332,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 67.02564102564102,
+            "y": -9.076923076923077,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000006000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 36.5374358974359,
+            "y": -10.993333333333332,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 59.30871794871795,
+            "y": -9.686153846153847,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000007000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 28.87179487179487,
+            "y": -11.666666666666668,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 51.43589743589744,
+            "y": -10.307692307692307,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000008000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 21.282051282051285,
+            "y": -12.333333333333332,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 43.64102564102564,
+            "y": -10.923076923076923,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000009000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 12.72082051282051,
+            "y": -13.085333333333335,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 34.84841025641025,
+            "y": -11.617230769230769,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000010000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 6.102564102564116,
+            "y": -13.666666666666666,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 28.051282051282058,
+            "y": -12.153846153846153,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000011000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -2.458666666666659,
+            "y": -14.418666666666667,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 19.25866666666667,
+            "y": -12.847999999999999,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000012000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -10.534153846153828,
+            "y": -15.127999999999998,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 10.964923076923085,
+            "y": -13.50276923076923,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000013000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -19.095384615384603,
+            "y": -15.879999999999999,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 2.1723076923076974,
+            "y": -14.196923076923076,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000014000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -24.180512820512817,
+            "y": -16.326666666666668,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -3.0502564102564094,
+            "y": -14.60923076923077,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000015000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -30.571076923076916,
+            "y": -16.887999999999998,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -9.613538461538454,
+            "y": -15.127384615384615,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000016000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -39.43589743589743,
+            "y": -17.666666666666664,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -18.717948717948715,
+            "y": -15.846153846153847,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000017000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -47.556923076923084,
+            "y": -18.380000000000003,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -27.058461538461557,
+            "y": -16.504615384615384,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000018000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -54.61538461538461,
+            "y": -19,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -34.30769230769229,
+            "y": -17.076923076923077,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000019000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -63.58646153846152,
+            "y": -19.788,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -43.521230769230755,
+            "y": -17.80430769230769,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000020000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -68.4998095238095,
+            "y": -19.558857142857146,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -48.64685714285713,
+            "y": -17.558857142857146,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000021000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -75.71428571428571,
+            "y": -18.28571428571429,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -56.28571428571428,
+            "y": -16.28571428571429,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000022000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -82.12571428571428,
+            "y": -17.154285714285717,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.07428571428571,
+            "y": -15.154285714285717,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000023000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.66666666666667,
+            "y": -16,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -70,
+            "y": -14,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000024000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -95.56380952380952,
+            "y": -14.782857142857143,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -77.30285714285715,
+            "y": -12.782857142857143,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000025000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -102.86247619047619,
+            "y": -13.494857142857143,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -85.03085714285714,
+            "y": -11.494857142857143,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000026000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -107.4217142857143,
+            "y": -12.690285714285713,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -89.85828571428573,
+            "y": -10.690285714285713,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000027000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -114.57142857142857,
+            "y": -11.428571428571429,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -97.42857142857143,
+            "y": -9.428571428571429,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000028000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -121.46209523809523,
+            "y": -10.21257142857143,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -104.72457142857142,
+            "y": -8.21257142857143,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000029000,
+      "phase": "warning",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -129.18819047619047,
+            "y": -8.849142857142855,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -112.90514285714286,
+            "y": -6.849142857142855,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000030000,
+      "phase": "breaching",
+      "gateHp": 100,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "warning",
+        "state": "warning",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -133.7409523809524,
+            "y": -8.045714285714284,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -117.72571428571429,
+            "y": -6.0457142857142845,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000031000,
+      "phase": "breaching",
+      "gateHp": 90,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "attack",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000032000,
+      "phase": "breaching",
+      "gateHp": 80,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "attack",
+        "level": 1,
+        "hp": 80,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000033000,
+      "phase": "breaching",
+      "gateHp": 70,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "attack",
+        "level": 1,
+        "hp": 70,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000034000,
+      "phase": "breaching",
+      "gateHp": 60,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "attack",
+        "level": 1,
+        "hp": 70,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000035000,
+      "phase": "breaching",
+      "gateHp": 50,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "damaged",
+        "level": 1,
+        "hp": 50,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000036000,
+      "phase": "breaching",
+      "gateHp": 40,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "damaged",
+        "level": 1,
+        "hp": 40,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000037000,
+      "phase": "breaching",
+      "gateHp": 30,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "damaged",
+        "level": 1,
+        "hp": 30,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000038000,
+      "phase": "breaching",
+      "gateHp": 20,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "damaged",
+        "level": 1,
+        "hp": 30,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000039000,
+      "phase": "breaching",
+      "gateHp": 10,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "breaching",
+        "state": "damaged",
+        "level": 1,
+        "hp": 10,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -134,
+            "y": -8,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -118,
+            "y": -6,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000040000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -138.26666666666665,
+            "y": -8.533333333333333,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -125.11111111111111,
+            "y": -6.888888888888889,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000041000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000042000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000043000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000044000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r4",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r4",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -92.64,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -67.44,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000045000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r4",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r4",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -156.42000000000002,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -131.22,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000046000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r4",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r4",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -228,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -202.8,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000047000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r4",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r4",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -268.2,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -243.00000000000003,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000048000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r4",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -328.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -303.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000049000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r4",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -328.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -303.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000050000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r4",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -328.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -303.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000051000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r4",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -328.8,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -303.6,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000052000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r4",
+      "to": "r1",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": "r1",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -321.12,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -295.92,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000053000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r4",
+      "to": "r1",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": "r1",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -257.28000000000003,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -232.08,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000054000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r4",
+      "to": "r1",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": "r1",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -190.56000000000003,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -165.36,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000055000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r4",
+      "to": "r1",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r4",
+        "targetId": "r1",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -149.4,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -124.19999999999999,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000056000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 108,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000057000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -46.83839999999999,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -28.744799999999998,
+            "y": 107.436,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000058000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -7.257599999999982,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 4.132799999999996,
+            "y": 106.904,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000059000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r1",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 27.561600000000013,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 33.05519999999999,
+            "y": 106.436,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000060000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r5",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r5",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 70.13759999999999,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 71.3472,
+            "y": 106.096,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000061000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r5",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r5",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 116.17920000000001,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 122.88239999999999,
+            "y": 106.532,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000062000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r5",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r5",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 168.9264,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 181.92329999999998,
+            "y": 107.0315,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000063000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r5",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r5",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 218.39999999999998,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 237.29999999999998,
+            "y": 107.5,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000064000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r5",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 271.2,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 296.4,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000065000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r5",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 271.2,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 296.4,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000066000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r5",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 271.2,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 296.4,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000067000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r5",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 271.2,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 296.4,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000068000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r5",
+      "to": "r2",
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 271.2,
+            "y": 106,
+            "pose": "idle",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 296.4,
+            "y": 108,
+            "pose": "idle",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000069000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r5",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 218.39999999999998,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 237.29999999999998,
+            "y": 107.5,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000070000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r5",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 166.128,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 178.791,
+            "y": 107.005,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000071000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r5",
+      "to": "r2",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r5",
+        "targetId": "r2",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 112.80000000000001,
+            "y": 106,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 119.1,
+            "y": 106.5,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000072000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r3",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r3",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 60,
+            "y": 107.827,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 60,
+            "y": 107.827,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000073000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r3",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r3",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 60,
+            "y": 140.56799999999998,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 60,
+            "y": 140.56799999999998,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000074000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r3",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r3",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 60,
+            "y": 165.856,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 60,
+            "y": 165.856,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000075000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r2",
+      "to": "r3",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r2",
+        "targetId": "r3",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 60,
+            "y": 196.712,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 60,
+            "y": 196.712,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000076000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r3",
+      "to": "r6",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r3",
+        "targetId": "r6",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 55.2384,
+            "y": 222,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 56.0448,
+            "y": 222.064,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000077000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r3",
+      "to": "r6",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r3",
+        "targetId": "r6",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": 15.657599999999995,
+            "y": 222,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": 23.1672,
+            "y": 222.596,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000078000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r3",
+      "to": "r6",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r3",
+        "targetId": "r6",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -16.780800000000013,
+            "y": 222,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -3.7775999999999996,
+            "y": 223.032,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000079000,
+      "phase": "moving",
+      "gateHp": 0,
+      "room": "r3",
+      "to": "r6",
+      "view": {
+        "phase": "moving",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r3",
+        "targetId": "r6",
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -56.36160000000001,
+            "y": 222,
+            "pose": "walk",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -36.655199999999994,
+            "y": 223.564,
+            "pose": "walk",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000080000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 222,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000081000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 16,
+            "x": -88.8,
+            "y": 222,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000082000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 9,
+            "x": -88.8,
+            "y": 222,
+            "pose": "hit",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000083000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 9,
+            "x": -88.8,
+            "y": 222,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000084000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 2,
+            "x": -88.8,
+            "y": 222,
+            "pose": "hit",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000085000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 2,
+            "x": -88.8,
+            "y": 222,
+            "pose": "attack",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000086000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e17",
+            "hp": 2,
+            "x": -88.8,
+            "y": 222,
+            "pose": "fall",
+            "visible": true
+          },
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000087000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e18",
+            "hp": 16,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000088000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e18",
+            "hp": 7,
+            "x": -63.6,
+            "y": 224,
+            "pose": "hit",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000089000,
+      "phase": "combat",
+      "gateHp": 0,
+      "room": "r6",
+      "to": null,
+      "view": {
+        "phase": "combat",
+        "state": "breached",
+        "level": 1,
+        "hp": 0,
+        "maxHp": 100,
+        "roomId": "r6",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e18",
+            "hp": 7,
+            "x": -63.6,
+            "y": 224,
+            "pose": "attack",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000090000,
+      "phase": "resolved",
+      "gateHp": 0,
+      "room": "r1",
+      "to": null,
+      "view": {
+        "phase": "resolved",
+        "state": "restoring",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": "r1",
+        "targetId": null,
+        "enemies": [
+          {
+            "id": "e18",
+            "hp": 7,
+            "x": -63.6,
+            "y": 224,
+            "pose": "fall",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "at": 1800000091000,
+      "phase": "idle",
+      "gateHp": 100,
+      "room": null,
+      "to": null,
+      "view": {
+        "phase": "idle",
+        "state": "restoring",
+        "level": 1,
+        "hp": 100,
+        "maxHp": 100,
+        "roomId": null,
+        "targetId": null,
+        "enemies": []
+      }
+    }
+  ]
+}

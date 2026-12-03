@@ -1,0 +1,15 @@
+首次两引擎
+✓  1 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:11:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (14.3s)
+✓  2 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:124:1 › 音频接口不可用时可继续经营 (7.4s)
+✓  3 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:141:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (16.4s)
+✓  4 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:11:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (41.5s)
+✘  5 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:124:1 › 音频接口不可用时可继续经营 (36.4s)
+✓  6 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:141:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (27.5s)
+1 failed
+5 passed (2.6m)
+
+同一用例在 Linux WebKit 独立复测
+✓  1 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:124:1 › 音频接口不可用时可继续经营 (9.6s)
+1 passed (14.1s)
+
+首次失败位置为 tests/browser/helpers.ts 的 boot，在 25 秒内未取得 Phaser data-layout；当时浏览器快照已显示经营 HUD。复测保留相同的完整启动和招募断言。

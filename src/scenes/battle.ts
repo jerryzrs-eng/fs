@@ -1,5 +1,6 @@
 // The scene samples committed model snapshots. Elapsed visual time selects poses only.
 import Phaser from 'phaser'
+import type { EnvironmentArt } from '../presentation/environment-art'
 import { ENEMY_TYPES, RULES } from '../config/balance'
 import type { Enemy, InfestationIncident } from '../core/types'
 
@@ -43,7 +44,7 @@ export class BattleView {
   private elapsed = -1
   private guards = false
 
-  constructor(private parent: Phaser.GameObjects.Container, private width: number) {}
+  constructor(private parent: Phaser.GameObjects.Container, private width: number, private art?: EnvironmentArt) {}
 
   sync(incident: InfestationIncident | undefined, guards: boolean, t: number, still: boolean) {
     this.guards = guards
@@ -61,8 +62,9 @@ export class BattleView {
         const used = new Set([...this.foes.values()].filter(f => f.fall === null).map(f => f.slot))
         let slot = 0
         while (used.has(slot)) slot++
-        const unit = scene.add.container()
+        const unit = scene.add.container(this.width * (.61 + (slot % 4) * .095), 102 + slot % 2 * 4)
         const sprite = scene.add.image(0, 0, enemy.kind + '-anim', 'idle:0').setOrigin(.5,1).setDisplaySize(55,38)
+        if (enemy.kind === 'glowMoth') sprite.setY(-14)
         const shadow = scene.add.image(0, 1, 'fx','shadow').setDisplaySize(32,6)
         const h = enemy.kind === 'glowMoth' ? -49 : -36
         const track = scene.add.rectangle(-13,h,26,4,0x28332c).setOrigin(0,.5)
@@ -78,6 +80,11 @@ export class BattleView {
       foe.bar.setScale(enemy.hp / ENEMY_TYPES[enemy.kind].maxHP,1)
     }
     for (const [id,foe] of this.foes) {
+      const base = foe.kind + '-anim'
+      const key = this.art?.texture(base) ?? base
+      if (foe.sprite.texture.key !== key) {
+        foe.sprite.setTexture(key, foe.sprite.frame.name).setDisplaySize(55, 38)
+      }
       if (!live.has(id) && foe.fall === null) {
         foe.hp = 0
         foe.bar.setScale(0,1)
@@ -101,8 +108,6 @@ export class BattleView {
       const frame = still ? 0 : Math.floor(Math.max(0,since) / (pose === 'idle' ? 185 : 110)) % 4
       const hover = foe.kind === 'glowMoth' ? -14 + (still ? 0 : Math.sin(t *.005 + foe.slot) * 2.6) : 0
       foe.sprite.setY(hover).setFrame(pose + ':' + frame)
-      const x = this.width * (.61 + (foe.slot % 4) * .095)
-      foe.unit.setPosition(x, 102 + foe.slot % 2 * 4)
       foe.unit.setAlpha(pose === 'fall' ? Math.max(0,1 - since/470) : 1)
     }
   }

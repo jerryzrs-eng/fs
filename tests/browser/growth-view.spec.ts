@@ -1,3 +1,4 @@
+import { buildInfo } from '../../scripts/build-info'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
@@ -21,6 +22,7 @@ async function getPreviewAssets() {
         define: {
           'import.meta.env.BASE_URL': '"./"',
           'import.meta.env.PROD': 'false',
+          ...buildInfo('production'),
           'import.meta.env.MODE': '"production"',
         },
       })
