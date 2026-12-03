@@ -429,6 +429,7 @@ export function createPanels(
   let page = ''
   let tripDuration: number = EXPLORATION.durations[0]
   let tripKits = 0
+  let recallId: string | null = null
   let equipmentPages: EquipmentPage[] = []
   let pendingFile: File | undefined
   let busy = false
@@ -1449,7 +1450,7 @@ export function createPanels(
       `<div class="fp-vitals">${meter('生命', r.hp, hpMax, `${Math.ceil(r.hp)} / ${hpMax}`)}
       ${meter('幸福度', r.happiness, 100, Math.round(r.happiness) + '%')}
       ${meter('成长经验', r.xp, xpMax, `${Math.floor(r.xp)} / ${xpMax}`)}</div>` +
-      (hasExploration(s) ? residentExpedition(s, r.id, tripDuration, tripKits, Boolean(pendingAct)) : '') +
+      (hasExploration(s) ? residentExpedition(s, r.id, tripDuration, tripKits, Boolean(pendingAct), recallId) : '') +
       (hasSurvival(s, adapter) && !away ? residentCare(s, r.id, Boolean(pendingAct)) : '') +
       (hasEquipment(s, adapter) ? gearSection : '') +
       familySection +
@@ -1608,6 +1609,7 @@ export function createPanels(
   function open(next: View, target?: string) {
     tripDuration = EXPLORATION.durations[0]
     tripKits = 0
+    recallId = null
     if (root.hidden || activeExternalTrigger) {
       returnFocus = isExternalFocusable(doc.activeElement)
         ? doc.activeElement
@@ -1731,7 +1733,13 @@ export function createPanels(
       await runAct('dispatch-expedition', { type: 'dispatchExpedition', residentId: id, durationSeconds: tripDuration, kits: tripKits })
       return
     }
+    if (d.requestRecall || el.hasAttribute('data-cancel-recall')) {
+      recallId = d.requestRecall ?? null
+      refresh()
+      return
+    }
     if (d.tripId && (d.tripCommand === 'recallExpedition' || d.tripCommand === 'recoverExpedition' || d.tripCommand === 'claimExpedition')) {
+      recallId = null
       await runAct(d.tripCommand, { type: d.tripCommand, tripId: d.tripId })
       return
     }

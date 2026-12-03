@@ -1,9 +1,10 @@
-import { EXPLORATION } from '../config/balance'
+import { EXPLORATION, ROOM_TYPES } from '../config/balance'
 import type { Expedition, ExpeditionAction, State, Result } from '../core/types'
 import { residentRadar } from './attributes'
 import { equipmentOf, weaponDamage } from './equipment'
 import { isAway } from './expedition-presence'
-import { maxHP } from './metrics'
+import { cargoIntake } from './expedition-cargo'
+import { isProductionRoom, maxHP, staff } from './metrics'
 import { canRescue } from './population'
 import { allocateId, note, random } from './shared'
 
@@ -15,6 +16,9 @@ function recentDepartures(state: State) {
 export function dispatchQuote(state: State, residentId: string, durationSeconds: number, kits: number) {
   const person = state.residents.find(p => p.id === residentId)
   const maxKits = Math.min(EXPLORATION.maxKits, state.medical.kits)
+  const room = person?.roomId ? state.rooms.find(r => r.id === person.roomId) : null
+  const post = room ? { name: ROOM_TYPES[room.kind].name, workers: staff(state, room).length,
+    production: isProductionRoom(room), training: Boolean(ROOM_TYPES[room.kind].trainingStat) } : null
   function reason() {
     if (!person) return '未找到该居民'
     if (state.expeditions.some(t => t.residentId === residentId)) return '请先结束本次外勤并领取行囊'
@@ -33,7 +37,7 @@ export function dispatchQuote(state: State, residentId: string, durationSeconds:
     return null
   }
   return {
-    residentId, durationSeconds, cost: EXPLORATION.cost, maxKits, reason: reason(),
+    residentId, durationSeconds, cost: EXPLORATION.cost, maxKits, homeKits: state.medical.kits, post, reason: reason(),
     equipment: structuredClone(equipmentOf(state, residentId)), damage: weaponDamage(state, residentId),
     hp: person?.hp ?? 0, maxHP: person ? maxHP(person) : 0, stats: residentRadar(state,residentId),
   }
@@ -68,6 +72,7 @@ function view(state: State, trip: Expedition) {
   const etaSeconds = trip.phase === 'returning' ? trip.remainingSeconds : trip.phase === 'arrived' ? 0
     : trip.phase === 'dead' ? EXPLORATION.recoverySeconds : Math.ceil(trip.elapsedSeconds * EXPLORATION.returnFraction)
   return {
+    intake: trip.phase === 'arrived' ? cargoIntake(state, trip) : null,
     ...structuredClone(trip), name: person.name, hp: person.hp, maxHP: maxHP(person), etaSeconds,
     equipment: structuredClone(equipmentOf(state,person.id)), damage: weaponDamage(state,person.id), stats: residentRadar(state,person.id),
   }

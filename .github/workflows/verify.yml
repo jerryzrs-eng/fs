@@ -36,6 +36,21 @@ jobs:
         run: |
           npm run build:test-console
           npx playwright test --config playwright.console.config.ts
+      - name: Package QA and Production for review
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python scripts/package.py --out-dir artifacts/review --rc --variant production
+          python scripts/package.py --out-dir artifacts/review --rc --variant qa
+          cd artifacts/review
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          echo "$SOURCE_SHA" > SOURCE_SHA.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ridgepost-candidate-bundles
+          path: artifacts/review
+          if-no-files-found: error
       - name: Desktop and mobile browser acceptance
         run: npm run test:e2e -- --workers=1
       - uses: actions/upload-artifact@v4

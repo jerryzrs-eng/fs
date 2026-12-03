@@ -1,0 +1,98 @@
+[
+  {
+    "cadence": 30,
+    "intelligence": 2,
+    "generator": {
+      "cash": 48,
+      "power": 132,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 32,
+      "power": 0,
+      "kits": 4
+    },
+    "marginalCashPerKit": 4,
+    "marginalPowerPerKit": 33
+  },
+  {
+    "cadence": 30,
+    "intelligence": 8,
+    "generator": {
+      "cash": 48,
+      "power": 132,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 32,
+      "power": 0,
+      "kits": 4
+    },
+    "marginalCashPerKit": 4,
+    "marginalPowerPerKit": 33
+  },
+  {
+    "cadence": 240,
+    "intelligence": 2,
+    "generator": {
+      "cash": 8,
+      "power": 22,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 8,
+      "power": 0,
+      "kits": 1
+    },
+    "marginalCashPerKit": 0,
+    "marginalPowerPerKit": 22
+  },
+  {
+    "cadence": 240,
+    "intelligence": 8,
+    "generator": {
+      "cash": 8,
+      "power": 22,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 8,
+      "power": 0,
+      "kits": 1
+    },
+    "marginalCashPerKit": 0,
+    "marginalPowerPerKit": 22
+  },
+  {
+    "cadence": 720,
+    "intelligence": 2,
+    "generator": {
+      "cash": 8,
+      "power": 22,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 8,
+      "power": 0,
+      "kits": 1
+    },
+    "marginalCashPerKit": 0,
+    "marginalPowerPerKit": 22
+  },
+  {
+    "cadence": 720,
+    "intelligence": 8,
+    "generator": {
+      "cash": 8,
+      "power": 22,
+      "kits": 0
+    },
+    "clinic": {
+      "cash": 8,
+      "power": 0,
+      "kits": 1
+    },
+    "marginalCashPerKit": 0,
+    "marginalPowerPerKit": 22
+  }
+]

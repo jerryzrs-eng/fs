@@ -35,3 +35,7 @@ schema 7 为基地增加 expeditions 与 expeditionDepartures，旧档迁移为�
 | 生产游戏入口 | 玩家确认派遣、装备及岗位锁定、断开源站后恢复返程和领取。种子 79 的带药居民用信标短铳遇到页岩螨，受伤、用药，拾获工作手套，召回后正式入库。另测遗体接回与基地复活。[浏览器用例](../tests/browser/exploration.spec.ts) · [候选提交 CI](https://github.com/jerryzrs-eng/fs/pull/37/checks) |
 
 地表入口视觉锚点、完整探索场景与音效留给 Codex 2；iPhone 实机手感、长期收益与统一版覆盖升级待独立验收。
+
+## 第二阶段对照
+
+在独立优化线上加入中继箱检修、碎石坡、背风站棚及空营地，沿用原 schema 7、战斗、药库、领取和离线边界。游戏内仍可选 1、2、4、8 小时，三小时作为四小时行程的主动召回对照。完整首趟和长期结果见[实验报告](../research/exploration-refinement/REPORT.md)与[数据来源、原始记录和复现步骤](../research/exploration-refinement/README.md)。
