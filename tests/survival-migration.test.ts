@@ -37,7 +37,7 @@ it('preserves every gameplay field from a checksummed v5 state and checkpoints m
   expect(JSON.parse(golden).checksum).toBe('abe56c8a')
   const old = JSON.parse(golden).state
   expect(state).toEqual({
-    ...old, version: 6, raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds,
+    ...old, version: 7, expeditions: [], expeditionDepartures: [], raid: null, raidRewards: [], raidCooldown: RAID.cooldownSeconds,
     residents: old.residents.map((p: object) => ({ ...p, awaitingAssignment: false })),
   })
   expect(decodeSave(encodeSave(state))).toEqual(state)

@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { roomHazard } from './room-hazard'
 import { RAID, ENEMY_TYPES, ROOM_TYPES, RULES } from '../config/balance'
 import type { DamageRange, Enemy, Raider, EnemyKind, InfestationIncident, Resident, Result, Room, State } from '../core/types'
@@ -12,40 +13,40 @@ export interface CombatHit {
   targetId: string
 }
 
-function rollDamage(state: State, range: DamageRange) {
+function rollDamage(state: { seed: number }, range: DamageRange) {
   return range.min + Math.floor(random(state) * (range.max - range.min + 1))
 }
 
-export function defeatResident(state: State, person: Resident) {
+export function defeatResident(state: State, person: Resident, at = state.lastTick) {
   if (person.hp <= 0) return
   person.awaitingAssignment = false
   person.hp = 0
   person.roomId = null
   person.trainingSeconds = 0
   state.pairs = state.pairs.filter(pair => pair.motherId !== person.id && pair.fatherId !== person.id)
-  note(state, person.name + ' 已阵亡，可在居民档案中复活')
+  note(state, person.name + (isAway(state,person.id) ? ' 在废土阵亡，等待接回' : ' 已阵亡，可在居民档案中复活'), at)
 }
 
 /** Run one round on the supplied combatants; the caller owns time and encounter location. */
-export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[], hits?: CombatHit[]) {
+export function resolveCombatRound(state: State, defenders: readonly Resident[], enemies: (Enemy | Raider)[], hits?: CombatHit[], rng: { seed: number } = state, at = state.lastTick) {
   const guards = defenders.filter(p => p.hp > 0 && canRescue(p))
   for (const guard of guards) {
     const enemy = enemies[0]
     if (!enemy) break
     const weapon = weaponDamage(state, guard.id)
     if (!weapon) continue
-    enemy.hp = Math.max(0, enemy.hp - rollDamage(state, weapon))
+    enemy.hp = Math.max(0, enemy.hp - rollDamage(rng, weapon))
     hits?.push({ attacker: 'resident', attackerId: guard.id, targetId: enemy.id })
     if (enemy.hp === 0) enemies.shift()
   }
   for (const enemy of enemies) {
     if (!guards.length) break
-    const index = Math.floor(random(state) * guards.length)
+    const index = Math.floor(random(rng) * guards.length)
     const target = guards[index]
-    const damage = rollDamage(state, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
+    const damage = rollDamage(rng, enemy.kind === 'raider' ? RAID.enemy.damage : ENEMY_TYPES[enemy.kind].damage)
     hits?.push({ attacker: 'enemy', attackerId: enemy.id, targetId: target.id })
     if (damage >= target.hp) {
-      defeatResident(state, target)
+      defeatResident(state, target, at)
       guards.splice(index, 1)
     } else {
       target.hp -= damage
@@ -86,7 +87,7 @@ export function incidentStatus(state: State, roomId: string) {
   const room = state.rooms.find(r => r.id === roomId)
   if (!event || !room) return null
   const crew = staff(state, room)
-  const eligible = state.residents.filter(p => p.hp > 0 && canRescue(p))
+  const eligible = state.residents.filter(p => p.hp > 0 && canRescue(p) && !isAway(state,p.id))
   return {
     ...event,
     defenderIds: eligible.filter(p => p.roomId === roomId).map(p => p.id),

@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { roomHazard } from './room-hazard'
 import { note } from './shared'
 import { ROOM_TYPES, RULES } from '../config/balance'
@@ -20,8 +21,8 @@ export function lifeStatus(state: State, residentId: string): LifeStatus | null 
   const person = state.residents.find(p => p.id === residentId)
   if (!person) return null
   const view: LifeStatus = {
-    phase: 'adult', partnerId: null, remainingSeconds: 0, canAssign: person.adultAt === null,
-    canRescue: canRescue(person), birthBlock: null,
+    phase: 'adult', partnerId: null, remainingSeconds: 0, canAssign: person.adultAt === null && !isAway(state, person.id),
+    canRescue: canRescue(person) && !isAway(state, person.id), birthBlock: null,
   }
   if (person.hp <= 0) return { ...view, phase: 'dead', canAssign: false }
   if (person.adultAt !== null) {

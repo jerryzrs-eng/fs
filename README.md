@@ -1,6 +1,6 @@
-# 岚谷前哨 · v0.3.3 统一集成候选版
+# 岚谷前哨 · v0.4.0 探索隔离适配候选
 
-统一候选在同一份 schema 6 存档上提供 Classic 和 Presentation V2。首次进入使用 Classic，打开「设置 → 表现层 → 游戏表现」可切换。两种模式都有经营与战斗音频。历史人口达到 10 后，留意地表预警，调派守卫、治疗伤员，击退后到入口领取战果。[完整交付、录像及报告](docs/unified/DELIVERY.md) · [基线与规则来源](docs/unified/INTEGRATION.md) · [覆盖升级和设备验收](docs/unified/WORKBUDDY.md)
+在居民档案配置废土派遣，在入口管理外勤、返程与战果。设置中可切换 Classic 与 Presentation V2。[探索规则](docs/V040_EXPLORATION.md) · [固定输入与适配验证](docs/V040_INTEGRATION_PREP.md) · [v0.3.3 历史交付](docs/unified/DELIVERY.md)
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 

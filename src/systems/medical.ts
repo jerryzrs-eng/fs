@@ -1,3 +1,4 @@
+import { isAway } from './expedition-presence'
 import { RULES } from '../config/balance'
 import type { Resident, Result, Room, State } from '../core/types'
 import { maxHP } from './metrics'
@@ -22,8 +23,9 @@ export function careStatus(state: State, residentId: string) {
   if (!resident) return null
   const hp = resident.hp, maximum = maxHP(resident), { kits } = state.medical
   const { healHP, reviveCost, reviveFraction } = RULES.medical
-  const healReason = hp === 0 ? '已故居民需要复活' : hp >= maximum ? '生命值已满' : kits < 1 ? '医疗包不足' : null
-  const reviveReason = hp > 0 ? '居民仍然存活' : state.resources.credits < reviveCost ? '复活所需建设券不足' : null
+  const awayReason = isAway(state,residentId) ? '居民尚未返回前哨' : null
+  const healReason = awayReason ?? (hp === 0 ? '已故居民需要复活' : hp >= maximum ? '生命值已满' : kits < 1 ? '医疗包不足' : null)
+  const reviveReason = awayReason ?? (hp > 0 ? '居民仍然存活' : state.resources.credits < reviveCost ? '复活所需建设券不足' : null)
   return { hp, maxHP: maximum, kits, healHP: Math.min(healHP, maximum - hp),
     reviveHP: Math.max(1, Math.floor(maximum * reviveFraction)), reviveCost, healReason, reviveReason }
 }

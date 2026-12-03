@@ -1,3 +1,4 @@
+import { isAway } from '../systems/expedition-presence'
 import Phaser from 'phaser'
 import { featureEnabled, onPresentationChange } from '../presentation/mode'
 import { registerResources } from '../presentation/resources'
@@ -608,6 +609,7 @@ class ShelterScene extends Phaser.Scene {
     if (this.bootSynced) this.sync()
     const st = readState(this.control)
     const person = st.residents.find((r) => r.id === id)
+    if (person && isAway(st, person.id)) return
     const room =
       st.rooms.find((r) => r.id === (person?.roomId ?? (person?.hp === 0 ? this.people.get(id)?.home : id))) ??
       (person ? st.rooms.find((r) => r.kind === 'entrance') : undefined)
@@ -1133,7 +1135,8 @@ class ShelterScene extends Phaser.Scene {
 
   private syncPeople(st: PresentationState) {
     const prevCount = this.people.size
-    const ids = new Set(st.residents.map((r) => r.id))
+    const present = st.residents.filter(r => !isAway(st, r.id))
+    const ids = new Set(present.map(r => r.id))
     for (const [id, walker] of this.people) {
       if (!ids.has(id)) {
         if (this.carrying?.id === id) this.clearCarry()
@@ -1155,7 +1158,7 @@ class ShelterScene extends Phaser.Scene {
     this.duties.clear()
     this.roster.clear()
     const entrance = st.rooms.find((r) => r.kind === 'entrance')
-    for (const p of st.residents) {
+    for (const p of present) {
       // A casualty stays where the committed loss was observed. On a fresh load the
       // unassigned resident appears at the entrance, where the profile still opens.
       const previous = this.people.get(p.id)
@@ -1168,7 +1171,7 @@ class ShelterScene extends Phaser.Scene {
     }
 
     const v03 = isPopulationV03Enabled(st, this.adapter)
-    const singleNewArrival = this.bootSynced && st.residents.length - prevCount === 1
+    const singleNewArrival = this.bootSynced && present.length - prevCount === 1
 
     for (const [roomId, people] of this.roster) {
       const targetRoom = this.floorById.get(roomId)

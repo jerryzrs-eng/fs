@@ -224,7 +224,7 @@ describe('last working adult', () => {
         'utf8',
       ),
     )
-    expect(s.version).toBe(6)
+    expect(s.version).toBe(7)
     expect(aid(s).ok).toBe(false)
     expect(() => previewBatch(s)).not.toThrow()
   })

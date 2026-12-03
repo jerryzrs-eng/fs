@@ -1,5 +1,5 @@
 // The two unchanged schema-4 imports originate at PR #30, 6e581e707ca3ccdce260abab7e7720e5a2d9dd4f,
-// candidates/scene-renderer/tests/{small,max}-save.json. The production codec migrates them to schema 6.
+// candidates/scene-renderer/tests/{small,max}-save.json. The production codec migrates them to schema 7.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
@@ -19,7 +19,7 @@ export async function fixtures() {
     for (const [population, floors] of [[8, 3], [16, 4], [32, 6], [64, 9], [96, 12]]) {
       const basename = population === 8 ? 'small-v4.json' : 'large-v4.json'
       const s = decodeSave(await readFile(new URL(basename, import.meta.url), 'utf8'))
-      assert.equal(s.version, 6)
+      assert.equal(s.version, 7)
       s.rooms = s.rooms.filter(r => r.y < floors)
       s.residents.length = population
       s.incidents = []
