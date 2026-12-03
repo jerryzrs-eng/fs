@@ -1,0 +1,60 @@
+name: Verify shipped v0.3.3 archives
+on:
+  pull_request:
+    paths:
+      - 'delivery/v0.3.3-unified.json'
+      - 'delivery/ridgepost-v0.3.3-production.zip'
+      - 'delivery/ridgepost-v0.3.3-qa.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  archives:
+    if: github.head_ref == 'integration/v0.3.3-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify source ancestry, unchanged build inputs and recorded archive digests
+        run: |
+          source_sha=$(jq -er '.source | select(test("^[0-9a-f]{40}$"))' delivery/v0.3.3-unified.json)
+          git merge-base --is-ancestor "$source_sha" HEAD
+          git diff --exit-code "$source_sha" HEAD -- src public package.json package-lock.json index.html vite.config.ts scripts/build-info.ts scripts/offline.mjs scripts/package.py .gitattributes
+          for variant in production qa; do
+            digest=$(jq -er --arg variant "$variant" '.[$variant].sha256' delivery/v0.3.3-unified.json)
+            printf '%s  %s\n' "$digest" "delivery/ridgepost-v0.3.3-$variant.zip" | sha256sum -c -
+          done
+          mkdir "$RUNNER_TEMP/game-source"
+          git archive "$source_sha" | tar -xf - -C "$RUNNER_TEMP/game-source"
+          echo "SOURCE_SHA=$source_sha" >> "$GITHUB_ENV"
+      - name: Rebuild both archives from the recorded source
+        run: |
+          cd "$RUNNER_TEMP/game-source"
+          npm ci
+          npm run build
+          npm run build:test-console
+          for variant in production qa; do
+            python3 scripts/package.py --variant "$variant"
+            name="delivery/ridgepost-v0.3.3-$variant.zip"
+            cmp "$name" "$GITHUB_WORKSPACE/$name"
+          done
+      - name: Cold boot the shipped games with both Linux browser engines
+        run: |
+          cd "$RUNNER_TEMP/game-source"
+          npx playwright install --with-deps chromium webkit
+          mkdir "$RUNNER_TEMP/package-evidence"
+          node scripts/verify-unified-packages.mjs "$RUNNER_TEMP/package-evidence/offline.json" "$SOURCE_SHA"
+          node scripts/check-unified-switches.mjs "$RUNNER_TEMP/package-evidence/switches.json" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shipped-games-offline-and-switches
+          path: ${{ runner.temp }}/package-evidence/
+          if-no-files-found: error
