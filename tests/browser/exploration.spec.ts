@@ -143,7 +143,7 @@ test('唯一电站工人出发前看到停产提示，满仓可先领券，腾�
   const claim=page.locator('[data-trip-command=claimExpedition]')
   await claim.click()
   await expect(claim).toBeDisabled()
-  expect((await snapshot(page)).expeditions[0]).toMatchObject({credits:0,loot:['signalPistol']})
+  await expect.poll(async () => (await snapshot(page)).expeditions[0]).toMatchObject({credits:0,loot:['signalPistol']})
   // Free the existing storage slot via the resident's normal outfit picker.
   await page.locator('[data-slot=outfit]').click()
   await page.locator('[data-item-id="'+s.items[0].id+'"]').click()
