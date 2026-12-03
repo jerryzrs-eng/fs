@@ -26,11 +26,11 @@
 
 ## 独立复验
 
-#36 固定为 `a81e881a92107ad7b3a680c7f52d203c2e5eca87`。运行其原始 `integration.py` 及 `checks.mjs`，从 `git archive` 编译统一源码 `d54d2009c56592382d1c108257d36babea4fd6db`。严格模式九组断言全部通过，覆盖 v5 → v6、55 + 35、满仓物品救援、部分领奖、双满仓、占房后旧预览、四阶段跨日冻结、领奖事务失败和竞争，以及 83 + 8。常规模型套件同轮 27 个文件、287 项通过。正式交付时可将下列命令的源码 SHA 替换为交付 SHA，在 #36 的独立工作树中重验，结果写入该工作树的研究结果目录。[固定研究脚本](https://github.com/jerryzrs-eng/fs/tree/a81e881a92107ad7b3a680c7f52d203c2e5eca87/research/defense-balance)
+#36 固定为 `a81e881a92107ad7b3a680c7f52d203c2e5eca87`。运行其原始 `integration.py` 及 `checks.mjs`，先验证经营阶段源码，再从 `git archive` 编译最终交付源码 `9a08a64dd8d8ae650c910bf2983092bf85f07312`。严格模式九组断言全部通过，覆盖 v5 → v6、55 + 35、满仓物品救援、部分领奖、双满仓、占房后旧预览、四阶段跨日冻结、领奖事务失败和竞争，以及 83 + 8。最终源码的测试覆盖 27 个文件，289 项通过。Production 面板回归从占房时禁用救援和复活，经过实际放行、批领和复活，刷新后复核仅一人生还。可在 #36 的独立工作树执行下列命令。[最终严格检查结果](../evidence/unified/research36-final.json) · [固定研究脚本](https://github.com/jerryzrs-eng/fs/tree/a81e881a92107ad7b3a680c7f52d203c2e5eca87/research/defense-balance)
 
 ```sh
 npm ci
-python3 research/defense-balance/integration.py d54d2009c56592382d1c108257d36babea4fd6db
+python3 research/defense-balance/integration.py 9a08a64dd8d8ae650c910bf2983092bf85f07312
 ```
 
 经济回退可在本地候选分支撤回两个阶段提交，并同时回退绑定这两个 Action 的入口。正式发布后的旧包回退和 schema 6 存档保留见 [WorkBuddy 覆盖更新与回退](WORKBUDDY.md)。
