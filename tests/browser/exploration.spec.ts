@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { EXPLORATION } from '../../src/config/balance'
 import type { State } from '../../src/core/types'
 import { encodeSave } from '../../src/storage/codec'
-import { createGame, perform } from '../../src/systems/game'
+import { createGame, perform, receiveItem } from '../../src/systems/game'
 import { boot, closePanel, layout, openPanel, snapshot } from './helpers'
 import { test } from './offline-site'
 
@@ -78,4 +78,42 @@ test('外勤阵亡后接回遗体并在基地复活', async ({ page }) => {
   await page.locator('[data-trip-command=claimExpedition]').click()
   await page.locator('[data-action=revive]').click()
   await expect.poll(async () => (await snapshot(page)).residents.find(p => p.id === guard.id)?.hp).toBeGreaterThan(0)
+})
+
+test('从真实派遣到遭遇、用药、拾获装备、召回并入库', async ({ page }) => {
+  test.setTimeout(100_000)
+  const s = createGame(now)
+  s.peakPopulation = 10
+  const person = s.residents[0]
+  expect(perform(s,{type:'build',kind:'medbay',x:3,y:0}).ok).toBe(true)
+  expect(perform(s,{type:'equipItem',residentId:person.id,itemId:s.items[0].id}).ok).toBe(true)
+  expect(receiveItem(s,'signalPistol').ok).toBe(true)
+  expect(perform(s,{type:'equipItem',residentId:person.id,itemId:s.items[1].id}).ok).toBe(true)
+  s.medical.kits = 1
+  person.hp = 44
+  s.seed = 79
+  await load(page,s)
+  await profile(page,person.id)
+  await page.locator('[data-trip-kits]').selectOption('1')
+  await page.locator('[data-action=dispatch-expedition]').click()
+  const panel = page.locator('[data-expedition]')
+  await expect(panel).toContainText('探索中')
+  for (const [seconds, label] of [[900,'发现废土踪迹'],[902,'遭遇页岩螨'],[904,'已使用携带的医疗包'],[906,'找到工作手套']] as const) {
+    await page.clock.setFixedTime(now + seconds * 1000)
+    await expect(panel).toContainText(label)
+  }
+  await expect(panel).toContainText('交战损失 2 点生命')
+  const fought = await snapshot(page)
+  expect(fought.medical.kits).toBe(0)
+  expect(fought.expeditions[0]).toMatchObject({kits:0,credits:1,loot:['workGloves']})
+  expect(fought.residents[0].hp).toBe(82)
+  await page.locator('[data-trip-command=recallExpedition]').click()
+  await expect(panel).toContainText('返程中')
+  await page.clock.setFixedTime(now + 1359_000)
+  await page.locator('[data-trip-command=claimExpedition]').click()
+  await expect(panel).toHaveCount(0)
+  const cleared = await snapshot(page)
+  expect(cleared.items.filter(item => item.kind === 'workGloves' && !item.holderId)).toHaveLength(1)
+  expect(cleared.resources.credits).toBe(fought.resources.credits + 1)
+  expect(cleared.expeditions).toEqual([])
 })

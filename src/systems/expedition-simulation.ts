@@ -167,6 +167,16 @@ export function advanceExpeditions(state: State, seconds: number, fromMs: number
   }
 }
 
+/** Time beyond the offline encounter budget can only finish an already safe trip home. */
+export function advanceReturnTransit(state: State, seconds: number, fromMs: number) {
+  for (const trip of state.expeditions) {
+    if (trip.phase !== 'returning') continue
+    const elapsed = Math.min(seconds, trip.remainingSeconds)
+    trip.remainingSeconds -= elapsed
+    if (trip.remainingSeconds === 0) arrive(trip, fromMs + elapsed * 1000)
+  }
+}
+
 export function claimExpedition(state: State, id: string): Result {
   const trip = state.expeditions.find(t => t.id === id)
   if (trip?.phase !== 'arrived') return { ok: false, message: '此行程没有待领取的行囊' }

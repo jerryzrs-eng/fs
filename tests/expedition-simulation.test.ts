@@ -135,6 +135,22 @@ describe('废土行程的正式模型时间', () => {
 })
 
 describe('待领行囊', () => {
+  it('超过离线事件预算后只结清安全返程，不多生成一次末次遭遇', () => {
+    const s = createGame(start)
+    s.items.push({id:'w1',kind:'beaconCaster',holderId:s.residents[0].id})
+    s.seed = 12
+    dispatch(s,0,Math.max(...EXPLORATION.durations))
+    const capped = structuredClone(s)
+    advance(capped,start + EXPLORATION.offlineSeconds * 1000,true)
+    expect(capped.expeditions[0].phase).toBe('returning')
+    const before = capped.expeditions[0]
+    advance(s,start + 86400_000,true)
+    const after = s.expeditions[0]
+    expect(after.phase).toBe('arrived')
+    expect([after.seed,after.events,after.kits,after.credits,after.loot]).toEqual(
+      [before.seed,before.events,before.kits,before.credits,before.loot])
+  })
+
   it('立即召回空行囊只结清一次，滚动名额和整备费保持已消耗', () => {
     const s = createGame(start)
     const initial = s.resources.credits

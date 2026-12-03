@@ -1,5 +1,5 @@
 import { isAway } from './expedition-presence'
-import { advanceExpeditions } from './expedition-simulation'
+import { advanceExpeditions, advanceReturnTransit } from './expedition-simulation'
 import { EXPLORATION, ROOM_TYPES, RULES } from '../config/balance'
 import type { State } from '../core/types'
 import { effectiveStat, trainingDuration } from './attributes'
@@ -77,6 +77,8 @@ export function advance(state: State, now: number, offline = false): void {
   if (away && seconds > charged) {
     const travel = Math.min(seconds, EXPLORATION.offlineSeconds) - charged
     if (travel > 0) advanceExpeditions(state, travel, state.lastTick)
+    const transit = seconds - charged - travel
+    if (transit > 0) advanceReturnTransit(state, transit, state.lastTick + travel * 1000)
     const rested = Math.min(seconds, RULES.clock.maxOfflineSeconds) - charged
     if (rested > 0) progressWork(state, rested, unpoweredRooms(state))
     settleLifeDeadlines(state, state.lastTick, end)
