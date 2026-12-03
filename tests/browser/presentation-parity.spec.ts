@@ -46,6 +46,7 @@ async function visible(page: Page) {
 async function enter(page: Page, url: string, mode: Mode) {
   const route = new URL(url)
   route.searchParams.set('presentation', mode)
+  await page.bringToFront()
   await boot(page, route.href)
   await visible(page)
   expect(await modeOf(page)).toBe(mode)
