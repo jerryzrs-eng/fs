@@ -1,0 +1,74 @@
+[
+  {
+    "name": "linux-browser (desktop-chromium, classic)",
+    "id": 144064217473,
+    "outcome": "success",
+    "passed": 55,
+    "skipped": 15,
+    "duration": "7.6m"
+  },
+  {
+    "name": "linux-browser (desktop-chromium, v2)",
+    "id": 144064217633,
+    "outcome": "success",
+    "passed": 55,
+    "skipped": 15,
+    "duration": "6.4m"
+  },
+  {
+    "name": "windows-chromium (classic)",
+    "id": 144064217616,
+    "outcome": "success",
+    "passed": 55,
+    "skipped": 15,
+    "duration": "8.7m"
+  },
+  {
+    "name": "verify",
+    "id": 144064217208,
+    "outcome": "success",
+    "passed": 15,
+    "skipped": 0,
+    "duration": "1.2m"
+  },
+  {
+    "name": "linux-browser (landscape-chromium, classic)",
+    "id": 144064217611,
+    "outcome": "success",
+    "passed": 63,
+    "skipped": 7,
+    "duration": "7.1m"
+  },
+  {
+    "name": "linux-browser (landscape-chromium, v2)",
+    "id": 144064217577,
+    "outcome": "success",
+    "passed": 63,
+    "skipped": 7,
+    "duration": "7.0m"
+  },
+  {
+    "name": "windows-chromium (v2)",
+    "id": 144064217531,
+    "outcome": "success",
+    "passed": 55,
+    "skipped": 15,
+    "duration": "9.0m"
+  },
+  {
+    "name": "linux-browser (landscape-webkit, classic)",
+    "id": 144064217581,
+    "outcome": "success",
+    "passed": 61,
+    "skipped": 9,
+    "duration": "16.8m"
+  },
+  {
+    "name": "linux-browser (landscape-webkit, v2)",
+    "id": 144064217471,
+    "outcome": "success",
+    "passed": 61,
+    "skipped": 9,
+    "duration": "22.5m"
+  }
+]
