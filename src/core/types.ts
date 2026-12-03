@@ -144,7 +144,9 @@ export interface Expedition {
 }
 export type ExpeditionAction =
   | { type: 'dispatchExpedition'; residentId: string; durationSeconds: number; kits: number }
-  | { type: 'recallExpedition' | 'recoverExpedition' | 'claimExpedition'; tripId: string }
+  | { type: 'recallExpedition'; tripId: string }
+  | { type: 'recoverExpedition'; tripId: string }
+  | { type: 'claimExpedition'; tripId: string }
 export interface State {
   version: 7
   expeditions: Expedition[]

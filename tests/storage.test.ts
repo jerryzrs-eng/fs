@@ -1,4 +1,4 @@
-import { RAID } from '../src/config/balance'
+import { EXPLORATION, RAID } from '../src/config/balance'
 import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
 import { advance, createGame, perform } from '../src/systems/game'
@@ -584,5 +584,114 @@ it.each(['last guard slot', 'same reward'] as const)('serializes competing windo
     const before = structuredClone(final)
     expect(perform(final, { type: 'claimRaidReward', raidId: 'cleared' }).ok).toBe(false)
     expect(final).toEqual(before)
+  }
+})
+
+it.each(['dispatch', 'recall', 'combat', 'recover', 'claim'] as const)(
+  'rolls back the expedition %s candidate and preserves retry inputs on failed IDB commit',
+  async operation => {
+    const state = createGame(1700000000000)
+    const person = state.residents[0]
+    const dispatch = {type:'dispatchExpedition', residentId:person.id, durationSeconds:3600, kits:0} as const
+    if (operation !== 'dispatch') {
+      expect(perform(state, dispatch).ok).toBe(true)
+      const trip = state.expeditions[0]
+      if (operation === 'claim') {
+        trip.phase = 'arrived'
+        trip.remainingSeconds = 0
+        trip.credits = 3
+        trip.loot = ['signalPistol']
+        state.items[0].holderId = person.id
+      } else if (operation === 'combat') {
+        trip.phase = 'combat'
+        trip.remainingSeconds = 1
+        trip.elapsedSeconds = 902
+        trip.events = 1
+        trip.enemy = {id:'enemy', kind:'glowMoth', hp:10}
+        state.lastTick += 902000
+        person.hp = 1
+      } else if (operation === 'recover') {
+        person.hp = 0
+        trip.phase = 'dead'
+        trip.remainingSeconds = 0
+      } else advance(state, state.lastTick + 10000)
+    }
+    const store = newClient()
+    await store.loadGame()
+    await store.saveGame(state)
+    const before = await readSlots(store.name)
+    function act() {
+      const candidate = structuredClone(state)
+      const trip = candidate.expeditions[0]
+      switch (operation) {
+        case 'dispatch': expect(perform(candidate, dispatch).ok).toBe(true); break
+        case 'claim': expect(perform(candidate, {type:'claimExpedition', tripId:trip.id}).ok).toBe(true); break
+        case 'recover': expect(perform(candidate, {type:'recoverExpedition', tripId:trip.id}).ok).toBe(true); break
+        case 'recall': expect(perform(candidate, {type:'recallExpedition', tripId:trip.id}).ok).toBe(true); break
+        case 'combat':
+          advance(candidate, candidate.lastTick + 1000)
+          expect(trip.phase).toBe('dead')
+          break
+      }
+      return candidate
+    }
+    const candidate = act()
+    const realPut = IDBObjectStore.prototype.put
+    const failed = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore, value: unknown, key?: IDBValidKey,
+    ) {
+      if (key === 'revision') throw new DOMException('探索事务中止', 'QuotaExceededError')
+      return realPut.call(this, value, key)
+    })
+    try {
+      await expect(store.saveGame(candidate)).rejects.toThrow('探索事务中止')
+    } finally {
+      failed.mockRestore()
+    }
+    expect(await readSlots(store.name)).toEqual(before)
+    expect((await store.loadGame()).state).toEqual(state)
+    const retry = act()
+    expect(retry).toEqual(candidate)
+    await store.saveGame(retry)
+    expect((await store.loadGame()).state).toEqual(candidate)
+  }
+)
+
+it.each(['dispatch', 'claim'] as const)('commits only one of two windows racing to %s an expedition', async operation => {
+  const original = createGame(1700000000000)
+  const action = {type:'dispatchExpedition', residentId:original.residents[0].id, durationSeconds:3600, kits:0} as const
+  if (operation === 'claim') {
+    expect(perform(original, action).ok).toBe(true)
+    const trip = original.expeditions[0]
+    Object.assign(trip, {phase:'arrived', remainingSeconds:0, credits:2, loot:['signalPistol']})
+  }
+  const a = newClient()
+  await a.loadGame()
+  await a.saveGame(original)
+  const b = createSaveStore(a.name)
+  const candidates = [(await a.loadGame()).state!, (await b.loadGame()).state!]
+  for (const state of candidates) {
+    const result = operation === 'dispatch' ? perform(state, action) :
+      perform(state, {type:'claimExpedition', tripId:state.expeditions[0].id})
+    expect(result.ok).toBe(true)
+  }
+  const results = await Promise.allSettled([a.saveGame(candidates[0]), b.saveGame(candidates[1])])
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1)
+  expect(results.find(r => r.status === 'rejected')?.reason).toBeInstanceOf(SaveConflictError)
+  const final = (await b.loadGame()).state!
+  expect(final.expeditions).toHaveLength(1)
+  expect(final.expeditionDepartures).toHaveLength(1)
+  if (operation === 'dispatch') {
+    expect(final.resources.credits).toBe(original.resources.credits - EXPLORATION.cost)
+    expect(final.nextId).toBe(original.nextId + 1)
+  } else {
+    expect(final.resources.credits).toBe(original.resources.credits + 2)
+    const trip = final.expeditions[0]
+    expect(trip).toMatchObject({credits:0,loot:['signalPistol']})
+    expect(perform(final, {type:'claimExpedition',tripId:trip.id}).ok).toBe(false)
+    final.items[0].holderId = action.residentId
+    expect(perform(final, {type:'claimExpedition',tripId:trip.id}).ok).toBe(true)
+    await b.saveGame(final)
+    expect((await b.loadGame()).state?.expeditions).toEqual([])
   }
 })
