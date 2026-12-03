@@ -114,6 +114,7 @@ test.describe('连续实录',()=>{
       if (grade>1) expect(perform(idle,{type:'upgrade',roomId:gate.id,expectedLevel:grade-1}).ok).toBe(true)
       await load(page,idle)
       await expect.poll(async()=>(await view(page)).level).toBe(grade)
+      await expect(page.locator('#toast')).not.toHaveClass(/show/)
       await page.screenshot({path:evidence+'/surface-gate-lv'+grade+'.png'})
     }
     const initial=stage(true)
@@ -142,12 +143,12 @@ test.describe('连续实录',()=>{
       if (sawVictory && !r && v.state==='normal' && !v.enemies.length) break
       await page.waitForTimeout(300)
     }
+    await writeFile(evidence+'/timeline.json',JSON.stringify({engine:page.context().browser()?.version(),viewport:page.viewportSize(),entry:src,sha256:sha,
+      modelEpoch:epoch,seed:initial.seed,initialSaveSha256:createHash('sha256').update(encodeSave(initial)).digest('hex'),errors,samples},null,2)+'\n')
     expect(sawShaft).toBe(true); expect(sawLowerCombat).toBe(true); expect(sawVictory).toBe(true)
     expect((await view(page)).enemies).toEqual([])
     expect((await view(page)).state).toBe('normal')
     expect(errors).toEqual([])
-    await writeFile(evidence+'/timeline.json',JSON.stringify({engine:page.context().browser()?.version(),viewport:page.viewportSize(),entry:src,sha256:sha,
-      modelEpoch:epoch,seed:initial.seed,initialSaveSha256:createHash('sha256').update(encodeSave(initial)).digest('hex'),errors,samples},null,2)+'\n')
     const video=page.video()!
     await page.close()
     await video.saveAs(evidence+'/surface-raid.webm')

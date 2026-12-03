@@ -80,6 +80,7 @@ export class RaidPresentation {
   private target?: Room
   private raid: Raid | null = null
   private guarded = false
+  private previousState: PresentationState | null = null
   private previousTick = NaN
   private tickAt = 0
   private breachAt = -Infinity
@@ -120,6 +121,7 @@ export class RaidPresentation {
     for (const unit of this.units.values()) unit.unit.destroy()
     this.units.clear()
     this.raid=null
+    this.previousState=null
     this.previousTick=NaN
     this.breachAt=this.hitAt=this.repairAt=-Infinity
     this.key=''
@@ -137,10 +139,12 @@ export class RaidPresentation {
   }
 
   sync(st: PresentationState, t:number) {
-    if (!this.ready) return
+    // Production publishes a new immutable State only after a real model change.
+    if (!this.ready || st===this.previousState) return
     const next=st.raid ?? null
     if (st.lastTick<this.previousTick || st.lastTick-this.previousTick>2500 ||
       (next && next.id!==this.raid?.id)) this.resetMotion()
+    this.previousState=st
     const prev=this.raid
     const oldRoom=this.current
     this.rooms=st.rooms
@@ -178,7 +182,9 @@ export class RaidPresentation {
         const path=planResidentRoute(this.rooms,oldRoom,this.gate,
           {x:view.unit.x,y:view.unit.y},station(this.gate,view.slot))
         view.exit={at:t,path,duration:path.reduce((sum,leg)=>sum+leg.durationMs,0)}
-      } else if (prev && (next || prev.phase!=='resolved')) {
+      } else if (prev && (next || st.raidRewards.some(reward=>reward.raidId===prev.id))) {
+        // A dropped intermediate snapshot can hide the outcome. Only play a fall
+        // for a witnessed casualty or a confirmed victory receipt.
         view.deadAt=t; view.health.setScale(0,1)
       } else {
         view.unit.destroy(); this.units.delete(id)
