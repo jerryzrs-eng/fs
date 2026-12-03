@@ -114,6 +114,9 @@ interface Walker {
 
 const clamp = Phaser.Math.Clamp
 const art = import.meta.env.BASE_URL + 'assets/art/'
+const gateStationX = (left: number, width: number, occupied: number, capacity: number) =>
+  left + 42 + (width - 64) * (occupied + .5) / capacity
+
 const weaponSpecs = Object.values(ITEM_TYPES).filter(item => item.slot === 'weapon')
 
 // Idle and walking props have a grip drawn for each body frame. At work,
@@ -806,8 +809,9 @@ class ShelterScene extends Phaser.Scene {
         const previewSlot = staffed
         const unit = Math.min(room.size - 1, Math.floor(previewSlot / 2))
         const slotInUnit = previewSlot % 2
-        const stationX =
-          isTrainingRoomKind(room.kind) || spec.resource || room.kind === 'medbay' || room.kind === 'entrance'
+        const stationX = room.kind === 'entrance' && st.version >= 6
+          ? gateStationX(room.x * TILE, roomWidth(room) * TILE, staffed, cap)
+          : isTrainingRoomKind(room.kind) || spec.resource || room.kind === 'medbay' || room.kind === 'entrance'
             ? room.x * TILE + unit * 2 * TILE + (slotInUnit === 0 ? 64 : 176)
             : room.x * TILE + 36 + ((roomWidth(room) * TILE - 72) * (previewSlot + 0.5)) / Math.max(1, staffed + 1)
         targetSpot = { x: stationX, y: floorFootY(room.y) }
@@ -930,7 +934,7 @@ class ShelterScene extends Phaser.Scene {
     const trainingReady = inTrainingRoom && !burning && tv?.status === 'ready'
     const spec = roomSpec(room.kind)
 
-    if (person.awaitingAssignment && room.kind === 'entrance') {
+    if (st.version >= 6 && !person.roomId && room.kind === 'entrance') {
       return { x: left + 13 + (index % 3) * 8, y: y + 6, flip: false, slot: index % 2 }
     }
     if (burning && (isChild || isMaternity)) {
@@ -972,6 +976,10 @@ class ShelterScene extends Phaser.Scene {
         flip: slot === 1,
         slot,
       }
+    }
+    if (room.kind === 'entrance' && st.version >= 6) {
+      const slot = people.slice(0, index).filter(p => p.hp > 0 && p.roomId === room.id).length
+      return { x: gateStationX(left, w, slot, workerCap(room as Room)), y, flip: false, slot: slot % 2 }
     }
     if (spec.resource !== null || room.kind === 'medbay' || room.kind === 'entrance') {
       const unit = Math.min(room.size - 1, Math.floor(index / 2))
@@ -1452,8 +1460,9 @@ class ShelterScene extends Phaser.Scene {
 
         if (!inTransit) {
           const stationedMs = Math.max(0, t - walker.stationedAt)
+          const waitingAtGate = st.version >= 6 && !person.roomId && room.kind === 'entrance'
           const allowMicroPatrol =
-            !this.still && person.hp > 0 && !person.awaitingAssignment &&
+            !this.still && person.hp > 0 && !waitingAtGate &&
             stationedMs > 4_500 &&
             !burning &&
             !trainingActive &&
@@ -1510,7 +1519,7 @@ class ShelterScene extends Phaser.Scene {
             x = walker.groundPos.x
             y = walker.groundPos.y
             flip = walker.lastFlip
-          } else if (person.awaitingAssignment && room.kind === 'entrance') {
+          } else if (waitingAtGate) {
             visualState = 'idle'
             clip = isChild ? 'child-idle' : isMaternity ? 'preg-idle' : 'idle'
           } else if (burning) {
@@ -1777,7 +1786,12 @@ class ShelterScene extends Phaser.Scene {
     for (const key of textures) {
       const texture = this.textures.get(key)
       if (texture instanceof Phaser.Textures.DynamicTexture || key.startsWith('v2-environment-')) continue
-      for (const source of texture.source) sourceBytes += source.width * source.height * 4
+      for (const source of texture.source) {
+        // Phaser Text resizes its backing canvas after creating the (initially 1×1) source.
+        const image = source.image
+        sourceBytes += image instanceof HTMLCanvasElement ? image.width * image.height * 4 :
+          source.width * source.height * 4
+      }
     }
     let particles = 0
     for (const { view } of this.chambers.values()) particles += view.smokeAndEmberCount
