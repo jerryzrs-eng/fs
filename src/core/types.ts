@@ -140,7 +140,7 @@ export interface Expedition {
   credits: number
   loot: ItemKind[]
   enemy: Enemy | null
-  log: { time: number; text: string }[]
+  log: { time: number; text: string; damage?: number }[]
 }
 export type ExpeditionAction =
   | { type: 'dispatchExpedition'; residentId: string; durationSeconds: number; kits: number }

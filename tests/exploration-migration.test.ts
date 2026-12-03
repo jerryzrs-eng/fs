@@ -78,6 +78,7 @@ it.each<[string, (s: State) => void]>([
   ['duplicate resident', s => { s.expeditions.push({...s.expeditions[0],id:'other'}) }],
   ['ID collides with item', s => { s.expeditions[0].id = s.items[0].id }],
   ['ID past cursor', s => { s.expeditions[0].id = 'x' + s.nextId }],
+  ['event budget exhausted on outbound leg', s => { s.expeditions[0].events = 4 }],
   ['illegal expedition duration', s => { s.expeditions[0].durationSeconds = 1 }],
   ['no time left in active phase', s => { s.expeditions[0].remainingSeconds = 0 }],
   ['bad seed', s => { s.expeditions[0].seed = 2**32 }],

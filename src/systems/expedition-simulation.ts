@@ -101,7 +101,20 @@ function encounter(state: State, trip: Expedition, person: Resident, at: number)
 
 function fight(state: State, trip: Expedition, person: Resident, at: number) {
   const enemies = [trip.enemy!]
+  const priorHP = person.hp
   resolveCombatRound(state, [person], enemies, trip, at)
+  const damage = priorHP - person.hp
+  if (damage > 0) {
+    // Consecutive hits update a single entry. Treatment separates successive groups of hits.
+    if (trip.log[0]?.damage === undefined) {
+      record(trip, at, '')
+      trip.log[0].damage = 0
+    }
+    const hit = trip.log[0]
+    hit.damage = (hit.damage ?? 0) + damage
+    hit.time = at
+    hit.text = '交战损失 ' + Math.ceil(hit.damage) + ' 点生命，剩余 ' + Math.ceil(person.hp)
+  }
   if (person.hp === 0) {
     trip.phase = 'dead'
     trip.remainingSeconds = 0

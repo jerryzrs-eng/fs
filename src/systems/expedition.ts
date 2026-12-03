@@ -34,7 +34,7 @@ export function dispatchQuote(state: State, residentId: string, durationSeconds:
   }
   return {
     residentId, durationSeconds, cost: EXPLORATION.cost, maxKits, reason: reason(),
-    equipment: equipmentOf(state, residentId), damage: weaponDamage(state, residentId),
+    equipment: structuredClone(equipmentOf(state, residentId)), damage: weaponDamage(state, residentId),
     hp: person?.hp ?? 0, maxHP: person ? maxHP(person) : 0, stats: residentRadar(state,residentId),
   }
 }
@@ -69,7 +69,7 @@ function view(state: State, trip: Expedition) {
     : trip.phase === 'dead' ? EXPLORATION.recoverySeconds : Math.ceil(trip.elapsedSeconds * EXPLORATION.returnFraction)
   return {
     ...structuredClone(trip), name: person.name, hp: person.hp, maxHP: maxHP(person), etaSeconds,
-    equipment: equipmentOf(state,person.id), damage: weaponDamage(state,person.id), stats: residentRadar(state,person.id),
+    equipment: structuredClone(equipmentOf(state,person.id)), damage: weaponDamage(state,person.id), stats: residentRadar(state,person.id),
   }
 }
 

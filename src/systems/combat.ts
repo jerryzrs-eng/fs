@@ -18,7 +18,7 @@ export function defeatResident(state: State, person: Resident, at = state.lastTi
   person.roomId = null
   person.trainingSeconds = 0
   state.pairs = state.pairs.filter(pair => pair.motherId !== person.id && pair.fatherId !== person.id)
-  note(state, person.name + ' 已阵亡', at)
+  note(state, person.name + (isAway(state,person.id) ? ' 在废土阵亡，等待接回' : ' 已阵亡，可在居民档案中复活'), at)
 }
 
 /** Run one round on the supplied combatants; the caller owns time and encounter location. */

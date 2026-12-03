@@ -2,7 +2,7 @@ import { ENEMY_TYPES, EXPLORATION, ITEM_TYPES, RULES } from '../config/balance'
 import type { Enemy, EnemyKind, Expedition, ItemKind, State } from '../core/types'
 import { effectiveStat } from '../systems/attributes'
 import { defenseFields, readV6 } from './defense-snapshot'
-import { SaveVersionError, id, integer, invalid, list, object, string } from './fields'
+import { SaveVersionError, id, integer, invalid, list, number, object, string } from './fields'
 
 export function migrateV6(state: ReturnType<typeof readV6>): State {
   return { ...state, version: 7, expeditions: [], expeditionDepartures: [] }
@@ -37,12 +37,16 @@ function readTrip(value: unknown, state: State): Expedition {
     dead: 0, arrived: 0,
   }[phase]
   const remainingSeconds = integer(t.remainingSeconds, '阶段剩余时间', secondsLimit ? 1 : 0, secondsLimit)
+  const events = integer(t.events, '探索事件数', 0, Math.min(EXPLORATION.maxEvents, durationSeconds / EXPLORATION.eventSeconds))
+  if (phase === 'exploring' && (elapsedSeconds + remainingSeconds > durationSeconds ||
+      events >= durationSeconds / EXPLORATION.eventSeconds)) invalid('下次探索超出行程')
   const enemy = t.enemy === null ? null : readEnemy(t.enemy)
   if ((phase === 'combat') !== (enemy !== null)) invalid('探索战斗阶段')
   const startedAt = integer(t.startedAt, '出发时间', state.started, state.lastTick)
   const log = list(t.log, '探索记录', EXPLORATION.logLimit, raw => {
     const entry = object(raw, '探索记录')
-    return { time: integer(entry.time, '记录时间', startedAt, state.lastTick), text: string(entry.text, '记录内容', 1024) }
+    const logEntry = { time: integer(entry.time, '记录时间', startedAt, state.lastTick), text: string(entry.text, '记录内容', 1024) }
+    return entry.damage === undefined ? logEntry : { ...logEntry, damage: number(entry.damage, '遭遇伤害', 0) }
   })
   if (log.some((entry, i) => i > 0 && log[i - 1].time < entry.time)) invalid('探索记录顺序')
   // Once home, the traveler can change clothes while an earlier bag still awaits collection.
@@ -56,7 +60,7 @@ function readTrip(value: unknown, state: State): Expedition {
   if ((phase === 'dead' || (phase === 'returning' && person.hp === 0)) && (credits || loot.length)) invalid('阵亡遗物')
   return {
     id: id(t.id), residentId, phase, seed: integer(t.seed, '探索种子', 0, 0xffffffff), startedAt,
-    durationSeconds, elapsedSeconds, remainingSeconds, events: integer(t.events, '探索事件数', 0, EXPLORATION.maxEvents),
+    durationSeconds, elapsedSeconds, remainingSeconds, events,
     kits: integer(t.kits, '随行医疗包', 0, EXPLORATION.maxKits), credits, loot, enemy, log,
   }
 }
