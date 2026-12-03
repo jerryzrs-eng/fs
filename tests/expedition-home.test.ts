@@ -111,3 +111,22 @@ it('settles independent trip events on a bounded offline clock and freezes the e
   advance(s,s.lastTick,true)
   expect(s).toEqual(settled)
 })
+
+it('counts the three concurrent slots independently of the rolling departure quota and home population', () => {
+  const {s,cmd} = setup()
+  expect(perform(s,{type:'recruit'}).ok).toBe(true)
+  advance(s,s.lastTick + 180000,true)
+  expect(perform(s,{type:'recruit'}).ok).toBe(true)
+  const guards = s.residents.slice(0,4)
+  for (const person of guards.slice(0,3))
+    expect(perform(s,{...cmd,residentId:person.id}).ok).toBe(true)
+  const next = {...cmd,residentId:guards[3].id}
+  const first = s.expeditions[0].id
+  expect(perform(s,next).ok).toBe(false)
+  expect(perform(s,{type:'recallExpedition',tripId:first}).ok).toBe(true)
+  expect(perform(s,next).ok).toBe(false)
+  expect(perform(s,{type:'claimExpedition',tripId:first}).ok).toBe(true)
+  expect(perform(s,next).ok).toBe(true)
+  expect(s.expeditions).toHaveLength(3)
+  expect(s.expeditionDepartures).toHaveLength(4)
+})
