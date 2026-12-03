@@ -1,0 +1,54 @@
+[
+  {
+    "variant": "production",
+    "sourceSha": "9a08a64dd8d8ae650c910bf2983092bf85f07312",
+    "browser": "chromium",
+    "version": "141.0.7390.37",
+    "zipSha256": "5bacc9173b7520a494e65ac5884dbd19c57c9a1d304c53e4dafdce8e0d748182",
+    "files": 146,
+    "bundle": "./assets/index-CMv-Fc6_.js",
+    "bundleSha256": "6083ff23721952874a442327b1371fcdc18f0983b77e772cb27f67df35c0236e",
+    "offlineFileHashesMatched": 145,
+    "schema": 6,
+    "stateEqual": true
+  },
+  {
+    "variant": "production",
+    "sourceSha": "9a08a64dd8d8ae650c910bf2983092bf85f07312",
+    "browser": "webkit",
+    "version": "26.0",
+    "zipSha256": "5bacc9173b7520a494e65ac5884dbd19c57c9a1d304c53e4dafdce8e0d748182",
+    "files": 146,
+    "bundle": "./assets/index-CMv-Fc6_.js",
+    "bundleSha256": "6083ff23721952874a442327b1371fcdc18f0983b77e772cb27f67df35c0236e",
+    "offlineFileHashesMatched": 145,
+    "schema": 6,
+    "stateEqual": true
+  },
+  {
+    "variant": "qa",
+    "sourceSha": "9a08a64dd8d8ae650c910bf2983092bf85f07312",
+    "browser": "chromium",
+    "version": "141.0.7390.37",
+    "zipSha256": "a8aaf13f5ba27c68c937d9660e45baed91c7e08b91ec9787e20c3f392931f9be",
+    "files": 149,
+    "bundle": "./assets/index-BM1VGL-_.js",
+    "bundleSha256": "594b7553739cb38f50269d274a75e63de9c3df3e6e1def44da9666c916c4bf55",
+    "offlineFileHashesMatched": 148,
+    "schema": 6,
+    "stateEqual": true
+  },
+  {
+    "variant": "qa",
+    "sourceSha": "9a08a64dd8d8ae650c910bf2983092bf85f07312",
+    "browser": "webkit",
+    "version": "26.0",
+    "zipSha256": "a8aaf13f5ba27c68c937d9660e45baed91c7e08b91ec9787e20c3f392931f9be",
+    "files": 149,
+    "bundle": "./assets/index-BM1VGL-_.js",
+    "bundleSha256": "594b7553739cb38f50269d274a75e63de9c3df3e6e1def44da9666c916c4bf55",
+    "offlineFileHashesMatched": 148,
+    "schema": 6,
+    "stateEqual": true
+  }
+]
