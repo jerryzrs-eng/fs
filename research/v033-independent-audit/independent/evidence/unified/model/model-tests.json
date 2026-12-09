@@ -1,0 +1,166 @@
+{
+  "label": "ba01882c61a742f5b7c4f28bee753dbba2997a38",
+  "cases": [
+    {
+      "id": "R1-quote-occupied",
+      "observed": {
+        "eligible": false,
+        "cost": 83,
+        "reason": "先领取发电站的批次筹券（被占房间可在敌群撤离后操作）"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R2-action-occupied",
+      "result": "pass"
+    },
+    {
+      "id": "R3-denied-collect-and-cold-open",
+      "observed": {
+        "frozen": true,
+        "credits": 83,
+        "phase": "combat"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R3b-occupied-rescue-after-reload",
+      "result": "pass"
+    },
+    {
+      "id": "R4-release-claim-and-revive-once",
+      "observed": {
+        "credited": 8,
+        "paid": 90,
+        "remaining": 1,
+        "revived": "p9"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R5-legal-alternate-spending",
+      "observed": {
+        "cost": 49,
+        "remainingBeforeRescue": 42,
+        "subsequentQuote": {
+          "eligible": true,
+          "cost": 42,
+          "reason": null
+        }
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R6-rollback-CAS-batch",
+      "observed": {
+        "committers": 1,
+        "readback": "41083629cb6c30207b575cd193c14d8384babecb31c77f663d3790fc7f4e5f77"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R6-rollback-CAS-revive",
+      "observed": {
+        "committers": 1,
+        "readback": "200c7af2d2bb89308c1f17a9d9a0cf335d03d2d72973916561cea398631a502d"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "R6-rollback-CAS-rescue",
+      "observed": {
+        "committers": 1,
+        "readback": "35b38a1140fcaa26d9f2a7e86a81b17a0f95b133b4e94b92349c7a461be4e0b1"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "E1-actual-capacity-boundaries",
+      "observed": [
+        {
+          "gap": 0,
+          "credits": 0
+        },
+        {
+          "gap": 0.125,
+          "credits": 10
+        },
+        {
+          "gap": 1,
+          "credits": 10
+        },
+        {
+          "gap": 8,
+          "credits": 10
+        },
+        {
+          "gap": 100,
+          "credits": 10
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "id": "E2-raid-cash-separate-from-batches",
+      "result": "pass"
+    },
+    {
+      "id": "E3-shortage-nonnegative",
+      "observed": {
+        "power": 0,
+        "food": 0,
+        "water": 0,
+        "credits": 0
+      },
+      "result": "pass"
+    },
+    {
+      "id": "D1-shipped-settings",
+      "observed": {
+        "entrance": [
+          {
+            "capacity": 2,
+            "hp": 100,
+            "cost": 0
+          },
+          {
+            "capacity": 4,
+            "hp": 200,
+            "cost": 300
+          },
+          {
+            "capacity": 6,
+            "hp": 350,
+            "cost": 900
+          }
+        ],
+        "raid": {
+          "minPopulation": 10,
+          "checkSeconds": 60,
+          "chance": 0.12,
+          "cooldownSeconds": 600,
+          "warningSeconds": 30,
+          "gateDamage": 5,
+          "moveSeconds": 4,
+          "roomSeconds": 4,
+          "maxRooms": 12,
+          "maxMoves": 32,
+          "maxEnemies": 3,
+          "maxPendingRewards": 8,
+          "enemy": {
+            "name": "山隘掠夺者",
+            "maxHP": 16,
+            "damage": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          "credits": 35,
+          "itemChance": 0.3,
+          "itemKind": "signalPistol"
+        }
+      },
+      "result": "pass"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+96 v2 page.evaluate: Target crashed 
+/workspace/v033-acceptance/evidence/unified/long15/linux-webkit-soak.json.gz 1 cases 2 errors
+Traceback (most recent call last):
+  File "/workspace/v033-acceptance/bench.py", line 45, in <module>
+    subprocess.run(['node',run,args.engine,args.kind,out],cwd=tree,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', PosixPath('/workspace/v033-unified/.accept-bench-_6ue24i0/run.mjs'), 'webkit', 'soak', PosixPath('/workspace/v033-acceptance/evidence/unified/long15')]' returned non-zero exit status 1.

@@ -1,0 +1,26 @@
+/workspace/v033-acceptance/evidence/unified/linux-webkit-matrix.json.gz 24 cases 0 errors
+/workspace/v033-acceptance/evidence/unified/linux-chromium-matrix.json.gz 24 cases 0 errors
+/workspace/v033-acceptance/evidence/reference/high-repeat-1/linux-webkit-matrix.json.gz 2 cases 0 errors
+/workspace/v033-acceptance/evidence/reference/high-repeat-2/linux-webkit-matrix.json.gz 2 cases 0 errors
+/workspace/v033-acceptance/evidence/unified/high-repeat-1/linux-webkit-matrix.json.gz 2 cases 0 errors
+/workspace/v033-acceptance/evidence/unified/high-repeat-2/linux-webkit-matrix.json.gz 2 cases 0 errors
+/workspace/v033-acceptance/evidence/reference/paired-v2/linux-webkit-soak.json.gz 1 cases 0 errors
+96 v2 page.evaluate: Browser closed
+/workspace/v033-acceptance/evidence/unified/paired-v2/linux-webkit-soak.json.gz 1 cases 2 errors
+Traceback (most recent call last):
+  File "/workspace/v033-acceptance/bench.py", line 45, in <module>
+    subprocess.run(['node',run,args.engine,args.kind,out],cwd=tree,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', PosixPath('/workspace/v033-unified/.accept-bench-9cn7tji2/run.mjs'), 'webkit', 'soak', PosixPath('/workspace/v033-acceptance/evidence/unified/paired-v2')]' returned non-zero exit status 1.
+unified v2 soak failed
+/workspace/v033-acceptance/evidence/reference/paired-classic/linux-webkit-soak.json.gz 1 cases 0 errors
+96 classic page.evaluate: Target page, context or browser has been closed
+/workspace/v033-acceptance/evidence/unified/paired-classic/linux-webkit-soak.json.gz 1 cases 2 errors
+Traceback (most recent call last):
+  File "/workspace/v033-acceptance/bench.py", line 45, in <module>
+    subprocess.run(['node',run,args.engine,args.kind,out],cwd=tree,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', PosixPath('/workspace/v033-unified/.accept-bench-tn68bm0r/run.mjs'), 'webkit', 'soak', PosixPath('/workspace/v033-acceptance/evidence/unified/paired-classic')]' returned non-zero exit status 1.
+unified classic soak failed

@@ -1,0 +1,295 @@
+{
+  "productionIndexSha256": "cd289e65c382e82b2f6adfb19687c3a1939bdf9d7111c39e0f1d6a96571f1400",
+  "archives": [
+    {
+      "artifact": 15695104708,
+      "sha256": "e89cda9d11ce1aa031e1b20c592fe795815b5ecf5a6e7774c7291823292adc4b",
+      "stats": {
+        "total": 70,
+        "expected": 59,
+        "unexpected": 2,
+        "flaky": 0,
+        "skipped": 9,
+        "ok": false
+      },
+      "cases": [
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动",
+          "outcome": "unexpected",
+          "ms": 45525
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：配对、出生、成年和七维训练",
+          "outcome": "expected",
+          "ms": 38795
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复",
+          "outcome": "expected",
+          "ms": 82426
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "outcome": "expected",
+          "ms": 48615
+        },
+        {
+          "file": "recovery.spec.ts",
+          "title": "事务失败时保留待收批次，重试成功后立即刷新仍保留收益",
+          "outcome": "unexpected",
+          "ms": 30018
+        }
+      ],
+      "failures": [
+        {
+          "traceSha256": "a84c31809987940ddd1a098a6e5077e91f1002e574be53fe36860a6e7f601097",
+          "error": "Error: locator.boundingBox: Target crashed ",
+          "stack": [
+            [
+              "helpers.ts",
+              44
+            ],
+            [
+              "helpers.ts",
+              59
+            ],
+            [
+              "recovery.spec.ts",
+              27
+            ]
+          ],
+          "contexts": [
+            {
+              "stream": "0-trace.network",
+              "documents": {
+                "qa=1&presentation=classic": {
+                  "indexSha256": "38d2b0ca1f1a266b8320005aac9c8bfa10d4f3438896c204e54b88c823c8b6b9",
+                  "matchesDelivered": false
+                }
+              },
+              "entry": [
+                "index-D9HtfV1J.js"
+              ],
+              "viewport": {
+                "width": 956,
+                "height": 440
+              },
+              "dpr": 3
+            }
+          ]
+        },
+        {
+          "traceSha256": "444be2205ecc115931ebbce27dba0071df0ba14a46580cf5858c2f549401b548",
+          "error": "Error: locator.click: Target page, context or browser has been closed",
+          "stack": [
+            [
+              "helpers.ts",
+              68
+            ],
+            [
+              "presentation-parity.spec.ts",
+              174
+            ],
+            [
+              "presentation-parity.spec.ts",
+              119
+            ],
+            [
+              "presentation-parity.spec.ts",
+              150
+            ]
+          ],
+          "contexts": [
+            {
+              "stream": "0-trace.network",
+              "documents": {
+                "qa=1&presentation=classic": {
+                  "indexSha256": "cd289e65c382e82b2f6adfb19687c3a1939bdf9d7111c39e0f1d6a96571f1400",
+                  "matchesDelivered": true
+                }
+              },
+              "entry": [
+                "index-CMv-Fc6_.js"
+              ],
+              "viewport": {
+                "width": 956,
+                "height": 440
+              },
+              "dpr": 3
+            },
+            {
+              "stream": "1-trace.network",
+              "documents": {
+                "qa=1&presentation=v2": {
+                  "indexSha256": "cd289e65c382e82b2f6adfb19687c3a1939bdf9d7111c39e0f1d6a96571f1400",
+                  "matchesDelivered": true
+                }
+              },
+              "entry": [
+                "index-CMv-Fc6_.js"
+              ],
+              "viewport": {
+                "width": 956,
+                "height": 440
+              },
+              "dpr": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "artifact": 15696152795,
+      "sha256": "dddc16bac4f31a1539c59e9fd3a9c1a730d6057137bf7d8943e23dce93a01557",
+      "stats": {
+        "total": 70,
+        "expected": 60,
+        "unexpected": 1,
+        "flaky": 0,
+        "skipped": 9,
+        "ok": false
+      },
+      "cases": [
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "outcome": "unexpected",
+          "ms": 44952
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动",
+          "outcome": "expected",
+          "ms": 29225
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：配对、出生、成年和七维训练",
+          "outcome": "expected",
+          "ms": 39960
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复",
+          "outcome": "expected",
+          "ms": 90019
+        },
+        {
+          "file": "recovery.spec.ts",
+          "title": "事务失败时保留待收批次，重试成功后立即刷新仍保留收益",
+          "outcome": "expected",
+          "ms": 6684
+        }
+      ],
+      "failures": [
+        {
+          "traceSha256": "7ad8435953b1c0d54ecf9f4b401d9a38a22f29552c553f4a3a89426b7eb0e965",
+          "error": "Error: expect(received).toBe(expected) // Object.is equality",
+          "stack": [
+            [
+              "presentation-parity.spec.ts",
+              99
+            ],
+            [
+              "presentation-parity.spec.ts",
+              385
+            ],
+            [
+              "presentation-parity.spec.ts",
+              119
+            ],
+            [
+              "presentation-parity.spec.ts",
+              340
+            ]
+          ],
+          "contexts": [
+            {
+              "stream": "0-trace.network",
+              "documents": {
+                "qa=1&presentation=classic": {
+                  "indexSha256": "cd289e65c382e82b2f6adfb19687c3a1939bdf9d7111c39e0f1d6a96571f1400",
+                  "matchesDelivered": true
+                }
+              },
+              "entry": [
+                "index-CMv-Fc6_.js"
+              ],
+              "viewport": {
+                "width": 956,
+                "height": 440
+              },
+              "dpr": 3
+            },
+            {
+              "stream": "1-trace.network",
+              "documents": {
+                "qa=1&presentation=v2": {
+                  "indexSha256": "cd289e65c382e82b2f6adfb19687c3a1939bdf9d7111c39e0f1d6a96571f1400",
+                  "matchesDelivered": true
+                }
+              },
+              "entry": [
+                "index-CMv-Fc6_.js"
+              ],
+              "viewport": {
+                "width": 956,
+                "height": 440
+              },
+              "dpr": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "artifact": 15694389883,
+      "sha256": "f8dea7ec60c627e629aecb40a0fb57811f75547adcb3ffee6768d4d4a14800bd",
+      "stats": {
+        "total": 70,
+        "expected": 61,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 9,
+        "ok": true
+      },
+      "cases": [
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动",
+          "outcome": "expected",
+          "ms": 29981
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：配对、出生、成年和七维训练",
+          "outcome": "expected",
+          "ms": 38204
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复",
+          "outcome": "expected",
+          "ms": 86013
+        },
+        {
+          "file": "presentation-parity.spec.ts",
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "outcome": "expected",
+          "ms": 50348
+        },
+        {
+          "file": "recovery.spec.ts",
+          "title": "事务失败时保留待收批次，重试成功后立即刷新仍保留收益",
+          "outcome": "expected",
+          "ms": 5564
+        }
+      ],
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+> ridgepost-shelter@0.3.3 test
+> vitest run
+
+
+ RUN  v4.1.12 /workspace/v033-unified
+
+
+ Test Files  27 passed (27)
+      Tests  289 passed (289)
+   Start at  03:13:35
+   Duration  6.74s (transform 739ms, setup 0ms, import 1.72s, tests 1.86s, environment 2ms)
+

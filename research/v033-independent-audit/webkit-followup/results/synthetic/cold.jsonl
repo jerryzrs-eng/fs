@@ -1,0 +1,8 @@
+{"at":"2026-12-03T13:22:31.447Z","event":"configuration","op":"cold","variant":"synthetic","version":"26.0","advancingWallClock":true}
+{"at":"2026-12-03T13:22:31.448Z","event":"begin","name":"fresh-process-database"}
+{"at":"2026-12-03T13:22:31.889Z","event":"end","name":"fresh-process-database","data":{"worker":"p337","originalRoom":"r25","savedRoom":"r39","revision":182,"sha256":"726f6f25cb08b891dbcf54133a130e020ae27f27a4800930a9c78f5dab86bbfd","holder":"p333","lastTick":1800000184000,"schema":6,"rooms":183,"population":96}}
+{"at":"2026-12-03T13:22:32.255Z","event":"begin","name":"fresh-process-playable"}
+{"at":"2026-12-03T13:22:36.931Z","event":"end","name":"fresh-process-playable","data":{"before":{"lastTick":1800000217000,"population":96,"rooms":183,"holder":"p333","mode":"v2"},"after":{"lastTick":1800000218000,"population":96,"rooms":183,"holder":"p333","mode":"v2"},"events":[{"e":"pageshow","trusted":true,"persisted":false,"visibility":"visible","at":1800000214622}]}}
+{"at":"2026-12-03T13:22:36.932Z","event":"pass"}
+{"at":"2026-12-03T13:22:36.932Z","event":"begin","name":"close-context"}
+{"at":"2026-12-03T13:22:37.031Z","event":"end","name":"close-context"}

@@ -1,0 +1,133 @@
+{
+  "githubArtifact": 15696152795,
+  "artifactSha256": "dddc16bac4f31a1539c59e9fd3a9c1a730d6057137bf7d8943e23dce93a01557",
+  "traceSha256": "7ad8435953b1c0d54ecf9f4b401d9a38a22f29552c553f4a3a89426b7eb0e965",
+  "step": "v2 · 抵达相邻房间 1",
+  "elapsedMs": 8001,
+  "observed": [
+    {
+      "offsetMs": -778,
+      "call": "call@7066",
+      "lastTick": 1800000050000,
+      "raid": {
+        "phase": "combat",
+        "roomId": "r1",
+        "targetId": null,
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -748,
+      "call": "call@7072",
+      "lastTick": 1800000050000,
+      "raid": {
+        "phase": "combat",
+        "roomId": "r1",
+        "targetId": null,
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -506,
+      "call": "call@7080",
+      "visibility": "visible"
+    },
+    {
+      "offsetMs": -500,
+      "call": "call@7082",
+      "setClock": 1800000054000
+    },
+    {
+      "offsetMs": -463,
+      "call": "call@7084",
+      "lastTick": 1800000050000,
+      "raid": {
+        "phase": "combat",
+        "roomId": "r1",
+        "targetId": null,
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -354,
+      "call": "call@7086",
+      "lastTick": 1800000050000,
+      "raid": {
+        "phase": "combat",
+        "roomId": "r1",
+        "targetId": null,
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -94,
+      "call": "call@7088",
+      "lastTick": 1800000054000,
+      "raid": {
+        "phase": "moving",
+        "roomId": "r1",
+        "targetId": "r4",
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -82,
+      "call": "call@7090",
+      "lastTick": 1800000054000,
+      "raid": {
+        "phase": "moving",
+        "roomId": "r1",
+        "targetId": "r4",
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": -43,
+      "call": "call@7094",
+      "visibility": "visible"
+    },
+    {
+      "offsetMs": -8,
+      "call": "call@7096",
+      "setClock": 1800000058000
+    },
+    {
+      "offsetMs": 1,
+      "call": "call@7098",
+      "lastTick": 1800000054000,
+      "raid": {
+        "phase": "moving",
+        "roomId": "r1",
+        "targetId": "r4",
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": 157,
+      "call": "call@7100",
+      "lastTick": 1800000054000,
+      "raid": {
+        "phase": "moving",
+        "roomId": "r1",
+        "targetId": "r4",
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": 437,
+      "call": "call@7102",
+      "lastTick": 1800000054000,
+      "raid": {
+        "phase": "moving",
+        "roomId": "r1",
+        "targetId": "r4",
+        "remaining": 4
+      }
+    },
+    {
+      "offsetMs": 980,
+      "call": "call@7104",
+      "completed": false
+    }
+  ]
+}

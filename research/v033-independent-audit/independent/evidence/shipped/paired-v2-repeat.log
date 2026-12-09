@@ -1,0 +1,4 @@
+96 v2 page.evaluate: Target page, context or browser has been closed
+/workspace/v033-acceptance/evidence/shipped/paired-v2-repeat/linux-webkit-soak.json.gz 1 cases 2 errors
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', PosixPath('/workspace/v033-shipped/.accept-bench-4yf2rbg_/run.mjs'), 'webkit', 'soak', PosixPath('/workspace/v033-acceptance/evidence/shipped/paired-v2-repeat')]' returned non-zero exit status 1.

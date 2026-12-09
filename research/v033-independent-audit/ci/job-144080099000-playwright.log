@@ -1,0 +1,77 @@
+2026-12-03T07:15:45.6247097Z Running 70 tests using 1 worker
+2026-12-03T07:15:45.6247392Z 
+2026-12-03T07:16:03.7895757Z   ✓   1 [landscape-webkit] › tests/browser/animation-system.spec.ts:88:1 › 居民行为状态机与七维训练：岗位差异化工作动作、七种器械训练、停电暂停及完成切换 (16.9s)
+2026-12-03T07:16:25.5432091Z   ✓   2 [landscape-webkit] › tests/browser/animation-system.spec.ts:166:1 › 同层连续步行、跨层电梯进出升降、拖拽目的地反馈与途中重复指派无瞬移/无复制/无卡梯 (21.7s)
+2026-12-03T07:16:36.0612088Z   ✓   3 [landscape-webkit] › tests/browser/animation-system.spec.ts:318:1 › 火灾与事故场景动画：火势强度关联、灭火器喷射与孕妇避险、扑灭后火焰与浓烟渐隐消散 (10.5s)
+2026-12-03T07:16:42.7919740Z Anim perf primary landscape-webkit {"viewport":"956x440","meanFps":27,"p50Ms":37,"p95Ms":47}
+2026-12-03T07:16:46.1060546Z Anim perf 740x360 landscape-webkit {"viewport":"740x360","meanFps":39,"p50Ms":25,"p95Ms":29}
+2026-12-03T07:16:46.3522877Z   ✓   4 [landscape-webkit] › tests/browser/animation-system.spec.ts:384:1 › iPhone 横屏 (956×440 / 740×360) 多角色并发动画性能、离屏裁剪与切后台恢复验证 (10.3s)
+2026-12-03T07:16:52.5809477Z   ✓   5 [landscape-webkit] › tests/browser/collaboration.spec.ts:6:1 › 从设置导入协作事故存档并在刷新后恢复同一现场 (6.2s)
+2026-12-03T07:17:00.7287064Z   ✓   6 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:53:1 › 智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动 (8.0s)
+2026-12-03T07:17:01.0642529Z   -   7 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:111:3 › 双窗口同时批领只提交一次
+2026-12-03T07:17:01.3680813Z   -   8 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:111:3 › 双窗口同时紧急救援只提交一次
+2026-12-03T07:17:24.5936591Z   ✓   9 [landscape-webkit] › tests/browser/equipment.spec.ts:71:1 › 生产仓库选址、订领、双槽穿戴、移交和离线存档闭环 (23.2s)
+2026-12-03T07:17:32.6416735Z   ✓  10 [landscape-webkit] › tests/browser/equipment.spec.ts:150:1 › 满仓仍可移交，冲突槽、失败写盘和连点不改变其他物品 (8.0s)
+2026-12-03T07:17:32.9646377Z   -  11 [landscape-webkit] › tests/browser/equipment.spec.ts:197:1 › 两份同源存档同时给不同居民装备同一件物品，只能提交一次
+2026-12-03T07:17:39.8368077Z   ✓  12 [landscape-webkit] › tests/browser/equipment.spec.ts:265:1 › 移动布局呈现已穿戴装备、仓库分组及详情，锁竖屏可点选 (6.9s)
+2026-12-03T07:17:52.8592593Z   ✓  13 [landscape-webkit] › tests/browser/growth-integration.spec.ts:6:1 › 真实档案穿戴、训练领取与卸下均可在立即重开后恢复 (13.0s)
+2026-12-03T07:17:59.9916787Z   ✓  14 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 legacy-v0，导出规范 v5，刷新与重新导入均保留原进度 (7.1s)
+2026-12-03T07:18:07.5440736Z   ✓  15 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 starter-v1，导出规范 v5，刷新与重新导入均保留原进度 (7.5s)
+2026-12-03T07:18:15.3145761Z   ✓  16 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 incident-v1，导出规范 v5，刷新与重新导入均保留原进度 (7.8s)
+2026-12-03T07:18:22.8903289Z   ✓  17 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 training-v2，导出规范 v5，刷新与重新导入均保留原进度 (7.6s)
+2026-12-03T07:18:29.9792625Z   ✓  18 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 family-v3，导出规范 v5，刷新与重新导入均保留原进度 (7.1s)
+2026-12-03T07:18:37.8960977Z   ✓  19 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 equipment-v4，导出规范 v5，刷新与重新导入均保留原进度 (7.9s)
+2026-12-03T07:18:45.9848815Z   ✓  20 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 survival-v5，导出规范 v5，刷新与重新导入均保留原进度 (8.1s)
+2026-12-03T07:18:52.8731942Z   ✓  21 [landscape-webkit] › tests/browser/growth-migration.spec.ts:32:1 › v2 成长档三天离线只准备一轮，装备持有人与进度在刷新后保持 (6.9s)
+2026-12-03T07:19:02.8633039Z   ✓  22 [landscape-webkit] › tests/browser/growth-view.spec.ts:59:1 › 居民档案穿脱手套、有效属性排序、训练室领奖与取消/拒绝反馈完整闭环 (10.0s)
+2026-12-03T07:19:14.7695104Z   ✓  23 [landscape-webkit] › tests/browser/growth-view.spec.ts:200:1 › 956×440 与 740×360 横屏下档案、训练室、建造目录具备 44px 热区、可滚动且无文字溢出 (11.9s)
+2026-12-03T07:19:19.8241589Z   ✓  24 [landscape-webkit] › tests/browser/growth-view.spec.ts:284:1 › 长按居民拖入力量训练室、选址建造与双指缩放保持一致手势体验 (5.0s)
+2026-12-03T07:19:27.3282390Z   ✓  25 [landscape-webkit] › tests/browser/home-recruit.spec.ts:5:1 › 首页直接招募：连点只占一床，冷却后再到访，满床说明可见 (7.5s)
+2026-12-03T07:19:38.9752830Z   ✓  26 [landscape-webkit] › tests/browser/motion-preference.spec.ts:29:3 › 系统 reduce：动画默认开启，关动画仍可招募派岗，偏好持久化 (11.6s)
+2026-12-03T07:19:50.7537819Z   ✓  27 [landscape-webkit] › tests/browser/motion-preference.spec.ts:29:3 › 系统 no-preference：动画默认开启，关动画仍可招募派岗，偏好持久化 (11.8s)
+2026-12-03T07:19:54.9115584Z   ✓  28 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · missing (4.1s)
+2026-12-03T07:19:59.5053210Z   ✓  29 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · fullscreen-only (4.6s)
+2026-12-03T07:20:03.7459471Z   ✓  30 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · available (4.2s)
+2026-12-03T07:20:04.0561120Z   -  31 [landscape-webkit] › tests/browser/orientation.spec.ts:74:1 › 桌面竖窗保留正常方向
+2026-12-03T07:20:09.6017172Z   ✓  32 [landscape-webkit] › tests/browser/polish-v030.spec.ts:67:1 › Phaser 动画播放核查：待机/行走/工作/七维训练/孕妇/儿童真实切帧及性别外观一致 (5.5s)
+2026-12-03T07:20:29.4475105Z   ✓  33 [landscape-webkit] › tests/browser/polish-v030.spec.ts:168:1 › 七维正七边形雷达图与独立测试控制台：命令闭环、44px 触控热区、不遮挡主区且不干扰拖拽/面板/缩放 (19.8s)
+2026-12-03T07:20:47.5332733Z   ✓  34 [landscape-webkit] › tests/browser/population-integration.spec.ts:6:1 › 生产入口配对、接生、解锁感知训练室，下一代成年派岗领奖后重开 (18.1s)
+2026-12-03T07:21:03.2859019Z   ✓  35 [landscape-webkit] › tests/browser/population-view.spec.ts:59:1 › P5+P7 完整闭环：配对重试与取消、双孕妇并发接生、满床扩建、亲属跳转、成年上岗、解锁合并且领取感知+1及六训练室上屏 (15.7s)
+2026-12-03T07:21:13.4142314Z   ✓  36 [landscape-webkit] › tests/browser/population-view.spec.ts:257:1 › P4 护栏与手势取消：孕妇遇火原房避险免伤、禁拖入火场、禁拖儿童及拖动中断清理 (10.1s)
+2026-12-03T07:21:30.4252854Z   ✓  37 [landscape-webkit] › tests/browser/population-view.spec.ts:387:1 › 956×440、740×360 横屏与 440×956 锁定竖屏热区/滚动/无溢出，以及帧耗时与离线清单核验 (17.0s)
+2026-12-03T07:21:39.8467278Z   ✓  38 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:16:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (9.4s)
+2026-12-03T07:21:42.7478768Z   ✓  39 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:104:1 › 音频接口不可用时可继续经营 (2.9s)
+2026-12-03T07:21:56.4978149Z   ✓  40 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:116:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (13.7s)
+2026-12-03T07:22:26.5202582Z   ✓  41 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (30.0s)
+2026-12-03T07:23:04.7382120Z   ✓  42 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:203:1 › 双表现层逐字段：配对、出生、成年和七维训练 (38.2s)
+2026-12-03T07:24:30.7654578Z   ✓  43 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:251:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (1.4m)
+2026-12-03T07:25:21.1317903Z   ✓  44 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:339:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (50.3s)
+2026-12-03T07:25:31.3366711Z   ✓  45 [landscape-webkit] › tests/browser/raid-rescue.spec.ts:41:1 › 生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活 (10.2s)
+2026-12-03T07:25:36.9214569Z   ✓  46 [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 (5.6s)
+2026-12-03T07:25:45.7805432Z   ✓  47 [landscape-webkit] › tests/browser/recovery.spec.ts:34:1 › 主档损坏后从 IndexedDB 的上一份有效快照恢复 (8.8s)
+2026-12-03T07:25:49.6803068Z   ✓  48 [landscape-webkit] › tests/browser/recovery.spec.ts:71:1 › 后台三天后恢复一次，重复 pageshow 保持库存和进度 (3.9s)
+2026-12-03T07:25:58.6460978Z   ✓  49 [landscape-webkit] › tests/browser/recovery.spec.ts:85:1 › 发生加速火灾后，可按警报定位并调人灭火 (9.0s)
+2026-12-03T07:26:03.1702287Z   ✓  50 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 1 › 切换画质保留画布、镜头、命中坐标及经营进度 (4.5s)
+2026-12-03T07:26:09.3981604Z   ✓  51 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 2 › 切换画质保留画布、镜头、命中坐标及经营进度 (6.2s)
+2026-12-03T07:26:16.2509453Z   ✓  52 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 3 › 切换画质保留画布、镜头、命中坐标及经营进度 (6.8s)
+2026-12-03T07:26:21.5532466Z   ✓  53 [landscape-webkit] › tests/browser/shelter.spec.ts:9:1 › 横截面、资源与居民面板在目标视口可用 (5.3s)
+2026-12-03T07:26:30.5020324Z   ✓  54 [landscape-webkit] › tests/browser/shelter.spec.ts:65:1 › 在剖面中手动收取，选址建造，刷新与关闭后离线重开 (8.9s)
+2026-12-03T07:26:34.6697815Z   ✓  55 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 原生布局 › 长按居民后跨房调动，手势结束不误开面板 (4.2s)
+2026-12-03T07:26:34.9851302Z   -  56 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 原生布局 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:26:39.3284134Z   ✓  57 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 锁定竖屏 › 长按居民后跨房调动，手势结束不误开面板 (4.3s)
+2026-12-03T07:26:39.6431192Z   -  58 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 锁定竖屏 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:26:48.9387445Z   ✓  59 [landscape-webkit] › tests/browser/shelter.spec.ts:235:1 › 导入六层三十二人避难所，跨三天离线结算只执行一次 (9.3s)
+2026-12-03T07:26:52.6542930Z   ✓  60 [landscape-webkit] › tests/browser/shelter.spec.ts:289:1 › 窄横屏按钮可以触达，竖屏锁定仍可操作 (3.7s)
+2026-12-03T07:26:59.1245289Z   ✓  61 [landscape-webkit] › tests/browser/shelter.spec.ts:311:1 › 从名册招募并指派居民，通过详情升级、加速，再导出存档 (6.4s)
+2026-12-03T07:27:08.6772241Z   ✓  62 [landscape-webkit] › tests/browser/shelter.spec.ts:349:1 › 拆除与重新开始均支持取消，确认后才修改存档 (9.5s)
+2026-12-03T07:27:24.1325585Z   ✓  63 [landscape-webkit] › tests/browser/defense.spec.ts:22:1 › 生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门 (14.5s)
+2026-12-03T07:27:30.6139706Z   ✓  64 [landscape-webkit] › tests/browser/defense.spec.ts:80:1 › 窄横屏和锁竖屏：触控调防、警报和预警中换装 (6.5s)
+2026-12-03T07:27:30.9185875Z   -  65 [landscape-webkit] › tests/browser/defense.spec.ts:111:3 › 实录 › 实录预警、破门和守卫击退敌群
+2026-12-03T07:27:39.3312580Z   ✓  66 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:54:1 › 正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理 (8.4s)
+2026-12-03T07:27:39.6461232Z   -  67 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:99:3 › 连续实录 › 地表三级门体与地上地下连续攻防
+2026-12-03T07:28:02.1581024Z   ✓  68 [landscape-webkit] › tests/browser/survival.spec.ts:90:1 › 生产入口战斗与医疗：事务回滚、增援撤出、收取治疗、复活、停服后冷启动 (22.5s)
+2026-12-03T07:28:25.1489083Z   ✓  69 [landscape-webkit] › tests/browser/survival.spec.ts:156:1 › 动画与画质三档中的战斗可推进；后台三天只推进已发生入侵的前 180 秒 (23.0s)
+2026-12-03T07:28:25.4593841Z   -  70 [landscape-webkit] › tests/browser/survival.spec.ts:205:3 › 生物入侵连续录像 › 真实时间的战斗警报、居民和生物交战、房间恢复
+2026-12-03T07:28:25.6082491Z 
+2026-12-03T07:28:25.6086158Z   9 skipped
+2026-12-03T07:28:25.6086395Z   61 passed (12.7m)

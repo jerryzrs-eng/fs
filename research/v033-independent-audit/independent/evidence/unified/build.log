@@ -1,0 +1,19 @@
+
+> ridgepost-shelter@0.3.3 build
+> npm run typecheck && vite build && node scripts/offline.mjs
+
+
+> ridgepost-shelter@0.3.3 typecheck
+> tsc --noEmit
+
+vite v6.4.6 building for production...
+transforming...
+✓ 75 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     2.03 kB │ gzip:   0.99 kB
+dist/assets/index-CNvC8woj.css     31.89 kB │ gzip:   8.26 kB
+dist/assets/index-BL1_Ymmi.js     273.30 kB │ gzip:  97.72 kB
+dist/assets/phaser-Czz4FBZH.js  1,481.77 kB │ gzip: 339.84 kB
+✓ built in 5.03s
+Offline package: 145 local files · d37b9bb913cb0269

@@ -1,0 +1,11 @@
+chromium-pres 0
+chromium-res 0
+webkit-pres 0
+webkit-res 0
+webkit-matrix 0
+chromium-matrix 0
+high-repeat-1 0
+high-repeat-2 0
+wake 0
+paired-v2 1
+paired-v2-repeat 1

@@ -1,0 +1,16 @@
+{"at":"2026-12-03T13:22:38.333Z","event":"configuration","op":"run","variant":"abrupt","version":"26.0","advancingWallClock":false}
+{"at":"2026-12-03T13:22:38.333Z","event":"begin","name":"import"}
+{"at":"2026-12-03T13:22:41.912Z","event":"end","name":"import"}
+{"at":"2026-12-03T13:22:41.912Z","event":"begin","name":"camera-0"}
+{"at":"2026-12-03T13:22:42.549Z","event":"end","name":"camera-0"}
+{"at":"2026-12-03T13:22:42.549Z","event":"begin","name":"four-equipment-transfers"}
+{"at":"2026-12-03T13:22:44.907Z","event":"committed-equipment","j":0,"to":"p332"}
+{"at":"2026-12-03T13:22:47.272Z","event":"committed-equipment","j":1,"to":"p333"}
+{"at":"2026-12-03T13:22:49.427Z","event":"committed-equipment","j":2,"to":"p332"}
+{"at":"2026-12-03T13:22:51.542Z","event":"committed-equipment","j":3,"to":"p333"}
+{"at":"2026-12-03T13:22:51.542Z","event":"end","name":"four-equipment-transfers","data":{"item":"i428","from":"p333","to":"p333","lastTick":1800000000000}}
+{"at":"2026-12-03T13:22:51.542Z","event":"begin","name":"assignment"}
+{"at":"2026-12-03T13:22:53.729Z","event":"end","name":"assignment"}
+{"at":"2026-12-03T13:22:53.729Z","event":"begin","name":"read-committed-save"}
+{"at":"2026-12-03T13:22:54.415Z","event":"end","name":"read-committed-save","data":{"worker":"p337","originalRoom":"r25","savedRoom":"r39","revision":7,"sha256":"d28ab6f63394211e0442ad8553fe5711e61c88cd8918ecb0badbca3fa79fb780","holder":"p333","lastTick":1800000000000,"schema":6,"rooms":183,"population":96}}
+{"at":"2026-12-03T13:22:54.415Z","event":"ready-for-interruption"}

@@ -1,0 +1,41 @@
+{
+  "sha": "ba01882c61a742f5b7c4f28bee753dbba2997a38",
+  "job": "https://github.com/jerryzrs-eng/fs/actions/runs/47011318516/job/143929624208",
+  "artifactId": 15674473458,
+  "traceSha256": "03ee241fb439928a9d587bd35725c5207d797652d21fab1039a9e30ec537e6cb",
+  "frames": 6,
+  "lastScreencastMs": 13014.264,
+  "call": [
+    {
+      "type": "before",
+      "method": "click",
+      "startTime": 13148.782,
+      "callId": "call@36"
+    },
+    {
+      "type": "log",
+      "time": 13159.821,
+      "message": "waiting for locator('[data-resident=\"p9\"]')",
+      "callId": "call@36"
+    },
+    {
+      "type": "log",
+      "time": 13165.933,
+      "message": "  locator resolved to <button type=\"button\" data-resident=\"p9\" class=\"fp-row fp-person \">\u2026</button>",
+      "callId": "call@36"
+    },
+    {
+      "type": "log",
+      "time": 13168.062,
+      "message": "attempting click action",
+      "callId": "call@36"
+    },
+    {
+      "type": "log",
+      "time": 13168.102,
+      "message": "  waiting for element to be visible, enabled and stable",
+      "callId": "call@36"
+    }
+  ],
+  "lateConsoleErrors": []
+}

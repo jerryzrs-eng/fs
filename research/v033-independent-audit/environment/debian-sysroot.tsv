@@ -1,0 +1,12 @@
+package	version	architecture
+libcairo-script-interpreter2	1.18.4-1+b1	amd64
+libgles2	1.7.0-1+b2	amd64
+libgraphene-1.0-0	1.10.8-5	amd64
+libgtk-4-1	4.18.6+ds-2	amd64
+libgtk-4-common	4.18.6+ds-2	all
+libharfbuzz-icu0	10.2.0-1+deb13u1	amd64
+libhidapi-hidraw0	0.14.0-1+b2	amd64
+libhyphen0	2.8.8-7+b2	amd64
+liblzo2-2	2.10-3+b1	amd64
+libmanette-0.2-0	0.2.12-1	amd64
+libwoff1	1.0.2-2+b2	amd64

@@ -1,0 +1,2459 @@
+{
+  "config": {
+    "configFile": "/workspace/v033-unified/.audit-playwright-g9dhoyai/accept.config.ts",
+    "rootDir": "/workspace/v033-unified/tests/browser",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/v033-acceptance/evidence/unified/browser-suite.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/unified/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop-chromium",
+        "name": "desktop-chromium",
+        "testDir": "/workspace/v033-unified/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/unified/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "landscape-chromium",
+        "name": "landscape-chromium",
+        "testDir": "/workspace/v033-unified/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/unified/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "landscape-webkit",
+        "name": "landscape-webkit",
+        "testDir": "/workspace/v033-unified/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.56.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run preview -- --host 127.0.0.1 --port 53459 --strictPort",
+      "cwd": "/workspace/v033-unified",
+      "url": "http://127.0.0.1:53459",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "defense.spec.ts",
+      "file": "defense.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21579,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:19:23.762Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "23a4b5fbf81dfb77beee-166ab4c39f87ac75ae4b",
+          "file": "defense.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "窄横屏和锁竖屏：触控调防、警报和预警中换装",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "需要触屏横屏设备",
+                  "location": {
+                    "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                    "line": 81,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 117,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:19:45.761Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "需要触屏横屏设备",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                        "line": 81,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "23a4b5fbf81dfb77beee-e1e742a8b3886666e6cd",
+          "file": "defense.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22985,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:22:54.782Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "23a4b5fbf81dfb77beee-ffa57aa5753c80d3b124",
+          "file": "defense.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "窄横屏和锁竖屏：触控调防、警报和预警中换装",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11046,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:17.963Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "23a4b5fbf81dfb77beee-6c6957d95d758ad75f72",
+          "file": "defense.spec.ts",
+          "line": 98,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "实录",
+          "file": "defense.spec.ts",
+          "line": 143,
+          "column": 6,
+          "specs": [
+            {
+              "title": "实录预警、破门和守卫击退敌群",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "手动重录",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                        "line": 112,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 143,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-03T03:19:45.888Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "手动重录",
+                          "location": {
+                            "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                            "line": 112,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "23a4b5fbf81dfb77beee-a25fb05eaa101c862c86",
+              "file": "defense.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "实录预警、破门和守卫击退敌群",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "手动重录",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                        "line": 112,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "landscape-webkit",
+                  "projectName": "landscape-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 445,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-03T03:23:29.022Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "手动重录",
+                          "location": {
+                            "file": "/workspace/v033-unified/tests/browser/defense.spec.ts",
+                            "line": 112,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "23a4b5fbf81dfb77beee-f22596490c6256abb815",
+              "file": "defense.spec.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "economy-recovery.spec.ts",
+      "file": "economy-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 110000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6395,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:19:59.635Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-cc00b8d783ac36822f5c",
+          "file": "economy-recovery.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "双窗口同时批领只提交一次",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:20:06.217Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-78cfe8c2e44556f1fda7",
+          "file": "economy-recovery.spec.ts",
+          "line": 118,
+          "column": 37
+        },
+        {
+          "title": "双窗口同时紧急救援只提交一次",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15446,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:20:19.477Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-a6dca7806da7a456b4db",
+          "file": "economy-recovery.spec.ts",
+          "line": 118,
+          "column": 37
+        },
+        {
+          "title": "智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 110000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12445,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:44.046Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-3b1d198a2057684405d4",
+          "file": "economy-recovery.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "双窗口同时批领只提交一次",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "桌面双窗口",
+                  "location": {
+                    "file": "/workspace/v033-unified/tests/browser/economy-recovery.spec.ts",
+                    "line": 114,
+                    "column": 12
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 429,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:56.582Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "桌面双窗口",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/economy-recovery.spec.ts",
+                        "line": 114,
+                        "column": 12
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-c2270d793915bffe5cda",
+          "file": "economy-recovery.spec.ts",
+          "line": 118,
+          "column": 37
+        },
+        {
+          "title": "双窗口同时紧急救援只提交一次",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "桌面双窗口",
+                  "location": {
+                    "file": "/workspace/v033-unified/tests/browser/economy-recovery.spec.ts",
+                    "line": 114,
+                    "column": 12
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 356,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:57.051Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "桌面双窗口",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/economy-recovery.spec.ts",
+                        "line": 114,
+                        "column": 12
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "e514cec2f4ef598429c0-a315f3c3ad9904ae7114",
+          "file": "economy-recovery.spec.ts",
+          "line": 118,
+          "column": 37
+        }
+      ]
+    },
+    {
+      "title": "presentation-audio.spec.ts",
+      "file": "presentation-audio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11361,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:20:35.123Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-9638bc5cf48d3bd41327",
+          "file": "presentation-audio.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "音频接口不可用时可继续经营",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1999,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:20:46.499Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-3783296e30d5e519a7e5",
+          "file": "presentation-audio.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 130000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8048,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:20:48.508Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-a80f7a3756bd0f420fa6",
+          "file": "presentation-audio.spec.ts",
+          "line": 141,
+          "column": 1
+        },
+        {
+          "title": "共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17381,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:57.457Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-66d00840f826d23dddc0",
+          "file": "presentation-audio.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "音频接口不可用时可继续经营",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 65000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:24:14.858Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-ec00cb1d54a71190d61c",
+          "file": "presentation-audio.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 130000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14781,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:24:19.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "929709647105e2981fd8-35c57b851feab433c74c",
+          "file": "presentation-audio.spec.ts",
+          "line": 141,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "presentation-parity.spec.ts",
+      "file": "presentation-parity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19190,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 全新避难所",
+                      "duration": 20
+                    },
+                    {
+                      "title": "classic · 收取第一批电力",
+                      "duration": 163
+                    },
+                    {
+                      "title": "classic · 招募居民",
+                      "duration": 144
+                    },
+                    {
+                      "title": "classic · 相同工程存档",
+                      "duration": 18
+                    },
+                    {
+                      "title": "classic · 独立房建造",
+                      "duration": 235
+                    },
+                    {
+                      "title": "classic · 拆除独立房",
+                      "duration": 24
+                    },
+                    {
+                      "title": "classic · 建造并合并宿舍",
+                      "duration": 45
+                    },
+                    {
+                      "title": "classic · 升级合并房间",
+                      "duration": 40
+                    },
+                    {
+                      "title": "classic · 设置往返、导出、刷新",
+                      "duration": 33
+                    },
+                    {
+                      "title": "v2 · 全新避难所",
+                      "duration": 39
+                    },
+                    {
+                      "title": "v2 · 收取第一批电力",
+                      "duration": 142
+                    },
+                    {
+                      "title": "v2 · 招募居民",
+                      "duration": 67
+                    },
+                    {
+                      "title": "v2 · 相同工程存档",
+                      "duration": 59
+                    },
+                    {
+                      "title": "v2 · 独立房建造",
+                      "duration": 169
+                    },
+                    {
+                      "title": "v2 · 拆除独立房",
+                      "duration": 160
+                    },
+                    {
+                      "title": "v2 · 建造并合并宿舍",
+                      "duration": 132
+                    },
+                    {
+                      "title": "v2 · 升级合并房间",
+                      "duration": 171
+                    },
+                    {
+                      "title": "v2 · 设置往返、导出、刷新",
+                      "duration": 53
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:20:56.592Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-12e305d24a99a61c3a93",
+          "file": "presentation-parity.spec.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：配对、出生、成年和七维训练",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21920,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 家庭初始档",
+                      "duration": 28
+                    },
+                    {
+                      "title": "classic · 配对",
+                      "duration": 165
+                    },
+                    {
+                      "title": "classic · 孕期开始",
+                      "duration": 910
+                    },
+                    {
+                      "title": "classic · 到达预产期",
+                      "duration": 1922
+                    },
+                    {
+                      "title": "classic · 新生儿",
+                      "duration": 51
+                    },
+                    {
+                      "title": "classic · 成年",
+                      "duration": 912
+                    },
+                    {
+                      "title": "classic · 七间正式训练设施",
+                      "duration": 21
+                    },
+                    {
+                      "title": "classic · 七个岗位完成训练",
+                      "duration": 410
+                    },
+                    {
+                      "title": "classic · 领取训练 S",
+                      "duration": 50
+                    },
+                    {
+                      "title": "classic · 领取训练 P",
+                      "duration": 31
+                    },
+                    {
+                      "title": "classic · 领取训练 E",
+                      "duration": 142
+                    },
+                    {
+                      "title": "classic · 领取训练 C",
+                      "duration": 172
+                    },
+                    {
+                      "title": "classic · 领取训练 I",
+                      "duration": 29
+                    },
+                    {
+                      "title": "classic · 领取训练 A",
+                      "duration": 27
+                    },
+                    {
+                      "title": "classic · 领取训练 L",
+                      "duration": 43
+                    },
+                    {
+                      "title": "v2 · 家庭初始档",
+                      "duration": 28
+                    },
+                    {
+                      "title": "v2 · 配对",
+                      "duration": 26
+                    },
+                    {
+                      "title": "v2 · 孕期开始",
+                      "duration": 913
+                    },
+                    {
+                      "title": "v2 · 到达预产期",
+                      "duration": 939
+                    },
+                    {
+                      "title": "v2 · 新生儿",
+                      "duration": 71
+                    },
+                    {
+                      "title": "v2 · 成年",
+                      "duration": 913
+                    },
+                    {
+                      "title": "v2 · 七间正式训练设施",
+                      "duration": 23
+                    },
+                    {
+                      "title": "v2 · 七个岗位完成训练",
+                      "duration": 404
+                    },
+                    {
+                      "title": "v2 · 领取训练 S",
+                      "duration": 28
+                    },
+                    {
+                      "title": "v2 · 领取训练 P",
+                      "duration": 150
+                    },
+                    {
+                      "title": "v2 · 领取训练 E",
+                      "duration": 24
+                    },
+                    {
+                      "title": "v2 · 领取训练 C",
+                      "duration": 34
+                    },
+                    {
+                      "title": "v2 · 领取训练 I",
+                      "duration": 41
+                    },
+                    {
+                      "title": "v2 · 领取训练 A",
+                      "duration": 60
+                    },
+                    {
+                      "title": "v2 · 领取训练 L",
+                      "duration": 41
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:21:15.798Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-0ece26671b8cae841e9b",
+          "file": "presentation-parity.spec.ts",
+          "line": 202,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 仓库初始档",
+                      "duration": 31
+                    },
+                    {
+                      "title": "classic · 订领 signalPistol",
+                      "duration": 71
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 signalPistol p8",
+                      "duration": 37
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 signalPistol p9",
+                      "duration": 35
+                    },
+                    {
+                      "title": "classic · 订领 surveyCoat",
+                      "duration": 36
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 surveyCoat p8",
+                      "duration": 36
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 surveyCoat p9",
+                      "duration": 146
+                    },
+                    {
+                      "title": "classic · 火情随机种子",
+                      "duration": 39
+                    },
+                    {
+                      "title": "classic · 加速引发火情",
+                      "duration": 65
+                    },
+                    {
+                      "title": "classic · 灭火与恢复生产",
+                      "duration": 132
+                    },
+                    {
+                      "title": "classic · 内部生物入侵存档",
+                      "duration": 73
+                    },
+                    {
+                      "title": "classic · 关闭动画后的交战",
+                      "duration": 156
+                    },
+                    {
+                      "title": "classic · 增援",
+                      "duration": 49
+                    },
+                    {
+                      "title": "classic · 撤退",
+                      "duration": 20
+                    },
+                    {
+                      "title": "classic · 持械增援",
+                      "duration": 57
+                    },
+                    {
+                      "title": "classic · 击退入侵",
+                      "duration": 400
+                    },
+                    {
+                      "title": "classic · 医疗包收取",
+                      "duration": 142
+                    },
+                    {
+                      "title": "classic · 居民复活",
+                      "duration": 50
+                    },
+                    {
+                      "title": "classic · 治疗",
+                      "duration": 44
+                    },
+                    {
+                      "title": "classic · 后台三日后恢复",
+                      "duration": 76
+                    },
+                    {
+                      "title": "v2 · 仓库初始档",
+                      "duration": 38
+                    },
+                    {
+                      "title": "v2 · 订领 signalPistol",
+                      "duration": 56
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 signalPistol p8",
+                      "duration": 39
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 signalPistol p9",
+                      "duration": 28
+                    },
+                    {
+                      "title": "v2 · 订领 surveyCoat",
+                      "duration": 36
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 surveyCoat p8",
+                      "duration": 38
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 surveyCoat p9",
+                      "duration": 169
+                    },
+                    {
+                      "title": "v2 · 火情随机种子",
+                      "duration": 31
+                    },
+                    {
+                      "title": "v2 · 加速引发火情",
+                      "duration": 66
+                    },
+                    {
+                      "title": "v2 · 灭火与恢复生产",
+                      "duration": 922
+                    },
+                    {
+                      "title": "v2 · 内部生物入侵存档",
+                      "duration": 42
+                    },
+                    {
+                      "title": "v2 · 关闭动画后的交战",
+                      "duration": 136
+                    },
+                    {
+                      "title": "v2 · 增援",
+                      "duration": 37
+                    },
+                    {
+                      "title": "v2 · 撤退",
+                      "duration": 79
+                    },
+                    {
+                      "title": "v2 · 持械增援",
+                      "duration": 53
+                    },
+                    {
+                      "title": "v2 · 击退入侵",
+                      "duration": 170
+                    },
+                    {
+                      "title": "v2 · 医疗包收取",
+                      "duration": 39
+                    },
+                    {
+                      "title": "v2 · 居民复活",
+                      "duration": 158
+                    },
+                    {
+                      "title": "v2 · 治疗",
+                      "duration": 29
+                    },
+                    {
+                      "title": "v2 · 后台三日后恢复",
+                      "duration": 201
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:21:37.736Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-0b1420af20b56c9ecc98",
+          "file": "presentation-parity.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 47861,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 已发布的外袭预警",
+                      "duration": 27
+                    },
+                    {
+                      "title": "classic · 到达入口开始攻门",
+                      "duration": 902
+                    },
+                    {
+                      "title": "classic · 门体首次受损",
+                      "duration": 914
+                    },
+                    {
+                      "title": "classic · 破门进入入口",
+                      "duration": 903
+                    },
+                    {
+                      "title": "classic · 入口清空后沿真实通路进发",
+                      "duration": 899
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 1",
+                      "duration": 907
+                    },
+                    {
+                      "title": "classic · 空房停工结束 1",
+                      "duration": 904
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 2",
+                      "duration": 921
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 3",
+                      "duration": 904
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 4",
+                      "duration": 907
+                    },
+                    {
+                      "title": "classic · 空房停工结束 4",
+                      "duration": 1922
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 5",
+                      "duration": 129
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 6",
+                      "duration": 909
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 7",
+                      "duration": 1921
+                    },
+                    {
+                      "title": "classic · 地下守卫首次交战",
+                      "duration": 1934
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 2",
+                      "duration": 138
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 3",
+                      "duration": 928
+                    },
+                    {
+                      "title": "classic · 战后门体修复、敌群清理、战果待领",
+                      "duration": 1903
+                    },
+                    {
+                      "title": "classic · 通过入口领取本波战果",
+                      "duration": 47
+                    },
+                    {
+                      "title": "classic · 升级为 2 级入口",
+                      "duration": 162
+                    },
+                    {
+                      "title": "classic · 升级为 3 级入口",
+                      "duration": 16
+                    },
+                    {
+                      "title": "v2 · 已发布的外袭预警",
+                      "duration": 77
+                    },
+                    {
+                      "title": "v2 · 到达入口开始攻门",
+                      "duration": 422
+                    },
+                    {
+                      "title": "v2 · 门体首次受损",
+                      "duration": 941
+                    },
+                    {
+                      "title": "v2 · 破门进入入口",
+                      "duration": 926
+                    },
+                    {
+                      "title": "v2 · 入口清空后沿真实通路进发",
+                      "duration": 920
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 1",
+                      "duration": 941
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 1",
+                      "duration": 916
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 2",
+                      "duration": 908
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 3",
+                      "duration": 938
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 4",
+                      "duration": 940
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 4",
+                      "duration": 919
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 5",
+                      "duration": 1937
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 6",
+                      "duration": 1930
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 7",
+                      "duration": 137
+                    },
+                    {
+                      "title": "v2 · 地下守卫首次交战",
+                      "duration": 919
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 2",
+                      "duration": 2024
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 3",
+                      "duration": 930
+                    },
+                    {
+                      "title": "v2 · 战后门体修复、敌群清理、战果待领",
+                      "duration": 1924
+                    },
+                    {
+                      "title": "v2 · 通过入口领取本波战果",
+                      "duration": 146
+                    },
+                    {
+                      "title": "v2 · 升级为 2 级入口",
+                      "duration": 128
+                    },
+                    {
+                      "title": "v2 · 升级为 3 级入口",
+                      "duration": 101
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:21:59.959Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-957142545043b6d0c7f7",
+          "file": "presentation-parity.spec.ts",
+          "line": 401,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 42081,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 全新避难所",
+                      "duration": 50
+                    },
+                    {
+                      "title": "classic · 收取第一批电力",
+                      "duration": 311
+                    },
+                    {
+                      "title": "classic · 招募居民",
+                      "duration": 93
+                    },
+                    {
+                      "title": "classic · 相同工程存档",
+                      "duration": 18
+                    },
+                    {
+                      "title": "classic · 独立房建造",
+                      "duration": 101
+                    },
+                    {
+                      "title": "classic · 拆除独立房",
+                      "duration": 37
+                    },
+                    {
+                      "title": "classic · 建造并合并宿舍",
+                      "duration": 289
+                    },
+                    {
+                      "title": "classic · 升级合并房间",
+                      "duration": 105
+                    },
+                    {
+                      "title": "classic · 设置往返、导出、刷新",
+                      "duration": 18
+                    },
+                    {
+                      "title": "v2 · 全新避难所",
+                      "duration": 52
+                    },
+                    {
+                      "title": "v2 · 收取第一批电力",
+                      "duration": 150
+                    },
+                    {
+                      "title": "v2 · 招募居民",
+                      "duration": 93
+                    },
+                    {
+                      "title": "v2 · 相同工程存档",
+                      "duration": 23
+                    },
+                    {
+                      "title": "v2 · 独立房建造",
+                      "duration": 99
+                    },
+                    {
+                      "title": "v2 · 拆除独立房",
+                      "duration": 100
+                    },
+                    {
+                      "title": "v2 · 建造并合并宿舍",
+                      "duration": 110
+                    },
+                    {
+                      "title": "v2 · 升级合并房间",
+                      "duration": 41
+                    },
+                    {
+                      "title": "v2 · 设置往返、导出、刷新",
+                      "duration": 38
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:24:34.805Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-67b1ffb1a56fec826a5a",
+          "file": "presentation-parity.spec.ts",
+          "line": 148,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：配对、出生、成年和七维训练",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 59354,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 家庭初始档",
+                      "duration": 21
+                    },
+                    {
+                      "title": "classic · 配对",
+                      "duration": 183
+                    },
+                    {
+                      "title": "classic · 孕期开始",
+                      "duration": 1991
+                    },
+                    {
+                      "title": "classic · 到达预产期",
+                      "duration": 1019
+                    },
+                    {
+                      "title": "classic · 新生儿",
+                      "duration": 69
+                    },
+                    {
+                      "title": "classic · 成年",
+                      "duration": 475
+                    },
+                    {
+                      "title": "classic · 七间正式训练设施",
+                      "duration": 29
+                    },
+                    {
+                      "title": "classic · 七个岗位完成训练",
+                      "duration": 471
+                    },
+                    {
+                      "title": "classic · 领取训练 S",
+                      "duration": 106
+                    },
+                    {
+                      "title": "classic · 领取训练 P",
+                      "duration": 109
+                    },
+                    {
+                      "title": "classic · 领取训练 E",
+                      "duration": 92
+                    },
+                    {
+                      "title": "classic · 领取训练 C",
+                      "duration": 100
+                    },
+                    {
+                      "title": "classic · 领取训练 I",
+                      "duration": 105
+                    },
+                    {
+                      "title": "classic · 领取训练 A",
+                      "duration": 25
+                    },
+                    {
+                      "title": "classic · 领取训练 L",
+                      "duration": 27
+                    },
+                    {
+                      "title": "v2 · 家庭初始档",
+                      "duration": 23
+                    },
+                    {
+                      "title": "v2 · 配对",
+                      "duration": 134
+                    },
+                    {
+                      "title": "v2 · 孕期开始",
+                      "duration": 976
+                    },
+                    {
+                      "title": "v2 · 到达预产期",
+                      "duration": 1245
+                    },
+                    {
+                      "title": "v2 · 新生儿",
+                      "duration": 112
+                    },
+                    {
+                      "title": "v2 · 成年",
+                      "duration": 1059
+                    },
+                    {
+                      "title": "v2 · 七间正式训练设施",
+                      "duration": 185
+                    },
+                    {
+                      "title": "v2 · 七个岗位完成训练",
+                      "duration": 1224
+                    },
+                    {
+                      "title": "v2 · 领取训练 S",
+                      "duration": 131
+                    },
+                    {
+                      "title": "v2 · 领取训练 P",
+                      "duration": 128
+                    },
+                    {
+                      "title": "v2 · 领取训练 E",
+                      "duration": 119
+                    },
+                    {
+                      "title": "v2 · 领取训练 C",
+                      "duration": 145
+                    },
+                    {
+                      "title": "v2 · 领取训练 I",
+                      "duration": 146
+                    },
+                    {
+                      "title": "v2 · 领取训练 A",
+                      "duration": 114
+                    },
+                    {
+                      "title": "v2 · 领取训练 L",
+                      "duration": 104
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:25:16.896Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-c68bf8f592a49a53d052",
+          "file": "presentation-parity.spec.ts",
+          "line": 202,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 145516,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 仓库初始档",
+                      "duration": 120
+                    },
+                    {
+                      "title": "classic · 订领 signalPistol",
+                      "duration": 55
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 signalPistol p8",
+                      "duration": 25
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 signalPistol p9",
+                      "duration": 99
+                    },
+                    {
+                      "title": "classic · 订领 surveyCoat",
+                      "duration": 29
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 surveyCoat p8",
+                      "duration": 103
+                    },
+                    {
+                      "title": "classic · 穿戴或移交 surveyCoat p9",
+                      "duration": 111
+                    },
+                    {
+                      "title": "classic · 火情随机种子",
+                      "duration": 40
+                    },
+                    {
+                      "title": "classic · 加速引发火情",
+                      "duration": 143
+                    },
+                    {
+                      "title": "classic · 灭火与恢复生产",
+                      "duration": 1059
+                    },
+                    {
+                      "title": "classic · 内部生物入侵存档",
+                      "duration": 209
+                    },
+                    {
+                      "title": "classic · 关闭动画后的交战",
+                      "duration": 523
+                    },
+                    {
+                      "title": "classic · 增援",
+                      "duration": 119
+                    },
+                    {
+                      "title": "classic · 撤退",
+                      "duration": 64
+                    },
+                    {
+                      "title": "classic · 持械增援",
+                      "duration": 124
+                    },
+                    {
+                      "title": "classic · 击退入侵",
+                      "duration": 2251
+                    },
+                    {
+                      "title": "classic · 医疗包收取",
+                      "duration": 148
+                    },
+                    {
+                      "title": "classic · 居民复活",
+                      "duration": 146
+                    },
+                    {
+                      "title": "classic · 治疗",
+                      "duration": 96
+                    },
+                    {
+                      "title": "classic · 后台三日后恢复",
+                      "duration": 316
+                    },
+                    {
+                      "title": "v2 · 仓库初始档",
+                      "duration": 42
+                    },
+                    {
+                      "title": "v2 · 订领 signalPistol",
+                      "duration": 93
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 signalPistol p8",
+                      "duration": 206
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 signalPistol p9",
+                      "duration": 125
+                    },
+                    {
+                      "title": "v2 · 订领 surveyCoat",
+                      "duration": 47
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 surveyCoat p8",
+                      "duration": 112
+                    },
+                    {
+                      "title": "v2 · 穿戴或移交 surveyCoat p9",
+                      "duration": 104
+                    },
+                    {
+                      "title": "v2 · 火情随机种子",
+                      "duration": 40
+                    },
+                    {
+                      "title": "v2 · 加速引发火情",
+                      "duration": 115
+                    },
+                    {
+                      "title": "v2 · 灭火与恢复生产",
+                      "duration": 401
+                    },
+                    {
+                      "title": "v2 · 内部生物入侵存档",
+                      "duration": 28
+                    },
+                    {
+                      "title": "v2 · 关闭动画后的交战",
+                      "duration": 2043
+                    },
+                    {
+                      "title": "v2 · 增援",
+                      "duration": 113
+                    },
+                    {
+                      "title": "v2 · 撤退",
+                      "duration": 29
+                    },
+                    {
+                      "title": "v2 · 持械增援",
+                      "duration": 102
+                    },
+                    {
+                      "title": "v2 · 击退入侵",
+                      "duration": 1000
+                    },
+                    {
+                      "title": "v2 · 医疗包收取",
+                      "duration": 51
+                    },
+                    {
+                      "title": "v2 · 居民复活",
+                      "duration": 118
+                    },
+                    {
+                      "title": "v2 · 治疗",
+                      "duration": 100
+                    },
+                    {
+                      "title": "v2 · 后台三日后恢复",
+                      "duration": 333
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:26:16.274Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-fdb5ebc251a2c6d3b28e",
+          "file": "presentation-parity.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 58226,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 已发布的外袭预警",
+                      "duration": 45
+                    },
+                    {
+                      "title": "classic · 到达入口开始攻门",
+                      "duration": 218
+                    },
+                    {
+                      "title": "classic · 门体首次受损",
+                      "duration": 1202
+                    },
+                    {
+                      "title": "classic · 破门进入入口",
+                      "duration": 1159
+                    },
+                    {
+                      "title": "classic · 入口清空后沿真实通路进发",
+                      "duration": 199
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 1",
+                      "duration": 1136
+                    },
+                    {
+                      "title": "classic · 空房停工结束 1",
+                      "duration": 1042
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 2",
+                      "duration": 1177
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 3",
+                      "duration": 487
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 4",
+                      "duration": 1050
+                    },
+                    {
+                      "title": "classic · 空房停工结束 4",
+                      "duration": 1117
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 5",
+                      "duration": 1072
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 6",
+                      "duration": 516
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 7",
+                      "duration": 1061
+                    },
+                    {
+                      "title": "classic · 地下守卫首次交战",
+                      "duration": 1069
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 2",
+                      "duration": 494
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 3",
+                      "duration": 1057
+                    },
+                    {
+                      "title": "classic · 战后门体修复、敌群清理、战果待领",
+                      "duration": 984
+                    },
+                    {
+                      "title": "classic · 通过入口领取本波战果",
+                      "duration": 26
+                    },
+                    {
+                      "title": "classic · 升级为 2 级入口",
+                      "duration": 70
+                    },
+                    {
+                      "title": "classic · 升级为 3 级入口",
+                      "duration": 43
+                    },
+                    {
+                      "title": "v2 · 已发布的外袭预警",
+                      "duration": 52
+                    },
+                    {
+                      "title": "v2 · 到达入口开始攻门",
+                      "duration": 416
+                    },
+                    {
+                      "title": "v2 · 门体首次受损",
+                      "duration": 1111
+                    },
+                    {
+                      "title": "v2 · 破门进入入口",
+                      "duration": 1036
+                    },
+                    {
+                      "title": "v2 · 入口清空后沿真实通路进发",
+                      "duration": 1110
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 1",
+                      "duration": 1141
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 1",
+                      "duration": 580
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 2",
+                      "duration": 1036
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 3",
+                      "duration": 1304
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 4",
+                      "duration": 487
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 4",
+                      "duration": 1192
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 5",
+                      "duration": 586
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 6",
+                      "duration": 1072
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 7",
+                      "duration": 1111
+                    },
+                    {
+                      "title": "v2 · 地下守卫首次交战",
+                      "duration": 1138
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 2",
+                      "duration": 510
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 3",
+                      "duration": 1170
+                    },
+                    {
+                      "title": "v2 · 战后门体修复、敌群清理、战果待领",
+                      "duration": 1116
+                    },
+                    {
+                      "title": "v2 · 通过入口领取本波战果",
+                      "duration": 35
+                    },
+                    {
+                      "title": "v2 · 升级为 2 级入口",
+                      "duration": 111
+                    },
+                    {
+                      "title": "v2 · 升级为 3 级入口",
+                      "duration": 43
+                    }
+                  ],
+                  "startTime": "2026-12-03T03:28:41.817Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-46db1915921fe748fdd5",
+          "file": "presentation-parity.spec.ts",
+          "line": 401,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "raid-rescue.spec.ts",
+      "file": "raid-rescue.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5922,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:22:47.865Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f78d2c1419f59280136-0d3cbff8ba0a45fae540",
+          "file": "raid-rescue.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18078,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:29:40.134Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f78d2c1419f59280136-4668c4ca84bd7116aacc",
+          "file": "raid-rescue.spec.ts",
+          "line": 48,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "raid-visuals.spec.ts",
+      "file": "raid-visuals.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11364,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:19:46.076Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26cf799b20cc551eee6c-751cad1e2c55d0d1891e",
+          "file": "raid-visuals.spec.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T03:23:29.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "26cf799b20cc551eee6c-12d5391368cb89466b53",
+          "file": "raid-visuals.spec.ts",
+          "line": 75,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "连续实录",
+          "file": "raid-visuals.spec.ts",
+          "line": 136,
+          "column": 6,
+          "specs": [
+            {
+              "title": "地表三级门体与地上地下连续攻防",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "专用录像采集",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/raid-visuals.spec.ts",
+                        "line": 100,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 199,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-03T03:19:57.457Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "专用录像采集",
+                          "location": {
+                            "file": "/workspace/v033-unified/tests/browser/raid-visuals.spec.ts",
+                            "line": 100,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "26cf799b20cc551eee6c-0a16fef6cfa53fa4284c",
+              "file": "raid-visuals.spec.ts",
+              "line": 137,
+              "column": 3
+            },
+            {
+              "title": "地表三级门体与地上地下连续攻防",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 65000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "专用录像采集",
+                      "location": {
+                        "file": "/workspace/v033-unified/tests/browser/raid-visuals.spec.ts",
+                        "line": 100,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "landscape-webkit",
+                  "projectName": "landscape-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 366,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-03T03:23:42.897Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "专用录像采集",
+                          "location": {
+                            "file": "/workspace/v033-unified/tests/browser/raid-visuals.spec.ts",
+                            "line": 100,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "26cf799b20cc551eee6c-69243e99e5af815cbfc4",
+              "file": "raid-visuals.spec.ts",
+              "line": 137,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T03:19:16.918Z",
+    "duration": 641721.212,
+    "expected": 25,
+    "skipped": 7,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

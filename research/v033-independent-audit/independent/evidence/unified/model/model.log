@@ -1,0 +1,13 @@
+pass R1-quote-occupied
+pass R2-action-occupied
+pass R3-denied-collect-and-cold-open
+pass R3b-occupied-rescue-after-reload
+pass R4-release-claim-and-revive-once
+pass R5-legal-alternate-spending
+pass R6-rollback-CAS-batch
+pass R6-rollback-CAS-revive
+pass R6-rollback-CAS-rescue
+pass E1-actual-capacity-boundaries
+pass E2-raid-cash-separate-from-batches
+pass E3-shortage-nonnegative
+pass D1-shipped-settings

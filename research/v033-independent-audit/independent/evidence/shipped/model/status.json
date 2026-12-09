@@ -1,0 +1,19 @@
+{
+  "sha": "4a563b0f880d04b0443ddbb35d60ca769618b6e7",
+  "defenseControl": false,
+  "changedDefenseSource": [
+    "src/systems/clock.ts",
+    "src/systems/combat.ts",
+    "src/systems/raids.ts"
+  ],
+  "exitCodes": {
+    "economy": 0,
+    "receipts-identical": 0,
+    "prior-contract": 0,
+    "model": 0,
+    "scheduler": 0,
+    "scheduler-identical": 0,
+    "timing": 0,
+    "stress": 0
+  }
+}

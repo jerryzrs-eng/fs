@@ -1,0 +1,14 @@
+{
+  "source": "4a563b0f880d04b0443ddbb35d60ca769618b6e7",
+  "entry": "./assets/index-CMv-Fc6_.js",
+  "sha256": "6083ff23721952874a442327b1371fcdc18f0983b77e772cb27f67df35c0236e",
+  "lock": "8da4904eb96b83ff40093af45b210d34e5852e8be479d48c69decbae46ef35b4",
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "playwright": "1.56.1",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "cpuQuota": "200000 100000",
+  "memoryLimit": "8589934592"
+}

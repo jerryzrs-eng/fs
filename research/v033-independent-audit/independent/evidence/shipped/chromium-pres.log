@@ -1,0 +1,5 @@
+[
+  [ 'switches-audio-holders', 'pass' ],
+  [ 'fault', 'pass' ],
+  [ 'raid', 'pass' ]
+]

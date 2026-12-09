@@ -1,0 +1,8 @@
+2026-12-03T01:27:37.6253296Z   ✘   1 [landscape-webkit] › tests/browser/animation-system.spec.ts:88:1 › 居民行为状态机与七维训练：岗位差异化工作动作、七种器械训练、停电暂停及完成切换 (1.3m)
+2026-12-03T01:44:16.1948390Z   1) [landscape-webkit] › tests/browser/animation-system.spec.ts:88:1 › 居民行为状态机与七维训练：岗位差异化工作动作、七种器械训练、停电暂停及完成切换 
+2026-12-03T01:44:16.1949499Z     Test timeout of 65000ms exceeded.
+2026-12-03T01:44:16.1950371Z     Error: locator.click: Test timeout of 65000ms exceeded.
+2026-12-03T01:44:16.1951221Z       - waiting for locator('[data-resident="p9"]')
+2026-12-03T01:44:16.1966001Z         at /home/runner/work/fs/fs/tests/browser/animation-system.spec.ts:104:46
+2026-12-03T01:44:16.1973554Z   1 failed
+2026-12-03T01:44:16.1974250Z     [landscape-webkit] › tests/browser/animation-system.spec.ts:88:1 › 居民行为状态机与七维训练：岗位差异化工作动作、七种器械训练、停电暂停及完成切换 

@@ -1,0 +1,36 @@
+2026-12-03T07:42:18.0604573Z   ✓  45 [landscape-webkit] › tests/browser/raid-rescue.spec.ts:41:1 › 生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活 (11.2s)
+2026-12-03T07:42:24.7659532Z   ✓  46 [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 (6.7s)
+2026-12-03T07:42:34.0150483Z   ✓  47 [landscape-webkit] › tests/browser/recovery.spec.ts:34:1 › 主档损坏后从 IndexedDB 的上一份有效快照恢复 (9.2s)
+2026-12-03T07:42:37.9083380Z   ✓  48 [landscape-webkit] › tests/browser/recovery.spec.ts:71:1 › 后台三天后恢复一次，重复 pageshow 保持库存和进度 (3.9s)
+2026-12-03T07:42:48.3549606Z   ✓  49 [landscape-webkit] › tests/browser/recovery.spec.ts:85:1 › 发生加速火灾后，可按警报定位并调人灭火 (10.4s)
+2026-12-03T07:42:53.6626541Z   ✓  50 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 1 › 切换画质保留画布、镜头、命中坐标及经营进度 (5.3s)
+2026-12-03T07:43:00.3860390Z   ✓  51 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 2 › 切换画质保留画布、镜头、命中坐标及经营进度 (6.7s)
+2026-12-03T07:43:08.1958883Z   ✓  52 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 3 › 切换画质保留画布、镜头、命中坐标及经营进度 (7.8s)
+2026-12-03T07:43:13.6903893Z   ✓  53 [landscape-webkit] › tests/browser/shelter.spec.ts:9:1 › 横截面、资源与居民面板在目标视口可用 (5.3s)
+2026-12-03T07:43:23.6668706Z   ✓  54 [landscape-webkit] › tests/browser/shelter.spec.ts:65:1 › 在剖面中手动收取，选址建造，刷新与关闭后离线重开 (10.0s)
+2026-12-03T07:43:28.2380265Z   ✓  55 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 原生布局 › 长按居民后跨房调动，手势结束不误开面板 (4.6s)
+2026-12-03T07:43:28.6380280Z   -  56 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 原生布局 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:43:32.8889491Z   ✓  57 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 锁定竖屏 › 长按居民后跨房调动，手势结束不误开面板 (4.2s)
+2026-12-03T07:43:33.2921890Z   -  58 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 锁定竖屏 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:43:44.7756057Z   ✓  59 [landscape-webkit] › tests/browser/shelter.spec.ts:235:1 › 导入六层三十二人避难所，跨三天离线结算只执行一次 (11.5s)
+2026-12-03T07:43:49.1430356Z   ✓  60 [landscape-webkit] › tests/browser/shelter.spec.ts:289:1 › 窄横屏按钮可以触达，竖屏锁定仍可操作 (4.4s)
+2026-12-03T07:43:55.9036757Z   ✓  61 [landscape-webkit] › tests/browser/shelter.spec.ts:311:1 › 从名册招募并指派居民，通过详情升级、加速，再导出存档 (6.8s)
+2026-12-03T07:44:05.4853541Z   ✓  62 [landscape-webkit] › tests/browser/shelter.spec.ts:349:1 › 拆除与重新开始均支持取消，确认后才修改存档 (9.6s)
+2026-12-03T07:44:21.4759734Z   ✓  63 [landscape-webkit] › tests/browser/defense.spec.ts:22:1 › 生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门 (15.0s)
+2026-12-03T07:44:28.4596128Z   ✓  64 [landscape-webkit] › tests/browser/defense.spec.ts:80:1 › 窄横屏和锁竖屏：触控调防、警报和预警中换装 (7.0s)
+2026-12-03T07:44:28.8199492Z   -  65 [landscape-webkit] › tests/browser/defense.spec.ts:111:3 › 实录 › 实录预警、破门和守卫击退敌群
+2026-12-03T07:44:38.2332406Z   ✓  66 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:54:1 › 正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理 (9.4s)
+2026-12-03T07:44:38.6597682Z   -  67 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:99:3 › 连续实录 › 地表三级门体与地上地下连续攻防
+2026-12-03T07:44:59.7355335Z   ✓  68 [landscape-webkit] › tests/browser/survival.spec.ts:90:1 › 生产入口战斗与医疗：事务回滚、增援撤出、收取治疗、复活、停服后冷启动 (21.1s)
+2026-12-03T07:45:23.3131140Z   ✓  69 [landscape-webkit] › tests/browser/survival.spec.ts:156:1 › 动画与画质三档中的战斗可推进；后台三天只推进已发生入侵的前 180 秒 (23.6s)
+2026-12-03T07:45:23.6971354Z   -  70 [landscape-webkit] › tests/browser/survival.spec.ts:205:3 › 生物入侵连续录像 › 真实时间的战斗警报、居民和生物交战、房间恢复
+2026-12-03T07:45:23.9279910Z   1) [landscape-webkit] › tests/browser/presentation-parity.spec.ts:339:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 › v2 · 抵达相邻房间 1 
+2026-12-03T07:45:23.9281230Z     Error: expect(received).toBe(expected) // Object.is equality
+2026-12-03T07:45:23.9283785Z     - Timeout 8000ms exceeded while waiting on the predicate
+2026-12-03T07:45:23.9288291Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:99:11
+2026-12-03T07:45:23.9289026Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:385:16
+2026-12-03T07:45:23.9289815Z         at replay (/home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:119:21)
+2026-12-03T07:45:23.9290571Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:340:3
+2026-12-03T07:45:23.9294456Z     test-results/presentation-parity-双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口-landscape-webkit/test-failed-1.png
+2026-12-03T07:45:23.9302329Z   1 failed
+2026-12-03T07:45:23.9303087Z     [landscape-webkit] › tests/browser/presentation-parity.spec.ts:339:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 

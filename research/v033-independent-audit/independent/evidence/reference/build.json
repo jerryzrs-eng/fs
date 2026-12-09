@@ -1,0 +1,14 @@
+{
+  "source": "2bef967ad241ec2396b1910d8ae3d8a83394270e",
+  "entry": "./assets/index-D3-qwwNP.js",
+  "sha256": "64b7d1e69673c79dbeed1ad3e522229fc436d04f66fb2abb0793d740515e4978",
+  "lock": "7d8c8258a7e0ecf59570594d490fe02dc13c4cbb80fef209d0655f26bd216a69",
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "playwright": "1.56.1",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "cpuQuota": "200000 100000",
+  "memoryLimit": "8589934592"
+}

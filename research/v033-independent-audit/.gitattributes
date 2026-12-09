@@ -1,0 +1,5 @@
+# Keep original evidence bytes for checksum verification on every checkout.
+independent/** -text
+webkit-followup/** -text
+ci/*.log -text
+archives/*.zip binary

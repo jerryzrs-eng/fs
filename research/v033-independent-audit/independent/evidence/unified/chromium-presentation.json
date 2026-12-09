@@ -1,0 +1,240 @@
+{
+  "sha": "ba01882c61a742f5b7c4f28bee753dbba2997a38",
+  "engine": "chromium",
+  "browser": "141.0.7390.37",
+  "referenceOnly": false,
+  "checks": [
+    {
+      "name": "switches-audio-holders",
+      "initialState": "e050feb0b011520445e7900016cd36fd5598f93d30b4929cdb5b6f5fa8a2cf84",
+      "observations": {
+        "mix": {
+          "master": "37",
+          "BGM": "21",
+          "Ambient": "48",
+          "SFX": "60",
+          "UI": "70"
+        },
+        "wakeCounts": [
+          {
+            "musicStarts": 3,
+            "voices": 5
+          },
+          {
+            "musicStarts": 4,
+            "voices": 5
+          }
+        ],
+        "visibleEquippedSlots": 2,
+        "finalHash": "298de60ae67062c9487c043c229a7f240b282a59cc912b0831d16d3431eb455e"
+      },
+      "result": "pass"
+    },
+    {
+      "name": "fault",
+      "initialState": "e050feb0b011520445e7900016cd36fd5598f93d30b4929cdb5b6f5fa8a2cf84",
+      "observations": {
+        "recruited": true
+      },
+      "result": "pass"
+    },
+    {
+      "name": "raid",
+      "initialState": "878de55f2d5f8524f738e65ae4c7b8e00c095270ef9c810fba8ae09e57397068",
+      "observations": [
+        {
+          "phase": "breaching",
+          "room": "r1",
+          "target": null,
+          "events": [
+            {
+              "at": 1800000030000,
+              "raidId": "a16",
+              "previousPhase": "warning",
+              "phase": "breaching",
+              "roomId": "r1",
+              "targetId": null,
+              "gateHp": 100,
+              "enemyHits": [],
+              "residentHits": [],
+              "deadIds": []
+            }
+          ],
+          "view": {
+            "phase": "breaching",
+            "state": "attack",
+            "level": 1,
+            "hp": 100,
+            "maxHp": 100,
+            "roomId": "r1",
+            "targetId": null,
+            "enemies": [
+              {
+                "id": "e17",
+                "hp": 16,
+                "x": -134,
+                "y": -8,
+                "pose": "attack",
+                "visible": true
+              },
+              {
+                "id": "e18",
+                "hp": 16,
+                "x": -118,
+                "y": -6,
+                "pose": "attack",
+                "visible": true
+              }
+            ]
+          },
+          "hash": "ac33cab8380038433f9333488be485a4e682998b2b5ffcc3462bcdee4ce36ebd"
+        },
+        {
+          "phase": "combat",
+          "room": "r1",
+          "target": null,
+          "events": [
+            {
+              "at": 1800000040000,
+              "raidId": "a16",
+              "previousPhase": "breaching",
+              "phase": "combat",
+              "roomId": "r1",
+              "targetId": null,
+              "gateHp": 0,
+              "enemyHits": [],
+              "residentHits": [],
+              "deadIds": []
+            }
+          ],
+          "view": {
+            "phase": "combat",
+            "state": "breached",
+            "level": 1,
+            "hp": 0,
+            "maxHp": 100,
+            "roomId": "r1",
+            "targetId": null,
+            "enemies": [
+              {
+                "id": "e17",
+                "hp": 16,
+                "x": -88.8,
+                "y": 106,
+                "pose": "idle",
+                "visible": true
+              },
+              {
+                "id": "e18",
+                "hp": 16,
+                "x": -63.6,
+                "y": 108,
+                "pose": "idle",
+                "visible": true
+              }
+            ]
+          },
+          "hash": "589abc74c73d18012d2e49aec6f04b57ea7c7bc3a942c35ce87f20efd4f0714d"
+        },
+        {
+          "phase": "moving",
+          "room": "r1",
+          "target": "r4",
+          "events": [
+            {
+              "at": 1800000044000,
+              "raidId": "a16",
+              "previousPhase": "combat",
+              "phase": "moving",
+              "roomId": "r1",
+              "targetId": "r4",
+              "gateHp": 0,
+              "enemyHits": [],
+              "residentHits": [],
+              "deadIds": []
+            }
+          ],
+          "view": {
+            "phase": "moving",
+            "state": "breached",
+            "level": 1,
+            "hp": 0,
+            "maxHp": 100,
+            "roomId": "r1",
+            "targetId": "r4",
+            "enemies": [
+              {
+                "id": "e17",
+                "hp": 16,
+                "x": -103.40400000035763,
+                "y": 106,
+                "pose": "walk",
+                "visible": true
+              },
+              {
+                "id": "e18",
+                "hp": 16,
+                "x": -78.20400000035764,
+                "y": 108,
+                "pose": "walk",
+                "visible": true
+              }
+            ]
+          },
+          "hash": "cec423aefbe84696920f497a750972bb4a2ab16843403692f3cf50490bd2d20f"
+        },
+        {
+          "phase": "combat",
+          "room": "r4",
+          "target": null,
+          "events": [
+            {
+              "at": 1800000048000,
+              "raidId": "a16",
+              "previousPhase": "moving",
+              "phase": "combat",
+              "roomId": "r4",
+              "targetId": null,
+              "gateHp": 0,
+              "enemyHits": [],
+              "residentHits": [],
+              "deadIds": []
+            }
+          ],
+          "view": {
+            "phase": "combat",
+            "state": "breached",
+            "level": 1,
+            "hp": 0,
+            "maxHp": 100,
+            "roomId": "r4",
+            "targetId": null,
+            "enemies": [
+              {
+                "id": "e17",
+                "hp": 16,
+                "x": -328.8,
+                "y": 106,
+                "pose": "idle",
+                "visible": true
+              },
+              {
+                "id": "e18",
+                "hp": 16,
+                "x": -303.6,
+                "y": 108,
+                "pose": "idle",
+                "visible": true
+              }
+            ]
+          },
+          "hash": "b8e84f68d23b764976c097506a0fa17863b4d25864d4e657e643d3c3880e062f"
+        }
+      ],
+      "result": "pass"
+    }
+  ],
+  "visual": [
+    "Review raid sprites, gate damage and movement in captured frames against recorded room/target/phase; event parity alone cannot certify visible animation."
+  ]
+}

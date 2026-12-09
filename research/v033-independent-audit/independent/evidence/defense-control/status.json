@@ -1,0 +1,10 @@
+{
+  "sha": "9182d7eba3eee76d3717deb805e812dcfc2d5173",
+  "defenseControl": true,
+  "changedDefenseSource": [],
+  "exitCodes": {
+    "scheduler": 0,
+    "timing": 0,
+    "stress": 0
+  }
+}

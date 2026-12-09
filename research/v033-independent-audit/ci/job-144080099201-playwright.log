@@ -1,0 +1,148 @@
+2026-12-03T07:15:27.3665220Z Running 70 tests using 1 worker
+2026-12-03T07:15:27.3665466Z 
+2026-12-03T07:15:45.4459904Z   ✓   1 [landscape-webkit] › tests/browser/animation-system.spec.ts:88:1 › 居民行为状态机与七维训练：岗位差异化工作动作、七种器械训练、停电暂停及完成切换 (17.1s)
+2026-12-03T07:16:06.8298050Z   ✓   2 [landscape-webkit] › tests/browser/animation-system.spec.ts:166:1 › 同层连续步行、跨层电梯进出升降、拖拽目的地反馈与途中重复指派无瞬移/无复制/无卡梯 (21.4s)
+2026-12-03T07:16:17.0125842Z   ✓   3 [landscape-webkit] › tests/browser/animation-system.spec.ts:318:1 › 火灾与事故场景动画：火势强度关联、灭火器喷射与孕妇避险、扑灭后火焰与浓烟渐隐消散 (10.2s)
+2026-12-03T07:16:23.5672834Z Anim perf primary landscape-webkit {"viewport":"956x440","meanFps":27,"p50Ms":36,"p95Ms":46}
+2026-12-03T07:16:26.6446961Z Anim perf 740x360 landscape-webkit {"viewport":"740x360","meanFps":42,"p50Ms":24,"p95Ms":26}
+2026-12-03T07:16:26.8765903Z   ✓   4 [landscape-webkit] › tests/browser/animation-system.spec.ts:384:1 › iPhone 横屏 (956×440 / 740×360) 多角色并发动画性能、离屏裁剪与切后台恢复验证 (9.9s)
+2026-12-03T07:16:33.3724290Z   ✓   5 [landscape-webkit] › tests/browser/collaboration.spec.ts:6:1 › 从设置导入协作事故存档并在刷新后恢复同一现场 (6.4s)
+2026-12-03T07:16:41.1682142Z   ✓   6 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:53:1 › 智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动 (7.7s)
+2026-12-03T07:16:41.4826206Z   -   7 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:111:3 › 双窗口同时批领只提交一次
+2026-12-03T07:16:41.8022871Z   -   8 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:111:3 › 双窗口同时紧急救援只提交一次
+2026-12-03T07:17:02.9150123Z   ✓   9 [landscape-webkit] › tests/browser/equipment.spec.ts:71:1 › 生产仓库选址、订领、双槽穿戴、移交和离线存档闭环 (21.1s)
+2026-12-03T07:17:11.1079410Z   ✓  10 [landscape-webkit] › tests/browser/equipment.spec.ts:150:1 › 满仓仍可移交，冲突槽、失败写盘和连点不改变其他物品 (8.2s)
+2026-12-03T07:17:11.4222553Z   -  11 [landscape-webkit] › tests/browser/equipment.spec.ts:197:1 › 两份同源存档同时给不同居民装备同一件物品，只能提交一次
+2026-12-03T07:17:17.4541347Z   ✓  12 [landscape-webkit] › tests/browser/equipment.spec.ts:265:1 › 移动布局呈现已穿戴装备、仓库分组及详情，锁竖屏可点选 (6.0s)
+2026-12-03T07:17:29.5769760Z   ✓  13 [landscape-webkit] › tests/browser/growth-integration.spec.ts:6:1 › 真实档案穿戴、训练领取与卸下均可在立即重开后恢复 (12.1s)
+2026-12-03T07:17:36.9420376Z   ✓  14 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 legacy-v0，导出规范 v5，刷新与重新导入均保留原进度 (7.3s)
+2026-12-03T07:17:44.0029425Z   ✓  15 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 starter-v1，导出规范 v5，刷新与重新导入均保留原进度 (7.0s)
+2026-12-03T07:17:51.4389944Z   ✓  16 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 incident-v1，导出规范 v5，刷新与重新导入均保留原进度 (7.4s)
+2026-12-03T07:17:58.2563815Z   ✓  17 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 training-v2，导出规范 v5，刷新与重新导入均保留原进度 (6.8s)
+2026-12-03T07:18:05.8441908Z   ✓  18 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 family-v3，导出规范 v5，刷新与重新导入均保留原进度 (7.6s)
+2026-12-03T07:18:13.4832920Z   ✓  19 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 equipment-v4，导出规范 v5，刷新与重新导入均保留原进度 (7.6s)
+2026-12-03T07:18:21.0792309Z   ✓  20 [landscape-webkit] › tests/browser/growth-migration.spec.ts:6:3 › 从设置导入 survival-v5，导出规范 v5，刷新与重新导入均保留原进度 (7.6s)
+2026-12-03T07:18:28.1509456Z   ✓  21 [landscape-webkit] › tests/browser/growth-migration.spec.ts:32:1 › v2 成长档三天离线只准备一轮，装备持有人与进度在刷新后保持 (7.1s)
+2026-12-03T07:18:37.5447050Z   ✓  22 [landscape-webkit] › tests/browser/growth-view.spec.ts:59:1 › 居民档案穿脱手套、有效属性排序、训练室领奖与取消/拒绝反馈完整闭环 (9.3s)
+2026-12-03T07:18:48.3838040Z   ✓  23 [landscape-webkit] › tests/browser/growth-view.spec.ts:200:1 › 956×440 与 740×360 横屏下档案、训练室、建造目录具备 44px 热区、可滚动且无文字溢出 (10.8s)
+2026-12-03T07:18:53.1393264Z   ✓  24 [landscape-webkit] › tests/browser/growth-view.spec.ts:284:1 › 长按居民拖入力量训练室、选址建造与双指缩放保持一致手势体验 (4.7s)
+2026-12-03T07:18:59.8655790Z   ✓  25 [landscape-webkit] › tests/browser/home-recruit.spec.ts:5:1 › 首页直接招募：连点只占一床，冷却后再到访，满床说明可见 (6.7s)
+2026-12-03T07:19:10.8083322Z   ✓  26 [landscape-webkit] › tests/browser/motion-preference.spec.ts:29:3 › 系统 reduce：动画默认开启，关动画仍可招募派岗，偏好持久化 (10.9s)
+2026-12-03T07:19:21.8322153Z   ✓  27 [landscape-webkit] › tests/browser/motion-preference.spec.ts:29:3 › 系统 no-preference：动画默认开启，关动画仍可招募派岗，偏好持久化 (11.0s)
+2026-12-03T07:19:25.8219452Z   ✓  28 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · missing (4.0s)
+2026-12-03T07:19:29.6831521Z   ✓  29 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · fullscreen-only (3.9s)
+2026-12-03T07:19:33.6315733Z   ✓  30 [landscape-webkit] › tests/browser/orientation.spec.ts:50:3 › 竖屏进入和系统转横保留会话 · available (3.9s)
+2026-12-03T07:19:33.9223677Z   -  31 [landscape-webkit] › tests/browser/orientation.spec.ts:74:1 › 桌面竖窗保留正常方向
+2026-12-03T07:19:39.1889314Z   ✓  32 [landscape-webkit] › tests/browser/polish-v030.spec.ts:67:1 › Phaser 动画播放核查：待机/行走/工作/七维训练/孕妇/儿童真实切帧及性别外观一致 (5.2s)
+2026-12-03T07:19:57.6987835Z   ✓  33 [landscape-webkit] › tests/browser/polish-v030.spec.ts:168:1 › 七维正七边形雷达图与独立测试控制台：命令闭环、44px 触控热区、不遮挡主区且不干扰拖拽/面板/缩放 (18.5s)
+2026-12-03T07:20:16.3269592Z   ✓  34 [landscape-webkit] › tests/browser/population-integration.spec.ts:6:1 › 生产入口配对、接生、解锁感知训练室，下一代成年派岗领奖后重开 (18.6s)
+2026-12-03T07:20:32.0920069Z   ✓  35 [landscape-webkit] › tests/browser/population-view.spec.ts:59:1 › P5+P7 完整闭环：配对重试与取消、双孕妇并发接生、满床扩建、亲属跳转、成年上岗、解锁合并且领取感知+1及六训练室上屏 (15.7s)
+2026-12-03T07:20:41.8751852Z   ✓  36 [landscape-webkit] › tests/browser/population-view.spec.ts:257:1 › P4 护栏与手势取消：孕妇遇火原房避险免伤、禁拖入火场、禁拖儿童及拖动中断清理 (9.8s)
+2026-12-03T07:20:58.2180321Z   ✓  37 [landscape-webkit] › tests/browser/population-view.spec.ts:387:1 › 956×440、740×360 横屏与 440×956 锁定竖屏热区/滚动/无溢出，以及帧耗时与离线清单核验 (16.3s)
+2026-12-03T07:21:08.2829388Z   ✓  38 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:16:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (10.0s)
+2026-12-03T07:21:11.6498158Z   ✓  39 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:104:1 › 音频接口不可用时可继续经营 (3.3s)
+2026-12-03T07:21:22.5524682Z   ✓  40 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:116:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (10.9s)
+2026-12-03T07:22:08.6401506Z 
+2026-12-03T07:22:08.6402687Z   ✘  41 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (45.5s)
+2026-12-03T07:22:48.1328303Z   ✓  42 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:203:1 › 双表现层逐字段：配对、出生、成年和七维训练 (38.8s)
+2026-12-03T07:24:10.5725768Z   ✓  43 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:251:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (1.4m)
+2026-12-03T07:24:59.2072549Z   ✓  44 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:339:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (48.6s)
+2026-12-03T07:25:09.9728055Z   ✓  45 [landscape-webkit] › tests/browser/raid-rescue.spec.ts:41:1 › 生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活 (10.8s)
+2026-12-03T07:25:40.1917247Z   ✘  46 [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 (30.0s)
+2026-12-03T07:25:49.4526780Z   ✓  47 [landscape-webkit] › tests/browser/recovery.spec.ts:34:1 › 主档损坏后从 IndexedDB 的上一份有效快照恢复 (8.7s)
+2026-12-03T07:25:53.3261728Z   ✓  48 [landscape-webkit] › tests/browser/recovery.spec.ts:71:1 › 后台三天后恢复一次，重复 pageshow 保持库存和进度 (3.9s)
+2026-12-03T07:26:02.2786728Z   ✓  49 [landscape-webkit] › tests/browser/recovery.spec.ts:85:1 › 发生加速火灾后，可按警报定位并调人灭火 (8.9s)
+2026-12-03T07:26:07.0980105Z   ✓  50 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 1 › 切换画质保留画布、镜头、命中坐标及经营进度 (4.8s)
+2026-12-03T07:26:12.7974616Z   ✓  51 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 2 › 切换画质保留画布、镜头、命中坐标及经营进度 (5.7s)
+2026-12-03T07:26:19.2389813Z   ✓  52 [landscape-webkit] › tests/browser/render-quality.spec.ts:23:5 › 设备 DPR 3 › 切换画质保留画布、镜头、命中坐标及经营进度 (6.4s)
+2026-12-03T07:26:24.0683446Z   ✓  53 [landscape-webkit] › tests/browser/shelter.spec.ts:9:1 › 横截面、资源与居民面板在目标视口可用 (4.7s)
+2026-12-03T07:26:33.0581166Z   ✓  54 [landscape-webkit] › tests/browser/shelter.spec.ts:65:1 › 在剖面中手动收取，选址建造，刷新与关闭后离线重开 (9.0s)
+2026-12-03T07:26:37.4127187Z   ✓  55 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 原生布局 › 长按居民后跨房调动，手势结束不误开面板 (4.3s)
+2026-12-03T07:26:37.6959874Z   -  56 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 原生布局 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:26:41.9890165Z   ✓  57 [landscape-webkit] › tests/browser/shelter.spec.ts:114:5 › 锁定竖屏 › 长按居民后跨房调动，手势结束不误开面板 (4.3s)
+2026-12-03T07:26:42.3080143Z   -  58 [landscape-webkit] › tests/browser/shelter.spec.ts:157:5 › 锁定竖屏 › 真实双触点缩放与单指平移不会误操作房间
+2026-12-03T07:26:52.5456322Z   ✓  59 [landscape-webkit] › tests/browser/shelter.spec.ts:235:1 › 导入六层三十二人避难所，跨三天离线结算只执行一次 (10.2s)
+2026-12-03T07:26:55.9830237Z   ✓  60 [landscape-webkit] › tests/browser/shelter.spec.ts:289:1 › 窄横屏按钮可以触达，竖屏锁定仍可操作 (3.4s)
+2026-12-03T07:27:01.9329203Z   ✓  61 [landscape-webkit] › tests/browser/shelter.spec.ts:311:1 › 从名册招募并指派居民，通过详情升级、加速，再导出存档 (5.9s)
+2026-12-03T07:27:10.4539343Z   ✓  62 [landscape-webkit] › tests/browser/shelter.spec.ts:349:1 › 拆除与重新开始均支持取消，确认后才修改存档 (8.5s)
+2026-12-03T07:27:25.3392038Z   ✓  63 [landscape-webkit] › tests/browser/defense.spec.ts:22:1 › 生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门 (14.2s)
+2026-12-03T07:27:31.1638259Z   ✓  64 [landscape-webkit] › tests/browser/defense.spec.ts:80:1 › 窄横屏和锁竖屏：触控调防、警报和预警中换装 (5.8s)
+2026-12-03T07:27:31.4712670Z   -  65 [landscape-webkit] › tests/browser/defense.spec.ts:111:3 › 实录 › 实录预警、破门和守卫击退敌群
+2026-12-03T07:27:40.8746457Z   ✓  66 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:54:1 › 正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理 (9.4s)
+2026-12-03T07:27:41.1787460Z   -  67 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:99:3 › 连续实录 › 地表三级门体与地上地下连续攻防
+2026-12-03T07:28:02.0779604Z   ✓  68 [landscape-webkit] › tests/browser/survival.spec.ts:90:1 › 生产入口战斗与医疗：事务回滚、增援撤出、收取治疗、复活、停服后冷启动 (20.9s)
+2026-12-03T07:28:26.4432904Z   ✓  69 [landscape-webkit] › tests/browser/survival.spec.ts:156:1 › 动画与画质三档中的战斗可推进；后台三天只推进已发生入侵的前 180 秒 (24.3s)
+2026-12-03T07:28:26.7442767Z   -  70 [landscape-webkit] › tests/browser/survival.spec.ts:205:3 › 生物入侵连续录像 › 真实时间的战斗警报、居民和生物交战、房间恢复
+2026-12-03T07:28:26.8774697Z 
+2026-12-03T07:28:26.8778826Z 
+2026-12-03T07:28:26.8785693Z   1) [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 
+2026-12-03T07:28:26.8786103Z 
+2026-12-03T07:28:26.8786470Z     Error: locator.click: Target page, context or browser has been closed
+2026-12-03T07:28:26.8786939Z     Call log:
+2026-12-03T07:28:26.8787404Z       - waiting for locator('button[data-view="build"]').first()
+2026-12-03T07:28:26.8788337Z         - locator resolved to <button data-view="build" data-active="false" aria-pressed="false">…</button>
+2026-12-03T07:28:26.8788924Z       - attempting click action
+2026-12-03T07:28:26.8789350Z         - waiting for element to be visible, enabled and stable
+2026-12-03T07:28:26.8789801Z         - element is visible, enabled and stable
+2026-12-03T07:28:26.8790217Z         - scrolling into view if needed
+2026-12-03T07:28:26.8790417Z 
+2026-12-03T07:28:26.8790424Z 
+2026-12-03T07:28:26.8790533Z        at helpers.ts:68
+2026-12-03T07:28:26.8790664Z 
+2026-12-03T07:28:26.8790821Z       66 |     .locator('button[data-view="' + view + '"]')
+2026-12-03T07:28:26.8791055Z       67 |     .first()
+2026-12-03T07:28:26.8791230Z     > 68 |     .click()
+2026-12-03T07:28:26.8791402Z          |      ^
+2026-12-03T07:28:26.8791707Z       69 |   await expect(page.locator('[data-action="close"]').first()).toBeVisible()
+2026-12-03T07:28:26.8791997Z       70 | }
+2026-12-03T07:28:26.8792149Z       71 |
+2026-12-03T07:28:26.8792416Z         at openPanel (/home/runner/work/fs/fs/tests/browser/helpers.ts:68:6)
+2026-12-03T07:28:26.8792816Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:174:11
+2026-12-03T07:28:26.8793253Z         at replay (/home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:119:21)
+2026-12-03T07:28:26.8793689Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:150:3
+2026-12-03T07:28:26.8793908Z 
+2026-12-03T07:28:26.8794211Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8794900Z     test-results/presentation-parity-双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动-landscape-webkit/test-failed-1.png
+2026-12-03T07:28:26.8795427Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8795629Z 
+2026-12-03T07:28:26.8796175Z     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8796716Z     test-results/presentation-parity-双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动-landscape-webkit/trace.zip
+2026-12-03T07:28:26.8797027Z     Usage:
+2026-12-03T07:28:26.8797120Z 
+2026-12-03T07:28:26.8797515Z         npx playwright show-trace test-results/presentation-parity-双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动-landscape-webkit/trace.zip
+2026-12-03T07:28:26.8798537Z 
+2026-12-03T07:28:26.8798856Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8799057Z 
+2026-12-03T07:28:26.8799395Z   2) [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 ──────────
+2026-12-03T07:28:26.8799652Z 
+2026-12-03T07:28:26.8799779Z     Error: locator.boundingBox: Target crashed 
+2026-12-03T07:28:26.8800004Z     Call log:
+2026-12-03T07:28:26.8800247Z       - waiting for locator('#world')
+2026-12-03T07:28:26.8800398Z 
+2026-12-03T07:28:26.8800402Z 
+2026-12-03T07:28:26.8800485Z        at helpers.ts:44
+2026-12-03T07:28:26.8800600Z 
+2026-12-03T07:28:26.8800662Z       42 |
+2026-12-03T07:28:26.8800956Z       43 | export async function screenPoint(page: Page, point: Point): Promise<Point> {
+2026-12-03T07:28:26.8801344Z     > 44 |   const box = await page.locator('#world').boundingBox()
+2026-12-03T07:28:26.8801631Z          |                                            ^
+2026-12-03T07:28:26.8801909Z       45 |   if (!box) throw new Error('World is hidden')
+2026-12-03T07:28:26.8802207Z       46 |   if (await page.locator('html[data-rotated]').count())
+2026-12-03T07:28:26.8802537Z       47 |     return { x: box.x + box.width - point.y, y: box.y + point.x }
+2026-12-03T07:28:26.8802921Z         at screenPoint (/home/runner/work/fs/fs/tests/browser/helpers.ts:44:44)
+2026-12-03T07:28:26.8803277Z         at hit (/home/runner/work/fs/fs/tests/browser/helpers.ts:59:26)
+2026-12-03T07:28:26.8803618Z         at /home/runner/work/fs/fs/tests/browser/recovery.spec.ts:27:9
+2026-12-03T07:28:26.8803810Z 
+2026-12-03T07:28:26.8804089Z     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8804556Z     test-results/recovery-事务失败时保留待收批次，重试成功后立即刷新仍保留收益-landscape-webkit/trace.zip
+2026-12-03T07:28:26.8804828Z     Usage:
+2026-12-03T07:28:26.8804921Z 
+2026-12-03T07:28:26.8805244Z         npx playwright show-trace test-results/recovery-事务失败时保留待收批次，重试成功后立即刷新仍保留收益-landscape-webkit/trace.zip
+2026-12-03T07:28:26.8805514Z 
+2026-12-03T07:28:26.8805763Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-03T07:28:26.8805961Z 
+2026-12-03T07:28:26.8806047Z   2 failed
+2026-12-03T07:28:26.8806485Z     [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 
+2026-12-03T07:28:26.8807129Z     [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 ───────────
+2026-12-03T07:28:26.8807456Z   9 skipped
+2026-12-03T07:28:26.8807784Z   59 passed (13.0m)

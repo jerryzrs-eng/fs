@@ -1,0 +1,48 @@
+{
+  "sha": "4a563b0f880d04b0443ddbb35d60ca769618b6e7",
+  "engine": "webkit",
+  "version": "26.0",
+  "observations": [
+    {
+      "stage": "imported",
+      "credits": 83,
+      "raid": "combat",
+      "alive": [],
+      "generator": 1
+    },
+    {
+      "stage": "cold-reopen",
+      "credits": 83,
+      "raid": "combat",
+      "alive": [],
+      "generator": 1
+    },
+    {
+      "stage": "raiders-left",
+      "credits": 83,
+      "alive": [],
+      "generator": 1
+    },
+    {
+      "stage": "failed-write",
+      "credits": 83,
+      "alive": [],
+      "generator": 1
+    },
+    {
+      "stage": "retry-committed",
+      "credits": 91,
+      "alive": [],
+      "generator": 0
+    },
+    {
+      "stage": "third-client-final",
+      "credits": 1,
+      "alive": [
+        "p8"
+      ],
+      "generator": 0
+    }
+  ],
+  "pass": true
+}

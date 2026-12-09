@@ -1,0 +1,21 @@
+2026-12-03T07:24:59.2072549Z   ✓  44 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:339:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (48.6s)
+2026-12-03T07:28:26.8785693Z   1) [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 
+2026-12-03T07:28:26.8786470Z     Error: locator.click: Target page, context or browser has been closed
+2026-12-03T07:28:26.8787404Z       - waiting for locator('button[data-view="build"]').first()
+2026-12-03T07:28:26.8789350Z         - waiting for element to be visible, enabled and stable
+2026-12-03T07:28:26.8792416Z         at openPanel (/home/runner/work/fs/fs/tests/browser/helpers.ts:68:6)
+2026-12-03T07:28:26.8792816Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:174:11
+2026-12-03T07:28:26.8793253Z         at replay (/home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:119:21)
+2026-12-03T07:28:26.8793689Z         at /home/runner/work/fs/fs/tests/browser/presentation-parity.spec.ts:150:3
+2026-12-03T07:28:26.8794900Z     test-results/presentation-parity-双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动-landscape-webkit/test-failed-1.png
+2026-12-03T07:28:26.8799395Z   2) [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 ──────────
+2026-12-03T07:28:26.8799779Z     Error: locator.boundingBox: Target crashed 
+2026-12-03T07:28:26.8800247Z       - waiting for locator('#world')
+2026-12-03T07:28:26.8802921Z         at screenPoint (/home/runner/work/fs/fs/tests/browser/helpers.ts:44:44)
+2026-12-03T07:28:26.8803277Z         at hit (/home/runner/work/fs/fs/tests/browser/helpers.ts:59:26)
+2026-12-03T07:28:26.8803618Z         at /home/runner/work/fs/fs/tests/browser/recovery.spec.ts:27:9
+2026-12-03T07:28:26.8806047Z   2 failed
+2026-12-03T07:28:26.8806485Z     [landscape-webkit] › tests/browser/presentation-parity.spec.ts:149:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 
+2026-12-03T07:28:26.8807129Z     [landscape-webkit] › tests/browser/recovery.spec.ts:8:1 › 事务失败时保留待收批次，重试成功后立即刷新仍保留收益 ───────────
+2026-12-03T07:28:26.8807456Z   9 skipped
+2026-12-03T07:28:26.8807784Z   59 passed (13.0m)

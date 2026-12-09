@@ -1,0 +1,58 @@
+[2m[WebServer] [22m(node:253071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 32 tests using 1 worker
+
+(node:253132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:253132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop-chromium] › tests/browser/defense.spec.ts:30:1 › 生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门 (21.6s)
+  -   2 [desktop-chromium] › tests/browser/defense.spec.ts:98:1 › 窄横屏和锁竖屏：触控调防、警报和预警中换装
+  -   3 [desktop-chromium] › tests/browser/defense.spec.ts:144:3 › 实录 › 实录预警、破门和守卫击退敌群
+  ✓   4 [desktop-chromium] › tests/browser/raid-visuals.spec.ts:75:1 › 正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理 (11.4s)
+  -   5 [desktop-chromium] › tests/browser/raid-visuals.spec.ts:137:3 › 连续实录 › 地表三级门体与地上地下连续攻防
+(node:253581) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:253581) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [desktop-chromium] › tests/browser/economy-recovery.spec.ts:50:1 › 智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动 (6.4s)
+  ✓   7 [desktop-chromium] › tests/browser/economy-recovery.spec.ts:118:37 › 双窗口同时批领只提交一次 (13.2s)
+  ✓   8 [desktop-chromium] › tests/browser/economy-recovery.spec.ts:118:37 › 双窗口同时紧急救援只提交一次 (15.4s)
+  ✓   9 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:11:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (11.4s)
+  ✓  10 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:124:1 › 音频接口不可用时可继续经营 (2.0s)
+  ✓  11 [desktop-chromium] › tests/browser/presentation-audio.spec.ts:141:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (8.0s)
+  ✓  12 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:148:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (19.2s)
+  ✓  13 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:202:1 › 双表现层逐字段：配对、出生、成年和七维训练 (21.9s)
+  ✓  14 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:272:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (22.2s)
+  ✓  15 [desktop-chromium] › tests/browser/presentation-parity.spec.ts:401:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (47.9s)
+  ✓  16 [desktop-chromium] › tests/browser/raid-rescue.spec.ts:48:1 › 生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活 (5.9s)
+(node:254414) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:254414) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 [landscape-webkit] › tests/browser/defense.spec.ts:30:1 › 生产入口：预警中调防，门破后反击，离线重开领取战果并升级大门 (23.0s)
+  ✓  18 [landscape-webkit] › tests/browser/defense.spec.ts:98:1 › 窄横屏和锁竖屏：触控调防、警报和预警中换装 (11.0s)
+  -  19 [landscape-webkit] › tests/browser/defense.spec.ts:144:3 › 实录 › 实录预警、破门和守卫击退敌群
+  ✓  20 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:75:1 › 正式外袭视图读取门体等级、真实升降井、动画关闭和撤离清理 (13.4s)
+  -  21 [landscape-webkit] › tests/browser/raid-visuals.spec.ts:137:3 › 连续实录 › 地表三级门体与地上地下连续攻防
+(node:254846) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:254846) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  22 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:50:1 › 智能领取：触控与锁竖屏切换、写盘失败后重试、离线冷启动 (12.4s)
+  -  23 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:118:37 › 双窗口同时批领只提交一次
+  -  24 [landscape-webkit] › tests/browser/economy-recovery.spec.ts:118:37 › 双窗口同时紧急救援只提交一次
+  ✓  25 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:11:1 › 共用音频在事务提交后播放，换档和前后台静默重同步，关闭动画后仍播战斗结果 (17.4s)
+  ✓  26 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:124:1 › 音频接口不可用时可继续经营 (5.1s)
+  ✓  27 [landscape-webkit] › tests/browser/presentation-audio.spec.ts:141:1 › 正式外袭警报、接近、攻门、破门、战斗、修复和实领战果在两模式切换中逐次播放 (14.8s)
+  ✓  28 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:148:1 › 双表现层逐字段：新游戏、收取、招募、建造合并、升级拆除、切换、离线冷启动 (42.1s)
+  ✓  29 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:202:1 › 双表现层逐字段：配对、出生、成年和七维训练 (59.4s)
+  ✓  30 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:272:1 › 双表现层逐字段：装备、火情、入侵增援与撤退、死亡医疗及休眠恢复 (2.4m)
+  ✓  31 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:401:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (58.2s)
+  ✓  32 [landscape-webkit] › tests/browser/raid-rescue.spec.ts:48:1 › 生产入口：83 券满床全灭，等待敌群离开电站后领取 8 券并常规复活 (18.1s)
+
+  Slow test file: [landscape-webkit] › tests/browser/presentation-parity.spec.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  7 skipped
+  25 passed (10.7m)

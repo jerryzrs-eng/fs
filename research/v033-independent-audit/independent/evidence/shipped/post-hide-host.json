@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-03T08:30:24.414146+00:00",
+  "cgroupMemoryCurrentBytes": 1591074816,
+  "cgroupMemoryEvents": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "processes": [
+    {
+      "name": "MiniBrowser",
+      "pid": "326819",
+      "ppid": "326798",
+      "Pss": "66602 kB",
+      "VmRSS": "104668 kB"
+    },
+    {
+      "name": "WPENetworkProce",
+      "pid": "326829",
+      "ppid": "326819",
+      "Pss": "40903 kB",
+      "VmRSS": "64992 kB"
+    },
+    {
+      "name": "WPEWebProcess",
+      "pid": "326831",
+      "ppid": "326819",
+      "Pss": "900429 kB",
+      "VmRSS": "942664 kB"
+    }
+  ]
+}

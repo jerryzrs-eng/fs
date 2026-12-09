@@ -1,0 +1,9 @@
+side,series,engine,mode,minutes,n,p50,p95,slowPct,minPss,maxPss,releasedCache,resumed,errors,lastStage
+reference,paired-classic,webkit,classic,3,3490,49,69,42.95,902,964,,64,[],
+reference,paired-v2,webkit,v2,3,3997,42,66,23.62,1005,1021,0,53,[],
+reference,long15,webkit,v2,15,19451,43,66,25.98,955,1054,,,[],
+shipped,paired-v2,webkit,v2,1,1398,40,61,17.38,1030,1030,,,"[{'schema': 6, 'source': '4a563b0f880d04b0443ddbb35d60ca769618b6e7', 'population': 96, 'viewport': {'width': 956, 'height': 440}, 'dpr': 2, 'quality': 'balanced', 'mode': 'v2', 'rooms': 183, 'floors': 12, 'initialFires': 3, 'initialInfestations': 2, 'error': 'page crashed'}, {'n': 96, 'width': 956, 'height': 440, 'dpr': 2, 'mode': 'v2', 'error': 'Error: page.evaluate: Target crashed '}]",
+shipped,paired-v2-repeat,webkit,v2,3,3986,42,64,23.61,964,1009,,,"[{'schema': 6, 'source': '4a563b0f880d04b0443ddbb35d60ca769618b6e7', 'population': 96, 'viewport': {'width': 956, 'height': 440}, 'dpr': 2, 'quality': 'balanced', 'mode': 'v2', 'rooms': 183, 'floors': 12, 'initialFires': 3, 'initialInfestations': 2, 'error': 'case watchdog expired, browser terminated'}, {'n': 96, 'width': 956, 'height': 440, 'dpr': 2, 'mode': 'v2', 'error': 'Error: page.evaluate: Target page, context or browser has been closed'}]",hide-dispatched
+reference,archive-ci,webkit,v2,15,13692,61,86,96.3,1043,1209,0,,[],
+shipped,archive-ci,webkit,v2,15,16350,51,70,52.44,1093,1220,0,,[],
+shipped,archive-ci,chromium,v2,15,53125,16.7,16.8,0.09,635,665,0,,[],

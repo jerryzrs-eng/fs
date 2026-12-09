@@ -1,0 +1,523 @@
+{
+  "config": {
+    "configFile": "/workspace/v033-shipped/.audit-playwright-263xkeq4/accept.config.ts",
+    "rootDir": "/workspace/v033-shipped/tests/browser",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/workspace/v033-acceptance/evidence/shipped/parity-replay/browser-suite.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/shipped/parity-replay/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop-chromium",
+        "name": "desktop-chromium",
+        "testDir": "/workspace/v033-shipped/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/shipped/parity-replay/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "landscape-chromium",
+        "name": "landscape-chromium",
+        "testDir": "/workspace/v033-shipped/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      },
+      {
+        "outputDir": "/workspace/v033-acceptance/evidence/shipped/parity-replay/browser-artifacts",
+        "repeatEach": 2,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "landscape-webkit",
+        "name": "landscape-webkit",
+        "testDir": "/workspace/v033-shipped/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 65000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.56.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run preview -- --host 127.0.0.1 --port 53299 --strictPort",
+      "cwd": "/workspace/v033-shipped",
+      "url": "http://127.0.0.1:53299",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "presentation-parity.spec.ts",
+      "file": "presentation-parity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 61477,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 已发布的外袭预警",
+                      "duration": 55
+                    },
+                    {
+                      "title": "classic · 到达入口开始攻门",
+                      "duration": 438
+                    },
+                    {
+                      "title": "classic · 门体首次受损",
+                      "duration": 1044
+                    },
+                    {
+                      "title": "classic · 破门进入入口",
+                      "duration": 1161
+                    },
+                    {
+                      "title": "classic · 入口清空后沿真实通路进发",
+                      "duration": 1164
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 1",
+                      "duration": 1060
+                    },
+                    {
+                      "title": "classic · 空房停工结束 1",
+                      "duration": 469
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 2",
+                      "duration": 964
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 3",
+                      "duration": 1160
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 4",
+                      "duration": 1048
+                    },
+                    {
+                      "title": "classic · 空房停工结束 4",
+                      "duration": 564
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 5",
+                      "duration": 1083
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 6",
+                      "duration": 1004
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 7",
+                      "duration": 1179
+                    },
+                    {
+                      "title": "classic · 地下守卫首次交战",
+                      "duration": 709
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 2",
+                      "duration": 675
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 3",
+                      "duration": 1328
+                    },
+                    {
+                      "title": "classic · 战后门体修复、敌群清理、战果待领",
+                      "duration": 353
+                    },
+                    {
+                      "title": "classic · 通过入口领取本波战果",
+                      "duration": 120
+                    },
+                    {
+                      "title": "classic · 升级为 2 级入口",
+                      "duration": 145
+                    },
+                    {
+                      "title": "classic · 升级为 3 级入口",
+                      "duration": 66
+                    },
+                    {
+                      "title": "v2 · 已发布的外袭预警",
+                      "duration": 168
+                    },
+                    {
+                      "title": "v2 · 到达入口开始攻门",
+                      "duration": 1130
+                    },
+                    {
+                      "title": "v2 · 门体首次受损",
+                      "duration": 469
+                    },
+                    {
+                      "title": "v2 · 破门进入入口",
+                      "duration": 979
+                    },
+                    {
+                      "title": "v2 · 入口清空后沿真实通路进发",
+                      "duration": 1032
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 1",
+                      "duration": 1004
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 1",
+                      "duration": 1007
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 2",
+                      "duration": 1058
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 3",
+                      "duration": 516
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 4",
+                      "duration": 1139
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 4",
+                      "duration": 537
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 5",
+                      "duration": 1030
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 6",
+                      "duration": 1036
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 7",
+                      "duration": 1094
+                    },
+                    {
+                      "title": "v2 · 地下守卫首次交战",
+                      "duration": 1063
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 2",
+                      "duration": 423
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 3",
+                      "duration": 1080
+                    },
+                    {
+                      "title": "v2 · 战后门体修复、敌群清理、战果待领",
+                      "duration": 1117
+                    },
+                    {
+                      "title": "v2 · 通过入口领取本波战果",
+                      "duration": 189
+                    },
+                    {
+                      "title": "v2 · 升级为 2 级入口",
+                      "duration": 171
+                    },
+                    {
+                      "title": "v2 · 升级为 3 级入口",
+                      "duration": 199
+                    }
+                  ],
+                  "startTime": "2026-12-03T08:09:24.542Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-46db1915921fe748fdd5",
+          "file": "presentation-parity.spec.ts",
+          "line": 402,
+          "column": 1
+        },
+        {
+          "title": "双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "landscape-webkit",
+              "projectName": "landscape-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 60311,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "classic · 已发布的外袭预警",
+                      "duration": 118
+                    },
+                    {
+                      "title": "classic · 到达入口开始攻门",
+                      "duration": 1198
+                    },
+                    {
+                      "title": "classic · 门体首次受损",
+                      "duration": 621
+                    },
+                    {
+                      "title": "classic · 破门进入入口",
+                      "duration": 1093
+                    },
+                    {
+                      "title": "classic · 入口清空后沿真实通路进发",
+                      "duration": 1214
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 1",
+                      "duration": 1165
+                    },
+                    {
+                      "title": "classic · 空房停工结束 1",
+                      "duration": 599
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 2",
+                      "duration": 1136
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 3",
+                      "duration": 490
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 4",
+                      "duration": 1054
+                    },
+                    {
+                      "title": "classic · 空房停工结束 4",
+                      "duration": 1029
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 5",
+                      "duration": 1033
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 6",
+                      "duration": 1106
+                    },
+                    {
+                      "title": "classic · 抵达相邻房间 7",
+                      "duration": 572
+                    },
+                    {
+                      "title": "classic · 地下守卫首次交战",
+                      "duration": 1019
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 2",
+                      "duration": 1126
+                    },
+                    {
+                      "title": "classic · 地下守卫交战回合 3",
+                      "duration": 1009
+                    },
+                    {
+                      "title": "classic · 战后门体修复、敌群清理、战果待领",
+                      "duration": 524
+                    },
+                    {
+                      "title": "classic · 通过入口领取本波战果",
+                      "duration": 103
+                    },
+                    {
+                      "title": "classic · 升级为 2 级入口",
+                      "duration": 121
+                    },
+                    {
+                      "title": "classic · 升级为 3 级入口",
+                      "duration": 109
+                    },
+                    {
+                      "title": "v2 · 已发布的外袭预警",
+                      "duration": 89
+                    },
+                    {
+                      "title": "v2 · 到达入口开始攻门",
+                      "duration": 244
+                    },
+                    {
+                      "title": "v2 · 门体首次受损",
+                      "duration": 1189
+                    },
+                    {
+                      "title": "v2 · 破门进入入口",
+                      "duration": 1167
+                    },
+                    {
+                      "title": "v2 · 入口清空后沿真实通路进发",
+                      "duration": 512
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 1",
+                      "duration": 1115
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 1",
+                      "duration": 1101
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 2",
+                      "duration": 518
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 3",
+                      "duration": 1173
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 4",
+                      "duration": 1194
+                    },
+                    {
+                      "title": "v2 · 空房停工结束 4",
+                      "duration": 502
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 5",
+                      "duration": 1220
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 6",
+                      "duration": 571
+                    },
+                    {
+                      "title": "v2 · 抵达相邻房间 7",
+                      "duration": 1045
+                    },
+                    {
+                      "title": "v2 · 地下守卫首次交战",
+                      "duration": 1022
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 2",
+                      "duration": 1117
+                    },
+                    {
+                      "title": "v2 · 地下守卫交战回合 3",
+                      "duration": 612
+                    },
+                    {
+                      "title": "v2 · 战后门体修复、敌群清理、战果待领",
+                      "duration": 1061
+                    },
+                    {
+                      "title": "v2 · 通过入口领取本波战果",
+                      "duration": 29
+                    },
+                    {
+                      "title": "v2 · 升级为 2 级入口",
+                      "duration": 144
+                    },
+                    {
+                      "title": "v2 · 升级为 3 级入口",
+                      "duration": 99
+                    }
+                  ],
+                  "startTime": "2026-12-03T08:10:27.624Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "36146d69971ce26b72cc-f6aa3b1418ff0dfcd51a",
+          "file": "presentation-parity.spec.ts",
+          "line": 402,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T08:09:22.118Z",
+    "duration": 126348.473,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

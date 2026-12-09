@@ -1,0 +1,5 @@
+#!/bin/bash
+wkbase=/home/agent/.cache/ms-playwright/webkit-2215/minibrowser-wpe
+export WEBKIT_EXEC_PATH="$wkbase/bin" WEBKIT_INJECTED_BUNDLE_PATH="$wkbase/lib" WEBKIT_INSPECTOR_RESOURCES_PATH="$wkbase/share"
+export LD_LIBRARY_PATH="$wkbase/lib:$wkbase/sys/lib:/tmp/fs-apt/libs/usr/lib/x86_64-linux-gnu"
+exec "$wkbase/bin/MiniBrowser" "$@"

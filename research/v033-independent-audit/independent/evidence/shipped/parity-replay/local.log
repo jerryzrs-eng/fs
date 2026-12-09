@@ -1,0 +1,17 @@
+[2m[WebServer] [22m(node:318722) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:318742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:318742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:402:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (1.0m)
+(node:319148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:319148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [landscape-webkit] › tests/browser/presentation-parity.spec.ts:402:1 › 双表现层逐字段：外袭攻门、跨层、守卫接战、修复、领奖及三级入口 (1.0m)
+
+  2 passed (2.1m)

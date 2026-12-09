@@ -1,0 +1,43 @@
+{
+  "sha": "2bef967ad241ec2396b1910d8ae3d8a83394270e",
+  "engine": "chromium",
+  "browser": "141.0.7390.37",
+  "referenceOnly": true,
+  "checks": [
+    {
+      "name": "switches-audio-holders",
+      "initialState": "18eefbb0e9f2be5bf9868d6acf5ed7f64ff986930442181bb3134c52a706b358",
+      "observations": {
+        "mix": {
+          "master": "37",
+          "BGM": "21",
+          "Ambient": "48",
+          "SFX": "60",
+          "UI": "70"
+        },
+        "wakeCounts": [
+          {
+            "musicStarts": 2,
+            "voices": 5
+          },
+          {
+            "musicStarts": 3,
+            "voices": 5
+          }
+        ],
+        "visibleEquippedSlots": 2,
+        "finalHash": "945f8e2bc2114cd07a03b78fb975d9a890f83d93a622c71f2f1904bc5df5f186"
+      },
+      "result": "pass"
+    },
+    {
+      "name": "fault",
+      "initialState": "18eefbb0e9f2be5bf9868d6acf5ed7f64ff986930442181bb3134c52a706b358",
+      "observations": {
+        "recruited": true
+      },
+      "result": "pass"
+    }
+  ],
+  "visual": []
+}
