@@ -1,21 +1,21 @@
 {
   "version": "0.3.3",
-  "source": "bfc53dda37491cbbb2ac5a833c4682ece4cdc2a4",
+  "source": "a33e38aa661b3c7935d1f76b0c82053e23c4df48",
   "schema": 6,
   "production": {
     "filename": "ridgepost-v0.3.3-production.zip",
-    "bytes": 3894568,
+    "bytes": 3894727,
     "files": 146,
-    "sha256": "b83583ea0377911fddf0eae002787ff262578551b330b91e327bf2e5023bd82e",
-    "entry": "./assets/index-DMe9ICwX.js",
-    "entrySha256": "543f4d77a6ad2f5057a051276e1fcc70001abb6cfafe2b453169ba50abecf4e5"
+    "sha256": "137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d",
+    "entry": "./assets/index-BMro6Plk.js",
+    "entrySha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8"
   },
   "qa": {
     "filename": "ridgepost-v0.3.3-qa.zip",
-    "bytes": 3904885,
+    "bytes": 3905040,
     "files": 149,
-    "sha256": "50e3f86c4171f307ee7a3236178b88bc0c5e32f445f1abd3d64d58976ae1712e",
-    "entry": "./assets/index-CGG8NhZD.js",
-    "entrySha256": "d9bf8e6e81acf0dc723e7643416316af99a9d82f47ec716e7f0bc96241c951af"
+    "sha256": "9d68c9d0990ca0f4f4d23d24e85e8107c63b7f7029bfe0b4f210d458d5dddbea",
+    "entry": "./assets/index-Bm0XsEgE.js",
+    "entrySha256": "5629e8a1005bba5d81fe48a0212be33984b9a18b7913586862c8a2d28226b873"
   }
 }
