@@ -1,0 +1,67 @@
+name: Independent v033 native visibility and save parity
+on:
+  push:
+    branches: [research/v033-round2-independent-acceptance]
+    paths: [research/v033-round2/gtk-audio.py]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [gtk, landscape-webkit, landscape-chromium]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: audit
+      - uses: actions/checkout@v4
+        with:
+          ref: a5566ce5b84e0937e1c8e326aec9a2ef4fc92393
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract exact Production
+        working-directory: candidate
+        run: |
+          echo '137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d  delivery/ridgepost-v0.3.3-production.zip' | sha256sum -c -
+          python3 -m zipfile -e delivery/ridgepost-v0.3.3-production.zip dist
+          mkdir -p "$RUNNER_TEMP/evidence"
+      - name: Native same-document hide, visible, audio-device and focus
+        if: matrix.case == 'gtk'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwebkitgtk-6.0-4 libxtst6 xvfb xauth dbus-x11 pulseaudio fonts-noto-cjk
+          dpkg-query -W libwebkitgtk-6.0-4 libgtk-4-1 > "$RUNNER_TEMP/evidence/native-versions.txt"
+          pulseaudio --start --exit-idle-time=-1
+          GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1024x600x24' dbus-run-session -- python3 audit/research/v033-round2/gtk-audio.py candidate candidate/dist audit/research/v033-round2/fixtures/large96-save.json "$RUNNER_TEMP/evidence"
+      - name: Full State paired UI actions, clocks and restart
+        if: matrix.case != 'gtk'
+        working-directory: candidate
+        env:
+          PROJECT: ${{ matrix.case }}
+          WEBKIT_FORCE_COMPLEX_TEXT: '1'
+          PRESENTATION_EVIDENCE: '1'
+          PRESENTATION_PARITY_DIST: dist
+        run: |
+          npm ci
+          npx playwright install --with-deps "${PROJECT#landscape-}"
+          sudo apt-get install -y fonts-noto-cjk
+          rm -f "docs/unified/evidence/parity/$PROJECT-"*.json
+          npx playwright test presentation-parity.spec.ts --project="$PROJECT" --workers=1 --retries=0 --reporter=line --output="$RUNNER_TEMP/evidence/traces" 2>&1 | tee "$RUNNER_TEMP/evidence/test.log"
+      - if: always() && matrix.case != 'gtk'
+        working-directory: candidate
+        env:
+          PROJECT: ${{ matrix.case }}
+        run: cp docs/unified/evidence/parity/"$PROJECT"-*.json "$RUNNER_TEMP/evidence/"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: da-r2-${{ matrix.case }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
