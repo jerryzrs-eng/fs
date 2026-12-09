@@ -20,6 +20,8 @@ export class AudioManager {
   private values={master:.8,BGM:.55,Ambient:.55,SFX:.8,UI:.72}
   private muted=false
   private paused=false
+  private previouslyUnlocked = false
+  private closing?: Promise<void>
   private resumeTimer?: ReturnType<typeof setTimeout>
   private hidden=false
   private dead=false
@@ -55,32 +57,36 @@ export class AudioManager {
     this.hidden = true
     this.stopAll()
     this.release()
-    void this.ctx?.suspend().catch(() => {})
+    void this.closeGraph()
   }
   private show = () => {
     if (!this.hidden || document.hidden) return
     this.hidden = false
     // Enter the native audio session outside pageshow; a second hide cancels it.
-    this.resumeTimer = setTimeout(() => { void this.resumeContext() }, 0)
+    if (this.previouslyUnlocked && !this.paused) {
+      this.resumeTimer = setTimeout(async () => {
+        await this.closing
+        if (!this.hidden && !this.dead && !this.paused && await this.unlock(false)) this.onReady?.()
+      }, 0)
+    }
   }
   private visibility=()=>{if(document.hidden)this.hide();else this.show()}
   private async resumeContext(){
     try{
-      if(!this.ctx||this.hidden||this.paused||this.dead)return false
-      if(this.ctx.state!=='running'){
-        const ctx=this.ctx
+      const ctx=this.ctx
+      if(!ctx||this.hidden||this.paused||this.dead)return false
+      if(ctx.state!=='running'){
         let timeout:ReturnType<typeof setTimeout>|undefined
         try{
           await Promise.race([ctx.resume(),new Promise<void>(resolve=>{timeout=setTimeout(resolve,1800)})])
         }finally{clearTimeout(timeout)}
       }
-      if(this.hidden||this.paused){await this.ctx.suspend();return false}
-      return this.ctx.state==='running'
+      return this.ctx===ctx && !this.hidden && !this.paused && !this.dead && ctx.state==='running'
     }catch{return false}
   }
   /** Invoke directly in a trusted click/touch handler, before awaiting any I/O. */
-  async unlock(){
-    if(this.dead||this.hidden)return false
+  async unlock(fromGesture = true){
+    if(this.dead||this.hidden||this.closing)return false
     try{
       if(!this.ctx){
         const start = performance.now()
@@ -106,18 +112,21 @@ export class AudioManager {
         }
         this.initMs = performance.now() - start
         ctx.onstatechange=()=>{
+          if(ctx!==this.ctx)return
           if(String(ctx.state)==='interrupted')this.stopAll()
           if(ctx.state==='running'&&!this.paused&&!this.hidden&&!this.dead)this.onReady?.()
           if(ctx.state==='running'&&(this.paused||this.hidden))void ctx.suspend().catch(()=>{})
         }
       }
-      this.paused=false
-      return await this.resumeContext()
+      if (fromGesture) this.paused=false
+      // Some policies require another tap for a new context. Never try to
+      // resume the retired device session from the pageshow event.
+      const running = fromGesture ? await this.resumeContext() : this.running
+      if (running) this.previouslyUnlocked = true
+      return running
     }catch{
       this.counts.failed++
-      const partial=this.ctx
-      this.gains.clear();this.master=undefined;this.limiter=undefined;this.ctx=undefined
-      if(partial)void partial.close().catch(()=>{})
+      void this.closeGraph()
       return false
     }
   }
@@ -305,7 +314,8 @@ export class AudioManager {
     return [...this.voices.values()].some(v => v.owner===owner && v.event===event && !v.retiring)
   }
   stats(){
-    return {state:this.ctx?.state??'locked',initMs:this.initMs,decodeMs:this.decodeMs,decodes:this.decodes,voices:this.voices.size,nodes:(this.master?6:0)+this.voices.size*2,
+    return {state:this.hidden && this.previouslyUnlocked ? 'suspended' : this.ctx?.state??'locked',
+      contextState:this.ctx?.state??(this.closing?'closing':'absent'),initMs:this.initMs,decodeMs:this.decodeMs,decodes:this.decodes,voices:this.voices.size,nodes:(this.master?6:0)+this.voices.size*2,
       music:[...this.voices.values()].find(v=>v.bus==='BGM'&&!v.retiring)?.event ?? '', ...this.playedByEvent,
       decodedBytes:this.used(),reservedBytes:this.reservations,buffers:this.cached.size,loading:this.loads.size,pending:this.pending,...this.counts}
   }
@@ -314,9 +324,22 @@ export class AudioManager {
     document.removeEventListener('visibilitychange',this.visibility)
     clearTimeout(this.resumeTimer)
     window.removeEventListener('pagehide',this.hide);window.removeEventListener('pageshow',this.show)
+    await this.closeGraph()
+  }
+
+  // Linux WebKit can block synchronously inside resume() on an explicitly
+  // suspended native device. Retire it at the lifecycle boundary, after voices
+  // and pending loads have been invalidated. Only one graph can open at a time.
+  private closeGraph() {
+    const ctx=this.ctx
+    if(!ctx)return this.closing
+    this.ctx=undefined
+    ctx.onstatechange=null
     for(const gain of this.gains.values())gain.disconnect()
-    this.gains.clear();this.master?.disconnect();this.master=undefined
+    this.gains.clear()
+    this.master?.disconnect();this.master=undefined
     this.limiter?.disconnect();this.limiter=undefined
-    if(this.ctx){this.ctx.onstatechange=null;try{await this.ctx.close()}catch{}}
+    this.closing=ctx.close().catch(()=>{this.counts.failed++}).finally(()=>{this.closing=undefined})
+    return this.closing
   }
 }

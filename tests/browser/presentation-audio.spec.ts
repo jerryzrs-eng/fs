@@ -71,6 +71,7 @@ test('共用音频在事务提交后播放，换档和前后台静默重同步�
 
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
   await expect.poll(async () => (await readAudio(page)).state).toBe('suspended')
+  await expect.poll(async () => (await readAudio(page)).contextState).toBe('absent')
   evidence.suspended = await readAudio(page)
   expect(evidence.suspended.decodedBytes).toBe(0)
   expect(evidence.suspended.voices).toBe(0)
@@ -78,6 +79,7 @@ test('共用音频在事务提交后播放，换档和前后台静默重同步�
   await openPanel(page, 'settings')
   await expect.poll(async () => (await readAudio(page)).music).toBe('music.daily')
   evidence.returned = await readAudio(page)
+  expect(evidence.returned.contextState).toBe('running')
   expect(evidence.returned['combat.win']).toBe(1)
   expect(evidence.returned['resident.attack']).toBe(1)
   expect(evidence.returned.decodedBytes).toBeLessThanOrEqual(evidence.returned.maxDecodedBytes as number)
