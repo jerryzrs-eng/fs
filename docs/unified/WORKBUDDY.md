@@ -8,10 +8,12 @@
 4. 旧存档在原库中迁至 schema 6。核对居民、岗位、亲属、装备、医疗包、库存、建设券及时间游标。首次迁入 schema 5 的基地没有活动外袭和待领奖励。系统为其设置外袭前台冷却。已有 schema 6 活动外袭则从原进度继续。
 5. 完成离线安装后断网、关闭页面并重新进入，确认设置 Build、恢复的经营档及首次手势后的声音。再联网一次，验证领取、写盘和刷新。两个浏览器窗口争用同一修订时，落后窗口按提示读取最新存档。
 
+本轮升级后核对 Build **a33e38a**。若仍看到 9a08a64，保留导出，关闭同一作用域内全部旧标签并等待 Worker 接管，再重新打开核对。实测旧版、候选、候选离线、退回旧版、旧版离线的完整 State 与两个槽位均相同，固定业务时钟下修订始终为 2。[五份收据](evidence/webkit-stability/upgrade-rollback.jsonl)
+
 ## 回退
 
-- 视觉或混音异常可在同一包内切回 Classic，或在 URL 使用 `disablePresentation=actors,scene,art` 中需要禁用的项目。音频独立，通过静音或 `disablePresentation=audio` 关闭。模式和音量均属本机偏好。
-- 需回退整个安装时，优先使用经检验能读同一 schema 6 的版本。先导出当前进度并另存原始 ZIP。QA 和 Production 备份分开。
+- 视觉或混音异常可在同一包内切回 Classic，或在 URL 使用 `disablePresentation=actors,scene,effects,art` 中需要禁用的项目。音频独立，通过静音或 `disablePresentation=audio` 关闭。模式和音量均属本机偏好。
+- 需回退整个安装时，优先使用经检验能读同一 schema 6 的版本。本轮已有实测的同 schema 目标为 Build 9a08a64，Production SHA-256 为 `5bacc9173b7520a494e65ac5884dbd19c57c9a1d304c53e4dafdce8e0d748182`。先导出当前进度并另存原始 ZIP，按同一安装的 Worker 接管步骤回退。[旧 Production 包](https://raw.githubusercontent.com/jerryzrs-eng/fs/4a563b0f880d04b0443ddbb35d60ca769618b6e7/delivery/ridgepost-v0.3.3-production.zip)QA 和 Production 备份分开。
 - 返回 schema 5 须使用**升级前**导出的存档和旧版本，在独立浏览器配置或独立源站验证。旧包无法读取 schema 6，覆盖静态文件也无法逆转数据库迁移。保留升级后的导出以便回到 v0.3.3。禁止手改版本号或校验和。
 - 操作系统独立的主屏幕应用、浏览器隐私配置或跨域迁移，用设置的导入/导出显式转移。相同源内的路径能区分 Service Worker 作用域，IndexedDB 则按源和库名隔离。
 

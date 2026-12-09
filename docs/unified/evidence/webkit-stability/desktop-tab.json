@@ -1,0 +1,84 @@
+{
+  "engine": "System Chromium Chrome/156.0.8078.79",
+  "method": "native tab activation over CDP",
+  "before": {
+    "events": [],
+    "visible": "visible",
+    "clock": {
+      "wall": 1800000002643,
+      "lastTick": 1800000001000,
+      "persistedTick": 1800000001000,
+      "visibility": "visible",
+      "mode": "v2",
+      "suspended": false,
+      "blocked": false,
+      "pending": 1,
+      "idbPhase": "opening",
+      "lastWriteMs": 32.5,
+      "lastWriteError": "",
+      "pulseDelay": 0,
+      "sincePulseMs": 9.300000000279397,
+      "raid": null
+    },
+    "scene": false,
+    "audio": "running"
+  },
+  "away": {
+    "events": [
+      {
+        "state": "hidden",
+        "trusted": true
+      }
+    ],
+    "visible": "hidden",
+    "clock": {
+      "wall": 1800000005697,
+      "lastTick": 1800000002000,
+      "persistedTick": 1800000002000,
+      "visibility": "hidden",
+      "mode": "v2",
+      "suspended": true,
+      "blocked": false,
+      "pending": 0,
+      "idbPhase": "idle",
+      "lastWriteMs": 8.700000000186265,
+      "lastWriteError": "",
+      "pulseDelay": 0,
+      "sincePulseMs": 810.3000000002794,
+      "raid": null
+    },
+    "scene": true,
+    "audio": "suspended"
+  },
+  "back": {
+    "events": [
+      {
+        "state": "hidden",
+        "trusted": true
+      },
+      {
+        "state": "visible",
+        "trusted": true
+      }
+    ],
+    "visible": "visible",
+    "clock": {
+      "wall": 1800000007511,
+      "lastTick": 1800000007000,
+      "persistedTick": 1800000007000,
+      "visibility": "visible",
+      "mode": "v2",
+      "suspended": false,
+      "blocked": false,
+      "pending": 0,
+      "idbPhase": "idle",
+      "lastWriteMs": 5.899999999906868,
+      "lastWriteError": "",
+      "pulseDelay": 3.6000000000931323,
+      "sincePulseMs": 139,
+      "raid": null
+    },
+    "scene": false,
+    "audio": "running"
+  }
+}

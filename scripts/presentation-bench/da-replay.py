@@ -56,12 +56,12 @@ with tempfile.TemporaryDirectory() as directory:
             assert all((dist/name).read_bytes()==z.read(name) for name in z.namelist())
         # #32 generates its 96-person input. Verify those exact bytes before feeding them to the UI.
         script = kit/'earlier_bench.py'
-        patch = """    src=replace(src, 'const seed = JSON.parse(builds[population]).state',
-                "assert.equal(createHash('sha256').update(builds[population]).digest('hex'), '"+SAVE+"'); const seed = JSON.parse(builds[population]).state")
-"""
+        marker = 'const seed = JSON.parse(builds[population]).state'
+        verified = f"assert.equal(createHash('sha256').update(builds[population]).digest('hex'), '{SAVE}'); {marker}"
+        patch = f"    src=replace(src, {marker!r}, {verified!r})\n"
         code = script.read_text()
         assert code.count('    run.write_text(src)') == 1
-        script.write_text(code.replace('    run.write_text(src)',patch.replace('"+SAVE+"', SAVE)+'    run.write_text(src)'))
+        script.write_text(code.replace('    run.write_text(src)',patch+'    run.write_text(src)'))
         subprocess.run(['python3',script,tree,head,'webkit','soak',output],env=env,check=True)
     else:
         dist = kit/'dist'

@@ -1,0 +1,39 @@
+--- audit-case.mjs
++++ trace-case.mjs
+@@ -38,8 +38,26 @@
+     }
+   }
+ },{offset:Number(epochOffset),epoch:source.lastTick,freeze:variant==='abrupt' && op!=='cold'})
++await ctx.addInitScript(() => {
++  const add = EventTarget.prototype.addEventListener
++  const emit = s => console.log('TRACE '+s+' '+performance.now())
++  EventTarget.prototype.addEventListener = function(type, handler, options) {
++    if ((type!=='pagehide' && type!=='pageshow') || this!==window || typeof handler !== 'function')
++      return add.call(this,type,handler,options)
++    const stack = new Error().stack?.split('\n').slice(1,3).join(' ')
++    return add.call(this,type,function(...args) {
++      emit('enter '+type+' '+stack)
++      try{return handler.apply(this,args)}finally{emit('exit '+type+' '+stack)}
++    },options)
++  }
++  const ac=window.AudioContext?.prototype
++  if(ac) for(const name of ['resume','suspend']){
++    const fn=ac[name]
++    ac[name]=function(...args){emit('audio before '+name);const res=fn.apply(this,args);emit('audio after '+name);return res}
++  }
++})
+ const page=ctx.pages()[0]||await ctx.newPage()
+-page.setDefaultTimeout(12000)
++page.on('console', m=>{if(m.text().startsWith('TRACE '))log('trace',{message:m.text()})});page.setDefaultTimeout(12000)
+ page.on('crash',()=>log('page-crash'));page.on('pageerror',e=>log('page-error',{message:e.message}))
+ const game=host+'/fs/?qa=1&diagnostics=1&presentation=v2'
+ const click=sel=>page.locator(sel).first().click()
+@@ -152,7 +170,7 @@
+       await stage('plain-evaluation',()=>page.evaluate(()=>({visibility:document.visibilityState,answer:2+2})))
+       await stage('resource-diagnostics',()=>page.evaluate(()=>{const r=window.__presentationDiagnostics().resources;return {chunks:r.scene.chunks,voices:r.audio.voices}}))
+       await stage('canvas-layout',()=>page.evaluate(()=>document.querySelector('#world canvas').clientWidth))
+-      await stage('synthetic-wake',async()=>{await checkpoint('dispatch-pageshow',()=>page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow'))));return playable(item.id)})
++      await stage('synthetic-wake',async()=>{await checkpoint('dispatch-pageshow',()=>page.evaluate(()=>(console.log('TRACE dispatch enter'),window.dispatchEvent(new PageTransitionEvent('pageshow')),console.log('TRACE dispatch return'),true)));return playable(item.id)})
+     }
+   }
+   log('pass')

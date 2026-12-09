@@ -1,19 +1,23 @@
 # 岚谷前哨 v0.3.3 统一候选
 
-下载一个包，解压后在含 `index.html` 的目录执行 `python3 -m http.server 8300 --bind 127.0.0.1`，打开 `http://localhost:8300/`。Production 用于正常经营，QA 有独立数据库和「设置 → 高级设置 → 测试控制台」。设置一级页显示 v0.3.3、Build 9a08a64，QA 另有 QA 标记。[Production ZIP](../../delivery/ridgepost-v0.3.3-production.zip) · [QA ZIP](../../delivery/ridgepost-v0.3.3-qa.zip)
+下载一个包，解压后在含 `index.html` 的目录执行 `python3 -m http.server 8300 --bind 127.0.0.1`，打开 `http://localhost:8300/`。Production 用于正常经营，QA 有独立数据库和「设置 → 高级设置 → 测试控制台」。设置一级页显示 v0.3.3、Build a33e38a，QA 另有 QA 标记。[Production ZIP](../../delivery/ridgepost-v0.3.3-production.zip) · [QA ZIP](../../delivery/ridgepost-v0.3.3-qa.zip)
 
 |交付标识|校验值|
 |---|---|
 |统一模型基线（#34）| `9182d7eba3eee76d3717deb805e812dcfc2d5173` |
-|Production 与 QA 实际构建源码| `9a08a64dd8d8ae650c910bf2983092bf85f07312` |
-|Production，146 个文件| `5bacc9173b7520a494e65ac5884dbd19c57c9a1d304c53e4dafdce8e0d748182` |
-|QA，149 个文件| `a8aaf13f5ba27c68c937d9660e45baed91c7e08b91ec9787e20c3f392931f9be` |
+|Production 与 QA 实际构建源码| `a33e38aa661b3c7935d1f76b0c82053e23c4df48` |
+|Production，146 个文件| `137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d` |
+|QA，149 个文件| `9d68c9d0990ca0f4f4d23d24e85e8107c63b7f7029bfe0b4f210d458d5dddbea` |
 
-本机与独立 CI 从该 SHA 的干净 Git 归档构建。CI 的两份 ZIP 分别与交付文件逐字节相同。Linux Chromium 和 WebKit 分别从两个解压后的包启动、切到 V2、停止源站、冷启动、读取全部离线资源并逐文件计算哈希，再切回 Classic 对照整个经营 State。[构建清单](../../delivery/v0.3.3-unified.json) · [包验证 CI](https://github.com/jerryzrs-eng/fs/actions/runs/47051479313) · [本地原始记录](../evidence/unified/archives.json)
+本轮稳定性报告记录两个原始包、复现与无效修复、最终候选、同址升级回退及未定因风险。最终各作业与逐帧数据见 PR #38 的交付说明。[稳定性报告](WEBKIT-STABILITY.md) · [PR #38](https://github.com/jerryzrs-eng/fs/pull/38)
+
+## 此前统一集成交付的验收记录
+
+上一轮从 `9a08a64` 的干净 Git 归档构建。CI 的两份 ZIP 分别与交付文件逐字节相同。Linux Chromium 和 WebKit 分别从两个解压后的包启动、切到 V2、停止源站、冷启动、读取全部离线资源并逐文件计算哈希，再切回 Classic 对照整个经营 State。[构建清单](../../delivery/v0.3.3-unified.json) · [包验证 CI](https://github.com/jerryzrs-eng/fs/actions/runs/47051479313) · [本地原始记录](../evidence/unified/archives.json)
 
 首次启动使用 Classic。在「设置 → 表现层 → 游戏表现」切换 Presentation V2；音频在两个模式均可用。首人救援、批领、驻防、伤亡和战果只经过一套业务时钟与事务系统。三级地表门体和敌人移动均从正式外袭状态取值。[同档状态逐字段对照](STATE-PARITY.md) · [原声外袭实录、三级门截图](RAID-VISUALS.md)
 
-## 全量 CI
+## 统一集成基线的 CI
 
 交付包提交 `fbf947a3c28d2efe6507841f1361d40ac7f96878` 的 15 个作业全部通过，包括 9 个功能及构建作业、5 个压力作业和 1 个双包复建与离线验证作业。Linux 各模式均为桌面 Chromium 55 通过/15 跳过，横屏 Chromium 63/7，横屏 WebKit 61/9。Windows Chromium 每种模式 55/15。跳过项受浏览器、方向、触控和专用录像条件限制。正式入口专项使用上表的固定 ZIP。[各平台原始作业及计数](../evidence/unified/browser-jobs.json)
 

@@ -1,0 +1,12 @@
+{
+  "worker": "p337",
+  "originalRoom": "r25",
+  "savedRoom": "r39",
+  "revision": 7,
+  "sha256": "d28ab6f63394211e0442ad8553fe5711e61c88cd8918ecb0badbca3fa79fb780",
+  "holder": "p333",
+  "lastTick": 1800000000000,
+  "schema": 6,
+  "rooms": 183,
+  "population": 96
+}
