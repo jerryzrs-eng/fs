@@ -1,0 +1,7 @@
+2026-12-09T13:58:13.6810424Z   ✘   9 [landscape-webkit] › tests/browser/equipment.spec.ts:71:1 › 生产仓库选址、订领、双槽穿戴、移交和离线存档闭环 (41.6s)
+2026-12-09T14:11:22.6593899Z   1) [landscape-webkit] › tests/browser/equipment.spec.ts:71:1 › 生产仓库选址、订领、双槽穿戴、移交和离线存档闭环 ──────────
+2026-12-09T14:11:22.6595186Z     Error: locator.click: Target page, context or browser has been closed
+2026-12-09T14:11:22.6610648Z   1 failed
+2026-12-09T14:11:22.6611503Z     [landscape-webkit] › tests/browser/equipment.spec.ts:71:1 › 生产仓库选址、订领、双槽穿戴、移交和离线存档闭环 ───────────
+2026-12-09T14:11:22.6612018Z   9 skipped
+2026-12-09T14:11:22.6612237Z   60 passed (15.3m)

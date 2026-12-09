@@ -1,0 +1,14 @@
+{
+  "library": "libWPEWebKit-2.0.so.1.7.0",
+  "local": {
+    "os": "Debian 13",
+    "sha256": "18d381dcc1e2bff96da89b9f047e644af809cac7cfeed015cbb5d0c5386e32e8",
+    "buildId": "ef57e1e4801501890b2a38a63ae715440a9abc1d"
+  },
+  "upstreamReportedUbuntuBinary": {
+    "source": "B kit / equipment-crash/failed-equipment-timeline.json",
+    "sha256": "daa10258a2161710c7c1d6a3e3f7abe0a100a6f269c00f5843dcd0f7df46ec29",
+    "buildId": "8faf9134c0557d2d09f3d680f9c8b780498cf59b"
+  },
+  "byteDigestMatches": false
+}

@@ -1,0 +1,197 @@
+{
+  "engine": "26.0",
+  "entry": "./assets/index-BMro6Plk.js",
+  "bundleSha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8",
+  "scenario": "defense",
+  "checkpoints": [
+    {
+      "label": "已发布的外袭预警",
+      "lastTick": 1800000000000,
+      "seed": 3180175592,
+      "sha256": [
+        "3b3cd0edbcc6f43c1ebf0936466274f901877d52c0f7100d7c8c498f1f9767e8",
+        "3b3cd0edbcc6f43c1ebf0936466274f901877d52c0f7100d7c8c498f1f9767e8"
+      ]
+    },
+    {
+      "label": "到达入口开始攻门",
+      "lastTick": 1800000030000,
+      "seed": 3180175592,
+      "sha256": [
+        "a539a118b06a0ce5300549a8e8eb813e5249a71a2a719cfdf9119b351500d2db",
+        "a539a118b06a0ce5300549a8e8eb813e5249a71a2a719cfdf9119b351500d2db"
+      ]
+    },
+    {
+      "label": "门体首次受损",
+      "lastTick": 1800000031000,
+      "seed": 3180175592,
+      "sha256": [
+        "b1379a214a7df89d7ab8be520305cdd70b15e8c54dd60669e1572273d7fd44ed",
+        "b1379a214a7df89d7ab8be520305cdd70b15e8c54dd60669e1572273d7fd44ed"
+      ]
+    },
+    {
+      "label": "破门进入入口",
+      "lastTick": 1800000050000,
+      "seed": 3180175592,
+      "sha256": [
+        "192ce2a483848a1a93ad578f0256d36f8072074fe21387afbf93d08de32d6765",
+        "192ce2a483848a1a93ad578f0256d36f8072074fe21387afbf93d08de32d6765"
+      ]
+    },
+    {
+      "label": "入口清空后沿真实通路进发",
+      "lastTick": 1800000054000,
+      "seed": 3180175592,
+      "sha256": [
+        "aceb1d0064f5ec7ae3254834b4b49f4adc5df14f84b5d6d81fd6334779bf81de",
+        "aceb1d0064f5ec7ae3254834b4b49f4adc5df14f84b5d6d81fd6334779bf81de"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 1",
+      "lastTick": 1800000058000,
+      "seed": 3180175592,
+      "sha256": [
+        "77fa94199e1ad9e2079c2dd0466f6bb07961d3ea4ca8780ba852c54e31b7f284",
+        "77fa94199e1ad9e2079c2dd0466f6bb07961d3ea4ca8780ba852c54e31b7f284"
+      ]
+    },
+    {
+      "label": "空房停工结束 1",
+      "lastTick": 1800000062000,
+      "seed": 3180175592,
+      "sha256": [
+        "036f776fdd604eb292691218bcd1b2cdaf74a5cd558426f31992bd887c19a53a",
+        "036f776fdd604eb292691218bcd1b2cdaf74a5cd558426f31992bd887c19a53a"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 2",
+      "lastTick": 1800000066000,
+      "seed": 3180175592,
+      "sha256": [
+        "c55308043b915691e0e6e74687b00e4be97c31b4d2ea414b80f3ad4177124ece",
+        "c55308043b915691e0e6e74687b00e4be97c31b4d2ea414b80f3ad4177124ece"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 3",
+      "lastTick": 1800000070000,
+      "seed": 3180175592,
+      "sha256": [
+        "4939f7381bc1bb3ee7057e102f3f34b23261d1d4fa57ceb0fce7e0b5a1f3db34",
+        "4939f7381bc1bb3ee7057e102f3f34b23261d1d4fa57ceb0fce7e0b5a1f3db34"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 4",
+      "lastTick": 1800000074000,
+      "seed": 3180175592,
+      "sha256": [
+        "f24b21a9c3bb1a691d6e712f7b19b04f2fc786bdeaaf390a0c4c2b7f39d9671a",
+        "f24b21a9c3bb1a691d6e712f7b19b04f2fc786bdeaaf390a0c4c2b7f39d9671a"
+      ]
+    },
+    {
+      "label": "空房停工结束 4",
+      "lastTick": 1800000078000,
+      "seed": 3180175592,
+      "sha256": [
+        "2731abdf155a293fd50dc7ac26647d8521309f3f2c68cf05cd2bf8f236757ae7",
+        "2731abdf155a293fd50dc7ac26647d8521309f3f2c68cf05cd2bf8f236757ae7"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 5",
+      "lastTick": 1800000082000,
+      "seed": 3180175592,
+      "sha256": [
+        "a3d3b57f4a4e76345d295f9127c79533c511c84754410203c0782958ec2b9bf1",
+        "a3d3b57f4a4e76345d295f9127c79533c511c84754410203c0782958ec2b9bf1"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 6",
+      "lastTick": 1800000086000,
+      "seed": 3180175592,
+      "sha256": [
+        "3a8b4ea93a490c015e159718203e74e8b8a3162dc14c18455b1079e89e7adb84",
+        "3a8b4ea93a490c015e159718203e74e8b8a3162dc14c18455b1079e89e7adb84"
+      ]
+    },
+    {
+      "label": "抵达相邻房间 7",
+      "lastTick": 1800000090000,
+      "seed": 3180175592,
+      "sha256": [
+        "5c1666b274c14d078b98816b59698437f7e85935a38bc8f569d51feecaba6764",
+        "5c1666b274c14d078b98816b59698437f7e85935a38bc8f569d51feecaba6764"
+      ]
+    },
+    {
+      "label": "地下守卫首次交战",
+      "lastTick": 1800000092000,
+      "seed": 665628145,
+      "sha256": [
+        "39b60da33894c712cb09506d1a7c78343b3b15d3195c07bb79fdc4e19af96ac3",
+        "39b60da33894c712cb09506d1a7c78343b3b15d3195c07bb79fdc4e19af96ac3"
+      ]
+    },
+    {
+      "label": "地下守卫交战回合 2",
+      "lastTick": 1800000094000,
+      "seed": 13803054,
+      "sha256": [
+        "0fc6aad4263686aad6c069ff0cce20e1fa876b1c1192f396fb7831fb7ff32b5f",
+        "0fc6aad4263686aad6c069ff0cce20e1fa876b1c1192f396fb7831fb7ff32b5f"
+      ]
+    },
+    {
+      "label": "地下守卫交战回合 3",
+      "lastTick": 1800000096000,
+      "seed": 1061363088,
+      "sha256": [
+        "605133b96a881158e005d9c658b6570d9dba236e9aa630ea3827d28afde5e51e",
+        "605133b96a881158e005d9c658b6570d9dba236e9aa630ea3827d28afde5e51e"
+      ]
+    },
+    {
+      "label": "战后门体修复、敌群清理、战果待领",
+      "lastTick": 1800000097000,
+      "seed": 1061363088,
+      "sha256": [
+        "9de3aef8670cfb8f4f65317613adb6eabc10666ff8623ac5f4ae0538166bce35",
+        "9de3aef8670cfb8f4f65317613adb6eabc10666ff8623ac5f4ae0538166bce35"
+      ]
+    },
+    {
+      "label": "通过入口领取本波战果",
+      "lastTick": 1800000097000,
+      "seed": 1061363088,
+      "sha256": [
+        "f10971f3817339fafcbc8da90d5220cb424695d1d1c194edc1d73a100b101afa",
+        "f10971f3817339fafcbc8da90d5220cb424695d1d1c194edc1d73a100b101afa"
+      ]
+    },
+    {
+      "label": "升级为 2 级入口",
+      "lastTick": 1800000097000,
+      "seed": 1061363088,
+      "sha256": [
+        "6c486488fcc74be67b6b51dc8911f24aa98fd879109e912860b93d504228794a",
+        "6c486488fcc74be67b6b51dc8911f24aa98fd879109e912860b93d504228794a"
+      ]
+    },
+    {
+      "label": "升级为 3 级入口",
+      "lastTick": 1800000097000,
+      "seed": 1061363088,
+      "sha256": [
+        "3f6aec41655e6bb78d862accb9de31ce2e3c9ed953d06bfdfda630cb97d3c89b",
+        "3f6aec41655e6bb78d862accb9de31ce2e3c9ed953d06bfdfda630cb97d3c89b"
+      ]
+    }
+  ]
+}

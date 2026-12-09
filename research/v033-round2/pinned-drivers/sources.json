@@ -1,0 +1,26 @@
+{
+  "case.mjs": {
+    "source": "69cbe47b533dc800a76d87276bfd4cb0baf1589b:research/v033-independent-audit/archives/v0.3.3-webkit-followup-4a563b0.zip!/v0.3.3-webkit-followup-4a563b0/case.mjs",
+    "sha256": "a1b5331fcc6bfb92fed5fed2c37f30d7c1582bd7ce54a7f3a8930909fa9dbe86"
+  },
+  "run.py": {
+    "source": "69cbe47b533dc800a76d87276bfd4cb0baf1589b:research/v033-independent-audit/archives/v0.3.3-webkit-followup-4a563b0.zip!/v0.3.3-webkit-followup-4a563b0/run.py",
+    "sha256": "54e2dbd2f1c6fa1635286d5f14ef3f15a748159efe166e4978102bdeb14b1264"
+  },
+  "earlier_bench.py": {
+    "source": "69cbe47b533dc800a76d87276bfd4cb0baf1589b:research/v033-independent-audit/archives/v0.3.3-webkit-followup-4a563b0.zip!/v0.3.3-webkit-followup-4a563b0/earlier_bench.py",
+    "sha256": "9d872b5d9be5f5d0e2df0650dc6be720b9de7989508239ac5530d859b90f09f0"
+  },
+  "da-replay.py": {
+    "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393:scripts/presentation-bench/da-replay.py",
+    "sha256": "f426af573bccd17a25df5db58917e888c49e8108cf08e059e21c586fd93f6996"
+  },
+  "stability.mjs": {
+    "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393:scripts/presentation-bench/stability.mjs",
+    "sha256": "b68c836815389735343dd274e82478f4a56c8ef87b0f41a993022dfc6e0d967d"
+  },
+  "gtk-view.py": {
+    "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393:docs/unified/evidence/webkit-stability/gtk-view.py",
+    "sha256": "4abcf4471a6a6121802d6ba38c37036cf21dff59f2fd92f333e30eedf3e75e06"
+  }
+}

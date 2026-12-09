@@ -1,0 +1,197 @@
+{
+  "fixture": "794c290984bc7bc367204559930c3dc9cbda46c706c90114045258525a3fc997",
+  "samples": [
+    {
+      "label": "foreground",
+      "clock": {
+        "wall": 1800000000000,
+        "lastTick": 1800000000000,
+        "persistedTick": 1800000000000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 20,
+        "lastWriteError": "",
+        "pulseDelay": 3,
+        "sincePulseMs": 529,
+        "raid": null
+      },
+      "graphs": [
+        {
+          "id": 1,
+          "state": "running"
+        }
+      ],
+      "state": "9de5013968092b12f54b03a4bde0591e855c638af92f8368a5f3117a71a61033",
+      "preferences": {
+        "master": 0.8,
+        "BGM": 0.37,
+        "Ambient": 0.55,
+        "SFX": 0.8,
+        "UI": 0.72,
+        "muted": false
+      },
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 8002976,
+        "reservedBytes": 0,
+        "buffers": 4,
+        "voices": 4,
+        "nodes": 14,
+        "initMs": 31,
+        "decodeMs": 1142.9999999999995,
+        "decodes": 8,
+        "loading": 0,
+        "pending": 0,
+        "played": 10,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "music.daily": 1,
+        "ambient.shelter": 1,
+        "ambient.lift": 3,
+        "ui.click": 4,
+        "music.combat": 1,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      }
+    },
+    {
+      "label": "hidden-twice",
+      "clock": {
+        "wall": 1800000000000,
+        "lastTick": 1800000000000,
+        "persistedTick": 1800000000000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": true,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 15.00000000000091,
+        "lastWriteError": "",
+        "pulseDelay": 3,
+        "sincePulseMs": 621,
+        "raid": null
+      },
+      "graphs": [
+        {
+          "id": 1,
+          "state": "closed"
+        }
+      ],
+      "state": "9de5013968092b12f54b03a4bde0591e855c638af92f8368a5f3117a71a61033",
+      "preferences": {
+        "master": 0.8,
+        "BGM": 0.37,
+        "Ambient": 0.55,
+        "SFX": 0.8,
+        "UI": 0.72,
+        "muted": false
+      },
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "suspended",
+        "decodedBytes": 0,
+        "reservedBytes": 0,
+        "buffers": 0,
+        "voices": 0,
+        "nodes": 0,
+        "initMs": 31,
+        "decodeMs": 1142.9999999999995,
+        "decodes": 8,
+        "loading": 0,
+        "pending": 0,
+        "played": 10,
+        "failed": 0,
+        "contextState": "absent",
+        "music": "",
+        "music.daily": 1,
+        "ambient.shelter": 1,
+        "ambient.lift": 3,
+        "ui.click": 4,
+        "music.combat": 1,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      }
+    },
+    {
+      "label": "shown-twice-and-gesture",
+      "clock": {
+        "wall": 1800000000000,
+        "lastTick": 1800000000000,
+        "persistedTick": 1800000000000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 336,
+        "lastWriteError": "",
+        "pulseDelay": 280,
+        "sincePulseMs": 120,
+        "raid": null
+      },
+      "graphs": [
+        {
+          "id": 1,
+          "state": "closed"
+        },
+        {
+          "id": 2,
+          "state": "running"
+        }
+      ],
+      "state": "9de5013968092b12f54b03a4bde0591e855c638af92f8368a5f3117a71a61033",
+      "preferences": {
+        "master": 0.8,
+        "BGM": 0.37,
+        "Ambient": 0.55,
+        "SFX": 0.8,
+        "UI": 0.72,
+        "muted": false
+      },
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 6944580,
+        "reservedBytes": 0,
+        "buffers": 3,
+        "voices": 4,
+        "nodes": 14,
+        "initMs": 17,
+        "decodeMs": 1893.9999999999995,
+        "decodes": 11,
+        "loading": 0,
+        "pending": 0,
+        "played": 14,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "music.daily": 1,
+        "ambient.shelter": 1,
+        "ambient.lift": 5,
+        "ui.click": 5,
+        "music.combat": 2,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      }
+    }
+  ],
+  "bundle": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8",
+  "pass": true
+}

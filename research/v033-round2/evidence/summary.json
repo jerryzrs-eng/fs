@@ -1,0 +1,294 @@
+{
+  "soaks": [
+    {
+      "sample": "v2-1",
+      "minutes": 15,
+      "ms": 900093.08566,
+      "drawIntervals": 34484,
+      "p50": 25,
+      "p95": 32,
+      "above50Percent": 0.42,
+      "firstPssMiB": 1116,
+      "lastPssMiB": 1274,
+      "peakSamplePssMiB": 1291,
+      "hiddenChunks": 0,
+      "hiddenVoices": 0,
+      "cacheAfterClassicBytes": 0,
+      "restored": "resumed",
+      "resumedDraws": 77,
+      "errors": [],
+      "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393",
+      "schema": 6,
+      "entrySha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8"
+    },
+    {
+      "sample": "v2-2",
+      "minutes": 15,
+      "ms": 900101.307272,
+      "drawIntervals": 34407,
+      "p50": 25,
+      "p95": 32,
+      "above50Percent": 0.45,
+      "firstPssMiB": 1146,
+      "lastPssMiB": 1260,
+      "peakSamplePssMiB": 1287,
+      "hiddenChunks": 0,
+      "hiddenVoices": 0,
+      "cacheAfterClassicBytes": 0,
+      "restored": "resumed",
+      "resumedDraws": 81,
+      "errors": [],
+      "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393",
+      "schema": 6,
+      "entrySha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8"
+    },
+    {
+      "sample": "v2-3",
+      "minutes": 15,
+      "ms": 900142.831076,
+      "drawIntervals": 27663,
+      "p50": 31,
+      "p95": 41,
+      "above50Percent": 1.19,
+      "firstPssMiB": 1182,
+      "lastPssMiB": 1292,
+      "peakSamplePssMiB": 1295,
+      "hiddenChunks": 0,
+      "hiddenVoices": 0,
+      "cacheAfterClassicBytes": 0,
+      "restored": "resumed",
+      "resumedDraws": 62,
+      "errors": [],
+      "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393",
+      "schema": 6,
+      "entrySha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8"
+    },
+    {
+      "sample": "classic",
+      "minutes": 15,
+      "ms": 900079.319393,
+      "drawIntervals": 26112,
+      "p50": 33,
+      "p95": 44,
+      "above50Percent": 0.89,
+      "firstPssMiB": 1132,
+      "lastPssMiB": 1285,
+      "peakSamplePssMiB": 1285,
+      "hiddenChunks": 0,
+      "hiddenVoices": 0,
+      "cacheAfterClassicBytes": null,
+      "restored": "resumed",
+      "resumedDraws": 55,
+      "errors": [],
+      "source": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393",
+      "schema": 6,
+      "entrySha256": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8"
+    }
+  ],
+  "parity": {
+    "landscape-webkit": {
+      "construction": {
+        "paired": 10,
+        "unequal": 0
+      },
+      "defense": {
+        "paired": 21,
+        "unequal": 0
+      },
+      "population": {
+        "paired": 15,
+        "unequal": 0
+      },
+      "survival": {
+        "paired": 20,
+        "unequal": 0
+      }
+    },
+    "landscape-chromium": {
+      "construction": {
+        "paired": 10,
+        "unequal": 0
+      },
+      "defense": {
+        "paired": 21,
+        "unequal": 0
+      },
+      "population": {
+        "paired": 15,
+        "unequal": 0
+      },
+      "survival": {
+        "paired": 20,
+        "unequal": 0
+      }
+    }
+  },
+  "lifecycle": {
+    "synthetic": {
+      "exit": {
+        "run": 0,
+        "cold": 0
+      },
+      "cold": {
+        "worker": "p337",
+        "originalRoom": "r25",
+        "savedRoom": "r39",
+        "revision": 183,
+        "sha256": "9a6201140ac398cca4fd10cb4c0cb681af2fb1e9b190021fd752972afc53d86c",
+        "holder": "p333",
+        "lastTick": 1800000186000,
+        "schema": 6,
+        "rooms": 183,
+        "population": 96
+      },
+      "dispatchRoundTripMs": 2,
+      "coldPlayableClockDeltaMs": 3000
+    },
+    "native": {
+      "exit": {
+        "run": 0,
+        "cold": 0
+      },
+      "cold": {
+        "worker": "p337",
+        "originalRoom": "r25",
+        "savedRoom": "r39",
+        "revision": 186,
+        "sha256": "a31f8054bb9eeed066d350336876d0794de0621e831a9e30a5f320ff203e5150",
+        "holder": "p333",
+        "lastTick": 1800000189000,
+        "schema": 6,
+        "rooms": 183,
+        "population": 96
+      },
+      "coldPlayableClockDeltaMs": 1000
+    },
+    "abrupt": {
+      "exit": {
+        "run": "intentional termination after commit",
+        "cold": 0
+      },
+      "cold": {
+        "worker": "p337",
+        "originalRoom": "r25",
+        "savedRoom": "r39",
+        "revision": 7,
+        "sha256": "d28ab6f63394211e0442ad8553fe5711e61c88cd8918ecb0badbca3fa79fb780",
+        "holder": "p333",
+        "lastTick": 1800000000000,
+        "schema": 6,
+        "rooms": 183,
+        "population": 96
+      },
+      "exactColdReceiptEqual": true,
+      "coldPlayableClockDeltaMs": 4000
+    }
+  },
+  "probe": [
+    {
+      "kind": "tab-visibility",
+      "step": "tab-foreground",
+      "observed": false,
+      "away": "visible",
+      "back": "visible"
+    },
+    {
+      "kind": "hidden",
+      "step": "pagehide-1",
+      "hiddenDraws": 0,
+      "voices": 0,
+      "audio": "suspended",
+      "visibility": "visible",
+      "clock": {
+        "wall": 1800000067470,
+        "lastTick": 1800000066000,
+        "persistedTick": 1800000066000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": true,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 21,
+        "lastWriteError": "",
+        "pulseDelay": 0,
+        "sincePulseMs": 612,
+        "raid": null
+      }
+    },
+    {
+      "kind": "shown",
+      "step": "pageshow-1",
+      "voices": 0,
+      "audio": "locked",
+      "visibility": "visible",
+      "clock": {
+        "wall": 1800000067503,
+        "lastTick": 1800000066000,
+        "persistedTick": 1800000066000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 1,
+        "idbPhase": "opening",
+        "lastWriteMs": 21,
+        "lastWriteError": "",
+        "pulseDelay": 0,
+        "sincePulseMs": 645,
+        "raid": null
+      }
+    },
+    {
+      "kind": "hidden",
+      "step": "pagehide-3",
+      "hiddenDraws": 0,
+      "voices": 0,
+      "audio": "suspended",
+      "visibility": "visible",
+      "clock": {
+        "wall": 1800000187404,
+        "lastTick": 1800000186000,
+        "persistedTick": 1800000186000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": true,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 15.999999999970896,
+        "lastWriteError": "",
+        "pulseDelay": 1.0000000000291038,
+        "sincePulseMs": 589.9999999999709,
+        "raid": null
+      }
+    },
+    {
+      "kind": "shown",
+      "step": "pageshow-3",
+      "voices": 0,
+      "audio": "running",
+      "visibility": "visible",
+      "clock": {
+        "wall": 1800000187450,
+        "lastTick": 1800000186000,
+        "persistedTick": 1800000186000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 1,
+        "idbPhase": "opening",
+        "lastWriteMs": 15.999999999970896,
+        "lastWriteError": "",
+        "pulseDelay": 1.0000000000291038,
+        "sincePulseMs": 635.9999999999709,
+        "raid": null
+      }
+    },
+    {
+      "kind": "success",
+      "step": "pageshow-3"
+    }
+  ]
+}

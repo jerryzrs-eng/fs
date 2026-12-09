@@ -1,0 +1,12 @@
+{
+  "source": "Playwright call@868: after, original job 148349906044",
+  "encodedSha256": "bffe048444e36ba2534c222a8116c9ed34f51e7c2e5eadca2128289a2841411a",
+  "bundle": "0145619f752e1eff9997f4279f6a545f60ab4e59a80f5cbc5e504ad713136dd8",
+  "mode": "v2",
+  "schema": 6,
+  "resident": "p8",
+  "people": 8,
+  "strength": 7,
+  "completeStateEqual": true,
+  "pass": true
+}

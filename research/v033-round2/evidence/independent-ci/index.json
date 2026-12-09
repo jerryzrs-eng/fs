@@ -1,0 +1,101 @@
+[
+  {
+    "case": "classic",
+    "run": 48363368362,
+    "job": 148515661538,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48363368362/job/148515661538",
+    "result": "success",
+    "start": "2026-12-09T17:34:57Z",
+    "end": "2026-12-09T17:51:26Z",
+    "artifact": 16314348928,
+    "archiveSha256": "c1bd926914974d197e939fa3329aadf8eecab2dc078ee95cc7f1f9fccb7c650b"
+  },
+  {
+    "case": "equipment",
+    "run": 48363368362,
+    "job": 148515661548,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48363368362/job/148515661548",
+    "result": "success",
+    "start": "2026-12-09T17:34:57Z",
+    "end": "2026-12-09T17:37:56Z",
+    "artifact": 16312522893,
+    "archiveSha256": "7b64ffd70f33c572e52457ffb3c315cb8e2b58dba91305c714dd48b6d92b242c"
+  },
+  {
+    "case": "gtk",
+    "run": 48364444525,
+    "job": 148519501370,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48364444525/job/148519501370",
+    "result": "success",
+    "start": "2026-12-09T17:40:13Z",
+    "end": "2026-12-09T17:41:21Z",
+    "artifact": 16314249341,
+    "archiveSha256": "7b97d5fc3918e595089ae9f88b8a5fc199898b89c9fdcd4f68ce8fe49d03b902"
+  },
+  {
+    "case": "gtk-host-first",
+    "run": 48364024701,
+    "job": 148517998098,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48364024701/job/148517998098",
+    "result": "failure",
+    "start": "2026-12-09T17:38:09Z",
+    "end": "2026-12-09T17:39:35Z",
+    "artifact": 16313192915,
+    "archiveSha256": "787ce948a0996927090a5f62eccc3dd157bd2d8cdff8c436b650c1130b566e13"
+  },
+  {
+    "case": "landscape-chromium",
+    "run": 48364024701,
+    "job": 148517998108,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48364024701/job/148517998108",
+    "result": "success",
+    "start": "2026-12-09T17:38:09Z",
+    "end": "2026-12-09T17:41:19Z",
+    "artifact": 16315017774,
+    "archiveSha256": "34955da73b78f45738aa749d66bfbe59089d33f89dae5bfad3375e8484c2a1be"
+  },
+  {
+    "case": "landscape-webkit",
+    "run": 48364024701,
+    "job": 148517997509,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48364024701/job/148517997509",
+    "result": "success",
+    "start": "2026-12-09T17:38:09Z",
+    "end": "2026-12-09T17:42:40Z",
+    "artifact": 16313458128,
+    "archiveSha256": "33426a34e23007329ce044f630b9ed4576abee0852f12ccf582e575cb614ea00"
+  },
+  {
+    "case": "v2-1",
+    "run": 48363368362,
+    "job": 148515661004,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48363368362/job/148515661004",
+    "result": "success",
+    "start": "2026-12-09T17:34:57Z",
+    "end": "2026-12-09T17:51:39Z",
+    "artifact": 16315107182,
+    "archiveSha256": "13afaf60ddd6fb2495440be5ee592344b6a52a972287f69f1de7d645e211c883"
+  },
+  {
+    "case": "v2-2",
+    "run": 48363368362,
+    "job": 148515661300,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48363368362/job/148515661300",
+    "result": "success",
+    "start": "2026-12-09T17:34:57Z",
+    "end": "2026-12-09T17:51:24Z",
+    "artifact": 16315760468,
+    "archiveSha256": "6d6d19c6a5971e3f5f577641432a1293804eec3470dfe65c60f4d3a90c49b4c9"
+  },
+  {
+    "case": "v2-3",
+    "run": 48363368362,
+    "job": 148515661350,
+    "url": "https://github.com/jerryzrs-eng/fs/actions/runs/48363368362/job/148515661350",
+    "result": "success",
+    "start": "2026-12-09T17:34:57Z",
+    "end": "2026-12-09T17:51:26Z",
+    "artifact": 16312714490,
+    "archiveSha256": "9f7552e1e21dba8b0a96d8c7e6c09738393dbda4cfa14c255afeab3347cfb39c"
+  }
+]

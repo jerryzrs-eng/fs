@@ -1,0 +1,12 @@
+{
+  "head": "a5566ce5b84e0937e1c8e326aec9a2ef4fc92393",
+  "archiveSha256": "137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d",
+  "fixtureSha256": "794c290984bc7bc367204559930c3dc9cbda46c706c90114045258525a3fc997",
+  "variant": "abrupt",
+  "exit": {
+    "run": "intentional termination after commit",
+    "cold": 0
+  },
+  "webkitComplexText": "1",
+  "webkitBinary": "/tmp/fs-webkit"
+}
