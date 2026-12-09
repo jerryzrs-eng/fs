@@ -1,4 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test'
+import { freemem, loadavg } from 'node:os'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { ENTRANCE_LEVELS, RAID, ROOM_TYPES, RULES } from '../../src/config/balance'
@@ -82,6 +83,9 @@ async function replay(
       // Preserve native timers, animation frames, performance.now and audio clocks.
       await context.addInitScript(now => { Date.now = () => now }, start)
       const page = await context.newPage()
+      const pageErrors: string[] = []
+      page.on('crash', () => pageErrors.push('page crashed'))
+      page.on('pageerror', err => pageErrors.push(err.message))
       await enter(page, site.url, mode)
       const src = await page.locator('script[type=module][src]').getAttribute('src')
       const bundle = await page.request.get(new URL(src!, site.url).href)
@@ -114,7 +118,32 @@ async function replay(
       async function tick(time: number, label: string) {
         await visible(page)
         await page.evaluate(now => { Date.now = () => now }, time)
-        return check(label, state => state.lastTick === time)
+        return test.step(mode + ' · ' + label, async () => {
+          const readings: unknown[] = []
+          try {
+            // Read the cursor without serializing a full save on each poll. The
+            // checkpoint still compares the entire published State after equality.
+            await expect.poll(async () => {
+              const before = performance.now()
+              const value = await page.evaluate(() => {
+                const view = window as Window & { __clockDiagnostics?: () => { lastTick: number } }
+                return view.__clockDiagnostics?.() ?? { lastTick: window.__shelterSnapshot!().lastTick }
+              })
+              readings.push({ roundTripMs: Math.round(performance.now()-before), ...value })
+              return value.lastTick
+            }).toBe(time)
+            const state = await snapshot(page)
+            expect(state.lastTick).toBe(time)
+            return record(mode, label, state)
+          } catch (error) {
+            const events = await readFile('/sys/fs/cgroup/memory.events','utf8').catch(() => null)
+            const report = { scenario, mode, label, expected:time, readings, pageErrors,
+              connected:browser.isConnected(), closed:page.isClosed(), hostFreeBytes:freemem(), load:loadavg(), cgroup:events }
+            console.error('Clock checkpoint', JSON.stringify(report))
+            await test.info().attach('clock-checkpoint',{body:JSON.stringify(report,null,2),contentType:'application/json'})
+            throw error
+          }
+        })
       }
       const saved = await play(page, mode, { url: site.url, check, importState, tick })
       if (saved) {

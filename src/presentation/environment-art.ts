@@ -67,6 +67,7 @@ export class EnvironmentArt {
 
   suspend() {
     this.suspended = true
+    this.wanted.clear()
     return this.entries.size > 0
   }
 

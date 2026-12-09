@@ -1,5 +1,5 @@
 export type PresentationMode = 'classic' | 'v2'
-export type PresentationFeature = 'actors' | 'scene' | 'art' | 'audio'
+export type PresentationFeature = 'actors' | 'scene' | 'art' | 'audio' | 'effects'
 
 const options = new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
 const disabled = new Set((options.get('disablePresentation') ?? '').split(','))

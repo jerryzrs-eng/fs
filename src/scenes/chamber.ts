@@ -107,6 +107,8 @@ export class Chamber {
   readonly width: number
   readonly badge: Phaser.GameObjects.Container
   private readonly progress: Phaser.GameObjects.Rectangle
+  private readonly panels: Phaser.GameObjects.Image[] = []
+  private readonly roomKind: PresentationRoom['kind']
   private readonly shade: Phaser.GameObjects.Rectangle
   private readonly fire: Phaser.GameObjects.Container
   private fireRoomGlow?: Phaser.GameObjects.Rectangle
@@ -146,17 +148,18 @@ export class Chamber {
   constructor(scene: Phaser.Scene, room: PresentationRoom, private art?: EnvironmentArt, captions?: RoomCaptions) {
     const w = roomWidth(room) * TILE
     const spec = roomSpec(room.kind)
+    this.roomKind = room.kind
     this.width = w
     this.root = scene.add.container(room.x * TILE, room.y * FLOOR)
     this.interior = scene.add.container(this.root.x, this.root.y)
     for (let i = 0; i < room.size; i++) {
       const frame = room.size === 1 ? undefined : i === 0 ? 'left' : i === room.size - 1 ? 'right' : 'middle'
-      this.interior.add(
-        scene.add
-          .image((i * w) / room.size, 0, this.art?.texture(room.kind) ?? room.kind, frame)
-          .setOrigin(0)
-          .setDisplaySize(w / room.size, FLOOR)
-      )
+      const panel = scene.add
+        .image((i * w) / room.size, 0, this.art?.texture(room.kind) ?? room.kind, frame)
+        .setOrigin(0)
+        .setDisplaySize(w / room.size, FLOOR)
+      this.panels.push(panel)
+      this.interior.add(panel)
     }
     this.shade = scene.add.rectangle(2, 2, w - 4, FLOOR - 4, 0x081b22, 0.62).setOrigin(0)
     this.interior.add(this.shade)
@@ -264,6 +267,17 @@ export class Chamber {
     }
     this.readyText = lettering(scene, -5, -3, '', 13, '#24332d').setOrigin(0, 0.5)
     this.badge.add([badgeInk, this.readyText])
+  }
+
+  refreshArt() {
+    const key = this.art?.texture(this.roomKind) ?? this.roomKind
+    const changed = this.panels[0].texture.key !== key
+    if (changed) {
+      for (const panel of this.panels)
+        panel.setTexture(key, panel.frame.name).setDisplaySize(this.width / this.panels.length, FLOOR)
+    }
+    this.battle?.refreshArt()
+    return changed
   }
 
   private ensureFirePool(limit = Infinity) {

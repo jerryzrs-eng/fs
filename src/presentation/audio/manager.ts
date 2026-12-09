@@ -20,6 +20,7 @@ export class AudioManager {
   private values={master:.8,BGM:.55,Ambient:.55,SFX:.8,UI:.72}
   private muted=false
   private paused=false
+  private resumeTimer?: ReturnType<typeof setTimeout>
   private hidden=false
   private dead=false
   private seq=0
@@ -48,8 +49,20 @@ export class AudioManager {
     window.addEventListener('pagehide',this.hide)
     window.addEventListener('pageshow',this.show)
   }
-  private hide=()=>{this.hidden=true;this.stopAll();this.release();void this.ctx?.suspend().catch(()=>{})}
-  private show=()=>{this.hidden=document.hidden;if(!this.hidden && !this.paused)void this.resumeContext()}
+  private hide = () => {
+    clearTimeout(this.resumeTimer)
+    if (this.hidden) return
+    this.hidden = true
+    this.stopAll()
+    this.release()
+    void this.ctx?.suspend().catch(() => {})
+  }
+  private show = () => {
+    if (!this.hidden || document.hidden) return
+    this.hidden = false
+    // Enter the native audio session outside pageshow; a second hide cancels it.
+    this.resumeTimer = setTimeout(() => { void this.resumeContext() }, 0)
+  }
   private visibility=()=>{if(document.hidden)this.hide();else this.show()}
   private async resumeContext(){
     try{
@@ -299,6 +312,7 @@ export class AudioManager {
   async dispose(){
     this.dead=true;this.stopAll();this.release()
     document.removeEventListener('visibilitychange',this.visibility)
+    clearTimeout(this.resumeTimer)
     window.removeEventListener('pagehide',this.hide);window.removeEventListener('pageshow',this.show)
     for(const gain of this.gains.values())gain.disconnect()
     this.gains.clear();this.master?.disconnect();this.master=undefined

@@ -80,11 +80,7 @@ export class BattleView {
       foe.bar.setScale(enemy.hp / ENEMY_TYPES[enemy.kind].maxHP,1)
     }
     for (const [id,foe] of this.foes) {
-      const base = foe.kind + '-anim'
-      const key = this.art?.texture(base) ?? base
-      if (foe.sprite.texture.key !== key) {
-        foe.sprite.setTexture(key, foe.sprite.frame.name).setDisplaySize(55, 38)
-      }
+      this.bindTexture(foe)
       if (!live.has(id) && foe.fall === null) {
         foe.hp = 0
         foe.bar.setScale(0,1)
@@ -95,6 +91,18 @@ export class BattleView {
         this.foes.delete(id)
       }
     }
+  }
+
+  private bindTexture(foe: Foe) {
+    const base = foe.kind + '-anim'
+    const key = this.art?.texture(base) ?? base
+    if (foe.sprite.texture.key !== key) {
+      foe.sprite.setTexture(key, foe.sprite.frame.name).setDisplaySize(55, 38)
+    }
+  }
+
+  refreshArt() {
+    for (const foe of this.foes.values()) this.bindTexture(foe)
   }
 
   paint(t: number, still: boolean) {

@@ -32,7 +32,7 @@ export function presentationDiagnostics() {
       trackedBytes: candidateCacheBytes + sharedAudioBytes + viewportBytes + sourceBytes,
     },
     mode: presentationMode(),
-    features: Object.fromEntries((['actors', 'scene', 'audio', 'art'] as const).map(k => [k, featureEnabled(k)])),
+    features: Object.fromEntries((['actors', 'scene', 'audio', 'art', 'effects'] as const).map(k => [k, featureEnabled(k)])),
     resources,
   }
 }

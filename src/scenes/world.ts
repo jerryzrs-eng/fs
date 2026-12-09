@@ -153,6 +153,8 @@ class ShelterScene extends Phaser.Scene {
   private captions?: RoomCaptions
   private chunks!: RoomChunks
   private chunkLayer!: Phaser.GameObjects.Container
+  private nextChunkBakeAt = 0
+  private lastReconciled?: PresentationState
   private cameraMovedAt = -Infinity
   private previousProjection = ''
   private directScene = false
@@ -199,6 +201,7 @@ class ShelterScene extends Phaser.Scene {
   private raidView!: RaidPresentation
   private placing: PresentationKind | null = null
   private carrying: { id: string; position: Point } | null = null
+  private lastSyncAt = 0
   private syncNext = 0
   private debugNext = 0
   private animClock = 0
@@ -365,10 +368,19 @@ class ShelterScene extends Phaser.Scene {
       this.project()
     })
     const unregister = registerResources('scene', () => this.resourceStats())
+    let wakeFrame = 0
     const onHide = () => {
+      cancelAnimationFrame(wakeFrame)
+      if (this.hiddenAt !== null) return
+      this.hiddenAt = performance.now()
+      // Scene.update alone cannot stop Phaser's independent Canvas render pass.
+      this.game.loop.sleep()
       this.raidView.resetMotion()
       // Rebind any live sprites to their baseline textures before releasing their bitmaps.
-      if (this.environmentArt.suspend()) this.sync()
+      if (this.environmentArt.suspend()) {
+        for (const { view } of this.chambers.values()) view.refreshArt()
+        this.environmentArt.trim()
+      }
       if (this.sceneV2) {
         this.chunks.clear()
         for (const { view } of this.chambers.values()) view.releaseFirePool()
@@ -376,12 +388,11 @@ class ShelterScene extends Phaser.Scene {
         this.backdropDirty = true
       }
       this.actorRenderer.release()
-      if (this.hiddenAt === null) this.hiddenAt = performance.now()
       this.lastFrameNow = 0
       this.clearCarry()
     }
     const onShow = () => {
-      if (document.hidden) return
+      if (document.hidden || this.hiddenAt === null) return
       this.raidView.resetMotion()
       this.environmentArt.resume()
       this.lastFrameNow = performance.now()
@@ -392,11 +403,15 @@ class ShelterScene extends Phaser.Scene {
           this.animClock += Math.min(away, 60_000)
         }
       }
-      if (this.game.loop && !this.game.loop.running) this.game.loop.wake()
       if (this.scene.isPaused()) this.scene.resume()
       this.syncNext = 0
       this.backdropDirty = true
       this.debugNext = 0
+      // TimeStep.wake() performs a synchronous game tick, including the Canvas
+      // render. Start it on a visible frame after the lifecycle event returns.
+      wakeFrame = requestAnimationFrame(() => {
+        if (!document.hidden && this.hiddenAt === null && !this.game.loop.running) this.game.loop.wake()
+      })
       for (const walker of this.people.values()) {
         if (walker.image.visible && !this.still) {
           if (walker.image.anims.isPaused) walker.image.anims.resume()
@@ -408,7 +423,9 @@ class ShelterScene extends Phaser.Scene {
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('pagehide', onHide)
     window.addEventListener('pageshow', onShow)
+    if (document.hidden) onHide()
     this.unbindVisibility = () => {
+      cancelAnimationFrame(wakeFrame)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pagehide', onHide)
       window.removeEventListener('pageshow', onShow)
@@ -1001,6 +1018,7 @@ class ShelterScene extends Phaser.Scene {
 
   private sync() {
     const st = readState(this.control)
+    this.lastReconciled = st
     this.raidView.sync(st, this.animClock)
     this.environmentArt.sync(st)
     let changedRooms = false
@@ -1027,7 +1045,7 @@ class ShelterScene extends Phaser.Scene {
       this.combatRoomIds.add(raidRoom)
     }
     for (const room of st.rooms) {
-      const key = [this.environmentArt.texture(room.kind), room.x, room.y, room.level, room.size].join('.')
+      const key = [room.kind, room.x, room.y, room.level, room.size].join('.')
       let entry = this.chambers.get(room.id)
       if (!entry || entry.key !== key) {
         if (entry) {
@@ -1053,7 +1071,7 @@ class ShelterScene extends Phaser.Scene {
       const lightingChanged = entry.view.status(room, !this.cut.has(room.id), incident, trainingActive,
         fighting, this.animClock, this.still, medicalSpace, this.sceneV2, room.id === raidRoom)
       if (this.sceneV2 && !entry.view.root.visible) entry.view.stepTimers(0, true)
-      if (lightingChanged) {
+      if (entry.view.refreshArt() || lightingChanged) {
         this.chunks.invalidate(entry.view)
         this.backdropDirty = true
       }
@@ -1720,7 +1738,13 @@ class ShelterScene extends Phaser.Scene {
     const dt = this.still ? 0 : clamp(rawDelta, 0, 500)
     this.animClock += dt
     if (now >= this.syncNext) {
-      this.sync()
+      // The controller publishes fresh snapshots. Reconcile a large scene on a new
+      // snapshot, explicit visual invalidation or the one-second timer for notices.
+      if (!this.sceneV2 || this.chambers.size < 24 || this.syncNext === 0 ||
+          readState(this.control) !== this.lastReconciled || now - this.lastSyncAt >= 1000) {
+        this.sync()
+        this.lastSyncAt = now
+      }
       this.syncNext = now + 150
     }
     if (this.sceneV2) this.detail.sample(this.z, rawDelta)
@@ -1729,9 +1753,11 @@ class ShelterScene extends Phaser.Scene {
     const moving = this.sceneV2 && this.chambers.size >= 24 && now - this.cameraMovedAt < 220
     this.skyFill.setVisible(moving)
     if (moving) {
+      const canBake = now >= this.nextChunkBakeAt
+      if (canBake) this.nextChunkBakeAt = now + (this.detail.pressure ? 100 : 32)
       this.chunks.draw(this.activeRooms, this.detail.band === 'overview' ? 1 :
         Math.min(this.artDensity, Math.max(1, Math.ceil(this.foreground.scaleX * this.z))),
-        3 - this.detail.pressure)
+        canBake ? 1 : 0)
       this.chunkLayer.setVisible(true)
       this.backdropSource.setVisible(true)
       this.backdrop.setVisible(false)
@@ -1756,7 +1782,7 @@ class ShelterScene extends Phaser.Scene {
       if (now - this.detailUpdatedAt >= interval || this.still) {
         const elapsed = this.still ? 0 : Math.min(500, now - this.detailUpdatedAt)
         this.detailUpdatedAt = now
-        let decorations = this.detail.decorationLimit
+        let decorations = featureEnabled('effects') ? this.detail.decorationLimit : 0
         for (const room of this.activeRooms) {
           room.stepTimers(elapsed, this.still)
           if (room.hasFireEffects) {
@@ -1795,7 +1821,7 @@ class ShelterScene extends Phaser.Scene {
     }
     let particles = 0
     for (const { view } of this.chambers.values()) particles += view.smokeAndEmberCount
-    return { ...this.chunks.stats, sharedCaptions: this.captions?.count ?? 0, sourceTextureBytes: sourceBytes,
+    return { ...this.chunks.stats, loopRunning: this.game.loop.running, suspended: this.hiddenAt !== null, sharedCaptions: this.captions?.count ?? 0, sourceTextureBytes: sourceBytes,
       textureCount: textures.length, viewportBytes: this.backdrop.width * this.backdrop.height * 4,
       canvasBytes: this.game.canvas.width * this.game.canvas.height * 4,
       visibleRooms: this.activeRooms.length, rooms: this.chambers.size, smokeAndEmbers: particles,

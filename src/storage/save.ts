@@ -41,11 +41,14 @@ function openDatabase(name: string): Promise<IDBDatabase> {
 async function withSlots<T>(
   name: string,
   mode: IDBTransactionMode,
-  operation: (slots: Slots, store: IDBObjectStore) => T
+  operation: (slots: Slots, store: IDBObjectStore) => T,
+  observe?: (phase: string) => void
 ): Promise<T> {
+  observe?.('opening')
   const database = await openDatabase(name)
   try {
     return await new Promise<T>((resolve, reject) => {
+      observe?.('reading-slots')
       const transaction = database.transaction(STORE, mode)
       const store = transaction.objectStore(STORE)
       const current = store.get('current')
@@ -57,6 +60,7 @@ async function withSlots<T>(
         try {
           const version = revision.result === undefined ? 0 : revision.result
           if (!Number.isSafeInteger(version) || version < 0) throw new SaveCorruptionError('存档修订号损坏')
+          observe?.(mode === 'readwrite' ? 'writing-slots' : 'reading-slots')
           result = operation({ current: current.result, backup: backup.result, revision: version }, store)
         } catch (error) {
           failure = error
@@ -84,7 +88,7 @@ function readSlot(slot: unknown): State | null {
 }
 
 /** One instance per active game client. Writes compare the last loaded revision. */
-export function createSaveStore(databaseName = 'ridgepost-shelter') {
+export function createSaveStore(databaseName = 'ridgepost-shelter', observe?: (phase: string) => void) {
   let expectedRevision: number | undefined
   let tail = Promise.resolve()
 
@@ -99,7 +103,7 @@ export function createSaveStore(databaseName = 'ridgepost-shelter') {
 
   function loadGame(): Promise<{ state: State | null; recovered: boolean }> {
     return sequence(async () => {
-      const slots = await withSlots(databaseName, 'readonly', (value) => value)
+      const slots = await withSlots(databaseName, 'readonly', (value) => value, observe)
       expectedRevision = slots.revision
       const state = readSlot(slots.current)
       if (state) return { state, recovered: false }
@@ -127,7 +131,7 @@ export function createSaveStore(databaseName = 'ridgepost-shelter') {
         store.put(current, 'current')
         store.put(next, 'revision')
         return next
-      })
+      }, observe)
       expectedRevision = revision
     })
   }

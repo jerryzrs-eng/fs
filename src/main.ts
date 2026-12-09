@@ -1,5 +1,6 @@
 import { RULES } from './config/balance'
 import { gameAudio } from './presentation/audio/game-audio'
+import { presentationMode } from './presentation/mode'
 import { presentationDiagnostics } from './presentation/resources'
 import type { Action, Controller, State } from './core/types'
 import { raidCommit } from './systems/raid-events'
@@ -53,8 +54,16 @@ function recoveryScreen(message: string, actions: Record<string, () => void>) {
 }
 
 async function start() {
+  const query = new URLSearchParams(location.search)
+  const diagnostics = query.get('diagnostics') === '1' || query.get('qa') === '1'
+  let idbPhase = 'idle'
+  let lastWriteError = ''
+  let lastWriteMs = 0
+  let lastPulse = performance.now()
+  let pulseDelay = 0
   const { loadGame, saveGame } = createSaveStore(
-    import.meta.env.MODE === 'test-console' ? 'ridgepost-shelter-test-console' : undefined
+    import.meta.env.MODE === 'test-console' ? 'ridgepost-shelter-test-console' : undefined,
+    diagnostics ? phase => { idbPhase = phase } : undefined
   )
   let loaded
   try {
@@ -86,6 +95,8 @@ async function start() {
   const awaySeconds = Math.floor((Date.now() - state.lastTick) / 1000)
   advance(state, Date.now(), true)
   await saveGame(state)
+  let persistedTick = state.lastTick
+  idbPhase = 'idle'
   gameAudio.start(state)
   let blocked = false,
     suspended = document.hidden
@@ -118,11 +129,21 @@ async function start() {
   }
   async function write(next: State) {
     if (blocked) throw new SaveConflictError()
+    const began = diagnostics ? performance.now() : 0
+    if (diagnostics) idbPhase = 'encoding'
     try {
       await saveGame(next)
+      persistedTick = next.lastTick
+      lastWriteError = ''
     } catch (error) {
+      if (diagnostics) lastWriteError = errorText(error)
       saveError(error)
       throw error
+    } finally {
+      if (diagnostics) {
+        idbPhase = 'idle'
+        lastWriteMs = performance.now() - began
+      }
     }
   }
   // A failed wake write must still apply the offline limit on the next attempt.
@@ -261,10 +282,22 @@ async function start() {
     Object.defineProperty(window, '__shelterSnapshot', { value: () => structuredClone(state) })
   }
   Object.defineProperty(window, '__presentationDiagnostics', { value: presentationDiagnostics })
+  if (diagnostics) Object.defineProperty(window, '__clockDiagnostics', { value: () => ({
+    wall: Date.now(), lastTick: state.lastTick, persistedTick, visibility: document.visibilityState,
+    mode: presentationMode(), suspended, blocked, pending, idbPhase, lastWriteMs, lastWriteError,
+    pulseDelay, sincePulseMs: performance.now() - lastPulse,
+    raid: state.raid && { phase: state.raid.phase, room: state.raid.roomId, target: state.raid.targetId,
+      remaining: state.raid.remaining, enemies: state.raid.enemies.length },
+  }) })
   startup.hidden = true
   if (loaded.recovered) shell.toast('已从上一次有效备份恢复前哨')
   else if (awaySeconds >= 60) shell.toast('欢迎回来，离线期间的库存和生产已结算')
   window.setInterval(() => {
+    if (diagnostics) {
+      const pulse = performance.now()
+      pulseDelay = Math.max(0, pulse - lastPulse - 1000)
+      lastPulse = pulse
+    }
     if (suspended || document.hidden || pending || blocked) return
     const at = Date.now()
     void inOrder(async () => {
