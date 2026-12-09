@@ -1,0 +1,76 @@
+name: Independent v033 round-two acceptance
+on:
+  push:
+    branches: [research/v033-round2-independent-acceptance]
+    paths: [research/v033-round2/PROTOCOL.md]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [v2-1, v2-2, v2-3, classic, equipment]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a5566ce5b84e0937e1c8e326aec9a2ef4fc92393
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Prepare exact reference and WebKit
+        run: |
+          git fetch --no-tags --depth=1 origin 69cbe47b533dc800a76d87276bfd4cb0baf1589b 2bef967ad241ec2396b1910d8ae3d8a83394270e
+          echo '137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d  delivery/ridgepost-v0.3.3-production.zip' | sha256sum -c -
+          npm ci
+          npx playwright install --with-deps webkit
+          sudo apt-get install -y fonts-noto-cjk
+          mkdir -p "$RUNNER_TEMP/da"
+          bash scripts/presentation-bench/webkit-host.sh start "$RUNNER_TEMP/da/host"
+      - name: Run fixed case
+        env:
+          SAMPLE: ${{ matrix.case }}
+          WEBKIT_FORCE_COMPLEX_TEXT: '1'
+        run: |
+          out="$RUNNER_TEMP/da"
+          if [ "$SAMPLE" != equipment ]; then
+            mode=v2
+            if [ "$SAMPLE" = classic ]; then mode=classic; fi
+            python3 scripts/presentation-bench/da-replay.py soak "$out" --minutes 15 --mode "$mode"
+            exit
+          fi
+          npm run build
+          # Keep the two builds from sharing a service worker or a browser profile.
+          mv dist "$RUNNER_TEMP/head-build"
+          python3 -m zipfile -e delivery/ridgepost-v0.3.3-production.zip "$RUNNER_TEMP/archive-build"
+          status=0
+          for row in head-v2 archive-v2 archive-classic; do
+            case "$row" in
+              head-v2) build=head-build; mode=v2 ;;
+              archive-v2) build=archive-build; mode=v2 ;;
+              archive-classic) build=archive-build; mode=classic ;;
+            esac
+            cp -R "$RUNNER_TEMP/$build" dist
+            mkdir -p "$out/$row"
+            sha256sum dist/assets/index-*.js > "$out/$row/bundle.sha256"
+            set +e
+            PRESENTATION_UNDER_TEST="$mode" npx playwright test 'equipment.spec.ts:71' --project=landscape-webkit --workers=1 --retries=0 --reporter=line --output="$out/$row/traces" >"$out/$row/test.log" 2>&1
+            code=$?
+            set -e
+            echo "$code" > "$out/$row/exit-code.txt"
+            if [ "$code" -ne 0 ]; then status=1; fi
+            mv dist "$RUNNER_TEMP/used-$row"
+          done
+          exit "$status"
+      - if: always()
+        run: test ! -f "$RUNNER_TEMP/da/host/start" || bash scripts/presentation-bench/webkit-host.sh finish "$RUNNER_TEMP/da/host"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: da-r2-${{ matrix.case }}
+          path: ${{ runner.temp }}/da/
+          if-no-files-found: error
