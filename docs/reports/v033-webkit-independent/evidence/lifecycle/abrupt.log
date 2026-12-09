@@ -1,0 +1,60 @@
+Traceback (most recent call last):
+  File "C:\Users\jerry\AppData\Local\Temp\tmpfv6wefij\run.py", line 71, in <module>
+    stop_tree(proc);proc.wait();codes[op]='intentional termination after commit';break
+    ~~~~~~~~~^^^^^^
+  File "C:\Users\jerry\AppData\Local\Temp\tmpfv6wefij\run.py", line 48, in stop_tree
+    terminate(proc.pid)
+    ~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\jerry\AppData\Local\Temp\tmpfv6wefij\run.py", line 46, in terminate
+    try: os.kill(pid,signal.SIGKILL)
+                     ^^^^^^^^^^^^^^
+AttributeError: module 'signal' has no attribute 'SIGKILL'. Did you mean: 'SIGILL'?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+  File "C:\Program Files\WorkBuddy\versions\5.12.3\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\sitecustomize.py", line 1427, in _safe_remove
+    return _orig_remove(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\jerry\\AppData\\Local\\Temp\\v033-followup-wk4oib5x\\profile-abrupt\\Databases\\IndexedDB\\v1\\http_127.0.0.1_63806\\17DFAD3BB0C59C0A77BECA4D2298C5E6F66A66A11E03C5EE0AF349036254B04F\\IndexedDB.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\jerry\AppData\Local\Temp\tmpfv6wefij\run.py", line 49, in <module>
+    with tempfile.TemporaryDirectory(prefix='v033-followup-') as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WorkBuddy\versions\5.12.3\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\sitecustomize.py", line 1511, in _safe_shutil_rmtree
+    return _orig_shutil_rmtree(
+        path, ignore_errors=ignore_errors, onerror=onerror, **kwargs
+    )
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WorkBuddy\versions\5.12.3\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\sitecustomize.py", line 1427, in _safe_remove
+    return _orig_remove(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\jerry\\AppData\\Local\\Temp\\v033-followup-wk4oib5x\\profile-abrupt\\Databases\\IndexedDB\\v1\\http_127.0.0.1_63806\\17DFAD3BB0C59C0A77BECA4D2298C5E6F66A66A11E03C5EE0AF349036254B04F\\IndexedDB.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\jerry\WorkBuddy\2026-11-25-07-47-19\v033-replay-src\scripts\presentation-bench\da-replay.py", line 48, in <module>
+    subprocess.run(['python3',script,tree,output,args.method],env=env,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jerry\.workbuddy\binaries\python\versions\3.13.12\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', WindowsPath('C:/Users/jerry/AppData/Local/Temp/tmpfv6wefij/run.py'), WindowsPath('C:/Users/jerry/WorkBuddy/2026-11-25-07-47-19/v033-replay-src'), WindowsPath('C:/Users/jerry/WorkBuddy/2026-11-25-07-47-19/v033-webkit-audit/independent-run/abrupt'), 'abrupt']' returned non-zero exit status 1.

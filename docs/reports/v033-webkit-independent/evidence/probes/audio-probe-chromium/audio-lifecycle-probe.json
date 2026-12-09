@@ -1,0 +1,577 @@
+{
+  "engine": "chromium",
+  "errors": [],
+  "steps": [
+    {
+      "step": "clicked",
+      "patched": true,
+      "created": 1,
+      "closed": 0,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "running"
+      ],
+      "draws": 61979,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 7956248,
+        "reservedBytes": 0,
+        "buffers": 3,
+        "voices": 3,
+        "nodes": 12,
+        "initMs": 62.59999990463257,
+        "decodeMs": 157.09999990463257,
+        "decodes": 7,
+        "loading": 0,
+        "pending": 0,
+        "played": 8,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 3,
+        "music.daily": 1,
+        "music.combat": 1,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000002128,
+        "lastTick": 1800000001000,
+        "persistedTick": 1800000001000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 3.299999713897705,
+        "lastWriteError": "",
+        "pulseDelay": 150.69999980926514,
+        "sincePulseMs": 841,
+        "raid": null
+      }
+    },
+    {
+      "step": "unlocked",
+      "patched": true,
+      "created": 1,
+      "closed": 0,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "running"
+      ],
+      "draws": 62933,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 7956248,
+        "reservedBytes": 0,
+        "buffers": 3,
+        "voices": 3,
+        "nodes": 12,
+        "initMs": 62.59999990463257,
+        "decodeMs": 157.09999990463257,
+        "decodes": 7,
+        "loading": 0,
+        "pending": 0,
+        "played": 8,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 3,
+        "music.daily": 1,
+        "music.combat": 1,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000002152,
+        "lastTick": 1800000001000,
+        "persistedTick": 1800000001000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 3.299999713897705,
+        "lastWriteError": "",
+        "pulseDelay": 150.69999980926514,
+        "sincePulseMs": 865.0999999046326,
+        "raid": null
+      }
+    },
+    {
+      "step": "hidden",
+      "patched": true,
+      "created": 1,
+      "closed": 1,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "closed"
+      ],
+      "draws": 0,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "suspended",
+        "decodedBytes": 0,
+        "reservedBytes": 0,
+        "buffers": 0,
+        "voices": 0,
+        "nodes": 0,
+        "initMs": 62.59999990463257,
+        "decodeMs": 157.09999990463257,
+        "decodes": 7,
+        "loading": 0,
+        "pending": 0,
+        "played": 8,
+        "failed": 0,
+        "contextState": "absent",
+        "music": "",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 3,
+        "music.daily": 1,
+        "music.combat": 1,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": false,
+        "suspended": true
+      },
+      "clock": {
+        "wall": 1800000003579,
+        "lastTick": 1800000002000,
+        "persistedTick": 1800000002000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": true,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 6.099999904632568,
+        "lastWriteError": "",
+        "pulseDelay": 6.299999713897705,
+        "sincePulseMs": 407.80000019073486,
+        "raid": null
+      }
+    },
+    {
+      "step": "after-synthetic-wake",
+      "wakeMs": 627,
+      "patched": true,
+      "created": 2,
+      "closed": 1,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "closed",
+        "running"
+      ],
+      "draws": 26408,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 1058400,
+        "reservedBytes": 5839460,
+        "buffers": 1,
+        "voices": 2,
+        "nodes": 10,
+        "initMs": 0.40000009536743164,
+        "decodeMs": 249.5999994277954,
+        "decodes": 10,
+        "loading": 1,
+        "pending": 1,
+        "played": 13,
+        "failed": 0,
+        "contextState": "running",
+        "music": "",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 7,
+        "music.daily": 1,
+        "music.combat": 2,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000004205,
+        "lastTick": 1800000004000,
+        "persistedTick": 1800000004000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 5.599999904632568,
+        "lastWriteError": "",
+        "pulseDelay": 0,
+        "sincePulseMs": 36.39999961853027,
+        "raid": null
+      }
+    },
+    {
+      "step": "wake-clicked",
+      "patched": true,
+      "created": 2,
+      "closed": 1,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "closed",
+        "running"
+      ],
+      "draws": 50607,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 6897848,
+        "reservedBytes": 0,
+        "buffers": 2,
+        "voices": 3,
+        "nodes": 12,
+        "initMs": 0.40000009536743164,
+        "decodeMs": 291.7999997138977,
+        "decodes": 11,
+        "loading": 0,
+        "pending": 0,
+        "played": 14,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 7,
+        "music.daily": 1,
+        "music.combat": 3,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000005023,
+        "lastTick": 1800000004000,
+        "persistedTick": 1800000004000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 5.599999904632568,
+        "lastWriteError": "",
+        "pulseDelay": 0,
+        "sincePulseMs": 853.6999998092651,
+        "raid": null
+      }
+    },
+    {
+      "step": "trusted-unlock",
+      "patched": true,
+      "created": 2,
+      "closed": 1,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "CANVAS"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "CANVAS"
+        }
+      ],
+      "contexts": [
+        "closed",
+        "running"
+      ],
+      "draws": 50607,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "running",
+        "decodedBytes": 6897848,
+        "reservedBytes": 0,
+        "buffers": 2,
+        "voices": 3,
+        "nodes": 12,
+        "initMs": 0.40000009536743164,
+        "decodeMs": 291.7999997138977,
+        "decodes": 11,
+        "loading": 0,
+        "pending": 0,
+        "played": 14,
+        "failed": 0,
+        "contextState": "running",
+        "music": "music.combat",
+        "ui.click": 2,
+        "ambient.shelter": 1,
+        "ambient.lift": 7,
+        "music.daily": 1,
+        "music.combat": 3,
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000005026,
+        "lastTick": 1800000004000,
+        "persistedTick": 1800000004000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 5.599999904632568,
+        "lastWriteError": "",
+        "pulseDelay": 0,
+        "sincePulseMs": 857.2999997138977,
+        "raid": null
+      }
+    }
+  ],
+  "pass": true
+}

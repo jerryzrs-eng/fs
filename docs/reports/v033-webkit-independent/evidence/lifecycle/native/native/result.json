@@ -1,0 +1,12 @@
+{
+  "head": "fb24448478185e31b5561c63f62c69e797c2ac4a",
+  "archiveSha256": "137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d",
+  "fixtureSha256": "794c290984bc7bc367204559930c3dc9cbda46c706c90114045258525a3fc997",
+  "variant": "native",
+  "exit": {
+    "run": 0,
+    "cold": 0
+  },
+  "webkitComplexText": null,
+  "webkitBinary": null
+}

@@ -1,0 +1,228 @@
+{
+  "engine": "webkit",
+  "errors": [],
+  "steps": [
+    {
+      "step": "no-audio-environment",
+      "created": 0,
+      "closed": 0,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        }
+      ],
+      "contexts": [],
+      "draws": 6190,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "locked",
+        "decodedBytes": 0,
+        "reservedBytes": 0,
+        "buffers": 0,
+        "voices": 0,
+        "nodes": 0,
+        "initMs": 0,
+        "decodeMs": 0,
+        "decodes": 0,
+        "loading": 0,
+        "pending": 0,
+        "played": 0,
+        "failed": 0,
+        "contextState": "absent",
+        "music": "",
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000002201,
+        "lastTick": 1800000001000,
+        "persistedTick": 1800000001000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 88,
+        "lastWriteError": "",
+        "pulseDelay": 206,
+        "sincePulseMs": 688,
+        "raid": null
+      }
+    },
+    {
+      "step": "hidden",
+      "created": 0,
+      "closed": 0,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        }
+      ],
+      "contexts": [],
+      "draws": 0,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "locked",
+        "decodedBytes": 0,
+        "reservedBytes": 0,
+        "buffers": 0,
+        "voices": 0,
+        "nodes": 0,
+        "initMs": 0,
+        "decodeMs": 0,
+        "decodes": 0,
+        "loading": 0,
+        "pending": 0,
+        "played": 0,
+        "failed": 0,
+        "contextState": "absent",
+        "music": "",
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": false,
+        "suspended": true
+      },
+      "clock": {
+        "wall": 1800000003638,
+        "lastTick": 1800000002000,
+        "persistedTick": 1800000002000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": true,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 118,
+        "lastWriteError": "",
+        "pulseDelay": 12,
+        "sincePulseMs": 113,
+        "raid": null
+      }
+    },
+    {
+      "step": "after-synthetic-wake",
+      "wakeMs": 624,
+      "created": 0,
+      "closed": 0,
+      "resumed": 0,
+      "events": [
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "svg"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "target": "SPAN"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "target": "SPAN"
+        }
+      ],
+      "contexts": [],
+      "draws": 23347,
+      "audio": {
+        "maxDecodedBytes": 33554432,
+        "maxVoices": 12,
+        "maxLoads": 4,
+        "state": "locked",
+        "decodedBytes": 0,
+        "reservedBytes": 0,
+        "buffers": 0,
+        "voices": 0,
+        "nodes": 0,
+        "initMs": 0,
+        "decodeMs": 0,
+        "decodes": 0,
+        "loading": 0,
+        "pending": 0,
+        "played": 0,
+        "failed": 0,
+        "contextState": "absent",
+        "music": "",
+        "throttled": 0,
+        "dropped": 0,
+        "stolen": 0
+      },
+      "scene": {
+        "loopRunning": true,
+        "suspended": false
+      },
+      "clock": {
+        "wall": 1800000004262,
+        "lastTick": 1800000003000,
+        "persistedTick": 1800000003000,
+        "visibility": "visible",
+        "mode": "v2",
+        "suspended": false,
+        "blocked": false,
+        "pending": 0,
+        "idbPhase": "idle",
+        "lastWriteMs": 164,
+        "lastWriteError": "",
+        "pulseDelay": 12,
+        "sincePulseMs": 737,
+        "raid": null
+      }
+    }
+  ],
+  "noAudio": true,
+  "pass": true
+}

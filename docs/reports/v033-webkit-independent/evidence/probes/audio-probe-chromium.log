@@ -1,0 +1,71 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "step": "clicked",
+      "created": 1,
+      "closed": 0,
+      "draws": 61979,
+      "audio": "running",
+      "contextState": "running",
+      "voices": 3,
+      "loopRunning": true,
+      "tick": 1800000001000
+    },
+    {
+      "step": "unlocked",
+      "created": 1,
+      "closed": 0,
+      "draws": 62933,
+      "audio": "running",
+      "contextState": "running",
+      "voices": 3,
+      "loopRunning": true,
+      "tick": 1800000001000
+    },
+    {
+      "step": "hidden",
+      "created": 1,
+      "closed": 1,
+      "draws": 0,
+      "audio": "suspended",
+      "contextState": "absent",
+      "voices": 0,
+      "loopRunning": false,
+      "tick": 1800000002000
+    },
+    {
+      "step": "after-synthetic-wake",
+      "created": 2,
+      "closed": 1,
+      "draws": 26408,
+      "audio": "running",
+      "contextState": "running",
+      "voices": 2,
+      "loopRunning": true,
+      "tick": 1800000004000
+    },
+    {
+      "step": "wake-clicked",
+      "created": 2,
+      "closed": 1,
+      "draws": 50607,
+      "audio": "running",
+      "contextState": "running",
+      "voices": 3,
+      "loopRunning": true,
+      "tick": 1800000004000
+    },
+    {
+      "step": "trusted-unlock",
+      "created": 2,
+      "closed": 1,
+      "draws": 50607,
+      "audio": "running",
+      "contextState": "running",
+      "voices": 3,
+      "loopRunning": true,
+      "tick": 1800000004000
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "step": "no-audio-environment",
+      "created": 0,
+      "closed": 0,
+      "draws": 6190,
+      "audio": "locked",
+      "contextState": "absent",
+      "voices": 0,
+      "loopRunning": true,
+      "tick": 1800000001000
+    },
+    {
+      "step": "hidden",
+      "created": 0,
+      "closed": 0,
+      "draws": 0,
+      "audio": "locked",
+      "contextState": "absent",
+      "voices": 0,
+      "loopRunning": false,
+      "tick": 1800000002000
+    },
+    {
+      "step": "after-synthetic-wake",
+      "created": 0,
+      "closed": 0,
+      "draws": 23347,
+      "audio": "locked",
+      "contextState": "absent",
+      "voices": 0,
+      "loopRunning": true,
+      "tick": 1800000003000
+    }
+  ]
+}

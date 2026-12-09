@@ -1,0 +1,2 @@
+Dec 09 13:57:49 runnervmdxvd2 kernel: traps: WPEWebProcess[6174] trap invalid opcode ip:7fd237ac8169 sp:7fffef78c500 error:0 in libWPEWebKit-2.0.so.1.7.0[56c8169,7fd232bd0000+548f000]
+Dec 09 14:02:59 runnervmdxvd2 kernel: SkiaGPUWorker[8214]: segfault at 7f307f64071c ip 00007f307f64071c sp 00007f1fdfffead0 error 14 likely on CPU 0 (core 0, socket 0)

@@ -1,0 +1,20 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 8/8   #P:4
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+   WPEWebProcess-6174    [002] d..1.   183.904131: signal_generate: sig=4 errno=0 code=2 comm=WPEWebProcess pid=6174 grp=0 res=0
+   SkiaGPUWorker-8214    [000] d..1.   493.853990: signal_generate: sig=11 errno=0 code=1 comm=SkiaGPUWorker pid=8214 grp=0 res=0
+   SkiaGPUWorker-8214    [000] d..1.   493.854025: signal_generate: sig=11 errno=0 code=1 comm=SkiaGPUWorker pid=8214 grp=0 res=0
+            node-5588    [001] d..2.   997.304813: signal_generate: sig=9 errno=0 code=0 comm=esbuild pid=5639 grp=1 res=0
+            node-5588    [001] dl.2.   997.304855: signal_generate: sig=9 errno=0 code=0 comm=node pid=5631 grp=1 res=0
+            node-5588    [001] dl.2.   997.304860: signal_generate: sig=9 errno=0 code=0 comm=sh pid=5630 grp=1 res=0
+            node-5588    [001] dl.2.   997.304887: signal_generate: sig=9 errno=0 code=0 comm=npm run preview pid=5619 grp=1 res=0
+            node-5588    [001] dl.2.   997.304892: signal_generate: sig=9 errno=0 code=0 comm=sh pid=5618 grp=1 res=0

@@ -1,0 +1,193 @@
+{
+  "job": 148349906044,
+  "origin": "Ubuntu 24.04 GitHub runner, Playwright WebKit 2215",
+  "buildId": "8faf9134c0557d2d09f3d680f9c8b780498cf59b",
+  "elfSha256": "daa10258a2161710c7c1d6a3e3f7abe0a100a6f269c00f5843dcd0f7df46ec29",
+  "kernel": "Dec 09 13:57:49 runnervmdxvd2 kernel: traps: WPEWebProcess[6174] trap invalid opcode ip:7fd237ac8169 sp:7fffef78c500 error:0 in libWPEWebKit-2.0.so.1.7.0[56c8169,7fd232bd0000+548f000]\nDec 09 14:02:59 runnervmdxvd2 kernel: SkiaGPUWorker[8214]: segfault at 7f307f64071c ip 00007f307f64071c sp 00007f1fdfffead0 error 14 likely on CPU 0 (core 0, socket 0)\n",
+  "timeline": [
+    {
+      "at": "2026-12-09T13:57:47.189+00:00",
+      "type": "after",
+      "call": "call@842",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.248+00:00",
+      "type": "before",
+      "call": "call@844",
+      "method": "evaluateExpression",
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.260+00:00",
+      "type": "after",
+      "call": "call@844",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.287+00:00",
+      "type": "before",
+      "call": "call@846",
+      "method": "waitForSelector",
+      "selector": "#world",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.316+00:00",
+      "type": "after",
+      "call": "call@846",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.424+00:00",
+      "type": "before",
+      "call": "call@850",
+      "method": "waitForSelector",
+      "selector": "#world",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.489+00:00",
+      "type": "after",
+      "call": "call@850",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.497+00:00",
+      "type": "before",
+      "call": "call@854",
+      "method": "waitForSelector",
+      "selector": "#world",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.627+00:00",
+      "type": "after",
+      "call": "call@854",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.686+00:00",
+      "type": "before",
+      "call": "call@858",
+      "method": "click",
+      "selector": "button[data-view=\"people\"] >> nth=0",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.868+00:00",
+      "type": "after",
+      "call": "call@858",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.927+00:00",
+      "type": "before",
+      "call": "call@860",
+      "method": "expect",
+      "selector": "[data-action=\"close\"] >> nth=0",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.937+00:00",
+      "type": "after",
+      "call": "call@860",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:47.943+00:00",
+      "type": "before",
+      "call": "call@862",
+      "method": "click",
+      "selector": "[data-resident=\"p8\"] >> nth=0",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.177+00:00",
+      "type": "after",
+      "call": "call@862",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.189+00:00",
+      "type": "before",
+      "call": "call@864",
+      "method": "click",
+      "selector": "[data-slot=outfit]",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.665+00:00",
+      "type": "after",
+      "call": "call@864",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.669+00:00",
+      "type": "before",
+      "call": "call@866",
+      "method": "click",
+      "selector": "[data-action=return-item]",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.987+00:00",
+      "type": "after",
+      "call": "call@866",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:48.994+00:00",
+      "type": "before",
+      "call": "call@868",
+      "method": "evaluateExpression",
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:49.011+00:00",
+      "type": "after",
+      "call": "call@868",
+      "method": null,
+      "selector": null,
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:57:49.022+00:00",
+      "type": "before",
+      "call": "call@870",
+      "method": "click",
+      "selector": "button[data-view=\"people\"] >> nth=0",
+      "error": null
+    },
+    {
+      "at": "2026-12-09T13:58:12.414+00:00",
+      "type": "after",
+      "call": "call@870",
+      "method": null,
+      "selector": null,
+      "error": "Target page, context or browser has been closed"
+    }
+  ]
+}
