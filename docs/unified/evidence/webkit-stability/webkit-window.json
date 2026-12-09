@@ -1,0 +1,67 @@
+{
+  "engine": "webkit",
+  "method": "X11 window manager minimize/restore",
+  "before": {
+    "events": [],
+    "clock": {
+      "wall": 1800000004768,
+      "lastTick": 1800000003000,
+      "persistedTick": 1800000003000,
+      "visibility": "visible",
+      "mode": "v2",
+      "suspended": false,
+      "blocked": false,
+      "pending": 0,
+      "idbPhase": "idle",
+      "lastWriteMs": 133,
+      "lastWriteError": "",
+      "pulseDelay": 0,
+      "sincePulseMs": 843,
+      "raid": null
+    },
+    "scene": false,
+    "audio": "running"
+  },
+  "away": {
+    "events": [],
+    "clock": {
+      "wall": 1800000008952,
+      "lastTick": 1800000007000,
+      "persistedTick": 1800000007000,
+      "visibility": "visible",
+      "mode": "v2",
+      "suspended": false,
+      "blocked": false,
+      "pending": 0,
+      "idbPhase": "idle",
+      "lastWriteMs": 40,
+      "lastWriteError": "",
+      "pulseDelay": 0.9999999999990905,
+      "sincePulseMs": 1006,
+      "raid": null
+    },
+    "scene": false,
+    "audio": "running"
+  },
+  "back": {
+    "events": [],
+    "clock": {
+      "wall": 1800000010775,
+      "lastTick": 1800000010000,
+      "persistedTick": 1800000010000,
+      "visibility": "visible",
+      "mode": "v2",
+      "suspended": false,
+      "blocked": false,
+      "pending": 0,
+      "idbPhase": "idle",
+      "lastWriteMs": 69.00000000000182,
+      "lastWriteError": "",
+      "pulseDelay": 6,
+      "sincePulseMs": 769,
+      "raid": null
+    },
+    "scene": false,
+    "audio": "running"
+  }
+}

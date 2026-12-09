@@ -1,6 +1,6 @@
-# 岚谷前哨 · v0.3.3 外部入侵与前哨防御候选版
+# 岚谷前哨 · v0.3.3 统一集成候选版
 
-本分支通过 `npm ci`、`npm run build`、`npm run preview` 启动 v0.3.3 Classic。历史人口达到 10 人后，前台可能收到外袭预警。点警报可调守卫或换装，守卫自动迎敌，击退后到入口领取战果。[验收与录像](docs/evidence/v033-defense/README.md)
+统一候选在同一份 schema 6 存档上提供 Classic 和 Presentation V2。首次进入使用 Classic，打开「设置 → 表现层 → 游戏表现」可切换。两种模式都有经营与战斗音频。历史人口达到 10 后，留意地表预警，调派守卫、治疗伤员，击退后到入口领取战果。[完整交付、录像及报告](docs/unified/DELIVERY.md) · [基线与规则来源](docs/unified/INTEGRATION.md) · [覆盖升级和设备验收](docs/unified/WORKBUDDY.md)
 
 一款横屏游玩的单机地下避难所经营游戏。六名居民在山谷下面接手了发电站、餐厅和净水站。你可以拖动人手安排班次，手动收取资源，用建设券向两侧和深处扩建。停电会影响工房，加速可能引发需要调人处理的火情。游戏采用原创插画、简体中文界面和设备本地存档。
 
@@ -8,7 +8,7 @@
 
 ## 开始游玩
 
-以下下载包对应已验收的 v0.3.2。下载并解压 [Production 游玩包](delivery/ridgepost-v0.3.2-production.zip)；需要测试控制台时使用 [QA 测试包](delivery/ridgepost-v0.3.2-qa.zip)。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
+下载并解压 v0.3.3 [Production 游玩包](delivery/ridgepost-v0.3.3-production.zip)或带独立存档库的 [QA 测试包](delivery/ridgepost-v0.3.3-qa.zip)。QA 的测试控制台位于「设置 → 高级设置」。两个包分别解压到独立目录。在含 `index.html` 的目录运行下列命令，打开 [http://localhost:8300/](http://localhost:8300/)。Windows 可将 `python3` 换成 `py`。保持同一个端口即可继续本次本地进度。进入设置看到「离线资源已就绪」后，可停止服务并在同一浏览器重新打开该地址。
 
 ```sh
 python3 -m http.server 8300 --bind 127.0.0.1

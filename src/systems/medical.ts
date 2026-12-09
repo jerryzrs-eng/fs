@@ -1,5 +1,5 @@
 import { RULES } from '../config/balance'
-import type { Result, Room, State } from '../core/types'
+import type { Resident, Result, Room, State } from '../core/types'
 import { maxHP } from './metrics'
 import { note } from './shared'
 
@@ -40,14 +40,18 @@ export function care(state: State, action: { type: 'heal' | 'revive'; residentId
     state.medical.kits--
     person.hp += status.healHP
   } else {
-    state.resources.credits -= status.reviveCost
-    person.hp = status.reviveHP
-    if (person.adultAt !== null && person.adultAt <= state.lastTick) {
-      person.adultAt = null
-      note(state, person.name + ' 已成年，可分配岗位')
-    }
+    restoreResident(state, person, status.reviveCost, status.reviveHP)
   }
   const message = action.type === 'heal' ? person.name + ' 已接受治疗' : person.name + ' 已复活'
   note(state, message)
   return { ok: true, message }
+}
+
+export function restoreResident(state: State, person: Resident, cost: number, hp: number) {
+  state.resources.credits -= cost
+  person.hp = hp
+  if (person.adultAt !== null && person.adultAt <= state.lastTick) {
+    person.adultAt = null
+    note(state, person.name + ' 已成年，可分配岗位')
+  }
 }

@@ -1,6 +1,6 @@
 import { ENTRANCE_LEVELS, RAID, ROOM_TYPES, RULES } from '../config/balance'
 import type { Raid, Result, Room, State } from '../core/types'
-import { resolveCombatRound } from './combat'
+import { resolveCombatRound, type CombatHit } from './combat'
 import { receiveItem } from './equipment'
 import { connected } from './layout'
 import { capacity, staff } from './metrics'
@@ -168,13 +168,13 @@ function stepMovement(state: State, raid: Raid) {
   if (--raid.remaining === 0) enterRoom(state, raid, target)
 }
 
-function stepRoom(state: State, raid: Raid) {
+function stepRoom(state: State, raid: Raid, hits?: CombatHit[]) {
   const room = state.rooms.find(r => r.id === raid.roomId)!
   const guards = staff(state, room).filter(canRescue)
   raid.remaining--
   // First give reinforcements a full round to arrive. Read holders and positions anew each round.
   if ((RAID.roomSeconds - raid.remaining) % RULES.combat.roundSeconds === 0) {
-    resolveCombatRound(state, guards, raid.enemies)
+    resolveCombatRound(state, guards, raid.enemies, hits)
     for (const guard of guards) {
       if (guard.hp === 0 && !raid.deadIds.includes(guard.id)) raid.deadIds.push(guard.id)
     }
@@ -190,7 +190,7 @@ function stepRoom(state: State, raid: Raid) {
 }
 
 /** One foreground model second. The offline clock never calls this hook. */
-export function stepRaid(state: State) {
+export function stepRaid(state: State, hits?: CombatHit[]) {
   const raid = state.raid
   if (!raid) return scheduleRaid(state)
   switch (raid.phase) {
@@ -200,7 +200,7 @@ export function stepRaid(state: State) {
     case 'moving':
       return stepMovement(state, raid)
     case 'combat':
-      return stepRoom(state, raid)
+      return stepRoom(state, raid, hits)
     case 'resolved':
       state.raid = null
   }

@@ -1,4 +1,11 @@
 import { entrancePanel, hasDefense, raidCombatPanel } from './defense'
+import { batchFeedback, batchPanel } from './batch'
+import { PRODUCTS } from '../systems/production'
+import type { Product } from '../core/types'
+import './batch.css'
+import { environmentArtURL, useClassicImageOnError } from '../presentation/environment-art'
+import { audioSettingsMarkup } from '../presentation/audio/preferences'
+import { featureEnabled, presentationMode, setPresentationMode } from '../presentation/mode'
 import { battlePanel, hasSurvival, medicalStock, residentCare } from './survival'
 import { medicalCapacity, medicalCollectReason, medicalStorage } from '../systems/medical'
 import { equipmentOf, itemStorage, storageContribution } from '../systems/equipment'
@@ -148,7 +155,7 @@ function placeName(room: PresentationRoom): string {
   return `${floor(room.y)} · ${section(room.x)} · ${roomSpec(room.kind).name}`
 }
 function asset(name: string): string {
-  return `${import.meta.env.BASE_URL}assets/art/${name}.svg`
+  return environmentArtURL(name)
 }
 function portrait(
   resident: PresentationResident,
@@ -419,6 +426,8 @@ export function createPanels(
 ) {
   let view: View | null = null
   let id: string | undefined
+  let selectedProducts: Product[] = [...PRODUCTS]
+  let batchReceipt = ''
   let page = ''
   let equipmentPages: EquipmentPage[] = []
   let pendingFile: File | undefined
@@ -437,6 +446,7 @@ export function createPanels(
   let prePressFocus: HTMLElement | null = null
   let activeExternalTrigger: HTMLElement | null = null
   const template = doc.createElement('div')
+  root.addEventListener('error', useClassicImageOnError, true)
   root.classList.add('fs-panel-host')
   root.hidden = true
   root.setAttribute('role', 'region')
@@ -648,7 +658,9 @@ export function createPanels(
   }
 
   function logPanel(s: PresentationState) {
-    const tabs = `<div class="fp-tabs"><button type="button" data-action="journal" aria-pressed="${page !== 'rates'}">事件记录</button><button type="button" data-action="rates" aria-pressed="${page === 'rates'}">资源收支</button></div>`
+    const tabs = `<div class="fp-tabs"><button type="button" data-action="journal" aria-pressed="${page !== 'rates' && page !== 'batch'}">事件记录</button><button type="button" data-action="rates" aria-pressed="${page === 'rates'}">资源收支</button>${hasSurvival(s, adapter) ? `<button type="button" data-action="batch" aria-pressed="${page === 'batch'}">智能领取</button>` : ''}</div>`
+    if (page === 'batch' && hasSurvival(s, adapter)) return tabs + feedbackBanner() + batchPanel(s, selectedProducts, !!pendingAct) +
+      (batchReceipt ? `<p role="status" class="fp-hint">${esc(batchReceipt)}</p>` : '')
     if (page === 'rates') {
       const costs = queryConsumption(s),
         caps = queryCapacity(s),
@@ -1496,21 +1508,22 @@ export function createPanels(
           : offline === 'dev'
             ? '开发模式'
             : '离线缓存不可用'
-    const testConsoleSection = consoleEnabled
-      ? heading('开发测试', '隔离测试库') +
-        button('open-test-console', 'console', '打开测试控制台', 'fp-wide')
-      : ''
+    if (consoleEnabled && page === 'advanced')
+      return button('back', 'arrow', '返回设置', 'fp-back') +
+        button('open-test-console', 'console', '测试控制台', 'fp-wide')
     return (
-      testConsoleSection +
       heading('本地存档', installStatus) +
       hint('进度自动保存在此设备。导出的 JSON 文件可用于备份或移到另一台设备。') +
       button('save', 'save', '立即保存', 'fp-wide fp-primary', busy) +
       `<div class="fp-btns">${button('export', 'download', '导出 JSON')}${button('import', 'upload', '导入 JSON', '', busy)}</div>
           <input type="file" data-import hidden accept=".json,application/json">` +
+      heading('表现层') +
+      `<label>游戏表现 <select id="presentation-mode" aria-label="游戏表现"><option value="classic" ${presentationMode() === 'classic' ? 'selected' : ''}>Classic</option><option value="v2" ${presentationMode() === 'v2' ? 'selected' : ''}>Presentation V2</option></select></label>` +
       heading('渲染画质') +
       `<div class="fp-tabs" role="group" aria-label="渲染画质">${Object.entries(qualityLabels)
         .map(([mode, label]) => `<button type="button" data-quality="${mode}" aria-pressed="${renderQuality === mode}">${label}</button>`)
         .join('')}</div>` +
+      (featureEnabled('audio') ? heading('声音') + audioSettingsMarkup() : '') +
       heading('动画效果') +
       `<div class="fp-tabs" role="group" aria-label="动画效果">${Object.entries(motionModes)
         .map(([mode, label]) => `<button type="button" data-motion="${mode}" aria-pressed="${motionMode === mode}">${label}</button>`)
@@ -1518,7 +1531,9 @@ export function createPanels(
       heading('操作与引导') +
       button('guide', 'log', '查看操作手册', 'fp-wide') +
       heading('进度管理') +
-      button('reset', 'minus', '重新开始游戏', 'fp-wide fp-muted')
+      button('reset', 'minus', '重新开始游戏', 'fp-wide fp-muted') +
+      (consoleEnabled ? button('advanced', 'settings', '高级设置', 'fp-wide') : '') +
+      `<footer class="game-version">岚谷前哨<br>v${import.meta.env.GAME_VERSION}${import.meta.env.BUILD_KIND === 'QA' ? ' · QA' : ''}<br>Build ${import.meta.env.BUILD_SHA}</footer>`
     )
   }
 
@@ -1553,7 +1568,7 @@ export function createPanels(
       }
       body = residentPanel(s, r)
     }
-    const title = equipmentRoute?.type === 'detail' ? '装备详情' : viewNames[view]
+    const title = view === 'settings' && page === 'advanced' ? '高级设置' : equipmentRoute?.type === 'detail' ? '装备详情' : viewNames[view]
     const markup = `<div class="fp-head"><span class="fp-symbol">${icon(viewIcons[view], 22)}</span><h2>${title}</h2>${button('close', 'close', '关闭', 'fp-close')}</div><div class="fp-scroll">${body}</div>`
     if (markup === previousMarkup) return
     const hadFocusWithin = !root.hidden && root.contains(doc.activeElement)
@@ -1610,12 +1625,14 @@ export function createPanels(
     pendingAct = ''
     feedback = null
     equipmentPages = []
+    batchReceipt = ''
+    selectedProducts = [...PRODUCTS]
     view = next
     id = target
     pendingFile = undefined
     page =
-      next === 'settings' && target === 'guide'
-        ? 'guide'
+      next === 'settings' && (target === 'guide' || (consoleEnabled && target === 'advanced'))
+        ? target
         : next === 'log' && target === 'rates'
           ? 'rates'
           : ''
@@ -1698,6 +1715,11 @@ export function createPanels(
   })
   root.addEventListener('change', (e) => {
     const input = e.target
+    if (input instanceof HTMLSelectElement && input.id === 'presentation-mode') {
+      if (input.value === 'classic' || input.value === 'v2') setPresentationMode(input.value)
+      refresh()
+      return
+    }
     if (!(input instanceof HTMLInputElement) || !input.matches('[data-import]')) return
     pendingFile = input.files?.[0]
     input.value = ''
@@ -1716,6 +1738,12 @@ export function createPanels(
       return
     }
     const s = readState(c)
+    if (view === 'log' && page === 'batch' && PRODUCTS.includes(d.batchProduct as Product)) {
+      const key = d.batchProduct as Product
+      selectedProducts = selectedProducts.includes(key) ? selectedProducts.filter(p => p !== key) : [...selectedProducts, key]
+      refresh()
+      return
+    }
     if (hasEquipment(s, adapter)) {
       const route = equipmentPages.at(-1)
       if (d.slot === 'weapon' || d.slot === 'outfit') {
@@ -1822,10 +1850,10 @@ export function createPanels(
       return
     }
     const action = d.action
-    if (consoleEnabled && action === 'open-test-console') {
-      const targetResident = view === 'resident' ? id : undefined
+    if (consoleEnabled && view === 'settings' && action === 'advanced') { setPage('advanced'); return }
+    if (consoleEnabled && view === 'settings' && page === 'advanced' && action === 'open-test-console') {
       c.close()
-      if (testConsole) testConsole.open(targetResident)
+      if (testConsole) testConsole.open()
       else pendingConsoleOpen = true
       return
     }
@@ -1889,6 +1917,14 @@ export function createPanels(
       case 'journal':
         setPage('')
         return
+      case 'collect-batch':
+        if (view === 'log' && page === 'batch' && hasSurvival(s, adapter)) {
+          await runAct(action, { type: 'collectBatch', products: [...selectedProducts] }, result => {
+            if (result.batch) batchReceipt = batchFeedback(result.batch)
+          })
+        }
+        return
+      case 'batch':
       case 'rates':
       case 'guide':
       case 'demolish':
@@ -1901,6 +1937,7 @@ export function createPanels(
         })
         return
       case 'heal':
+      case 'emergencyRescue':
       case 'revive': {
         if (view !== 'resident' || !id || (e as MouseEvent).detail > 1) return
         const request = action === 'heal' ? { type: action, residentId: id, expectedHp: Number(d.hp) } : { type: action, residentId: id }

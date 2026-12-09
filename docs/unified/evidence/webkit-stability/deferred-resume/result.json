@@ -1,0 +1,12 @@
+{
+  "head": "e56c136db28bfda42611d67b08576848647dd7c9",
+  "archiveSha256": "b83583ea0377911fddf0eae002787ff262578551b330b91e327bf2e5023bd82e",
+  "fixtureSha256": "794c290984bc7bc367204559930c3dc9cbda46c706c90114045258525a3fc997",
+  "variant": "synthetic",
+  "exit": {
+    "run": 1,
+    "cold": 0
+  },
+  "webkitComplexText": "1",
+  "webkitBinary": "/tmp/pv-webkit-launch"
+}

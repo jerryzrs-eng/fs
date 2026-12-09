@@ -1,0 +1,8 @@
+.batch-panel { display: grid; gap: 8px; }
+.batch-panel h3, .batch-panel p { margin: 0; }
+.batch-panel p { font-size: 12px; }
+.batch-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.batch-options .batch-option { min-height: 44px; display: grid; grid-template-columns: auto 1fr; gap: 2px 5px; text-align: left; }
+.batch-option span { text-align: right; font-variant-numeric: tabular-nums; }
+.batch-option small { grid-column: span 2; }
+.batch-option[aria-pressed="true"] { box-shadow: inset 3px 0 #9ab48d; }
