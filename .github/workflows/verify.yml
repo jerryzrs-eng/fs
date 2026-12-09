@@ -67,12 +67,16 @@ jobs:
       - name: Extract the delivered Production for state parity
         if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
         run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
+      - if: matrix.project == 'landscape-webkit'
+        run: bash scripts/presentation-bench/webkit-host.sh start artifacts/webkit-host
       - name: Production browser acceptance
         env:
           PRESENTATION_EVIDENCE: 1
           PRESENTATION_PARITY_DIST: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
           PRESENTATION_UNDER_TEST: ${{ matrix.presentation }}
         run: npm run test:e2e -- --project=${{ matrix.project }} --workers=1
+      - if: always() && matrix.project == 'landscape-webkit'
+        run: bash scripts/presentation-bench/webkit-host.sh finish artifacts/webkit-host
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -80,6 +84,7 @@ jobs:
           path: |
             playwright-report/
             docs/unified/evidence/parity/
+            artifacts/webkit-host/
           retention-days: 14
 
   windows-chromium:

@@ -63,9 +63,13 @@ jobs:
       - name: Extract the delivered Production for measurement
         if: hashFiles('delivery/ridgepost-v0.3.3-production.zip') != ''
         run: python -m zipfile -e delivery/ridgepost-v0.3.3-production.zip benchmark-production
+      - if: matrix.engine == 'webkit'
+        run: bash scripts/presentation-bench/webkit-host.sh start artifacts/presentation-benchmark/host
       - run: node scripts/presentation-bench/run.mjs ${{ matrix.engine }} ${{ matrix.experiment }} artifacts/presentation-benchmark ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'benchmark-production' || 'dist' }}
         env:
           BENCH_ZIP: ${{ hashFiles('delivery/ridgepost-v0.3.3-production.zip') != '' && 'delivery/ridgepost-v0.3.3-production.zip' || '' }}
+      - if: always() && matrix.engine == 'webkit'
+        run: bash scripts/presentation-bench/webkit-host.sh finish artifacts/presentation-benchmark/host
       - if: always()
         uses: actions/upload-artifact@v4
         with:

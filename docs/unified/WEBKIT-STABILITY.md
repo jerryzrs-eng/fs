@@ -31,7 +31,7 @@
 
 ### 生命周期覆盖
 
-Linux WebKit 的真实离页/返回、进程终止和冷启动分别使用 DA 原方法。合成 pagehide/pageshow 期间文档仍 visible、事件 isTrusted 为 false。桌面 Chromium 通过真实标签激活，在保持原文档的情况下观察到可信 hidden/visible，控制器挂起后恢复、声音回到 running。自动化 GTK MiniBrowser 在开另一窗口、最小化后仍报告 visible，本次无法据此确认 GTK 桌面切后台表现。iPhone 锁屏、系统杀进程、音频路由变化、来电和 Safari/主屏幕应用切换仍需真机。[Chromium 标签记录](evidence/webkit-stability/desktop-tab.json) · [WebKit 最小化记录](evidence/webkit-stability/webkit-window.json)
+Linux WebKit 的真实离页/返回、进程终止和冷启动分别使用 DA 原方法。合成 pagehide/pageshow 期间文档仍 visible、事件 isTrusted 为 false。桌面 Chromium 通过真实标签激活，在保持原文档的情况下观察到可信 hidden/visible，控制器挂起后恢复、声音回到 running。自动化 GTK MiniBrowser 在开另一窗口、最小化后仍报告 visible。另以相同 WebKitGTK 库直接在 GtkStack 中切换可见页面，96 人状态收到可信 hidden/visible，场景与时钟挂起并恢复。一次未能确认焦点的鼠标操作后音频仍 suspended；显式将焦点还给游戏并记录可信 pointerup 后，新音频图 resume 返回 running。[原生 GTK 驱动](evidence/webkit-stability/gtk-view.py) · [焦点与音频调用记录](evidence/webkit-stability/gtk-view-and-gesture.jsonl) · [未解锁的对照](evidence/webkit-stability/gtk-no-focus.jsonl) iPhone 锁屏、系统杀进程、音频路由变化、来电和 Safari/主屏幕应用切换仍需真机。[Chromium 标签记录](evidence/webkit-stability/desktop-tab.json) · [WebKit 最小化记录](evidence/webkit-stability/webkit-window.json)
 
 ## P1 跨房和其他不固定位置的超时
 
@@ -53,3 +53,22 @@ python3 scripts/presentation-bench/da-replay.py soak /tmp/v033-classic --mode cl
 ```
 
 暂缓发布签核。可在同一安装切回 Classic；若需区分声音路径，使用 `?disablePresentation=audio`，仅切 Classic 仍会使用共用音频。强制限制模块或默认策略须由维护者决定。iPhone 帧率、温升、耗电和系统中断继续等待人工签署。[WorkBuddy 同址安装、回退与真机清单](WORKBUDDY.md)
+
+
+## 同一候选包的远端测量与前台崩溃
+
+第一组交付头 `8581229` 的 21 个作业中，完整功能 9/9、双包 1/1、DA 专项 6/6、三平台测量 4/5。DA 三轮 V2 均完成 900 秒并通过尾段挂起与恢复，Classic 对照也通过。六组模块开关全部完成。中间候选 `bfc53dd` 的同条件四轮长跑均完成 15 个采样窗口，随后卡在恢复；仅关闭音频能通过中间候选的模块二分。[完整功能](https://github.com/jerryzrs-eng/fs/actions/runs/48299473924) · [DA 专项](https://github.com/jerryzrs-eng/fs/actions/runs/48299473754) · [成品复建与离线](https://github.com/jerryzrs-eng/fs/actions/runs/48299473843)
+
+|Linux WebKit 96 人 15 分钟|绘制间隔数|P50/P95/P99 ms|超过 50 ms|切 Classic 后 PSS MiB|
+|---|---:|---:|---:|---:|
+|DA V2 第一轮|27,556|31/41/53|1.23%|1,277|
+|DA V2 第二轮|34,001|26/32/43|0.46%|1,300|
+|DA V2 第三轮|25,375|34/45/58|2.66%|1,329|
+|DA Classic|26,614|33/43/49|0.74%|全程 Classic|
+|含外袭预警的独立 V2 长跑|28,994|30/39/49|0.83%|1,340|
+
+含外袭预警的历史长跑为 70 ms、52.44%、1,206 MiB。新包在这一轮的间隔缩短、切换后 PSS 升高，候选视觉缓存实际为 0。96 人高清快速移动的 Linux Chromium、Windows Chromium、Linux WebKit 外袭 P95 从 16.8/66.6/140 ms 到 33.3/33.3/70 ms；新包经营场景分别为 33.3/33.3/56 ms。上述比较分属不同 runner，保留原始帧与样本量。[基线](PERFORMANCE.md) · [本轮全部原始数据及中间失败](evidence/webkit-stability/)
+
+同一组远端矩阵另有一次真实页面崩溃。发生在 Classic、省电、DPR 1、956×440 的 DA 存档拖镜头时。前一静止采样画布 956×330，P95 26 ms；浏览器树 894 MiB PSS，候选缓存 0、应用显式统计 50,760,396 B、声音正在播放。原记录先报告 page crashed，随后看门狗终止该病例。此轮没有 WebContent 原生调用栈，尚不能将其归因到音频、渲染、OOM 或 DA 的首次 V2 崩溃。两种表现共用的前台路径仍有发布风险。[失败作业](https://github.com/jerryzrs-eng/fs/actions/runs/48299473818/job/148287608530) · [原始采样](evidence/webkit-stability/final-mat-linux-webkit.json.gz)
+
+为区分首发页面崩溃与看门狗清理，新增渲染进程外的阶段、cgroup 内存事件、共享内存余量及内核终止信号采集。固定四组镜头实验，以 13 秒静止及 13 秒拖动对比旧包 Classic、候选 Classic、候选 V2、候选 Classic 关闭声音。本地四组均通过。每组使用独立进程和相同 DA 输入；远端专用作业同时保留四组结果。发布决定继续等待维护者与 DA 独立复核，单切 Classic 无法隔离本例。

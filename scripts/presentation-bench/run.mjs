@@ -1,7 +1,7 @@
 // node scripts/presentation-bench/run.mjs ENGINE matrix|soak|capture OUTPUT [BUILT_DIRECTORY]
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, statfs, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { performance } from 'node:perf_hooks'
@@ -77,6 +77,17 @@ async function assign(page, resident, room) {
   await page.locator('[data-action=assign-picker]').waitFor()
   await close(page)
 }
+// Take host measurements outside the renderer. A crashed or blocked page can
+// no longer answer an evaluate call. These reads never run on the frame path.
+async function hostStatus(pid) {
+  const processes = await browserMemory(pid).catch(() => null)
+  if (process.platform !== 'linux') return { processes }
+  const read = name => readFile('/sys/fs/cgroup/' + name, 'utf8').then(s => s.trim()).catch(() => null)
+  const [events, current, limit, shm] = await Promise.all([
+    read('memory.events'), read('memory.current'), read('memory.max'), statfs('/dev/shm').catch(() => null),
+  ])
+  return { processes, events, current, limit, shmFreeBytes: shm && shm.bavail * shm.bsize }
+}
 async function run(population, viewport, dpr, mode, scenario) {
   const quality = ['','economy','balanced','high'][dpr]
   const saveFile = builds[scenario === 'base' ? population : scenario]
@@ -91,6 +102,8 @@ async function run(population, viewport, dpr, mode, scenario) {
   })
   // A compositor hang can block evaluate() or context.close(), outside locator timeouts.
   // Scope termination to this case's browser so other samples and upload can finish.
+  let stage = 'connect'
+  let crashCapture
   let timedOut = false
   const watchdog = setTimeout(() => {
     timedOut = true
@@ -102,6 +115,7 @@ async function run(population, viewport, dpr, mode, scenario) {
   try {
     report.version = browser.version()
     result.browserEmpty = await browserMemory(pid)
+    if (engine === 'webkit') result.hostAtStart = await hostStatus(pid)
     context = await browser.newContext({viewport, screen:viewport, isMobile:true, hasTouch:true, deviceScaleFactor:dpr, locale:'zh-CN',
       recordVideo:experiment==='capture'?{dir:output, size:viewport}:undefined })
     await context.addInitScript(({quality,epoch,live})=>{
@@ -124,18 +138,29 @@ async function run(population, viewport, dpr, mode, scenario) {
     const cdp = engine==='chromium' ? await context.newCDPSession(page) : null
     page.setDefaultTimeout(20000)
     page.on('pageerror',e=>report.errors.push({...base,error:e.message}))
-    page.on('crash',()=>report.errors.push({...base,error:'page crashed'}))
+    page.on('crash', () => {
+      const error = { ...base, error:'page crashed', stage, at:new Date().toISOString(), watchdogFired:timedOut }
+      report.errors.push(error)
+      crashCapture = (async () => {
+        error.host = await hostStatus(pid)
+        // This case cannot recover a crashed page. Keep the original event and
+        // remaining samples, then allow the next independent case to run.
+        await service.kill().catch(() => {})
+      })()
+    })
     const started=performance.now()
     const query = new URLSearchParams(process.env.BENCH_QUERY)
     query.set('presentation', mode)
     query.set('diagnostics', '1')
     result.query = query.toString()
+    stage = 'boot'
     await page.goto(origin + '/?' + query)
     await page.locator('#world[data-ready=true]').waitFor()
     result.readyMs=performance.now()-started
     const initial=await snapshot(page,cdp)
     if (process.env.BENCH_BASELINE !== '1') assert.equal(initial.diagnostics?.mode,mode)
     await page.locator('[data-view=settings]').first().click()
+    stage = 'save import'
     const importing=performance.now()
     await page.locator('[data-import]').setInputFiles({name:'bench.json',mimeType:'application/json',buffer:Buffer.from(saveFile)})
     await click(page,'[data-action=confirm-import]')
@@ -144,6 +169,7 @@ async function run(population, viewport, dpr, mode, scenario) {
     result.importMs=performance.now()-importing
     await page.waitForTimeout(300)
     const measure=async (name,action) => {
+      stage = name
       await page.evaluate(startFrames)
       await action()
       const raw=await page.evaluate(()=>window.finishBenchFrames())
@@ -212,6 +238,7 @@ async function run(population, viewport, dpr, mode, scenario) {
       await video.saveAs(join(output,engine+'-'+mode+'-continuous.webm'))
     }
     if(context && process.env.BENCH_BASELINE!=='1' && mode==='v2') {
+      stage = 'release to classic'
       await switchMode(page,'classic')
       await page.waitForTimeout(500)
       result.release={...await snapshot(page,cdp),memory:await browserMemory(pid)}
@@ -220,12 +247,13 @@ async function run(population, viewport, dpr, mode, scenario) {
       assert.ok(released.features.audio, 'shared audio remains enabled in Classic')
     }
   } finally {
+    await crashCapture
     try { await context?.close(); result.closed=await browserMemory(pid) }
     finally {
       try { await browser.close(); await service.close() }
       finally {
         clearTimeout(watchdog)
-        if (timedOut) report.errors.push({ ...base, error:'case watchdog expired, browser terminated' })
+        if (timedOut) report.errors.push({ ...base, error:'case watchdog expired, browser terminated', stage })
       }
     }
     await save()
