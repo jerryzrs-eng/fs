@@ -1,0 +1,86 @@
+{
+  "url": "https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL&qa=1",
+  "checks": [
+    {
+      "name": "默认表现层",
+      "detail": {
+        "mode": "classic"
+      }
+    },
+    {
+      "name": "设置页版本",
+      "detail": {
+        "footer": "岚谷前哨 | v0.3.3 · QA | Build a33e38a"
+      }
+    },
+    {
+      "name": "一级设置无控制台入口",
+      "detail": {}
+    },
+    {
+      "name": "高级设置含测试控制台入口",
+      "detail": {}
+    },
+    {
+      "name": "测试控制台可用",
+      "detail": {
+        "actions": 19
+      }
+    },
+    {
+      "name": "地表入口存在",
+      "detail": {
+        "id": "r1",
+        "level": 1,
+        "rooms": 7
+      }
+    },
+    {
+      "name": "外袭触发",
+      "detail": {
+        "phase": "warning",
+        "enemies": 1
+      }
+    },
+    {
+      "name": "外袭阶段推进",
+      "detail": {
+        "phase": "warning"
+      }
+    },
+    {
+      "name": "音频上下文",
+      "detail": {
+        "state": "running",
+        "voices": 3
+      }
+    },
+    {
+      "name": "智能领取入口",
+      "detail": {}
+    },
+    {
+      "name": "V2 可选",
+      "detail": {
+        "mode": "v2"
+      }
+    },
+    {
+      "name": "schema 5→6 迁移",
+      "detail": {
+        "version": 6,
+        "residents": 6,
+        "schemaEnvelope": "see export"
+      }
+    },
+    {
+      "name": "导出信封 schema",
+      "detail": {
+        "schema": 6,
+        "checksum": "44927404"
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

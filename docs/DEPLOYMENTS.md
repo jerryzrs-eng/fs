@@ -8,13 +8,27 @@
 
 | 环境 | 线上版本 | 源码 Commit SHA | 存档 schema | 访问地址 |
 |---|---|---|---|---|
-| production（正式） | v0.3.2.1 · economy-recovery（QA 包） | `c73fc6df148d1cf83972395ce46f4fd41259ee49` | 5 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| production（临时测试环境） | v0.3.3 WebKit 稳定性候选（QA 包） | `a5566ce5b84e0937e1c8e326aec9a2ef4fc92393`（构建源码 `a33e38aa661b3c7935d1f76b0c82053e23c4df48`） | 6 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
 
-> 说明：v0.3.2.1 经营修复（PR #35，`feat/v0.3.2-economy-recovery`）已覆盖上线，构建源码 `7ac2c4d7`。**当前链接默认服务 QA 包（含测试台）**（用户约定：云端默认放 QA，除非特别说明）。QA 控制台入口已移至设置 → 高级设置 → 测试控制台。原 v0.3.2 survival（`cd093c6`）被覆盖。main 仍为 `9b8df34`；正式发布（合并 main + iPhone 实机验收）仍待完成。
+> 说明：v0.3.3（PR #38）已按原址覆盖临时测试链接，默认服务 QA 包（含测试台）。设置页显示 `v0.3.3 · QA / Build a33e38a`，QA 控制台位于设置 → 高级设置 → 测试控制台。本次仅用于维护者 iPhone 实机验收，**不代表正式发布签核**：CI 21/22 通过，Linux WPEWebProcess SIGILL 尚未定因。main 仍为 `9b8df34`，未合并 v0.3.x；v0.3.2.1 回滚包与升级前存档备份由维护者留存。
 
 ## 部署历史（倒序）
 
-### v0.3.2.1 · economy-recovery（当前线上）
+### v0.3.3 WebKit 稳定性候选（当前线上）
+
+| 字段 | 值 |
+|---|---|
+| 游戏版本号 | v0.3.3（State.version=6，信封 schema=6；Classic 默认 / Presentation V2 可选） |
+| 部署环境 | production（临时测试环境；默认 QA 包，含测试控制台） |
+| 源码 Commit SHA | 最终采证 `a5566ce5b84e0937e1c8e326aec9a2ef4fc92393`；实际构建源码 `a33e38aa661b3c7935d1f76b0c82053e23c4df48`；交付打包提交 `fb24448478185e31b5561c63f62c69e797c2ac4a` |
+| 构建产物 SHA-256 | Production ZIP `137417781fa8eac4fbf29bffd2ece8a6fb174adc580bc48e0eb2a439520e9e0d`；QA ZIP `9d68c9d0990ca0f4f4d23d24e85e8107c63b7f7029bfe0b4f210d458d5dddbea`（两者均已本地下载校验 OK） |
+| 云端访问地址 | `https://ridgepost-shelter.app.workbuddy.host/?sharecode=ERLL7QYFVL` |
+| 部署时间 | 2026-12-10 16:22（GMT+8） |
+| 部署状态 | live（覆盖 v0.3.2.1；仅临时测试/实机验收，非正式发布） |
+| 验收结果 | 线上资源哈希与交付包逐字节一致：入口 `index-Bm0XsEgE.js`、SW `25b47116f1e0057c`；Playwright 冒烟通过：设置页 `v0.3.3 · QA / Build a33e38a`、默认 Classic、V2 可选、一级设置无控制台而高级设置含控制台、地表入口/外袭/三级门体配置/音频 running/智能领取入口、独立配置中 schema 5→6 迁移且导出信封 schema=6；无 console/pageerror。详见 `docs/reports/v033-deploy/` |
+| 上一个可回滚版本 | v0.3.2.1 economy-recovery QA `c73fc6d`（schema 5，升级后同源代码不可逆；仅在有升级前导出备份时可回退，回滚包见 `docs/reports/v033-deploy/README.md`） |
+
+### v0.3.2.1 · economy-recovery（已下线，被 v0.3.3 覆盖）
 
 | 字段 | 值 |
 |---|---|
